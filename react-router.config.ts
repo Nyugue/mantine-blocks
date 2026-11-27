@@ -1,0 +1,11 @@
+import { globSync } from "node:fs";
+import { basename, dirname } from "node:path";
+import type { Config } from "@react-router/dev/config";
+
+const pageNames = globSync("src/components/*/*.md").map((path) => basename(dirname(path)));
+
+export default {
+	appDirectory: "docs",
+	ssr: false,
+	prerender: ["/", ...pageNames.map((name) => `/${name}`)],
+} satisfies Config;

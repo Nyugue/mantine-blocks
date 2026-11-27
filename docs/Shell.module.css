@@ -1,0 +1,32 @@
+.root {
+	--docs-header-height: 56px;
+	--docs-scroll-offset: calc(var(--docs-header-height) + var(--mantine-spacing-md));
+	--docs-border: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+}
+
+.header {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	height: var(--docs-header-height);
+	border-bottom: 1px solid var(--docs-border);
+	background-color: color-mix(in srgb, var(--mantine-color-body), transparent 15%);
+	backdrop-filter: blur(5px);
+}
+
+.inner {
+	display: flex;
+}
+
+.navbar {
+	position: sticky;
+	top: var(--docs-header-height);
+	flex: 0 0 200px;
+	height: calc(100vh - var(--docs-header-height));
+	border-inline-end: 1px solid var(--docs-border);
+}
+
+.content {
+	flex: 1;
+	min-width: 0;
+}

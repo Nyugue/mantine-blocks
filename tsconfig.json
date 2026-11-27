@@ -15,7 +15,15 @@
 		"noUnusedLocals": true,
 		"noUnusedParameters": true,
 		"noFallthroughCasesInSwitch": true,
-		"noUncheckedIndexedAccess": true
+		"noUncheckedIndexedAccess": true,
+		"rootDirs": [".", "./.react-router/types"]
 	},
-	"include": ["src", "docs", "vite.config.mts"]
+	"include": [
+		"src",
+		"docs",
+		"vite.config.mts",
+		"vitest.config.mts",
+		"react-router.config.ts",
+		".react-router/types/**/*"
+	]
 }

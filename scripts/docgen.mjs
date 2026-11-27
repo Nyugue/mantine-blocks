@@ -1,9 +1,3 @@
-// Generates each component's props table from its TypeScript props and JSDoc, with Mantine's own docgen
-// (mantine-docgen-script, as mantinedev/mantine scripts/docgen uses it), and writes it into the component's
-// docs page between <!-- props:start --> and <!-- props:end -->.
-//
-//   node scripts/docgen.mjs           update the tables
-//   node scripts/docgen.mjs --check   fail if a table is out of date (used by pnpm verify)
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generateDeclarations } from "mantine-docgen-script";
@@ -24,7 +18,6 @@ await generateDeclarations({
 	componentsPaths: components.map(({ name, directory }) => join(directory, `${name}.tsx`)),
 });
 
-// Display names come out as "mantine-blocks/StatusBadge" or "StatusBadge"
 const declarations = Object.fromEntries(
 	Object.entries(JSON.parse(readFileSync(join(outputPath, "docgen.json"), "utf8"))).map(([name, declaration]) => [
 		name.split("/").at(-1),
