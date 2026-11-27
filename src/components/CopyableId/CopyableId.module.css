@@ -1,0 +1,22 @@
+.root {
+	display: inline-flex;
+	align-items: center;
+	gap: rem(4px);
+	max-width: 100%;
+	min-width: 0;
+	vertical-align: middle;
+}
+
+.value {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-family: var(--mantine-font-family-monospace);
+	font-size: var(--copyable-id-fz, var(--mantine-font-size-sm));
+	user-select: all;
+}
+
+.button {
+	flex: none;
+}
