@@ -12,10 +12,10 @@ import {
 	Title,
 } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
-import { getDefaultFilter, type LogicalFilter, useList, useTable, useUpdateMany } from "@refinedev/core";
-import { IconCircleCheck, IconSearch } from "@tabler/icons-react";
-import { CopyableId, StatusBadge, useFormatSettings } from "mantine-blocks";
-import { emptyValue, formatDate, formatRelative } from "mantine-blocks/core";
+import { getDefaultFilter, type LogicalFilter, useDeleteMany, useList, useTable, useUpdateMany } from "@refinedev/core";
+import { IconCircleCheck, IconSearch, IconTrash } from "@tabler/icons-react";
+import { ConfirmAction, CopyableId, StatusBadge, useFormatSettings } from "mantine-blocks";
+import { emptyValue, formatDate, formatNumber, formatRelative } from "mantine-blocks/core";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
@@ -50,6 +50,7 @@ export default function IssuesPage() {
 	const users = new Map(usersResult.data.map((user) => [user.id, user]));
 
 	const { mutate: updateMany, mutation: update } = useUpdateMany<Issue>();
+	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
 	const [selected, setSelected] = useState<Issue[]>([]);
 
 	const [search, setSearch] = useState(() => String(getDefaultFilter("title", filters, "contains") ?? ""));
@@ -265,6 +266,19 @@ export default function IssuesPage() {
 				>
 					Mark as done
 				</Button>
+				<ConfirmAction
+					label={`Delete issues (${formatNumber(selected.length, { locale })})`}
+					consequence="This can't be undone."
+					tone="danger"
+					onConfirm={async () => {
+						await deleteMany({ resource: "issues", ids: selected.map((issue) => issue.id) });
+						setSelected([]);
+					}}
+				>
+					<Button variant="subtle" color="danger" size="xs" leftSection={<IconTrash size={16} />}>
+						Delete
+					</Button>
+				</ConfirmAction>
 				<ActionBar.CloseButton aria-label="Clear selection" />
 			</ActionBar>
 		</Stack>

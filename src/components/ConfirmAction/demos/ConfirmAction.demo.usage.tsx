@@ -1,0 +1,56 @@
+import { Button, Group } from "@mantine/core";
+import type { MantineDemo } from "@mantinex/demo";
+import { ConfirmAction } from "../ConfirmAction";
+
+const code = `
+import { Button, Group } from "@mantine/core";
+import { ConfirmAction } from "mantine-blocks";
+
+const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 800));
+
+function Demo() {
+  return (
+    <Group>
+      <ConfirmAction label="Archive customers (3)" reason="required" onConfirm={wait}>
+        <Button variant="default">Archive</Button>
+      </ConfirmAction>
+
+      <ConfirmAction
+        label="Delete Acme Logistics"
+        confirmLabel="Delete"
+        consequence="This deletes its 14 invoices. It can't be undone."
+        phrase="acme-logistics"
+        tone="danger"
+        onConfirm={wait}
+      >
+        <Button color="danger">Delete</Button>
+      </ConfirmAction>
+    </Group>
+  );
+}
+`;
+
+const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 800));
+
+function Demo() {
+	return (
+		<Group>
+			<ConfirmAction label="Archive customers (3)" reason="required" onConfirm={wait}>
+				<Button variant="default">Archive</Button>
+			</ConfirmAction>
+
+			<ConfirmAction
+				label="Delete Acme Logistics"
+				confirmLabel="Delete"
+				consequence="This deletes its 14 invoices. It can't be undone."
+				phrase="acme-logistics"
+				tone="danger"
+				onConfirm={wait}
+			>
+				<Button color="danger">Delete</Button>
+			</ConfirmAction>
+		</Group>
+	);
+}
+
+export const usage: MantineDemo = { type: "code", component: Demo, code, centered: true };
