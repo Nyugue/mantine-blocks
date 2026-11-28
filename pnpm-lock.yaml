@@ -190,6 +190,9 @@ importers:
 
   .:
     dependencies:
+      '@tabler/icons-react':
+        specifier: ^3.53.0
+        version: 3.53.0(react@19.3.1)
       chroma-js:
         specifier: ^3.3.0
         version: 3.3.0
@@ -224,9 +227,6 @@ importers:
       '@refinedev/react-router':
         specifier: ^2.0.4
         version: 2.0.4(@refinedev/core@5.0.12(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@tabler/icons-react':
-        specifier: ^3.53.0
-        version: 3.53.0(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.108.4
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)

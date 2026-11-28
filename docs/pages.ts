@@ -95,10 +95,19 @@ export function pageContent(page: DocsPage) {
 	const sections: { heading: string; tokens: Token[] }[] = [];
 
 	for (const token of markdown.lexer(page.markdown)) {
-		if (token.type === "html" && descriptionPattern.test(token.raw.trim())) continue;
+		if (token.type === "html" && descriptionPattern.test(token.raw.trim())) {
+			continue;
+		}
 
-		if (token.type === "heading" && token.depth === 2) sections.push({ heading: token.text, tokens: [token] });
-		else (sections.at(-1)?.tokens ?? intro).push(token);
+		if (token.type === "heading" && token.depth === 1) {
+			continue;
+		}
+
+		if (token.type === "heading" && token.depth === 2) {
+			sections.push({ heading: token.text, tokens: [token] });
+		} else {
+			(sections.at(-1)?.tokens ?? intro).push(token);
+		}
 	}
 
 	const tabs = [

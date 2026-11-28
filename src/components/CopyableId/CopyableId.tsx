@@ -18,6 +18,7 @@ import {
 	VisuallyHidden,
 } from "@mantine/core";
 import { useTimeout } from "@mantine/hooks";
+import { IconCopy } from "@tabler/icons-react";
 import { useState } from "react";
 import classes from "./CopyableId.module.css";
 
@@ -70,26 +71,6 @@ const varsResolver = createVarsResolver<CopyableIdFactory>((_theme, { size }) =>
 		"--copyable-id-fz": getFontSize(size),
 	},
 }));
-
-function CopyIcon() {
-	return (
-		<svg
-			xmlns="http://www.w3.org/2000/svg"
-			width="1em"
-			height="1em"
-			viewBox="0 0 24 24"
-			fill="none"
-			stroke="currentColor"
-			strokeWidth={2}
-			strokeLinecap="round"
-			strokeLinejoin="round"
-			aria-hidden="true"
-		>
-			<path d="M7 9.667a2.667 2.667 0 0 1 2.667-2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1-2.667 2.667h-8.666a2.667 2.667 0 0 1-2.667-2.667z" />
-			<path d="M4.012 16.737a2 2 0 0 1-1.012-1.737v-10c0-1.1.9-2 2-2h10c.75 0 1.158.385 1.5 1" />
-		</svg>
-	);
-}
 
 export const CopyableId = factory<CopyableIdFactory>((_props) => {
 	const props = useProps("CopyableId", defaultProps, _props);
@@ -161,7 +142,7 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 				void copy();
 			}}
 		>
-			{state === "copied" ? <CheckIcon size="0.8em" /> : <CopyIcon />}
+			{state === "copied" ? <CheckIcon size="0.8em" /> : <IconCopy size="1em" />}
 		</ActionIcon>
 	);
 

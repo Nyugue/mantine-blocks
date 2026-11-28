@@ -1,0 +1,48 @@
+import { type ElementProps, type Factory, factory, Text, type TextProps, useProps } from "@mantine/core";
+import { IconArrowDownRight, IconArrowUpRight } from "@tabler/icons-react";
+import { formatPercent, tabularStyle } from "../../core/format";
+import { useFormatSettings } from "../../theme/BlocksProvider";
+
+export interface PercentDeltaProps extends Omit<TextProps, "children">, ElementProps<"span", "color" | "children"> {
+	/** The change as a fraction, 0.042 for 4.2% */
+	value: number | null | undefined;
+	/** Which direction is good news, in the success tone @default "up" */
+	goodWhen?: "up" | "down";
+	/** Fixed number of fraction digits */
+	decimals?: number;
+	/** Replaces the provider's locale */
+	locale?: string;
+}
+
+export type PercentDeltaFactory = Factory<{
+	props: PercentDeltaProps;
+	ref: HTMLSpanElement;
+}>;
+
+const defaultProps = {
+	goodWhen: "up",
+} satisfies Partial<PercentDeltaProps>;
+
+export const PercentDelta = factory<PercentDeltaFactory>((_props) => {
+	const [settings] = useFormatSettings();
+
+	const { value, goodWhen, decimals, locale, style, ...others } = useProps("PercentDelta", defaultProps, _props);
+
+	const moved = value != null && Number.isFinite(value) && value !== 0;
+	const Arrow = moved && value > 0 ? IconArrowUpRight : IconArrowDownRight;
+
+	return (
+		<Text
+			component="span"
+			inherit
+			c={moved ? (value > 0 === (goodWhen === "up") ? "success" : "danger") : "dimmed"}
+			style={[tabularStyle, { whiteSpace: "nowrap" }, style]}
+			{...others}
+		>
+			{moved && <Arrow size="1em" aria-hidden style={{ verticalAlign: "-0.125em", marginInlineEnd: 2 }} />}
+			{formatPercent(value, { decimals, locale: locale ?? settings.locale, signed: true })}
+		</Text>
+	);
+});
+
+PercentDelta.displayName = "mantine-blocks/PercentDelta";

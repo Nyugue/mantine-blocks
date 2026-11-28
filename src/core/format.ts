@@ -21,53 +21,84 @@ export function currencyFractionDigits(currency: string, locale?: string) {
 export interface MoneyFormatOptions {
 	compact?: boolean;
 	wholeUnits?: boolean;
+	/** Fixed number of fraction digits */
+	decimals?: number;
 }
+
+const fractionDigits = (decimals: number | undefined) =>
+	decimals === undefined ? {} : { minimumFractionDigits: decimals, maximumFractionDigits: decimals };
 
 /** `amount` is in the currency's minor unit, cents for USD */
 export function formatMoney(
 	amount: number | Empty,
 	currency: string,
 	locale?: string,
-	{ compact = false, wholeUnits = false }: MoneyFormatOptions = {},
+	{ compact = false, wholeUnits = false, decimals }: MoneyFormatOptions = {},
 ) {
 	if (!isNumber(amount)) return emptyValue;
 
 	return new Intl.NumberFormat(locale, {
 		style: "currency",
 		currency,
-		...(compact
-			? { notation: "compact", maximumFractionDigits: 1 }
-			: wholeUnits
-				? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
-				: {}),
+		...(compact && { notation: "compact", maximumFractionDigits: 1 }),
+		...fractionDigits(wholeUnits ? 0 : decimals),
 	}).format(amount / 10 ** currencyFractionDigits(currency, locale));
 }
 
 export function formatNumber(
 	value: number | Empty,
-	{ compact = false, locale }: { compact?: boolean; locale?: string } = {},
+	{ compact = false, locale, decimals }: { compact?: boolean; locale?: string; decimals?: number } = {},
 ) {
 	if (!isNumber(value)) return emptyValue;
 
-	return new Intl.NumberFormat(locale, compact ? { notation: "compact", maximumFractionDigits: 1 } : undefined).format(
-		value,
-	);
+	return new Intl.NumberFormat(locale, {
+		...(compact && { notation: "compact", maximumFractionDigits: 1 }),
+		...fractionDigits(decimals),
+	}).format(value);
 }
+
+export type DateFormat = "long" | "medium" | "numeric" | "iso";
+
+export interface DateFormatOptions {
+	/** "November 28, 2026", "Nov 28, 2026", "11/28/2026" or "2026-11-28" @default "medium" */
+	dateFormat?: DateFormat;
+	/** 12 or 24 hours, the locale's choice without it */
+	hourCycle?: "h12" | "h23";
+}
+
+const datePartOptions: Record<Exclude<DateFormat, "iso">, Intl.DateTimeFormatOptions> = {
+	long: { year: "numeric", month: "long", day: "numeric" },
+	medium: { year: "numeric", month: "short", day: "numeric" },
+	numeric: { year: "numeric", month: "2-digit", day: "2-digit" },
+};
 
 export function formatDate(
 	value: DateLike | Empty,
 	format: "date" | "datetime" | "time",
 	locale?: string,
 	timeZone?: string,
+	{ dateFormat = "medium", hourCycle }: DateFormatOptions = {},
 ) {
 	const date = toDate(value);
 
 	if (!date) return emptyValue;
 
-	return new Intl.DateTimeFormat(locale, {
-		...(format !== "time" && { year: "numeric", month: "short", day: "numeric" }),
-		...(format !== "date" && { hour: "2-digit", minute: "2-digit" }),
+	const time: Intl.DateTimeFormatOptions = {
+		hour: "2-digit",
+		minute: "2-digit",
+		hourCycle,
 		...(format === "datetime" && { timeZoneName: "short" }),
+	};
+
+	if (dateFormat === "iso" && format !== "time") {
+		const day = dayKey(date, timeZone);
+
+		return format === "date" ? day : `${day} ${new Intl.DateTimeFormat(locale, { ...time, timeZone }).format(date)}`;
+	}
+
+	return new Intl.DateTimeFormat(locale, {
+		...(format !== "time" && dateFormat !== "iso" && datePartOptions[dateFormat]),
+		...(format !== "date" && time),
 		timeZone,
 	}).format(date);
 }
@@ -89,12 +120,13 @@ export function formatCount(count: number | Empty, forms: CountForms, locale?: s
 
 export function formatPercent(
 	value: number | Empty,
-	{ decimals, locale }: { decimals?: number; locale?: string } = {},
+	{ decimals, locale, signed = false }: { decimals?: number; locale?: string; signed?: boolean } = {},
 ) {
 	if (!isNumber(value)) return emptyValue;
 
 	return new Intl.NumberFormat(locale, {
 		style: "percent",
+		signDisplay: signed ? "exceptZero" : "auto",
 		minimumFractionDigits: decimals ?? 0,
 		maximumFractionDigits: decimals ?? 1,
 	}).format(value);

@@ -8,6 +8,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import type { DateFormatOptions } from "../core/format";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions, type Tone } from "./createTheme";
 import type { SHADCN_HUES } from "./palettes/shadcn";
 
@@ -16,23 +17,23 @@ export type Statuses = Record<string, Record<string | number, Tone>>;
 
 const noStatuses: Statuses = {};
 
-export interface FormatSettings {
-	/** The browser's language without it */
+export interface FormatSettings extends DateFormatOptions {
+	/** The browser's language without it. Set it when rendering on a server, so server and browser agree. */
 	locale?: string;
 	/** @default the browser's time zone */
 	timeZone: string;
 	/** ISO 4217 code for amounts that come without one */
 	currency?: string;
-	/** Dates read "3 days ago" rather than "Nov 25, 2026" @default false */
-	relativeDates: boolean;
 }
+
+type FormatState = [FormatSettings, Dispatch<SetStateAction<FormatSettings>>];
 
 const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const BlocksSettingsContext = createContext({
 	linkComponent: "a" as ElementType,
 	statuses: noStatuses,
-	formats: { timeZone: browserTimeZone, relativeDates: false } as FormatSettings,
+	formats: [{ timeZone: browserTimeZone }, () => {}] as FormatState,
 });
 
 type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<ThemeOptions<H>>>];
@@ -41,6 +42,7 @@ const BlocksThemeContext = createContext<ThemeState<Record<string, string>>>([{}
 
 export interface BlocksProviderProps<H extends Hues<H> = typeof SHADCN_HUES>
 	extends Omit<MantineProviderProps, "theme" | "cssVariablesResolver">,
+		// Starting values, which useFormatSettings can change
 		Partial<FormatSettings> {
 	/** Starting theme options, which `useBlocksTheme` can change */
 	defaultTheme?: ThemeOptions<H>;
@@ -60,15 +62,27 @@ export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
 	locale,
 	timeZone = browserTimeZone,
 	currency,
-	relativeDates = false,
+	dateFormat,
+	hourCycle,
 	children,
 	...others
 }: BlocksProviderProps<H>) {
-	const themeState = useState(defaultTheme);
-	const mantineTheme = useMemo(() => createTheme(themeState[0], override), [themeState[0], override]);
+	const [theme, setTheme] = useState(defaultTheme);
+
+	const themeState = useMemo(() => [theme, setTheme], [theme]);
+	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
+
+	const [formats, setFormats] = useState<FormatSettings>({
+		locale,
+		timeZone,
+		currency,
+		dateFormat,
+		hourCycle,
+	});
+
 	const settings = useMemo(
-		() => ({ linkComponent, statuses, formats: { locale, timeZone, currency, relativeDates } }),
-		[linkComponent, statuses, locale, timeZone, currency, relativeDates],
+		() => ({ linkComponent, statuses, formats: [formats, setFormats] as FormatState }),
+		[linkComponent, statuses, formats],
 	);
 
 	return (

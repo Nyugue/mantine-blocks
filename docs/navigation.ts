@@ -1,5 +1,9 @@
 export const navigation = [
-	{ label: "Elements", components: ["CopyableId", "ShortcutHint", "StatusBadge"] },
+	{
+		label: "Elements",
+		components: ["CopyableId", "ShortcutHint", "StatusBadge"],
+	},
+	{ label: "Format", components: ["DateText", "MoneyText", "NumberText", "PercentDelta", "RelativeTime"] },
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 ];
 

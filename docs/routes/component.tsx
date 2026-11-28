@@ -1,5 +1,5 @@
 import { CodeHighlight } from "@mantine/code-highlight";
-import { Alert, Anchor, Center, EmptyState, Stack, Tabs, Typography } from "@mantine/core";
+import { Alert, Anchor, Center, EmptyState, Stack, Tabs, Text, Title, Typography } from "@mantine/core";
 import { Demo } from "@mantinex/demo";
 import { IconSearch } from "@tabler/icons-react";
 import { Link } from "react-router";
@@ -63,6 +63,12 @@ export default function ComponentRoute({ params }: Route.ComponentProps) {
 	return (
 		<div key={page.name} className={classes.root}>
 			<Stack className={classes.header} gap="lg">
+				<div>
+					<Title>{page.name}</Title>
+					<Text size="lg" c="dimmed" mt="xs">
+						{page.description}
+					</Text>
+				</div>
 				{intro.map(renderBlock)}
 			</Stack>
 

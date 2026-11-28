@@ -29,7 +29,7 @@ export function Layout({ children }: { children: ReactNode }) {
 				<Links />
 			</head>
 			<body>
-				<BlocksProvider defaultColorScheme="auto" statuses={statuses}>
+				<BlocksProvider defaultColorScheme="auto" statuses={statuses} locale="en-US">
 					{children}
 				</BlocksProvider>
 				<ScrollRestoration />

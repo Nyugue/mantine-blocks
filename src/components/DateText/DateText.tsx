@@ -1,0 +1,36 @@
+import { type ElementProps, type Factory, factory, Text, type TextProps, useProps } from "@mantine/core";
+import { type DateLike, formatDate, tabularStyle } from "../../core/format";
+import { useFormatSettings } from "../../theme/BlocksProvider";
+
+export interface DateTextProps extends Omit<TextProps, "children">, ElementProps<"span", "color" | "children"> {
+	value: DateLike | null | undefined;
+	/** @default "date" */
+	format?: "date" | "datetime" | "time";
+	/** Replaces the provider's locale */
+	locale?: string;
+	/** Replaces the provider's time zone */
+	timeZone?: string;
+}
+
+export type DateTextFactory = Factory<{
+	props: DateTextProps;
+	ref: HTMLSpanElement;
+}>;
+
+const defaultProps = {
+	format: "date",
+} satisfies Partial<DateTextProps>;
+
+export const DateText = factory<DateTextFactory>((_props) => {
+	const [settings] = useFormatSettings();
+
+	const { value, format, locale, timeZone, style, ...others } = useProps("DateText", defaultProps, _props);
+
+	return (
+		<Text component="span" inherit style={[tabularStyle, style]} {...others}>
+			{formatDate(value, format, locale ?? settings.locale, timeZone ?? settings.timeZone, settings)}
+		</Text>
+	);
+});
+
+DateText.displayName = "mantine-blocks/DateText";

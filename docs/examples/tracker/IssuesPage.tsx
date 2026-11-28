@@ -14,8 +14,8 @@ import {
 import { useDebouncedCallback } from "@mantine/hooks";
 import { getDefaultFilter, type LogicalFilter, useDeleteMany, useList, useTable, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconSearch, IconTrash } from "@tabler/icons-react";
-import { ConfirmAction, CopyableId, StatusBadge, useFormatSettings } from "mantine-blocks";
-import { emptyValue, formatDate, formatNumber, formatRelative } from "mantine-blocks/core";
+import { ConfirmAction, CopyableId, NumberText, RelativeTime, StatusBadge, useFormatSettings } from "mantine-blocks";
+import { formatNumber } from "mantine-blocks/core";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
@@ -27,7 +27,7 @@ export function meta() {
 }
 
 export default function IssuesPage() {
-	const { locale, timeZone } = useFormatSettings();
+	const [{ locale }] = useFormatSettings();
 
 	const {
 		tableQuery,
@@ -140,17 +140,13 @@ export default function IssuesPage() {
 			accessor: "estimate",
 			sortable: true,
 			textAlign: "right",
-			render: ({ estimate }) => estimate ?? emptyValue,
+			render: ({ estimate }) => <NumberText value={estimate} size="sm" />,
 		},
 		{
 			accessor: "updatedAt",
 			title: "Updated",
 			sortable: true,
-			render: ({ updatedAt }) => (
-				<Text size="sm" title={formatDate(updatedAt, "datetime", locale, timeZone)}>
-					{formatRelative(updatedAt, Date.now(), locale)}
-				</Text>
-			),
+			render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" />,
 		},
 	];
 
