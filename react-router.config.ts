@@ -8,4 +8,5 @@ export default {
 	appDirectory: "docs",
 	ssr: false,
 	prerender: ["/", ...pageNames.map((name) => `/${name}`)],
+	future: { unstable_optimizeDeps: true },
 } satisfies Config;

@@ -7,7 +7,8 @@ afterEach(() => cleanup());
 Object.defineProperty(window, "matchMedia", {
 	writable: true,
 	value: (query: string) => ({
-		matches: false,
+		// For mantine-datatable
+		matches: query.trim() === "",
 		media: query,
 		onchange: null,
 		addListener: () => {},

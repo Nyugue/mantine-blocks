@@ -16,7 +16,8 @@
 		"noUnusedParameters": true,
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedIndexedAccess": true,
-		"rootDirs": [".", "./.react-router/types"]
+		"rootDirs": [".", "./.react-router/types"],
+		"paths": { "mantine-blocks": ["./src/index.ts"] }
 	},
 	"include": [
 		"src",

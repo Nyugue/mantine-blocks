@@ -3,10 +3,11 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
 	plugins: [react()],
+	resolve: { tsconfigPaths: true },
 	test: {
 		environment: "jsdom",
 		setupFiles: ["./src/test/setup.ts"],
-		include: ["src/**/*.test.tsx", "docs/**/*.test.tsx"],
+		include: ["{src,docs}/**/*.test.{ts,tsx}"],
 		css: { modules: { classNameStrategy: "non-scoped" } },
 	},
 });

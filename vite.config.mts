@@ -6,4 +6,5 @@ export default defineConfig({
 	css: {
 		modules: { generateScopedName: "[name]__[local]" },
 	},
+	resolve: { tsconfigPaths: true },
 });

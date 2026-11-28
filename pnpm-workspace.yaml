@@ -1,0 +1,14 @@
+allowBuilds:
+  lefthook: false
+
+packageExtensions:
+  mantine-docgen-script:
+    dependencies:
+      typescript: ~6.0.3
+
+overrides:
+  "@refinedev/react-router>react-router": ^8.5.3
+
+peerDependencyRules:
+  allowedVersions:
+    "@refinedev/react-router>react-router": "8"
