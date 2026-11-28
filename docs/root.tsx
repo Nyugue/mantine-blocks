@@ -1,8 +1,21 @@
 import "@mantine/core/styles.css";
 
-import { ColorSchemeScript, MantineProvider, mantineHtmlProps } from "@mantine/core";
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
+import { BlocksProvider, type Statuses } from "mantine-blocks";
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+
+const statuses = {
+	invoice: { draft: "neutral", sent: "info", paid: "success", due: "warning", overdue: "danger" },
+	issue: {
+		backlog: "neutral",
+		todo: "neutral",
+		in_progress: "info",
+		in_review: "warning",
+		done: "success",
+		canceled: "neutral",
+	},
+} satisfies Statuses;
 
 export function Layout({ children }: { children: ReactNode }) {
 	return (
@@ -16,7 +29,9 @@ export function Layout({ children }: { children: ReactNode }) {
 				<Links />
 			</head>
 			<body>
-				<MantineProvider defaultColorScheme="auto">{children}</MantineProvider>
+				<BlocksProvider defaultColorScheme="auto" statuses={statuses}>
+					{children}
+				</BlocksProvider>
 				<ScrollRestoration />
 				<Scripts />
 			</body>

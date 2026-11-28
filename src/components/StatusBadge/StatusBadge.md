@@ -1,0 +1,24 @@
+# StatusBadge
+
+<!-- description: A status label in the colour of its tone -->
+
+```tsx
+import { StatusBadge } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from StatusBadge.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop        | Type               | Default  | Description                                                            |
+| ----------- | ------------------ | -------- | ---------------------------------------------------------------------- |
+| `namespace` | `string`           | required | Group of statuses in `BlocksProvider`'s `statuses`, such as an entity  |
+| `value`     | `string \| number` | required | Shown when there are no children. Neutral when its namespace lacks it. |
+
+<!-- props:end -->

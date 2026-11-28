@@ -14,13 +14,13 @@ import {
 import { useDebouncedCallback } from "@mantine/hooks";
 import { getDefaultFilter, type LogicalFilter, useList, useTable, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconSearch } from "@tabler/icons-react";
-import { CopyableId } from "mantine-blocks";
+import { CopyableId, StatusBadge } from "mantine-blocks";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
 
-// Until FilterBar, StatusBadge and the core formatters exist (steps 1, 2 and 7), this page wires
-// plain Mantine inputs to Refine's filters and formats dates itself.
+// Until FilterBar and the core formatters exist (steps 2 and 7), this page wires plain Mantine inputs
+// to Refine's filters and formats dates itself.
 
 const relativeTimeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
@@ -106,15 +106,11 @@ export default function IssuesPage() {
 		{
 			accessor: "status",
 			width: 130,
-			render: ({ status }) => {
-				const option = statuses.find((item) => item.value === status);
-
-				return (
-					<Badge variant="light" color={option?.color}>
-						{option?.label ?? status}
-					</Badge>
-				);
-			},
+			render: ({ status }) => (
+				<StatusBadge namespace="issue" value={status}>
+					{statuses[status]}
+				</StatusBadge>
+			),
 		},
 		{
 			accessor: "priority",
@@ -198,7 +194,11 @@ export default function IssuesPage() {
 					}}
 				/>
 				{[
-					{ field: "status", label: "Status", data: statuses },
+					{
+						field: "status",
+						label: "Status",
+						data: Object.entries(statuses).map(([value, label]) => ({ value, label })),
+					},
 					{
 						field: "priority",
 						label: "Priority",

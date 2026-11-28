@@ -1,15 +1,15 @@
 import { createRandom } from "../shared/random";
 
-export const statuses = [
-	{ value: "backlog", label: "Backlog", color: "gray" },
-	{ value: "todo", label: "Todo", color: "blue" },
-	{ value: "in_progress", label: "In progress", color: "yellow" },
-	{ value: "in_review", label: "In review", color: "violet" },
-	{ value: "done", label: "Done", color: "green" },
-	{ value: "canceled", label: "Canceled", color: "gray" },
-] as const;
+export const statuses = {
+	backlog: "Backlog",
+	todo: "Todo",
+	in_progress: "In progress",
+	in_review: "In review",
+	done: "Done",
+	canceled: "Canceled",
+};
 
-export type IssueStatus = (typeof statuses)[number]["value"];
+export type IssueStatus = keyof typeof statuses;
 
 export const priorities = [
 	{ value: 1, label: "Urgent" },

@@ -1,4 +1,4 @@
-export const navigation = [{ label: "Elements", components: ["CopyableId"] }];
+export const navigation = [{ label: "Elements", components: ["CopyableId", "StatusBadge"] }];
 
 export const examples = [
 	{

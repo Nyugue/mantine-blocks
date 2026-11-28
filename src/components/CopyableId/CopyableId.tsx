@@ -104,6 +104,7 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 		withTooltip,
 		buttonProps,
 		tooltipProps,
+		onClick,
 		classNames,
 		className,
 		style,
@@ -150,7 +151,7 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 	const button = (
 		<ActionIcon
 			variant="subtle"
-			color={state === "copied" ? "teal" : "gray"}
+			color={state === "copied" ? "success" : "gray"}
 			size={size}
 			aria-label={label}
 			{...buttonProps}
@@ -165,7 +166,14 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 	);
 
 	return (
-		<Box {...getStyles("root")} {...others}>
+		<Box
+			{...getStyles("root")}
+			{...others}
+			onClick={(event) => {
+				event.stopPropagation();
+				onClick?.(event);
+			}}
+		>
 			<span {...getStyles("value")}>{value}</span>
 			{withTooltip ? (
 				<Tooltip label={label} withArrow {...tooltipProps}>
