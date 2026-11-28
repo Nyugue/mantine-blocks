@@ -1,5 +1,5 @@
-export type { BlocksProviderProps, Statuses } from "./BlocksProvider";
-export { BlocksProvider, useBlocksSettings, useBlocksTheme } from "./BlocksProvider";
+export type { BlocksProviderProps, FormatSettings, Statuses } from "./BlocksProvider";
+export { BlocksProvider, useBlocksSettings, useBlocksTheme, useFormatSettings } from "./BlocksProvider";
 export type { Hues, SchemeColor, ThemeOptions, Tone } from "./createTheme";
 export { createTheme, cssVariablesResolver } from "./createTheme";
 export { CATPPUCCIN_HUES } from "./palettes/catppuccin";

@@ -1,7 +1,7 @@
 {
 	"compilerOptions": {
 		"target": "es2023",
-		"lib": ["ES2023", "DOM", "DOM.Iterable"],
+		"lib": ["ES2025", "DOM", "DOM.Iterable"],
 		"module": "esnext",
 		"moduleResolution": "bundler",
 		"types": ["vite/client", "node"],
@@ -17,7 +17,7 @@
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedIndexedAccess": true,
 		"rootDirs": [".", "./.react-router/types"],
-		"paths": { "mantine-blocks": ["./src/index.ts"] }
+		"paths": { "mantine-blocks": ["./src/index.ts"], "mantine-blocks/core": ["./src/core/index.ts"] }
 	},
 	"include": [
 		"src",

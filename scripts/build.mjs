@@ -36,9 +36,10 @@ rmSync("dist", { recursive: true, force: true });
 
 execFileSync("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"], { stdio: "inherit" });
 copyFileSync("dist/lib/index.d.ts", "dist/lib/index.d.mts");
+copyFileSync("dist/lib/core/index.d.ts", "dist/lib/core/index.d.mts");
 
 const bundle = await rolldown({
-	input: "src/index.ts",
+	input: ["src/index.ts", "src/core/index.ts"],
 	external: isExternal,
 	tsconfig: "tsconfig.json",
 	moduleTypes: { ".css": "js" },
@@ -46,7 +47,7 @@ const bundle = await rolldown({
 		postcssPlugin({ extract: true, modules: { generateScopedName } }),
 		banner((chunk) => {
 			const name = chunk.fileName.replace(/\.(mjs|cjs)$/, "");
-			return withoutUseClient.includes(name) ? undefined : "'use client';\n";
+			return withoutUseClient(name) ? undefined : "'use client';\n";
 		}),
 	],
 });

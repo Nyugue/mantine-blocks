@@ -14,11 +14,15 @@ for (const [path, target] of Object.entries(manifest.exports)) {
 	}
 }
 
-const esm = Object.keys(await import(join(process.cwd(), manifest.exports["."].import.default))).sort();
-const cjs = Object.keys(
-	createRequire(import.meta.url)(join(process.cwd(), manifest.exports["."].require.default)),
-).sort();
-if (esm.join() !== cjs.join()) problems.push(`ESM exports ${esm} but CommonJS exports ${cjs}`);
+const exported = {};
+for (const entry of [".", "./core"]) {
+	const esm = Object.keys(await import(join(process.cwd(), manifest.exports[entry].import.default))).sort();
+	const cjs = Object.keys(
+		createRequire(import.meta.url)(join(process.cwd(), manifest.exports[entry].require.default)),
+	).sort();
+	if (esm.join() !== cjs.join()) problems.push(`${entry}: ESM exports ${esm} but CommonJS exports ${cjs}`);
+	exported[entry] = esm;
+}
 
 for (const [directory, extension] of [
 	["dist/esm", ".mjs"],
@@ -27,7 +31,7 @@ for (const [directory, extension] of [
 	for (const file of globSync(`${directory}/**/*${extension}`)) {
 		const name = file.slice(directory.length + 1, -extension.length);
 		const isClient = /^["']use client["'];/.test(readFileSync(file, "utf8"));
-		if (withoutUseClient.includes(name) === isClient) {
+		if (withoutUseClient(name) === isClient) {
 			problems.push(`${file} ${isClient ? "has" : "lacks"} "use client"`);
 		}
 	}
@@ -49,7 +53,7 @@ for (const file of globSync("src/components/*/*.module.css")) {
 	}
 }
 
-console.log(`exports: ${esm.join(", ")}`);
+for (const [entry, names] of Object.entries(exported)) console.log(`${entry} exports: ${names.join(", ")}`);
 if (problems.length) {
 	console.error(problems.join("\n"));
 	process.exit(1);

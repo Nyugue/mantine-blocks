@@ -1,0 +1,217 @@
+export const emptyValue = "—";
+
+export const tabularStyle = { fontVariantNumeric: "tabular-nums" } as const;
+
+export type DateLike = Date | string | number;
+
+type Empty = null | undefined;
+
+function toDate(value: DateLike | Empty) {
+	const date = value == null || value === "" ? undefined : value instanceof Date ? value : new Date(value);
+
+	return date && !Number.isNaN(date.getTime()) ? date : undefined;
+}
+
+const isNumber = (value: number | Empty): value is number => value != null && Number.isFinite(value);
+
+export function currencyFractionDigits(currency: string, locale?: string) {
+	return new Intl.NumberFormat(locale, { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+}
+
+export interface MoneyFormatOptions {
+	compact?: boolean;
+	wholeUnits?: boolean;
+}
+
+/** `amount` is in the currency's minor unit, cents for USD */
+export function formatMoney(
+	amount: number | Empty,
+	currency: string,
+	locale?: string,
+	{ compact = false, wholeUnits = false }: MoneyFormatOptions = {},
+) {
+	if (!isNumber(amount)) return emptyValue;
+
+	return new Intl.NumberFormat(locale, {
+		style: "currency",
+		currency,
+		...(compact
+			? { notation: "compact", maximumFractionDigits: 1 }
+			: wholeUnits
+				? { minimumFractionDigits: 0, maximumFractionDigits: 0 }
+				: {}),
+	}).format(amount / 10 ** currencyFractionDigits(currency, locale));
+}
+
+export function formatNumber(
+	value: number | Empty,
+	{ compact = false, locale }: { compact?: boolean; locale?: string } = {},
+) {
+	if (!isNumber(value)) return emptyValue;
+
+	return new Intl.NumberFormat(locale, compact ? { notation: "compact", maximumFractionDigits: 1 } : undefined).format(
+		value,
+	);
+}
+
+export function formatDate(
+	value: DateLike | Empty,
+	format: "date" | "datetime" | "time",
+	locale?: string,
+	timeZone?: string,
+) {
+	const date = toDate(value);
+
+	if (!date) return emptyValue;
+
+	return new Intl.DateTimeFormat(locale, {
+		...(format !== "time" && { year: "numeric", month: "short", day: "numeric" }),
+		...(format !== "date" && { hour: "2-digit", minute: "2-digit" }),
+		...(format === "datetime" && { timeZoneName: "short" }),
+		timeZone,
+	}).format(date);
+}
+
+export interface CountForms {
+	one: string;
+	other: string;
+	zero?: string;
+	two?: string;
+	few?: string;
+	many?: string;
+}
+
+export function formatCount(count: number | Empty, forms: CountForms, locale?: string) {
+	if (!isNumber(count)) return emptyValue;
+
+	return `${formatNumber(count, { locale })} ${forms[new Intl.PluralRules(locale).select(count)] ?? forms.other}`;
+}
+
+export function formatPercent(
+	value: number | Empty,
+	{ decimals, locale }: { decimals?: number; locale?: string } = {},
+) {
+	if (!isNumber(value)) return emptyValue;
+
+	return new Intl.NumberFormat(locale, {
+		style: "percent",
+		minimumFractionDigits: decimals ?? 0,
+		maximumFractionDigits: decimals ?? 1,
+	}).format(value);
+}
+
+const fileSizeUnits = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
+
+export function formatFileSize(bytes: number | Empty, locale?: string) {
+	if (!isNumber(bytes)) return emptyValue;
+
+	const exponent = Math.min(fileSizeUnits.length - 1, bytes > 0 ? Math.floor(Math.log10(bytes) / 3) : 0);
+	const value = bytes / 1000 ** exponent;
+
+	return new Intl.NumberFormat(locale, {
+		style: "unit",
+		unit: fileSizeUnits[exponent],
+		unitDisplay: "short",
+		maximumFractionDigits: value < 10 && exponent > 0 ? 1 : 0,
+	}).format(value);
+}
+
+/** `dayIndex` 0 is Sunday */
+export function formatWeekday(
+	dayIndex: number | Empty,
+	{ style = "long", locale }: { style?: "long" | "short" | "narrow"; locale?: string } = {},
+) {
+	if (!isNumber(dayIndex)) return emptyValue;
+
+	// 1 January 2023 was a Sunday
+	return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + dayIndex));
+}
+
+/** Rounds to days and hours, hours and minutes, or minutes */
+export function formatDuration(minutes: number | Empty, locale?: string) {
+	if (!isNumber(minutes)) return emptyValue;
+
+	const total = Math.round(Math.abs(minutes));
+	const days = Math.floor(total / 1440);
+	const hours = Math.floor((total % 1440) / 60);
+
+	return new Intl.DurationFormat(locale, { style: "narrow" }).format(
+		days > 0 ? { days, hours } : hours > 0 ? { hours, minutes: total % 60 } : { minutes: total },
+	);
+}
+
+function dayKey(date: Date, timeZone?: string) {
+	return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(date);
+}
+
+/** Items with an invalid date are left out */
+export function groupByDay<Item>(
+	items: Item[],
+	getDate: (item: Item) => DateLike | Empty,
+	{ timeZone }: { timeZone?: string } = {},
+) {
+	const groups = new Map<string, { day: string; date: Date; items: Item[] }>();
+
+	for (const item of items) {
+		const date = toDate(getDate(item));
+
+		if (!date) continue;
+
+		const day = dayKey(date, timeZone);
+		const group = groups.get(day);
+
+		if (group) group.items.push(item);
+		else groups.set(day, { day, date, items: [item] });
+	}
+
+	return [...groups.values()];
+}
+
+export function formatDayLabel(
+	value: DateLike | Empty,
+	{ now = Date.now(), locale, timeZone }: { now?: number; locale?: string; timeZone?: string } = {},
+) {
+	const date = toDate(value);
+
+	if (!date) return emptyValue;
+
+	const today = dayKey(new Date(now), timeZone);
+	const day = dayKey(date, timeZone);
+	const daysAgo = Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000);
+
+	if (daysAgo >= -1 && daysAgo <= 1) {
+		const label = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-daysAgo, "day");
+
+		return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
+	}
+
+	if (daysAgo > 1 && daysAgo < 7) return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone }).format(date);
+
+	return new Intl.DateTimeFormat(locale, {
+		day: "numeric",
+		month: "long",
+		...(day.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }),
+		timeZone,
+	}).format(date);
+}
+
+const relativeUnits: [Intl.RelativeTimeFormatUnit, number][] = [
+	["year", 365 * 86_400],
+	["month", 30 * 86_400],
+	["week", 7 * 86_400],
+	["day", 86_400],
+	["hour", 3_600],
+	["minute", 60],
+];
+
+export function formatRelative(value: DateLike | Empty, now: number, locale?: string) {
+	const date = toDate(value);
+
+	if (!date) return emptyValue;
+
+	const seconds = Math.round((date.getTime() - now) / 1000);
+	const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+	const match = relativeUnits.find(([, size]) => Math.abs(seconds) >= size);
+
+	return match ? format.format(Math.round(seconds / match[1]), match[0]) : format.format(0, "second");
+}

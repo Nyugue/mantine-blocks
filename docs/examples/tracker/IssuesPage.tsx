@@ -14,37 +14,21 @@ import {
 import { useDebouncedCallback } from "@mantine/hooks";
 import { getDefaultFilter, type LogicalFilter, useList, useTable, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconSearch } from "@tabler/icons-react";
-import { CopyableId, StatusBadge } from "mantine-blocks";
+import { CopyableId, StatusBadge, useFormatSettings } from "mantine-blocks";
+import { emptyValue, formatDate, formatRelative } from "mantine-blocks/core";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
 
-// Until FilterBar and the core formatters exist (steps 2 and 7), this page wires plain Mantine inputs
-// to Refine's filters and formats dates itself.
-
-const relativeTimeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-
-const units: [Intl.RelativeTimeFormatUnit, number][] = [
-	["year", 365 * 24 * 3600],
-	["month", 30 * 24 * 3600],
-	["week", 7 * 24 * 3600],
-	["day", 24 * 3600],
-	["hour", 3600],
-	["minute", 60],
-];
-
-function relativeTime(iso: string) {
-	const seconds = (Date.parse(iso) - Date.now()) / 1000;
-	const [unit, size] = units.find(([, size]) => Math.abs(seconds) >= size) ?? ["second", 1];
-
-	return relativeTimeFormat.format(Math.round(seconds / size), unit);
-}
+// Until FilterBar exists (step 7), this page wires plain Mantine inputs to Refine's filters.
 
 export function meta() {
 	return [{ title: "Issues | Tracker example | Mantine blocks" }];
 }
 
 export default function IssuesPage() {
+	const { locale, timeZone } = useFormatSettings();
+
 	const {
 		tableQuery,
 		result,
@@ -155,15 +139,15 @@ export default function IssuesPage() {
 			accessor: "estimate",
 			sortable: true,
 			textAlign: "right",
-			render: ({ estimate }) => estimate ?? "–",
+			render: ({ estimate }) => estimate ?? emptyValue,
 		},
 		{
 			accessor: "updatedAt",
 			title: "Updated",
 			sortable: true,
 			render: ({ updatedAt }) => (
-				<Text size="sm" title={new Date(updatedAt).toLocaleString("en")}>
-					{relativeTime(updatedAt)}
+				<Text size="sm" title={formatDate(updatedAt, "datetime", locale, timeZone)}>
+					{formatRelative(updatedAt, Date.now(), locale)}
 				</Text>
 			),
 		},
