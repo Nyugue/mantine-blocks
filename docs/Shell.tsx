@@ -4,27 +4,30 @@ import "@mantinex/demo/styles.css";
 
 import { CodeHighlightAdapterProvider, createShikiAdapter } from "@mantine/code-highlight";
 import {
+	ActionIcon,
 	Box,
 	Burger,
-	Button,
 	Container,
 	Drawer,
 	Group,
-	type MantineColorScheme,
+	Input,
 	NavLink,
 	ScrollArea,
-	SegmentedControl,
 	Stack,
 	Text,
+	useComputedColorScheme,
 	useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Spotlight, spotlight } from "@mantine/spotlight";
-import { IconSearch } from "@tabler/icons-react";
+import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
+import { ShortcutHint } from "mantine-blocks";
+import { flushSync } from "react-dom";
 import { Link, Outlet, useNavigate, useParams } from "react-router";
 import { examples } from "./navigation";
 import { findPage, groups } from "./pages";
 import classes from "./Shell.module.css";
+import { ThemeEditor } from "./ThemeEditor";
 
 const shikiAdapter = createShikiAdapter(async () => {
 	const [{ createHighlighterCore }, { createJavaScriptRegexEngine }, { bundledLanguages }] = await Promise.all([
@@ -83,7 +86,19 @@ export default function Shell() {
 
 	const navigate = useNavigate();
 
-	const { colorScheme, setColorScheme } = useMantineColorScheme();
+	const { setColorScheme } = useMantineColorScheme();
+
+	const colorScheme = useComputedColorScheme("light", { getInitialValueInEffect: true });
+
+	const toggleColorScheme = () => {
+		const next = colorScheme === "dark" ? "light" : "dark";
+
+		if (!("startViewTransition" in document) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			setColorScheme(next);
+		} else {
+			document.startViewTransition(() => flushSync(() => setColorScheme(next)));
+		}
+	};
 
 	const [navigationOpened, { toggle: toggleNavigation, close: closeNavigation }] = useDisclosure();
 
@@ -103,18 +118,27 @@ export default function Shell() {
 								/>
 								<Text fw={700}>Mantine blocks</Text>
 							</Group>
-							<Group>
-								<Button onClick={spotlight.open}>Open spotlight</Button>
-								<SegmentedControl
-									size="xs"
-									value={colorScheme}
-									onChange={(value) => setColorScheme(value as MantineColorScheme)}
-									data={[
-										{ value: "light", label: "Light" },
-										{ value: "dark", label: "Dark" },
-										{ value: "auto", label: "System" },
-									]}
-								/>
+							<Group gap="xs" wrap="nowrap">
+								<Input
+									component="button"
+									type="button"
+									pointer
+									visibleFrom="sm"
+									w={220}
+									leftSection={<IconSearch size={16} />}
+									rightSection={<ShortcutHint keys="mod+K" />}
+									rightSectionWidth={64}
+									onClick={spotlight.open}
+								>
+									<Input.Placeholder>Search</Input.Placeholder>
+								</Input>
+								<ActionIcon hiddenFrom="sm" aria-label="Search" onClick={spotlight.open}>
+									<IconSearch size={18} />
+								</ActionIcon>
+								<ThemeEditor />
+								<ActionIcon aria-label="Toggle colour scheme" onClick={toggleColorScheme}>
+									{colorScheme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
+								</ActionIcon>
 							</Group>
 						</Group>
 					</Container>

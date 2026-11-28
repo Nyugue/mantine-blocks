@@ -10,10 +10,7 @@ import { CopyableId } from "mantine-blocks";
 
 ## Usage
 
-The button confirms the copy for two seconds, in its tooltip and accessible name, and announces it to screen readers. If the browser refuses the clipboard, it says so instead. One click on the value selects all of it, so copying by hand still works.
-
 <!-- demo:usage -->
-
 
 ## Props
 

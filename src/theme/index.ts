@@ -1,5 +1,9 @@
 export type { BlocksProviderProps, Statuses } from "./BlocksProvider";
-export { BlocksProvider, useBlocksSettings } from "./BlocksProvider";
+export { BlocksProvider, useBlocksSettings, useBlocksTheme } from "./BlocksProvider";
 export type { Hues, SchemeColor, ThemeOptions, Tone } from "./createTheme";
 export { createTheme, cssVariablesResolver } from "./createTheme";
+export { CATPPUCCIN_HUES } from "./palettes/catppuccin";
+export { DRACULA_HUES } from "./palettes/dracula";
+export { GRUVBOX_HUES } from "./palettes/gruvbox";
+export { NORD_HUES } from "./palettes/nord";
 export { SHADCN_HUES } from "./palettes/shadcn";

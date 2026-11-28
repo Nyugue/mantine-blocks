@@ -65,7 +65,7 @@ export interface ThemeOptions<H extends Hues<H> = typeof SHADCN_HUES> {
 	accentColor?: NoInfer<keyof H & string>;
 	pageBackground?: SchemeColor;
 	borderColor?: SchemeColor;
-	/** `default` keeps Mantine's sizes @default "default" */
+	/** Icon buttons always match the inputs' height; otherwise `default` keeps Mantine's sizes @default "default" */
 	density?: "compact" | "default" | "comfortable";
 	cornerRadius?: MantineRadius;
 	buttonShadow?: string;
@@ -133,9 +133,18 @@ const densities: Record<NonNullable<ThemeOptions["density"]>, MantineThemeOverri
 		components: {
 			...sized("xs", [...controls, "Kbd"]),
 			...sized("sm", ["Pagination", "Toggle", "Slider", "RangeSlider", "Rating", "Stepper", "Badge"]),
+			ActionIcon: ActionIcon.extend({ defaultProps: { size: "input-xs" } }),
+			...Object.fromEntries(
+				["CodeHighlight", "CodeHighlightTabs"].map((name) => [
+					name,
+					{ styles: { controls: { top: "calc(var(--mantine-spacing-xs) - 3px)" } } },
+				]),
+			),
 		},
 	},
-	default: {},
+	default: {
+		components: { ActionIcon: ActionIcon.extend({ defaultProps: { size: "input-sm" } }) },
+	},
 	comfortable: {
 		components: {
 			...sized("md", controls),
@@ -226,6 +235,8 @@ export function createTheme<H extends Hues<H> = typeof SHADCN_HUES>(
 				Badge: Badge.extend({ defaultProps: { color: "primary" } }),
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
+				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
+				CodeHighlightControl: { defaultProps: { size: "md" } },
 				...(accentColor && { Anchor: Anchor.extend({ defaultProps: { c: "accent" } }) }),
 				...(buttonShadow && { Button: Button.extend({ styles: { root: { boxShadow: buttonShadow } } }) }),
 				...(cardShadow && { Card: Card.extend({ defaultProps: { shadow: cardShadow } }) }),

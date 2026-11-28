@@ -1,5 +1,13 @@
 import { MantineProvider, type MantineProviderProps, type MantineThemeOverride } from "@mantine/core";
-import { createContext, type ElementType, useContext, useMemo } from "react";
+import {
+	createContext,
+	type Dispatch,
+	type ElementType,
+	type SetStateAction,
+	useContext,
+	useMemo,
+	useState,
+} from "react";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions, type Tone } from "./createTheme";
 import type { SHADCN_HUES } from "./palettes/shadcn";
 
@@ -10,9 +18,14 @@ const noStatuses: Statuses = {};
 
 const BlocksSettingsContext = createContext({ linkComponent: "a" as ElementType, statuses: noStatuses });
 
+type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<ThemeOptions<H>>>];
+
+const BlocksThemeContext = createContext<ThemeState<Record<string, string>>>([{}, () => {}]);
+
 export interface BlocksProviderProps<H extends Hues<H> = typeof SHADCN_HUES>
 	extends Omit<MantineProviderProps, "theme" | "cssVariablesResolver"> {
-	theme?: ThemeOptions<H>;
+	/** Starting theme options, which `useBlocksTheme` can change */
+	defaultTheme?: ThemeOptions<H>;
 	/** Passed to `createTheme` as Mantine overrides */
 	override?: MantineThemeOverride;
 	/** Renders links, such as your router's `Link` @default "a" */
@@ -22,23 +35,30 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof SHADCN_HUES>
 
 /** MantineProvider with a theme from `createTheme` */
 export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
-	theme,
+	defaultTheme = {},
 	override,
 	linkComponent = "a",
 	statuses = noStatuses,
 	children,
 	...others
 }: BlocksProviderProps<H>) {
-	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
+	const themeState = useState(defaultTheme);
+	const mantineTheme = useMemo(() => createTheme(themeState[0], override), [themeState[0], override]);
 	const settings = useMemo(() => ({ linkComponent, statuses }), [linkComponent, statuses]);
 
 	return (
 		<MantineProvider theme={mantineTheme} cssVariablesResolver={cssVariablesResolver} {...others}>
-			<BlocksSettingsContext.Provider value={settings}>{children}</BlocksSettingsContext.Provider>
+			<BlocksThemeContext.Provider value={themeState as unknown as ThemeState<Record<string, string>>}>
+				<BlocksSettingsContext.Provider value={settings}>{children}</BlocksSettingsContext.Provider>
+			</BlocksThemeContext.Provider>
 		</MantineProvider>
 	);
 }
 
 export function useBlocksSettings() {
 	return useContext(BlocksSettingsContext);
+}
+
+export function useBlocksTheme<H extends Hues<H> = typeof SHADCN_HUES>() {
+	return useContext(BlocksThemeContext) as unknown as ThemeState<H>;
 }
