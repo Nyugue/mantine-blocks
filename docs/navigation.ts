@@ -15,6 +15,10 @@ export const navigation = [
 	},
 	{ label: "Format", components: ["DateText", "MoneyText", "NumberText", "PercentDelta", "RelativeTime"] },
 	{ label: "Containers", components: ["AsyncState", "Panel", "ScrollPane"] },
+	{
+		label: "Inputs",
+		components: ["CountrySelect", "CurrencySelect", "LanguageSelect", "MoneyInput", "TimezoneSelect"],
+	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 ];
 

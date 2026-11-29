@@ -2,11 +2,9 @@ import {
 	type ActionIconProps,
 	Box,
 	type BoxProps,
-	createVarsResolver,
 	type ElementProps,
 	type Factory,
 	factory,
-	getFontSize,
 	type MantineSize,
 	type StylesApiProps,
 	type TooltipProps,
@@ -14,12 +12,10 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { CopyActionIcon } from "../../shared/CopyActionIcon";
+import { TruncatedText } from "../TruncatedText/TruncatedText";
 import classes from "./CopyableId.module.css";
 
 export type CopyableIdStylesNames = "root" | "value" | "button";
-export type CopyableIdCssVariables = {
-	root: "--copyable-id-fz";
-};
 
 export interface CopyableIdProps extends BoxProps, StylesApiProps<CopyableIdFactory>, ElementProps<"div", "onCopy"> {
 	/** The identifier to show and copy */
@@ -30,7 +26,7 @@ export interface CopyableIdProps extends BoxProps, StylesApiProps<CopyableIdFact
 	copyLabel?: string;
 	/** Accessible name, tooltip and screen reader announcement once copied @default 'Copied' */
 	copiedLabel?: string;
-	/** Shown when the browser refuses to copy. The value stays selectable with one click. @default "Couldn't copy" */
+	/** Shown when the browser refuses to copy @default "Couldn't copy" */
 	failedLabel?: string;
 	/** How long the copied state lasts, in milliseconds @default 2000 */
 	timeout?: number;
@@ -48,7 +44,6 @@ export type CopyableIdFactory = Factory<{
 	props: CopyableIdProps;
 	ref: HTMLDivElement;
 	stylesNames: CopyableIdStylesNames;
-	vars: CopyableIdCssVariables;
 }>;
 
 const defaultProps = {
@@ -59,12 +54,6 @@ const defaultProps = {
 	timeout: 2000,
 	withTooltip: true,
 } satisfies Partial<CopyableIdProps>;
-
-const varsResolver = createVarsResolver<CopyableIdFactory>((_theme, { size }) => ({
-	root: {
-		"--copyable-id-fz": getFontSize(size),
-	},
-}));
 
 export const CopyableId = factory<CopyableIdFactory>((_props) => {
 	const props = useProps("CopyableId", defaultProps, _props);
@@ -101,7 +90,6 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 		unstyled,
 		attributes,
 		vars,
-		varsResolver,
 	});
 
 	return (
@@ -113,7 +101,7 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 				onClick?.(event);
 			}}
 		>
-			<span {...getStyles("value")}>{value}</span>
+			<TruncatedText value={value} mode="middle" size={size} {...getStyles("value")} />
 			<CopyActionIcon
 				size={size}
 				{...buttonProps}
@@ -132,5 +120,4 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 });
 
 CopyableId.classes = classes;
-CopyableId.varsResolver = varsResolver;
 CopyableId.displayName = "mantine-blocks/CopyableId";

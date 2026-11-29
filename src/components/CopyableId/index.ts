@@ -1,5 +1,4 @@
 export type {
-	CopyableIdCssVariables,
 	CopyableIdFactory,
 	CopyableIdProps,
 	CopyableIdStylesNames,

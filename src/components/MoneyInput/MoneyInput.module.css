@@ -1,0 +1,7 @@
+.root input {
+	font-variant-numeric: tabular-nums;
+}
+
+.symbol {
+	font-size: var(--input-fz);
+}

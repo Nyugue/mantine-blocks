@@ -21,6 +21,5 @@ export const usage: MantineDemo = {
 	controls: [
 		{ prop: "value", type: "string", initialValue: "evt_1Px8f2KqLmN0pQrStUvWxYz9", libraryValue: null },
 		{ prop: "mode", type: "select", initialValue: "middle", libraryValue: "end", data: ["end", "middle"] },
-		{ prop: "copyable", type: "boolean", initialValue: true, libraryValue: false },
 	],
 };

@@ -4,7 +4,6 @@ import {
 	type ElementProps,
 	type Factory,
 	factory,
-	Group,
 	type MantineColor,
 	type MantineSize,
 	Text,
@@ -13,14 +12,11 @@ import {
 } from "@mantine/core";
 import { useElementSize, useMergedRef } from "@mantine/hooks";
 import { useEffect, useState } from "react";
-import { CopyActionIcon } from "../../shared/CopyActionIcon";
 
 export interface TruncatedTextProps extends BoxProps, ElementProps<"div", "color"> {
 	value: string;
 	/** Where the text is cut when it doesn't fit. `middle` keeps both ends, for IDs and hashes. @default "end" */
 	mode?: "end" | "middle";
-	/** Adds a copy button */
-	copyable?: boolean;
 	/** Characters kept before the cut, in middle mode @default 8 */
 	head?: number;
 	/** Characters kept after the cut, in middle mode @default 4 */
@@ -30,12 +26,6 @@ export interface TruncatedTextProps extends BoxProps, ElementProps<"div", "color
 	/** @default true in middle mode */
 	monospace?: boolean;
 	color?: MantineColor;
-	/** @default "Copy" */
-	copyLabel?: string;
-	/** @default "Copied" */
-	copiedLabel?: string;
-	/** @default "Couldn't copy" */
-	failedLabel?: string;
 }
 
 export type TruncatedTextFactory = Factory<{
@@ -48,24 +38,17 @@ const defaultProps = {
 	head: 8,
 	tail: 4,
 	size: "sm",
-	copyLabel: "Copy",
-	copiedLabel: "Copied",
-	failedLabel: "Couldn't copy",
 } satisfies Partial<TruncatedTextProps>;
 
 export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 	const {
 		value,
 		mode,
-		copyable,
 		head,
 		tail,
 		size,
 		monospace = mode === "middle",
 		color,
-		copyLabel,
-		copiedLabel,
-		failedLabel,
 		style,
 		...others
 	} = useProps("TruncatedText", defaultProps, _props);
@@ -95,7 +78,7 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 	const textProps = { size, c: color, ff: monospace ? "monospace" : undefined, miw: 0 } as const;
 
 	return (
-		<Group gap={2} wrap="nowrap" miw={0} display="inline-flex" style={[{ verticalAlign: "middle" }, style]} {...others}>
+		<Box miw={0} display="inline-flex" style={[{ verticalAlign: "middle" }, style]} {...others}>
 			<Tooltip label={value} disabled={!overflowing} multiline maw={360} withArrow style={{ wordBreak: "break-word" }}>
 				<Box miw={0} style={{ display: "grid" }}>
 					<Text
@@ -114,17 +97,7 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 					)}
 				</Box>
 			</Tooltip>
-			{copyable && (
-				<CopyActionIcon
-					size="sm"
-					value={value}
-					copyLabel={copyLabel}
-					copiedLabel={copiedLabel}
-					failedLabel={failedLabel}
-					timeout={2000}
-				/>
-			)}
-		</Group>
+		</Box>
 	);
 });
 

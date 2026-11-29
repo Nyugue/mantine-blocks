@@ -61,6 +61,7 @@
 		"@biomejs/biome": "2.6.9",
 		"@mantine/code-highlight": "9.8.2",
 		"@mantine/core": "^9.8.2",
+		"@mantine/form": "9.8.2",
 		"@mantine/hooks": "^9.8.2",
 		"@mantine/spotlight": "^9.8.2",
 		"@mantinex/demo": "2.0.0",
