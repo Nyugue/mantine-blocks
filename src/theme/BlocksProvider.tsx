@@ -22,8 +22,8 @@ export interface FormatSettings extends DateFormatOptions {
 	locale?: string;
 	/** @default the browser's time zone */
 	timeZone: string;
-	/** ISO 4217 code for amounts that come without one */
-	currency?: string;
+	/** ISO 4217 code for amounts that come without one @default "EUR" */
+	currency: string;
 }
 
 type FormatState = [FormatSettings, Dispatch<SetStateAction<FormatSettings>>];
@@ -33,7 +33,7 @@ const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const BlocksSettingsContext = createContext({
 	linkComponent: "a" as ElementType,
 	statuses: noStatuses,
-	formats: [{ timeZone: browserTimeZone }, () => {}] as FormatState,
+	formats: [{ timeZone: browserTimeZone, currency: "EUR" }, () => {}] as FormatState,
 });
 
 type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<ThemeOptions<H>>>];
@@ -61,7 +61,7 @@ export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
 	statuses = noStatuses,
 	locale,
 	timeZone = browserTimeZone,
-	currency,
+	currency = "EUR",
 	dateFormat,
 	hourCycle,
 	children,
@@ -87,9 +87,9 @@ export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
 
 	return (
 		<MantineProvider theme={mantineTheme} cssVariablesResolver={cssVariablesResolver} {...others}>
-			<BlocksThemeContext.Provider value={themeState as unknown as ThemeState<Record<string, string>>}>
-				<BlocksSettingsContext.Provider value={settings}>{children}</BlocksSettingsContext.Provider>
-			</BlocksThemeContext.Provider>
+			<BlocksThemeContext value={themeState as unknown as ThemeState<Record<string, string>>}>
+				<BlocksSettingsContext value={settings}>{children}</BlocksSettingsContext>
+			</BlocksThemeContext>
 		</MantineProvider>
 	);
 }

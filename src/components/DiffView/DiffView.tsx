@@ -68,7 +68,7 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 		_props,
 	);
 
-	const value = (content: unknown, render: DiffChange["render"], kind: "before" | "after") => {
+	const renderValue = (content: unknown, render: DiffChange["render"], kind: "before" | "after") => {
 		if (content == null || content === "") {
 			return (
 				<Text size="sm" c="dimmed">
@@ -78,6 +78,7 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 		}
 
 		const shown = render ? render(content) : typeof content === "object" ? JSON.stringify(content) : String(content);
+
 		const text = (
 			<Text
 				span
@@ -118,8 +119,8 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 								{row.label}
 							</Text>
 						</Table.Td>
-						<Table.Td>{value(row.before, row.render, "before")}</Table.Td>
-						<Table.Td>{value(row.after, row.render, "after")}</Table.Td>
+						<Table.Td>{renderValue(row.before, row.render, "before")}</Table.Td>
+						<Table.Td>{renderValue(row.after, row.render, "after")}</Table.Td>
 					</Table.Tr>
 				))}
 			</Table.Tbody>

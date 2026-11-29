@@ -33,6 +33,7 @@ const defaultProps = {
 export const UserStack = factory<UserStackFactory>((_props) => {
 	const { users, max, size, ...others } = useProps("UserStack", defaultProps, _props);
 	const [{ locale }] = useFormatSettings();
+
 	const hidden = users.slice(max);
 
 	return (

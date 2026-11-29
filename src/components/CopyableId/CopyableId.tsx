@@ -13,7 +13,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { CopyActionIcon } from "./CopyActionIcon";
+import { CopyActionIcon } from "../../shared/CopyActionIcon";
 import classes from "./CopyableId.module.css";
 
 export type CopyableIdStylesNames = "root" | "value" | "button";
@@ -34,7 +34,7 @@ export interface CopyableIdProps extends BoxProps, StylesApiProps<CopyableIdFact
 	failedLabel?: string;
 	/** How long the copied state lasts, in milliseconds @default 2000 */
 	timeout?: number;
-	/** Called once the value is on the clipboard */
+	/** Called when the copy button is clicked */
 	onCopy?: (value: string) => void;
 	/** Shows the button's label in a tooltip @default true */
 	withTooltip?: boolean;

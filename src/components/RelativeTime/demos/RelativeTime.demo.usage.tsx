@@ -23,13 +23,15 @@ function Demo() {
 
 const minutes = (count: number) => new Date(Date.now() + count * 60_000);
 
-function Demo(props: Partial<RelativeTimeProps>) {
+function Demo({ locale, ...others }: Partial<RelativeTimeProps>) {
+	const props = { ...others, locale: locale || undefined };
+
 	return (
 		<Stack gap="xs" align="center">
-			<RelativeTime value={minutes(-5)} {...props} locale={props.locale || undefined} />
-			<RelativeTime value={minutes(-3 * 24 * 60)} {...props} locale={props.locale || undefined} />
-			<RelativeTime value={minutes(2 * 60)} {...props} locale={props.locale || undefined} />
-			<RelativeTime value={minutes(-40 * 24 * 60)} {...props} locale={props.locale || undefined} />
+			<RelativeTime value={minutes(-5)} {...props} />
+			<RelativeTime value={minutes(-3 * 24 * 60)} {...props} />
+			<RelativeTime value={minutes(2 * 60)} {...props} />
+			<RelativeTime value={minutes(-40 * 24 * 60)} {...props} />
 		</Stack>
 	);
 }

@@ -13,7 +13,8 @@ import {
 	TextInput,
 	useProps,
 } from "@mantine/core";
-import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { useUncontrolled } from "@mantine/hooks";
+import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useState, useTransition } from "react";
 import type { Tone } from "../../theme/createTheme";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 
@@ -80,7 +81,7 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 		reason,
 		tone,
 		variant,
-		opened: controlledOpened,
+		opened: openedProp,
 		onClose,
 		disabledReason,
 		onConfirm,
@@ -90,23 +91,17 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 		errorMessage,
 	} = useProps("ConfirmAction", defaultProps, _props);
 
-	const [uncontrolledOpened, setUncontrolledOpened] = useState(false);
-	const opened = controlledOpened ?? uncontrolledOpened;
+	const [opened, setOpened] = useUncontrolled({
+		value: openedProp,
+		finalValue: false,
+		onChange: (next) => !next && onClose?.(),
+	});
+
+	const [pending, startTransition] = useTransition();
+
 	const [typed, setTyped] = useState("");
 	const [reasonText, setReasonText] = useState("");
-	const [pending, setPending] = useState(false);
 	const [failure, setFailure] = useState<ReactNode>(null);
-
-	// A fresh confirmation every time it opens, whoever opens it
-	const [wasOpened, setWasOpened] = useState(opened);
-	if (opened !== wasOpened) {
-		setWasOpened(opened);
-		if (opened) {
-			setTyped("");
-			setReasonText("");
-			setFailure(null);
-		}
-	}
 
 	if (disabledReason)
 		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
@@ -114,35 +109,34 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 	const blocked = (phrase !== undefined && typed !== phrase) || (reason === "required" && reasonText.trim() === "");
 	const compact = variant === "popover";
 
-	const dismiss = () => {
-		setUncontrolledOpened(false);
-		onClose?.();
-	};
-
 	const close = () => {
-		if (!pending) dismiss();
+		if (!pending) setOpened(false);
 	};
 
-	const confirm = async () => {
-		setPending(true);
+	const reset = () => {
+		setTyped("");
+		setReasonText("");
 		setFailure(null);
-
-		try {
-			await onConfirm({ reason: reason ? reasonText.trim() : undefined });
-			dismiss();
-		} catch (error) {
-			setFailure(error instanceof Error ? error.message : errorMessage);
-		} finally {
-			setPending(false);
-		}
 	};
+
+	const confirm = () =>
+		startTransition(async () => {
+			setFailure(null);
+
+			try {
+				await onConfirm({ reason: reason ? reasonText.trim() : undefined });
+				setOpened(false);
+			} catch (error) {
+				setFailure(error instanceof Error ? error.message : errorMessage);
+			}
+		});
 
 	const trigger =
 		children &&
 		cloneElement(children, {
 			onClick: (event: MouseEvent) => {
 				children.props.onClick?.(event);
-				setUncontrolledOpened(true);
+				setOpened(true);
 			},
 		});
 
@@ -186,7 +180,15 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 
 	if (compact) {
 		return (
-			<Popover opened={opened} onChange={(next) => !next && close()} trapFocus withArrow shadow="md" width={300}>
+			<Popover
+				opened={opened}
+				onChange={(next) => !next && close()}
+				onExitTransitionEnd={reset}
+				trapFocus
+				withArrow
+				shadow="md"
+				width={300}
+			>
 				<Popover.Target>{trigger}</Popover.Target>
 				<Popover.Dropdown>
 					<Stack gap="sm">
@@ -206,6 +208,7 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 			<Modal
 				opened={opened}
 				onClose={close}
+				onExitTransitionEnd={reset}
 				centered
 				closeOnClickOutside={!pending}
 				closeOnEscape={!pending}

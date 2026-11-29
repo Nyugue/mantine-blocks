@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 
 export function useUnsavedChangesGuard(dirty: boolean, message = "You have unsaved changes. Leave without saving?") {
 	useEffect(() => {
@@ -11,5 +11,7 @@ export function useUnsavedChangesGuard(dirty: boolean, message = "You have unsav
 		return () => window.removeEventListener("beforeunload", warn);
 	}, [dirty]);
 
-	return { confirmLeave: () => !dirty || window.confirm(message) };
+	const confirmLeave = useCallback(() => !dirty || window.confirm(message), [dirty, message]);
+
+	return { confirmLeave };
 }

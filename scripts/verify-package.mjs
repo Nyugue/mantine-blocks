@@ -20,7 +20,9 @@ for (const entry of [".", "./core"]) {
 	const cjs = Object.keys(
 		createRequire(import.meta.url)(join(process.cwd(), manifest.exports[entry].require.default)),
 	).sort();
+
 	if (esm.join() !== cjs.join()) problems.push(`${entry}: ESM exports ${esm} but CommonJS exports ${cjs}`);
+
 	exported[entry] = esm;
 }
 

@@ -13,7 +13,7 @@ import {
 } from "@mantine/core";
 import { useElementSize, useMergedRef } from "@mantine/hooks";
 import { useEffect, useState } from "react";
-import { CopyActionIcon } from "../CopyableId/CopyActionIcon";
+import { CopyActionIcon } from "../../shared/CopyActionIcon";
 
 export interface TruncatedTextProps extends BoxProps, ElementProps<"div", "color"> {
 	value: string;
@@ -72,16 +72,13 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 
 	const { ref: sizeRef, width } = useElementSize<HTMLParagraphElement>();
 	const [element, setElement] = useState<HTMLParagraphElement | null>(null);
-
 	const ref = useMergedRef(sizeRef, setElement);
 
-	const [measure, setMeasure] = useState({ overflowing: false, fits: Number.POSITIVE_INFINITY });
-
-	const overflowing = measure.overflowing;
+	const [{ overflowing, fits }, setMeasure] = useState({ overflowing: false, fits: Number.POSITIVE_INFINITY });
 
 	const shortened = mode === "middle" && overflowing && value.length > head + tail + 1;
 
-	const visible = Math.max(3, Math.min(head + tail + 1, measure.fits));
+	const visible = Math.max(3, Math.min(head + tail + 1, fits));
 	const tailCount = Math.max(1, Math.round(((visible - 1) * tail) / (head + tail)));
 	const headCount = Math.max(1, visible - 1 - tailCount);
 

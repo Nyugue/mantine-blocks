@@ -65,7 +65,7 @@ export interface ThemeOptions<H extends Hues<H> = typeof SHADCN_HUES> {
 	accentColor?: NoInfer<keyof H & string>;
 	pageBackground?: SchemeColor;
 	borderColor?: SchemeColor;
-	/** Icon buttons always match the inputs' height; otherwise `default` keeps Mantine's sizes @default "default" */
+	/** Also sizes icon buttons to the inputs' height @default "default" */
 	density?: "compact" | "default" | "comfortable";
 	cornerRadius?: MantineRadius;
 	buttonShadow?: string;
@@ -93,6 +93,7 @@ const positions = blue.map((color, index) =>
 function palette(color: string) {
 	const [l, c, h] = chroma(color).oklch();
 	const hue = Number.isNaN(h) ? 0 : h;
+
 	const lighter = chroma.scale([chroma.oklch(0.97, c * 0.15, hue), color]).mode("oklch");
 	const darker = chroma.scale([color, chroma.oklch(Math.min(l * 0.65, 0.42), c * 0.75, hue)]).mode("oklch");
 
@@ -127,6 +128,8 @@ const controls = [
 	"Pill",
 ];
 
+const compactCodeControls = { styles: { controls: { top: "calc(var(--mantine-spacing-xs) - 3px)" } } };
+
 const densities: Record<NonNullable<ThemeOptions["density"]>, MantineThemeOverride> = {
 	compact: {
 		spacing: { xs: rem(4), sm: rem(8), md: rem(12), lg: rem(16), xl: rem(24) },
@@ -134,12 +137,8 @@ const densities: Record<NonNullable<ThemeOptions["density"]>, MantineThemeOverri
 			...sized("xs", [...controls, "Kbd"]),
 			...sized("sm", ["Pagination", "Toggle", "Slider", "RangeSlider", "Rating", "Stepper", "Badge"]),
 			ActionIcon: ActionIcon.extend({ defaultProps: { size: "input-xs" } }),
-			...Object.fromEntries(
-				["CodeHighlight", "CodeHighlightTabs"].map((name) => [
-					name,
-					{ styles: { controls: { top: "calc(var(--mantine-spacing-xs) - 3px)" } } },
-				]),
-			),
+			CodeHighlight: compactCodeControls,
+			CodeHighlightTabs: compactCodeControls,
 		},
 	},
 	default: {

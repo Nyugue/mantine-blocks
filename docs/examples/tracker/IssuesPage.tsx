@@ -47,6 +47,7 @@ export default function IssuesPage() {
 
 	const { mutate: updateMany, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
+
 	const [selected, setSelected] = useState<Issue[]>([]);
 
 	const [search, setSearch] = useState(() => String(getDefaultFilter("title", filters, "contains") ?? ""));

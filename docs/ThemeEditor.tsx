@@ -65,10 +65,9 @@ function FormatsEditor() {
 				comboboxProps={{ withinPortal: false }}
 				label="Currency"
 				data={["USD", "EUR", "GBP", "JPY"]}
-				value={formats.currency ?? null}
-				placeholder="None"
-				clearable
-				onChange={(currency) => set({ currency: currency ?? undefined })}
+				value={formats.currency}
+				allowDeselect={false}
+				onChange={(currency) => currency && set({ currency })}
 			/>
 			<Input.Wrapper label="Dates">
 				<SegmentedControl

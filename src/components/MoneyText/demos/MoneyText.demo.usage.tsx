@@ -10,8 +10,15 @@ function Demo() {
 }
 `;
 
-function Demo({ amount, ...props }: Partial<Omit<MoneyTextProps, "amount">> & { amount?: string }) {
-	return <MoneyText amount={Number(amount ?? 123456)} {...props} locale={props.locale || undefined} />;
+function Demo({ amount, currency, locale, ...props }: Partial<Omit<MoneyTextProps, "amount">> & { amount?: string }) {
+	return (
+		<MoneyText
+			amount={Number(amount ?? 123456)}
+			{...props}
+			currency={currency || undefined}
+			locale={locale || undefined}
+		/>
+	);
 }
 
 export const usage: MantineDemo = {
@@ -21,7 +28,13 @@ export const usage: MantineDemo = {
 	centered: true,
 	controls: [
 		{ prop: "amount", type: "string", initialValue: "123456", libraryValue: null },
-		{ prop: "currency", type: "string", initialValue: "EUR", libraryValue: null },
+		{
+			prop: "currency",
+			type: "select",
+			initialValue: "",
+			libraryValue: "",
+			data: [{ value: "", label: "Provider" }, "EUR", "USD", "GBP", "JPY"],
+		},
 		{ prop: "compact", type: "boolean", initialValue: false, libraryValue: false },
 		{ prop: "wholeUnits", type: "boolean", initialValue: false, libraryValue: false },
 		localeControl,

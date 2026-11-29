@@ -22,7 +22,7 @@ import { CopyField } from "mantine-blocks";
 | `copyLabel`   | `string`                  | `"Copy"`          |                                                  |
 | `failedLabel` | `string`                  | `"Couldn't copy"` |                                                  |
 | `monospace`   | `boolean`                 | `true`            |                                                  |
-| `onCopy`      | `(value: string) => void` |                   | Called once the value is on the clipboard        |
+| `onCopy`      | `(value: string) => void` |                   | Called when the copy button is clicked           |
 | `timeout`     | `number`                  | `2000`            | How long the copied state lasts, in milliseconds |
 | `value`       | `string`                  | required          |                                                  |
 

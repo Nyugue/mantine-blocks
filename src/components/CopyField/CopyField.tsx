@@ -1,5 +1,5 @@
 import { type Factory, factory, TextInput, type TextInputProps, useProps } from "@mantine/core";
-import { CopyActionIcon } from "../CopyableId/CopyActionIcon";
+import { CopyActionIcon } from "../../shared/CopyActionIcon";
 
 export interface CopyFieldProps
 	extends Omit<TextInputProps, "value" | "readOnly" | "rightSection" | "styles" | "onCopy"> {
@@ -14,7 +14,7 @@ export interface CopyFieldProps
 	failedLabel?: string;
 	/** How long the copied state lasts, in milliseconds @default 2000 */
 	timeout?: number;
-	/** Called once the value is on the clipboard */
+	/** Called when the copy button is clicked */
 	onCopy?: (value: string) => void;
 }
 

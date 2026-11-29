@@ -24,7 +24,7 @@ import { CopyableId } from "mantine-blocks";
 | `copiedLabel`  | `string`                                                                 | `'Copied'`        | Accessible name, tooltip and screen reader announcement once copied                |
 | `copyLabel`    | `string`                                                                 | `'Copy'`          | Accessible name and tooltip of the button                                          |
 | `failedLabel`  | `string`                                                                 | `"Couldn't copy"` | Shown when the browser refuses to copy. The value stays selectable with one click. |
-| `onCopy`       | `(value: string) => void`                                                |                   | Called once the value is on the clipboard                                          |
+| `onCopy`       | `(value: string) => void`                                                |                   | Called when the copy button is clicked                                             |
 | `size`         | `MantineSize`                                                            | `'sm'`            | Font size of the value and size of the button                                      |
 | `timeout`      | `number`                                                                 | `2000`            | How long the copied state lasts, in milliseconds                                   |
 | `tooltipProps` | `Omit<TooltipProps, "label" \| "children">`                              |                   | Props passed to the Tooltip                                                        |
