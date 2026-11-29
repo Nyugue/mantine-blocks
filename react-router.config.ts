@@ -6,6 +6,7 @@ const pageNames = globSync("src/components/*/*.md").map((path) => basename(dirna
 
 export default {
 	appDirectory: "docs",
+	basename: process.env.BASE_PATH ?? "/",
 	ssr: false,
 	prerender: ["/", ...pageNames.map((name) => `/${name}`)],
 	future: { unstable_optimizeDeps: true },
