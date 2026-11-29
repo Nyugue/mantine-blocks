@@ -7,4 +7,5 @@ export default defineConfig({
 		modules: { generateScopedName: "[name]__[local]" },
 	},
 	resolve: { tsconfigPaths: true },
+	ssr: { noExternal: ["stdnum"] },
 });

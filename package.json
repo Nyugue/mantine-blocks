@@ -103,6 +103,8 @@
 	},
 	"dependencies": {
 		"@tabler/icons-react": "^3.53.0",
-		"chroma-js": "^3.3.0"
+		"chroma-js": "^3.3.0",
+		"ibantools": "4.5.4",
+		"stdnum": "1.17.5"
 	}
 }

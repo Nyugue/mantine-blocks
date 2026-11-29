@@ -17,7 +17,17 @@ export const navigation = [
 	{ label: "Containers", components: ["AsyncState", "Panel", "ScrollPane"] },
 	{
 		label: "Inputs",
-		components: ["CountrySelect", "CurrencySelect", "LanguageSelect", "MoneyInput", "TimezoneSelect"],
+		components: [
+			"CountrySelect",
+			"CurrencySelect",
+			"IbanInput",
+			"LanguageSelect",
+			"MoneyInput",
+			"SirenInput",
+			"SiretInput",
+			"TimezoneSelect",
+			"VatNumberInput",
+		],
 	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 ];
