@@ -3,6 +3,8 @@ import "@mantine/dates/styles.css";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { BlocksProvider, type Statuses } from "mantine-blocks";
+import { dateFieldType } from "mantine-blocks/dates";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 
@@ -18,6 +20,8 @@ const statuses = {
 	},
 } satisfies Statuses;
 
+const fieldTypes = { date: dateFieldType };
+
 export function Layout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="en" {...mantineHtmlProps}>
@@ -30,8 +34,8 @@ export function Layout({ children }: { children: ReactNode }) {
 				<Links />
 			</head>
 			<body>
-				<BlocksProvider defaultColorScheme="auto" statuses={statuses} locale="en-US">
-					{children}
+				<BlocksProvider defaultColorScheme="auto" statuses={statuses} fieldTypes={fieldTypes} locale="en-US">
+					<NuqsAdapter>{children}</NuqsAdapter>
 				</BlocksProvider>
 				<ScrollRestoration />
 				<Scripts />

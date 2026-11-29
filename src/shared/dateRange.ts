@@ -1,6 +1,7 @@
-import { useDatesContext } from "@mantine/dates";
+import { type DateStringValue, useDatesContext } from "@mantine/dates";
+import dayjs from "dayjs";
 import { useState } from "react";
-import { type DateRange, resolveDateRange } from "../core/dateRange";
+import { type DateRange, isSameDateRange, resolveDateRange } from "../core/dateRange";
 import { useFormatSettings } from "../theme/BlocksProvider";
 
 export interface DateRangePreset {
@@ -24,4 +25,24 @@ export function useResolvedDateRange(range: DateRange | null | undefined) {
 	const [now] = useState(() => Date.now());
 
 	return range ? resolveDateRange(range, { now, timeZone, firstDayOfWeek: getFirstDayOfWeek() }) : {};
+}
+
+function formatDates(from: DateStringValue | undefined, to: DateStringValue | undefined, locale: string | undefined) {
+	const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+	const date = (day: DateStringValue) => dayjs(day).toDate();
+
+	if (from && to) return format.formatRange(date(from), date(to));
+	if (from) return `${format.format(date(from))} –`;
+	if (to) return `– ${format.format(date(to))}`;
+
+	return "";
+}
+
+export function useDateRangeText(range: DateRange | null | undefined, presets: DateRangePreset[]) {
+	const [{ locale }] = useFormatSettings();
+	const { from, to } = useResolvedDateRange(range);
+
+	return (
+		(range && presets.find((preset) => isSameDateRange(preset.value, range))?.label) || formatDates(from, to, locale)
+	);
 }

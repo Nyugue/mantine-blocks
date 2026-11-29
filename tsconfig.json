@@ -17,7 +17,11 @@
 		"noFallthroughCasesInSwitch": true,
 		"noUncheckedIndexedAccess": true,
 		"rootDirs": [".", "./.react-router/types"],
-		"paths": { "mantine-blocks": ["./src/index.ts"], "mantine-blocks/core": ["./src/core/index.ts"] }
+		"paths": {
+			"mantine-blocks": ["./src/index.ts"],
+			"mantine-blocks/core": ["./src/core/index.ts"],
+			"mantine-blocks/dates": ["./src/dates/index.ts"]
+		}
 	},
 	"include": [
 		"src",

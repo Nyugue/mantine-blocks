@@ -1,0 +1,244 @@
+import dayjs from "dayjs";
+import { type DateRange, type DateRangeUnit, type ResolveDateRangeOptions, resolveDateRange } from "./dateRange";
+
+export type FieldType = "text" | "number" | "money" | "date" | "enum" | "relation" | "boolean";
+
+export interface FieldDefinition {
+	/** The record's key, or a dot path such as "customer.region" */
+	name: string;
+	label: string;
+	type: FieldType | (string & {});
+	/** The choices of an enum */
+	options?: { value: string; label: string }[];
+	/** The currency of a money field */
+	currency?: string;
+}
+
+export type FilterOperator =
+	| "contains"
+	| "is"
+	| "isNot"
+	| "greaterThan"
+	| "lessThan"
+	| "between"
+	| "within"
+	| "isAnyOf"
+	| "isNoneOf"
+	| "isTrue"
+	| "isFalse";
+
+export type FilterValue = string | number | [number | null, number | null] | string[] | DateRange | null;
+
+export interface FilterCondition {
+	field: string;
+	operator: FilterOperator;
+	value?: FilterValue;
+}
+
+export type FilterGroup = { and: FilterNode[] } | { or: FilterNode[] };
+
+export type FilterNode = FilterCondition | FilterGroup;
+
+export const fieldOperators: Record<FieldType, FilterOperator[]> = {
+	text: ["contains", "is", "isNot"],
+	number: ["is", "greaterThan", "lessThan", "between"],
+	money: ["is", "greaterThan", "lessThan", "between"],
+	date: ["within"],
+	enum: ["isAnyOf", "isNoneOf"],
+	relation: ["isAnyOf", "isNoneOf"],
+	boolean: ["isTrue", "isFalse"],
+};
+
+const isRelative = (range: object) => "last" in range || "current" in range || "previous" in range;
+
+export function isEmptyCondition({ operator, value }: FilterCondition) {
+	if (operator === "isTrue" || operator === "isFalse") return false;
+	if (value == null || value === "") return true;
+	if (Array.isArray(value)) return operator === "between" ? value.every((end) => end == null) : value.length === 0;
+	if (typeof value === "object")
+		return !isRelative(value) && !("from" in value && value.from) && !("to" in value && value.to);
+
+	return false;
+}
+
+export function resolveFilters(
+	where: FilterNode | undefined,
+	{ now = Date.now(), ...options }: Partial<ResolveDateRangeOptions> = {},
+): FilterNode | undefined {
+	if (!where) return undefined;
+
+	if ("and" in where || "or" in where) {
+		const conjunction = "and" in where ? "and" : "or";
+		const children = ("and" in where ? where.and : where.or).flatMap(
+			(child) => resolveFilters(child, { now, ...options }) ?? [],
+		);
+
+		return children.length > 0 ? ({ [conjunction]: children } as FilterGroup) : undefined;
+	}
+
+	if (isEmptyCondition(where)) return undefined;
+
+	return where.operator === "within"
+		? { ...where, value: resolveDateRange(where.value as DateRange, { now, ...options }) }
+		: where;
+}
+
+const read = (record: object, path: string) =>
+	path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], record);
+
+const sameText = (actual: unknown, expected: unknown) =>
+	typeof actual === "string" && typeof expected === "string"
+		? actual.toLowerCase() === expected.toLowerCase()
+		: actual === expected;
+
+const ids = (actual: unknown) =>
+	(Array.isArray(actual) ? actual : actual == null ? [] : [actual]).map((item) =>
+		typeof item === "object" && item !== null && "id" in item ? String(item.id) : String(item),
+	);
+
+function dayOf(actual: unknown, timeZone: string | undefined) {
+	if (typeof actual === "string" && /^\d{4}-\d{2}-\d{2}$/.test(actual)) return actual;
+
+	const date = dayjs(actual as Date | string | number);
+
+	if (actual == null || !date.isValid()) return undefined;
+
+	return (timeZone ? date.tz(timeZone) : date).format("YYYY-MM-DD");
+}
+
+function matchCondition(actual: unknown, { operator, value }: FilterCondition, timeZone: string | undefined) {
+	switch (operator) {
+		case "contains":
+			return String(actual ?? "")
+				.toLowerCase()
+				.includes(String(value).toLowerCase());
+		case "is":
+			return sameText(actual, value);
+		case "isNot":
+			return !sameText(actual, value);
+		case "greaterThan":
+			return typeof actual === "number" && actual > Number(value);
+		case "lessThan":
+			return typeof actual === "number" && actual < Number(value);
+		case "between": {
+			const [min, max] = value as [number | null, number | null];
+
+			return typeof actual === "number" && (min == null || actual >= min) && (max == null || actual <= max);
+		}
+		case "within": {
+			const day = dayOf(actual, timeZone);
+			const { from, to } = value as { from?: string; to?: string };
+
+			return day !== undefined && (!from || day >= from) && (!to || day <= to);
+		}
+		case "isAnyOf":
+			return ids(actual).some((id) => (value as string[]).includes(id));
+		case "isNoneOf":
+			return !ids(actual).some((id) => (value as string[]).includes(id));
+		case "isTrue":
+			return actual === true;
+		case "isFalse":
+			return actual !== true;
+	}
+}
+
+function matches(record: object, node: FilterNode, timeZone: string | undefined): boolean {
+	if ("and" in node) return node.and.every((child) => matches(record, child, timeZone));
+	if ("or" in node) return node.or.some((child) => matches(record, child, timeZone));
+
+	return matchCondition(read(record, node.field), node, timeZone);
+}
+
+/** Whether a record meets the conditions, for filtering in the browser */
+export function matchFilters(
+	record: object,
+	where: FilterNode | undefined,
+	options: Partial<ResolveDateRangeOptions> = {},
+) {
+	const resolved = resolveFilters(where, options);
+
+	return resolved === undefined || matches(record, resolved, options.timeZone);
+}
+
+export const encodeFilters = (where: FilterNode | undefined) => (where ? JSON.stringify(where) : "");
+
+const units = (list: readonly DateRangeUnit[]) => (unit: unknown) => list.includes(unit as DateRangeUnit);
+
+const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+function isDateRange(value: unknown) {
+	if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+
+	const range = value as Record<string, unknown>;
+
+	if ("last" in range) return typeof range.last === "number" && units(["day", "week", "month"])(range.unit);
+	if ("current" in range) return units(["day", "week", "month", "quarter", "year"])(range.current);
+	if ("previous" in range) return units(["day", "week", "month", "quarter", "year"])(range.previous);
+
+	return (range.from === undefined || isDay(range.from)) && (range.to === undefined || isDay(range.to));
+}
+
+const isNumberOrNull = (value: unknown) => value === null || typeof value === "number";
+
+const valueChecks: Record<FilterOperator, (value: unknown) => boolean> = {
+	contains: (value) => typeof value === "string",
+	is: (value) => typeof value === "string" || typeof value === "number" || typeof value === "boolean",
+	isNot: (value) => typeof value === "string" || typeof value === "number" || typeof value === "boolean",
+	greaterThan: (value) => typeof value === "number",
+	lessThan: (value) => typeof value === "number",
+	between: (value) => Array.isArray(value) && value.length === 2 && value.every(isNumberOrNull),
+	within: isDateRange,
+	isAnyOf: (value) => Array.isArray(value) && value.every((item) => typeof item === "string"),
+	isNoneOf: (value) => Array.isArray(value) && value.every((item) => typeof item === "string"),
+	isTrue: () => false,
+	isFalse: () => false,
+};
+
+function isFilterNode(node: unknown): node is FilterNode {
+	if (typeof node !== "object" || node === null) return false;
+
+	const candidate = node as Record<string, unknown>;
+
+	if ("and" in candidate) return Array.isArray(candidate.and) && candidate.and.every(isFilterNode);
+	if ("or" in candidate) return Array.isArray(candidate.or) && candidate.or.every(isFilterNode);
+
+	const check = valueChecks[candidate.operator as FilterOperator];
+
+	return (
+		typeof candidate.field === "string" && check !== undefined && (candidate.value == null || check(candidate.value))
+	);
+}
+
+export function decodeFilters(text: string | null | undefined): FilterNode | undefined {
+	if (!text) return undefined;
+
+	try {
+		const node: unknown = JSON.parse(text);
+
+		return isFilterNode(node) ? node : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+export function conditionOf(where: FilterNode | undefined, field: string) {
+	if (!where) return undefined;
+	if ("field" in where) return where.field === field ? where : undefined;
+	if ("and" in where) return where.and.find((node): node is FilterCondition => "field" in node && node.field === field);
+
+	return undefined;
+}
+
+export function withCondition(where: FilterNode | undefined, field: string, condition: FilterCondition | undefined) {
+	const others = !where
+		? []
+		: "and" in where
+			? where.and.filter((node) => !("field" in node && node.field === field))
+			: "field" in where && where.field === field
+				? []
+				: [where];
+
+	const nodes = condition && !isEmptyCondition(condition) ? [...others, condition] : others;
+
+	return nodes.length > 1 ? { and: nodes } : nodes[0];
+}

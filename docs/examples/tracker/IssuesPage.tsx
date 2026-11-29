@@ -1,46 +1,61 @@
-import { ActionBar, Alert, Badge, Button, Group, MultiSelect, Stack, Text, TextInput, Title } from "@mantine/core";
-import { useDebouncedCallback } from "@mantine/hooks";
-import { getDefaultFilter, type LogicalFilter, useDeleteMany, useList, useTable, useUpdateMany } from "@refinedev/core";
-import { IconCircleCheck, IconSearch, IconTrash } from "@tabler/icons-react";
+import { ActionBar, Alert, Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { useDeleteMany, useList, useTable, useUpdateMany } from "@refinedev/core";
+import { IconCircleCheck, IconTrash } from "@tabler/icons-react";
 import {
 	ConfirmAction,
 	CopyableId,
+	EnumFilter,
+	FilterScope,
 	NumberText,
+	RelationFilter,
 	RelativeTime,
 	StatusBadge,
+	TextFilter,
 	UserChip,
+	useFilters,
 	useFormatSettings,
 } from "mantine-blocks";
-import { formatNumber } from "mantine-blocks/core";
+import { encodeFilters, formatNumber } from "mantine-blocks/core";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
 
-// Until FilterBar exists (step 7), this page wires plain Mantine inputs to Refine's filters.
+const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value, label }));
+const priorityOptions = priorities.map(({ value, label }) => ({ value: `${value}`, label }));
+const labelOptions = labels.map((label) => ({ value: label, label }));
 
 export function meta() {
 	return [{ title: "Issues | Tracker example | Mantine blocks" }];
 }
 
 export default function IssuesPage() {
-	const [{ locale }] = useFormatSettings();
+	return (
+		<FilterScope fields={[]} urlKey="issues">
+			<Issues />
+		</FilterScope>
+	);
+}
 
-	const {
-		tableQuery,
-		result,
-		currentPage,
-		setCurrentPage,
-		pageSize,
-		setPageSize,
-		sorters,
-		setSorters,
-		filters,
-		setFilters,
-	} = useTable<Issue>({
-		resource: "issues",
-		pagination: { pageSize: 25 },
-		sorters: { initial: [{ field: "updatedAt", order: "desc" }] },
-	});
+function Issues() {
+	const [{ locale }] = useFormatSettings();
+	const { where } = useFilters();
+
+	const { tableQuery, result, currentPage, setCurrentPage, pageSize, setPageSize, sorters, setSorters } =
+		useTable<Issue>({
+			resource: "issues",
+			pagination: { pageSize: 25 },
+			sorters: { initial: [{ field: "updatedAt", order: "desc" }] },
+			meta: { where },
+			syncWithLocation: false,
+		});
+
+	const filterKey = encodeFilters(where);
+	const [pagedFilterKey, setPagedFilterKey] = useState(filterKey);
+
+	if (filterKey !== pagedFilterKey) {
+		setPagedFilterKey(filterKey);
+		setCurrentPage(1);
+	}
 
 	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
 	const users = new Map(usersResult.data.map((user) => [user.id, user]));
@@ -49,22 +64,6 @@ export default function IssuesPage() {
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
 
 	const [selected, setSelected] = useState<Issue[]>([]);
-
-	const [search, setSearch] = useState(() => String(getDefaultFilter("title", filters, "contains") ?? ""));
-
-	// Refine drops a filter whose value is undefined
-	const setFilter = (field: string, operator: LogicalFilter["operator"], value: string | string[]) => {
-		setFilters([{ field, operator, value: value.length === 0 ? undefined : value }]);
-		setCurrentPage(1);
-	};
-
-	const applySearch = useDebouncedCallback((value: string) => setFilter("title", "contains", value.trim()), 300);
-
-	const clearFilters = () => {
-		setSearch("");
-		setFilters([], "replace");
-		setCurrentPage(1);
-	};
 
 	const markAsDone = () =>
 		updateMany(
@@ -157,51 +156,12 @@ export default function IssuesPage() {
 				)}
 			</Group>
 
-			<Group gap="sm" align="end">
-				<TextInput
-					aria-label="Search issues"
-					placeholder="Search titles"
-					leftSection={<IconSearch size={16} />}
-					value={search}
-					onChange={(event) => {
-						setSearch(event.currentTarget.value);
-						applySearch(event.currentTarget.value);
-					}}
-				/>
-				{[
-					{
-						field: "status",
-						label: "Status",
-						data: Object.entries(statuses).map(([value, label]) => ({ value, label })),
-					},
-					{
-						field: "priority",
-						label: "Priority",
-						data: priorities.map(({ value, label }) => ({ value: `${value}`, label })),
-					},
-					{
-						field: "assigneeId",
-						label: "Assignee",
-						data: usersResult.data.map(({ id, name }) => ({ value: id, label: name })),
-					},
-					{ field: "labels", label: "Labels", data: labels },
-				].map(({ field, label, data }) => (
-					<MultiSelect
-						key={field}
-						aria-label={label}
-						placeholder={label}
-						data={data}
-						value={(getDefaultFilter(field, filters, "in") ?? []).map(String)}
-						onChange={(value) => setFilter(field, "in", value)}
-						clearable
-						searchable
-					/>
-				))}
-				{filters.length > 0 && (
-					<Button variant="subtle" onClick={clearFilters}>
-						Clear filters
-					</Button>
-				)}
+			<Group gap="xs">
+				<TextFilter field="title" label="Title" variant="chip" />
+				<EnumFilter field="status" label="Status" options={statusOptions} variant="chip" />
+				<EnumFilter field="priority" label="Priority" options={priorityOptions} variant="chip" />
+				<RelationFilter field="assigneeId" label="Assignee" options={usersResult.data} variant="chip" />
+				<EnumFilter field="labels" label="Labels" options={labelOptions} variant="chip" />
 			</Group>
 
 			{tableQuery.isError ? (
@@ -223,7 +183,7 @@ export default function IssuesPage() {
 					records={result.data}
 					columns={columns}
 					fetching={tableQuery.isFetching}
-					noRecordsText={filters.length > 0 ? "No issues match these filters" : "No issues yet"}
+					noRecordsText={where ? "No issues match these filters" : "No issues yet"}
 					sortStatus={{ columnAccessor: sort?.field ?? "updatedAt", direction: sort?.order ?? "desc" }}
 					onSortStatusChange={({ columnAccessor, direction }) =>
 						setSorters([{ field: String(columnAccessor), order: direction }])

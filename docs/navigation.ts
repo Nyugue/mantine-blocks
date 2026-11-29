@@ -36,6 +36,19 @@ export const navigation = [
 			"VatNumberInput",
 		],
 	},
+	{
+		label: "Filters",
+		components: [
+			"BooleanFilter",
+			"DateFilter",
+			"EnumFilter",
+			"FilterScope",
+			"MoneyFilter",
+			"NumberFilter",
+			"RelationFilter",
+			"TextFilter",
+		],
+	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 ];
 

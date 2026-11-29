@@ -9,6 +9,7 @@ import {
 	useState,
 } from "react";
 import type { DateFormatOptions } from "../core/format";
+import type { FieldTypeDefinition } from "../shared/fieldTypes";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions, type Tone } from "./createTheme";
 import type { SHADCN_HUES } from "./palettes/shadcn";
 
@@ -16,6 +17,8 @@ import type { SHADCN_HUES } from "./palettes/shadcn";
 export type Statuses = Record<string, Record<string | number, Tone>>;
 
 const noStatuses: Statuses = {};
+
+const noFieldTypes: Record<string, FieldTypeDefinition> = {};
 
 export interface FormatSettings extends DateFormatOptions {
 	/** The browser's language without it. Set it when rendering on a server, so server and browser agree. */
@@ -33,6 +36,7 @@ const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const BlocksSettingsContext = createContext({
 	linkComponent: "a" as ElementType,
 	statuses: noStatuses,
+	fieldTypes: noFieldTypes,
 	formats: [{ timeZone: browserTimeZone, currency: "EUR" }, () => {}] as FormatState,
 });
 
@@ -51,14 +55,16 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof SHADCN_HUES>
 	/** Renders links, such as your router's `Link` @default "a" */
 	linkComponent?: ElementType;
 	statuses?: Statuses;
+	/** Field types of your own, or `dateFieldType` from `mantine-blocks/dates`, which FilterBar picks filters from */
+	fieldTypes?: Record<string, FieldTypeDefinition>;
 }
 
-/** MantineProvider with a theme from `createTheme` */
 export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
 	defaultTheme = {},
 	override,
 	linkComponent = "a",
 	statuses = noStatuses,
+	fieldTypes = noFieldTypes,
 	locale,
 	timeZone = browserTimeZone,
 	currency = "EUR",
@@ -81,8 +87,8 @@ export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
 	});
 
 	const settings = useMemo(
-		() => ({ linkComponent, statuses, formats: [formats, setFormats] as FormatState }),
-		[linkComponent, statuses, formats],
+		() => ({ linkComponent, statuses, fieldTypes, formats: [formats, setFormats] as FormatState }),
+		[linkComponent, statuses, fieldTypes, formats],
 	);
 
 	return (

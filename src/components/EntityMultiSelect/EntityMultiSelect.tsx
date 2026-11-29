@@ -60,6 +60,7 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 		onFocus,
 		onBlur,
 		id,
+		"aria-label": ariaLabel,
 		...others
 	} = useProps("EntityMultiSelect", defaultProps, _props);
 
@@ -102,9 +103,10 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 							</Pill>
 						))}
 
-						<Combobox.EventsTarget>
+						<Combobox.EventsTarget withExpandedAttribute>
 							<PillsInput.Field
 								id={inputId}
+								aria-label={ariaLabel}
 								value={entities.query}
 								placeholder={selected.length === 0 ? placeholder : undefined}
 								onChange={(event) => {

@@ -2,7 +2,6 @@ import type {
 	BaseKey,
 	BaseRecord,
 	CreateParams,
-	CrudFilter,
 	CrudSort,
 	DataProvider,
 	DeleteOneParams,
@@ -11,24 +10,12 @@ import type {
 	HttpError,
 	UpdateParams,
 } from "@refinedev/core";
+import { type FilterNode, matchFilters } from "mantine-blocks/core";
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 function httpError(statusCode: number, message: string): HttpError {
 	return Object.assign(new Error(message), { statusCode });
-}
-
-function matches(record: BaseRecord, filter: CrudFilter) {
-	switch (filter.operator) {
-		case "contains":
-			return String(record[filter.field] ?? "")
-				.toLowerCase()
-				.includes(String(filter.value).toLowerCase());
-		case "in":
-			return [record[filter.field]].flat().some((item) => [filter.value].flat().map(String).includes(String(item)));
-		default:
-			throw httpError(400, `The demo backend doesn't support the "${filter.operator}" operator`);
-	}
 }
 
 function compare(sorters: CrudSort[], a: BaseRecord, b: BaseRecord) {
@@ -98,10 +85,12 @@ export function createLocalStorageBackend({
 	const dataProvider = {
 		getApiUrl: () => `localstorage://${namespace}`,
 
-		getList: ({ resource, pagination, filters = [], sorters = [] }: GetListParams) =>
+		getList: ({ resource, pagination, filters = [], sorters = [], meta }: GetListParams) =>
 			respond(() => {
+				if (filters.length > 0) throw httpError(400, "The demo backend reads its conditions from meta.where");
+
 				const records = read(resource)
-					.filter((record) => filters.every((filter) => matches(record, filter)))
+					.filter((record) => matchFilters(record, meta?.where as FilterNode | undefined))
 					.sort((a, b) => compare(sorters, a, b));
 				const { currentPage = 1, pageSize = 10, mode = "server" } = pagination ?? {};
 

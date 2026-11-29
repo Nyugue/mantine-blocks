@@ -9,13 +9,9 @@ import {
 	type PopoverProps,
 	useProps,
 } from "@mantine/core";
-import type { DateStringValue } from "@mantine/dates";
 import { useUncontrolled } from "@mantine/hooks";
-import dayjs from "dayjs";
 import { useState } from "react";
-import { isSameDateRange } from "../../core/dateRange";
-import { defaultPresets, useResolvedDateRange } from "../../shared/dateRange";
-import { useFormatSettings } from "../../theme/BlocksProvider";
+import { defaultPresets, useDateRangeText } from "../../shared/dateRange";
 import { DateRangePicker, type DateRangePickerProps } from "../DateRangePicker/DateRangePicker";
 
 export interface DateRangeInputProps
@@ -39,17 +35,6 @@ const defaultProps = {
 	clearLabel: "Clear",
 } satisfies Partial<DateRangeInputProps>;
 
-function formatDates(from: DateStringValue | undefined, to: DateStringValue | undefined, locale: string | undefined) {
-	const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
-	const date = (day: DateStringValue) => dayjs(day).toDate();
-
-	if (from && to) return format.formatRange(date(from), date(to));
-	if (from) return `${format.format(date(from))} –`;
-	if (to) return `– ${format.format(date(to))}`;
-
-	return "";
-}
-
 export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 	const {
 		value,
@@ -68,13 +53,8 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 	const [range, setRange] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
 	const [opened, setOpened] = useState(false);
 
-	const [{ locale }] = useFormatSettings();
-	const { from, to } = useResolvedDateRange(range);
 	const pickerPresets = useProps("DateRangePicker", { presets: defaultPresets }, { presets }).presets;
-
-	const text =
-		(range && pickerPresets.find((preset) => isSameDateRange(preset.value, range))?.label) ||
-		formatDates(from, to, locale);
+	const text = useDateRangeText(range, pickerPresets);
 
 	return (
 		<Popover opened={opened} onChange={setOpened} position="bottom-start" shadow="md" trapFocus {...popoverProps}>

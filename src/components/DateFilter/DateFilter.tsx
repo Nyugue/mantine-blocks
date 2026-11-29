@@ -1,0 +1,58 @@
+import { type Factory, factory, useProps } from "@mantine/core";
+import type { DateRange } from "../../core/dateRange";
+import { type DateRangePreset, defaultPresets, useDateRangeText } from "../../shared/dateRange";
+import { type FilterProps, FilterShell, filterDefaults } from "../../shared/filterShell";
+import { DateRangeInput } from "../DateRangeInput/DateRangeInput";
+import { DateRangePicker } from "../DateRangePicker/DateRangePicker";
+import { useFieldCondition } from "../FilterScope/FilterScope";
+
+export interface DateFilterProps extends Omit<FilterProps, "operatorLabel"> {
+	/** @default Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year */
+	presets?: DateRangePreset[];
+	placeholder?: string;
+}
+
+export type DateFilterFactory = Factory<{
+	props: DateFilterProps;
+}>;
+
+const defaultProps = {
+	...filterDefaults,
+	presets: defaultPresets,
+} satisfies Partial<DateFilterProps>;
+
+export const DateFilter = factory<DateFilterFactory>((_props) => {
+	const { field, label, variant, clearLabel, presets, placeholder } = useProps("DateFilter", defaultProps, _props);
+
+	const [condition, setCondition] = useFieldCondition(field);
+	const range = condition?.operator === "within" ? (condition.value as DateRange) : null;
+	const text = useDateRangeText(range, presets);
+
+	const setRange = (next: DateRange | null) =>
+		setCondition(next ? { field, operator: "within", value: next } : undefined);
+
+	return (
+		<FilterShell
+			label={label}
+			variant={variant}
+			clearLabel={clearLabel}
+			summary={text && `${label}: ${text}`}
+			onClear={() => setRange(null)}
+		>
+			{variant === "field" ? (
+				<DateRangeInput
+					aria-label={label}
+					placeholder={placeholder}
+					value={range}
+					onChange={setRange}
+					presets={presets}
+					clearable
+				/>
+			) : (
+				<DateRangePicker value={range} onChange={setRange} presets={presets} />
+			)}
+		</FilterShell>
+	);
+});
+
+DateFilter.displayName = "mantine-blocks/DateFilter";
