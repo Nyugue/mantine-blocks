@@ -1,4 +1,5 @@
 export * from "./components/ActorChip/index.js";
+export * from "./components/AddressInput/index.js";
 export * from "./components/AsyncState/index.js";
 export * from "./components/ConfirmAction/index.js";
 export * from "./components/CopyableId/index.js";
@@ -7,6 +8,7 @@ export * from "./components/CountrySelect/index.js";
 export * from "./components/CurrencySelect/index.js";
 export * from "./components/DateText/index.js";
 export * from "./components/DiffView/index.js";
+export * from "./components/DurationInput/index.js";
 export * from "./components/IbanInput/index.js";
 export * from "./components/LanguageSelect/index.js";
 export * from "./components/MoneyInput/index.js";

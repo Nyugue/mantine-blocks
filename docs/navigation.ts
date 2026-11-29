@@ -18,8 +18,10 @@ export const navigation = [
 	{
 		label: "Inputs",
 		components: [
+			"AddressInput",
 			"CountrySelect",
 			"CurrencySelect",
+			"DurationInput",
 			"IbanInput",
 			"LanguageSelect",
 			"MoneyInput",
