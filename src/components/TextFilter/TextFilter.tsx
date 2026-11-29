@@ -1,9 +1,12 @@
-import { type Factory, factory, Group, TextInput, useProps } from "@mantine/core";
+import { type Factory, factory, TextInput, useProps } from "@mantine/core";
+import type { ChangeEvent } from "react";
 import {
+	chipOperator,
 	type FilterProps,
 	FilterShell,
 	filterDefaults,
-	OperatorSelect,
+	operatorSection,
+	useChipInput,
 	useFilterOperator,
 } from "../../shared/filterShell";
 import { useFieldCondition } from "../FilterScope/FilterScope";
@@ -39,33 +42,37 @@ export const TextFilter = factory<TextFilterFactory>((_props) => {
 	const [operator, setOperator] = useFilterOperator(condition, operators);
 	const value = typeof condition?.value === "string" ? condition.value : "";
 
+	const menu = {
+		label: operatorLabel,
+		operators,
+		value: operator,
+		labels: operatorLabels,
+		onChange: (next: TextOperator) => {
+			setOperator(next);
+			setCondition({ field, operator: next, value });
+		},
+	};
+
+	const input = {
+		"aria-label": label,
+		placeholder,
+		value,
+		onChange: (event: ChangeEvent<HTMLInputElement>) =>
+			setCondition({ field, operator, value: event.currentTarget.value }),
+	};
+
+	const chipInput = useChipInput(value || placeholder || "");
+
 	return (
 		<FilterShell
 			label={label}
 			variant={variant}
 			clearLabel={clearLabel}
-			summary={value && `${label} ${operatorLabels[operator]} "${value}"`}
 			onClear={() => setCondition(undefined)}
+			chipOperator={chipOperator(menu)}
+			chipValue={<TextInput {...input} {...chipInput} />}
 		>
-			<Group gap="xs" wrap="nowrap">
-				<OperatorSelect
-					label={operatorLabel}
-					operators={operators}
-					value={operator}
-					labels={operatorLabels}
-					onChange={(next) => {
-						setOperator(next);
-						setCondition({ field, operator: next, value });
-					}}
-				/>
-				<TextInput
-					aria-label={label}
-					placeholder={placeholder}
-					value={value}
-					onChange={(event) => setCondition({ field, operator, value: event.currentTarget.value })}
-					flex={1}
-				/>
-			</Group>
+			<TextInput {...input} {...operatorSection(menu)} />
 		</FilterShell>
 	);
 });

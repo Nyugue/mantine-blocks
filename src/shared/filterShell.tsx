@@ -1,13 +1,18 @@
-import { Button, Input, Popover, Select } from "@mantine/core";
+import { Group, Input, type NativeSelectProps, Popover, UnstyledButton } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
-import { type ReactNode, useState } from "react";
+import { createContext, type ReactNode, use, useState } from "react";
 import type { FilterCondition } from "../core/filters";
+import { ConditionSlotContext } from "./conditionSlot";
+import classes from "./filterShell.module.css";
+import { SectionSelect } from "./SectionSelect";
+
+export const AddedChipContext = createContext<(() => void) | null>(null);
 
 export interface FilterProps {
 	/** The record field it filters, such as "status" or "customer.region" */
 	field: string;
 	label: string;
-	/** A labelled field for a toolbar or a sidebar, or a chip that opens a popover, as in a FilterBar @default "field" */
+	/** A labelled field for a toolbar or a sidebar, or a chip whose parts edit in place, as in a FilterBar @default "field" */
 	variant?: "field" | "chip";
 	/** Accessible name of the chip's clear button @default "Clear" */
 	clearLabel?: string;
@@ -22,69 +27,175 @@ export const filterDefaults = {
 } satisfies Partial<FilterProps>;
 
 interface FilterShellProps extends Required<Pick<FilterProps, "label" | "variant" | "clearLabel">> {
-	/** What the chip says once the filter is set */
-	summary: ReactNode;
 	onClear: () => void;
+	/** The chip's operator menu, from `chipOperator` */
+	chipOperator?: ReactNode;
+	/** The chip's value, edited in place */
+	chipValue: ReactNode;
+	/** At the end of the field's label line */
+	labelSection?: ReactNode;
 	children: ReactNode;
 }
 
-export function FilterShell({ label, variant, summary, clearLabel, onClear, children }: FilterShellProps) {
+export function FilterShell({
+	label,
+	variant,
+	clearLabel,
+	onClear,
+	chipOperator,
+	chipValue,
+	labelSection,
+	children,
+}: FilterShellProps) {
+	const onAddedDone = use(AddedChipContext);
+
+	if (use(ConditionSlotContext)) return children;
+
 	if (variant === "field") {
 		return (
-			<Input.Wrapper label={label} labelElement="div">
+			<Input.Wrapper
+				label={
+					labelSection ? (
+						<Group justify="space-between" wrap="nowrap">
+							{label}
+							{labelSection}
+						</Group>
+					) : (
+						label
+					)
+				}
+				labelProps={labelSection ? { w: "100%" } : undefined}
+				labelElement="div"
+			>
 				{children}
 			</Input.Wrapper>
 		);
 	}
 
 	return (
-		<Popover position="bottom-start" shadow="md" trapFocus>
-			<Button.Group>
-				<Popover.Target>
-					<Button variant={summary ? "light" : "default"} size="xs">
-						{summary || label}
-					</Button>
-				</Popover.Target>
-				{summary && (
-					<Button variant="light" size="xs" px="xs" aria-label={clearLabel} onClick={onClear}>
-						<IconX size="1em" aria-hidden />
-					</Button>
-				)}
-			</Button.Group>
-			<Popover.Dropdown>{children}</Popover.Dropdown>
-		</Popover>
+		<fieldset
+			aria-label={label}
+			className={classes.chip}
+			onBlur={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget)) onAddedDone?.();
+			}}
+		>
+			<span className={classes.chipLabel}>{label}</span>
+			{chipOperator}
+			{chipValue}
+			<UnstyledButton
+				className={`${classes.chipButton} ${classes.chipClear}`}
+				aria-label={clearLabel}
+				onClick={onClear}
+			>
+				<IconX size="1em" aria-hidden />
+			</UnstyledButton>
+		</fieldset>
 	);
 }
 
-export function OperatorSelect<Operator extends string>({
-	operators,
-	value,
-	labels,
-	label,
-	onChange,
-}: {
+interface OperatorMenuProps<Operator extends string> {
 	operators: readonly Operator[];
 	value: Operator;
 	labels: Record<Operator, string>;
 	label: string;
 	onChange: (operator: Operator) => void;
-}) {
-	if (operators.length < 2) return null;
+}
 
+const menuClassNames = {
+	label: { input: classes.operator },
+	section: { root: classes.fill, wrapper: classes.fill, input: `${classes.operator} ${classes.section}` },
+	chip: { root: classes.fill, wrapper: classes.fill, input: `${classes.operator} ${classes.chipSelect}` },
+	chipValue: {
+		root: classes.fill,
+		wrapper: classes.fill,
+		input: `${classes.operator} ${classes.chipSelect} ${classes.chipValue}`,
+	},
+};
+
+export function OperatorMenu<Operator extends string>({
+	operators,
+	value,
+	labels,
+	label,
+	onChange,
+	place = "label",
+	...others
+}: OperatorMenuProps<Operator> & { place?: keyof typeof menuClassNames } & Omit<
+		NativeSelectProps,
+		keyof OperatorMenuProps<Operator>
+	>) {
 	return (
-		<Select
+		<SectionSelect
 			aria-label={label}
 			data={operators.map((operator) => ({ value: operator, label: labels[operator] }))}
 			value={value}
-			onChange={(next) => next && onChange(next as Operator)}
-			allowDeselect={false}
-			comboboxProps={{ withinPortal: false }}
-			w="9rem"
+			onChange={(event) => onChange(event.currentTarget.value as Operator)}
+			rightSection={<span />}
+			rightSectionWidth={0}
+			classNames={menuClassNames[place]}
+			{...others}
 		/>
 	);
 }
 
-/** The condition's operator, or the one picked before any value was typed */
+export function operatorSection<Operator extends string>({
+	after,
+	...menu
+}: OperatorMenuProps<Operator> & { after?: string }) {
+	if (menu.operators.length < 2) return {};
+
+	const longest = Math.max(...menu.operators.map((operator) => menu.labels[operator].length));
+	const menuWidth = `${Math.max(longest, 2)}ch + var(--input-height) * 2 / 3`;
+	const afterWidth = after ? ` + ${after.length}ch + var(--mantine-spacing-xs)` : "";
+
+	return {
+		leftSection: (
+			<Group gap="xs" wrap="nowrap" w="100%" h="100%" fz="var(--input-fz)">
+				<OperatorMenu {...menu} place="section" w={`calc(${menuWidth})`} flex="none" />
+				{after}
+			</Group>
+		),
+		leftSectionWidth: `calc(${menuWidth} + var(--mantine-spacing-xs)${afterWidth})`,
+		leftSectionPointerEvents: "all" as const,
+	};
+}
+
+export function chipOperator<Operator extends string>(menu: OperatorMenuProps<Operator>) {
+	return menu.operators.length > 1 && <OperatorMenu {...menu} place="chip" size="xs" w="auto" />;
+}
+
+export function ChipDropdown({ label, text, children }: { label: string; text: ReactNode; children: ReactNode }) {
+	const added = use(AddedChipContext) !== null;
+
+	return (
+		<Popover position="bottom-start" shadow="md" trapFocus withinPortal={false} defaultOpened={added}>
+			<Popover.Target>
+				<UnstyledButton className={`${classes.chipButton} ${classes.chipValue}`} aria-label={text ? undefined : label}>
+					{text || "…"}
+				</UnstyledButton>
+			</Popover.Target>
+			<Popover.Dropdown miw="18rem">{children}</Popover.Dropdown>
+		</Popover>
+	);
+}
+
+export function ChipRange({ children }: { children: ReactNode }) {
+	return <span className={classes.chipRange}>{children}</span>;
+}
+
+export function useChipInput(text: string) {
+	const added = use(AddedChipContext) !== null;
+
+	return {
+		variant: "unstyled" as const,
+		size: "xs" as const,
+		autoFocus: added,
+		w: `calc(${Math.max(text.length, 3) + 1}ch + 2 * var(--mantine-spacing-xs))`,
+		classNames: { root: classes.fill, wrapper: classes.fill, input: classes.chipInput },
+	};
+}
+
 export function useFilterOperator<Operator extends string>(
 	condition: FilterCondition | undefined,
 	operators: readonly Operator[],

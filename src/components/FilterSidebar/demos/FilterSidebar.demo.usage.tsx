@@ -1,0 +1,235 @@
+import { Box, Group, Table } from "@mantine/core";
+import type { MantineDemo } from "@mantinex/demo";
+import { type FieldDefinition, matchFilters } from "../../../core/filters";
+import { DateText } from "../../DateText/DateText";
+import { FilterScope, useFilters } from "../../FilterScope/FilterScope";
+import { MoneyText } from "../../MoneyText/MoneyText";
+import { FilterSidebar } from "../FilterSidebar";
+
+const code = `
+import { Box, Group, Table } from "@mantine/core";
+import { DateText, FilterScope, FilterSidebar, MoneyText, useFilters } from "mantine-blocks";
+import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
+
+const fields: FieldDefinition[] = [
+  {
+    name: "status",
+    label: "Status",
+    type: "enum",
+    options: [
+      { value: "open", label: "Open" },
+      { value: "doing", label: "Doing" },
+      { value: "done", label: "Done" },
+    ],
+  },
+  {
+    name: "assignee",
+    label: "Assignee",
+    type: "relation",
+    options: [
+      { value: "usr_1", label: "Ada Moreau" },
+      { value: "usr_2", label: "Bruno Silva" },
+      { value: "usr_3", label: "Chloé Martin" },
+    ],
+  },
+  { name: "estimate", label: "Estimate", type: "number" },
+  { name: "budget", label: "Budget", type: "money" },
+  { name: "createdAt", label: "Created", type: "date" },
+  { name: "blocked", label: "Blocked", type: "boolean" },
+];
+
+const issues = [
+  {
+    id: 1,
+    title: "Login fails on Safari",
+    status: "open",
+    estimate: 3,
+    budget: 120000,
+    createdAt: "2026-11-27",
+    assignee: { id: "usr_1", name: "Ada Moreau" },
+    blocked: true,
+  },
+  {
+    id: 2,
+    title: "Export times out",
+    status: "doing",
+    estimate: 8,
+    budget: 450000,
+    createdAt: "2026-11-12",
+    assignee: { id: "usr_2", name: "Bruno Silva" },
+    blocked: false,
+  },
+  {
+    id: 3,
+    title: "Typo on the pricing page",
+    status: "done",
+    estimate: 1,
+    budget: 15000,
+    createdAt: "2026-10-03",
+    assignee: { id: "usr_1", name: "Ada Moreau" },
+    blocked: false,
+  },
+  {
+    id: 4,
+    title: "Invoice PDF is blank",
+    status: "open",
+    estimate: 5,
+    budget: 230000,
+    createdAt: "2026-11-28",
+    assignee: { id: "usr_3", name: "Chloé Martin" },
+    blocked: false,
+  },
+];
+
+function Issues() {
+  const { where } = useFilters();
+
+  return (
+    <Table.ScrollContainer minWidth={640}>
+      <Table
+        data={{
+          head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
+          body: issues
+            .filter((issue) => matchFilters(issue, where))
+            .map((issue) => [
+              issue.title,
+              issue.status,
+              issue.estimate,
+              <MoneyText key="budget" amount={issue.budget} />,
+              <DateText key="created" value={issue.createdAt} />,
+              issue.assignee.name,
+              issue.blocked ? "Yes" : "No",
+            ]),
+        }}
+      />
+    </Table.ScrollContainer>
+  );
+}
+
+function Demo() {
+  return (
+    <FilterScope fields={fields}>
+      <Group align="flex-start" wrap="nowrap">
+        <Box w="18rem">
+          <FilterSidebar />
+        </Box>
+        <Box flex={1} miw={0}>
+          <Issues />
+        </Box>
+      </Group>
+    </FilterScope>
+  );
+}
+`;
+
+const fields: FieldDefinition[] = [
+	{
+		name: "status",
+		label: "Status",
+		type: "enum",
+		options: [
+			{ value: "open", label: "Open" },
+			{ value: "doing", label: "Doing" },
+			{ value: "done", label: "Done" },
+		],
+	},
+	{
+		name: "assignee",
+		label: "Assignee",
+		type: "relation",
+		options: [
+			{ value: "usr_1", label: "Ada Moreau" },
+			{ value: "usr_2", label: "Bruno Silva" },
+			{ value: "usr_3", label: "Chloé Martin" },
+		],
+	},
+	{ name: "estimate", label: "Estimate", type: "number" },
+	{ name: "budget", label: "Budget", type: "money" },
+	{ name: "createdAt", label: "Created", type: "date" },
+	{ name: "blocked", label: "Blocked", type: "boolean" },
+];
+
+const issues = [
+	{
+		id: 1,
+		title: "Login fails on Safari",
+		status: "open",
+		estimate: 3,
+		budget: 120000,
+		createdAt: "2026-11-27",
+		assignee: { id: "usr_1", name: "Ada Moreau" },
+		blocked: true,
+	},
+	{
+		id: 2,
+		title: "Export times out",
+		status: "doing",
+		estimate: 8,
+		budget: 450000,
+		createdAt: "2026-11-12",
+		assignee: { id: "usr_2", name: "Bruno Silva" },
+		blocked: false,
+	},
+	{
+		id: 3,
+		title: "Typo on the pricing page",
+		status: "done",
+		estimate: 1,
+		budget: 15000,
+		createdAt: "2026-10-03",
+		assignee: { id: "usr_1", name: "Ada Moreau" },
+		blocked: false,
+	},
+	{
+		id: 4,
+		title: "Invoice PDF is blank",
+		status: "open",
+		estimate: 5,
+		budget: 230000,
+		createdAt: "2026-11-28",
+		assignee: { id: "usr_3", name: "Chloé Martin" },
+		blocked: false,
+	},
+];
+
+function Issues() {
+	const { where } = useFilters();
+
+	return (
+		<Table.ScrollContainer minWidth={640}>
+			<Table
+				data={{
+					head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
+					body: issues
+						.filter((issue) => matchFilters(issue, where))
+						.map((issue) => [
+							issue.title,
+							issue.status,
+							issue.estimate,
+							<MoneyText key="budget" amount={issue.budget} />,
+							<DateText key="created" value={issue.createdAt} />,
+							issue.assignee.name,
+							issue.blocked ? "Yes" : "No",
+						]),
+				}}
+			/>
+		</Table.ScrollContainer>
+	);
+}
+
+function Demo() {
+	return (
+		<FilterScope fields={fields}>
+			<Group align="flex-start" wrap="nowrap">
+				<Box w="18rem">
+					<FilterSidebar />
+				</Box>
+				<Box flex={1} miw={0}>
+					<Issues />
+				</Box>
+			</Group>
+		</FilterScope>
+	);
+}
+
+export const usage: MantineDemo = { type: "code", component: Demo, code };

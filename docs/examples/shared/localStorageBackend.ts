@@ -40,12 +40,15 @@ export function createLocalStorageBackend({
 	seed,
 	latency = [150, 450],
 	failureRate = 0,
+	search = {},
 }: {
 	namespace: string;
 	version: number;
 	seed: () => Record<string, BaseRecord[]>;
 	latency?: number | [number, number];
 	failureRate?: number;
+	/** The fields that `meta.search` looks in, by resource */
+	search?: Record<string, string[]>;
 }) {
 	const versionKey = `${namespace}:version`;
 
@@ -89,8 +92,16 @@ export function createLocalStorageBackend({
 			respond(() => {
 				if (filters.length > 0) throw httpError(400, "The demo backend reads its conditions from meta.where");
 
+				const query = String(meta?.search ?? "").toLowerCase();
+				const found = (record: BaseRecord) =>
+					(search[resource] ?? []).some((field) =>
+						String(record[field] ?? "")
+							.toLowerCase()
+							.includes(query),
+					);
+
 				const records = read(resource)
-					.filter((record) => matchFilters(record, meta?.where as FilterNode | undefined))
+					.filter((record) => (!query || found(record)) && matchFilters(record, meta?.where as FilterNode | undefined))
 					.sort((a, b) => compare(sorters, a, b));
 				const { currentPage = 1, pageSize = 10, mode = "server" } = pagination ?? {};
 

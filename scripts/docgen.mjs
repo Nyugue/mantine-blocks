@@ -45,6 +45,7 @@ function propsTable(props) {
 			prop.required ? "required" : code(prop.defaultValue == null ? "" : String(prop.defaultValue)),
 			cell(markdown(prop.description ?? "")),
 		]);
+	if (rows.length === 0) return "It takes no props.";
 	return table(["Prop", "Type", "Default", "Description"], rows);
 }
 

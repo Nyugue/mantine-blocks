@@ -1,11 +1,16 @@
-import { type Factory, factory, Group, MultiSelect, useProps } from "@mantine/core";
+import { Checkbox, type Factory, factory, MultiSelect, Stack, useProps } from "@mantine/core";
+import { use } from "react";
 import {
+	ChipDropdown,
+	chipOperator,
 	type FilterProps,
 	FilterShell,
 	filterDefaults,
-	OperatorSelect,
+	OperatorMenu,
+	operatorSection,
 	useFilterOperator,
 } from "../../shared/filterShell";
+import { InSidebarContext } from "../../shared/filterSidebar";
 import { useFieldCondition } from "../FilterScope/FilterScope";
 
 type EnumOperator = "isAnyOf" | "isNoneOf";
@@ -23,6 +28,32 @@ export type EnumFilterFactory = Factory<{
 	props: EnumFilterProps;
 }>;
 
+interface ChecklistProps {
+	label: string;
+	options: EnumFilterProps["options"];
+	value: string[];
+	onChange: (value: string[]) => void;
+}
+
+function OptionChecklist({ label, options, value, onChange }: ChecklistProps) {
+	return (
+		<Stack gap="xs" role="group" aria-label={label}>
+			{options.map((option) => (
+				<Checkbox
+					key={option.value}
+					checked={value.includes(option.value)}
+					onChange={(event) =>
+						onChange(
+							event.currentTarget.checked ? [...value, option.value] : value.filter((item) => item !== option.value),
+						)
+					}
+					label={option.label}
+				/>
+			))}
+		</Stack>
+	);
+}
+
 const defaultProps = {
 	...filterDefaults,
 	operators: ["isAnyOf", "isNoneOf"],
@@ -39,36 +70,51 @@ export const EnumFilter = factory<EnumFilterFactory>((_props) => {
 
 	const names = options.filter((option) => value.includes(option.value)).map((option) => option.label);
 
+	const inSidebar = use(InSidebarContext);
+
+	const listed = inSidebar && variant === "field";
+
+	const menu = {
+		label: operatorLabel,
+		operators,
+		value: operator,
+		labels: operatorLabels,
+		onChange: (next: EnumOperator) => {
+			setOperator(next);
+			setCondition({ field, operator: next, value });
+		},
+	};
+
+	const setValue = (next: string[]) => setCondition({ field, operator, value: next });
+
 	return (
 		<FilterShell
 			label={label}
 			variant={variant}
 			clearLabel={clearLabel}
-			summary={names.length > 0 && `${label} ${operatorLabels[operator]} ${names.join(", ")}`}
 			onClear={() => setCondition(undefined)}
+			chipOperator={chipOperator(menu)}
+			chipValue={
+				<ChipDropdown label={label} text={names.join(", ")}>
+					<OptionChecklist label={label} options={options} value={value} onChange={setValue} />
+				</ChipDropdown>
+			}
+			labelSection={listed && operators.length > 1 && <OperatorMenu {...menu} w="auto" size="xs" />}
 		>
-			<Group gap="xs" wrap="nowrap" align="flex-start">
-				<OperatorSelect
-					label={operatorLabel}
-					operators={operators}
-					value={operator}
-					labels={operatorLabels}
-					onChange={(next) => {
-						setOperator(next);
-						setCondition({ field, operator: next, value });
-					}}
-				/>
+			{listed ? (
+				<OptionChecklist label={label} options={options} value={value} onChange={setValue} />
+			) : (
 				<MultiSelect
 					aria-label={label}
 					placeholder={value.length === 0 ? placeholder : undefined}
 					data={options}
 					value={value}
-					onChange={(next) => setCondition({ field, operator, value: next })}
+					onChange={setValue}
 					searchable
 					comboboxProps={{ withinPortal: false }}
-					flex={1}
+					{...operatorSection(menu)}
 				/>
-			</Group>
+			)}
 		</FilterShell>
 	);
 });

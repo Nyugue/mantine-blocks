@@ -1,7 +1,7 @@
 import { type Factory, factory, useProps } from "@mantine/core";
 import type { DateRange } from "../../core/dateRange";
 import { type DateRangePreset, defaultPresets, useDateRangeText } from "../../shared/dateRange";
-import { type FilterProps, FilterShell, filterDefaults } from "../../shared/filterShell";
+import { ChipDropdown, type FilterProps, FilterShell, filterDefaults } from "../../shared/filterShell";
 import { DateRangeInput } from "../DateRangeInput/DateRangeInput";
 import { DateRangePicker } from "../DateRangePicker/DateRangePicker";
 import { useFieldCondition } from "../FilterScope/FilterScope";
@@ -36,21 +36,22 @@ export const DateFilter = factory<DateFilterFactory>((_props) => {
 			label={label}
 			variant={variant}
 			clearLabel={clearLabel}
-			summary={text && `${label}: ${text}`}
 			onClear={() => setRange(null)}
+			chipValue={
+				<ChipDropdown label={label} text={text}>
+					<DateRangePicker value={range} onChange={setRange} presets={presets} />
+				</ChipDropdown>
+			}
 		>
-			{variant === "field" ? (
-				<DateRangeInput
-					aria-label={label}
-					placeholder={placeholder}
-					value={range}
-					onChange={setRange}
-					presets={presets}
-					clearable
-				/>
-			) : (
-				<DateRangePicker value={range} onChange={setRange} presets={presets} />
-			)}
+			<DateRangeInput
+				aria-label={label}
+				placeholder={placeholder}
+				value={range}
+				onChange={setRange}
+				presets={presets}
+				clearable
+				popoverProps={{ withinPortal: false }}
+			/>
 		</FilterShell>
 	);
 });

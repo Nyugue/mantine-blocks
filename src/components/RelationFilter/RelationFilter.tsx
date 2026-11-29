@@ -1,11 +1,13 @@
-import { type Factory, factory, Group, useProps } from "@mantine/core";
+import { type Factory, factory, useProps } from "@mantine/core";
 import { useState } from "react";
 import type { EntityOption, EntitySearchProps } from "../../shared/entitySearch";
 import {
+	ChipDropdown,
+	chipOperator,
 	type FilterProps,
 	FilterShell,
 	filterDefaults,
-	OperatorSelect,
+	operatorSection,
 	useFilterOperator,
 } from "../../shared/filterShell";
 import { EntityMultiSelect } from "../EntityMultiSelect/EntityMultiSelect";
@@ -63,42 +65,44 @@ export const RelationFilter = factory<RelationFilterFactory>((_props) => {
 		search ??
 		(async (query: string) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase())));
 
+	const menu = {
+		label: operatorLabel,
+		operators,
+		value: operator,
+		labels: operatorLabels,
+		onChange: (next: RelationOperator) => {
+			setOperator(next);
+			setCondition({ field, operator: next, value: ids });
+		},
+	};
+
+	const picker = {
+		"aria-label": label,
+		placeholder,
+		value: selected,
+		onChange: (next: EntityOption[]) => {
+			setPicked((current) => [...next, ...current]);
+			setCondition({ field, operator, value: next.map((entity) => entity.id) });
+		},
+		search: searchOptions,
+		recents: options,
+		comboboxProps: { withinPortal: false },
+	};
+
 	return (
 		<FilterShell
 			label={label}
 			variant={variant}
 			clearLabel={clearLabel}
-			summary={
-				selected.length > 0 &&
-				`${label} ${operatorLabels[operator]} ${selected.map((entity) => entity.name).join(", ")}`
-			}
 			onClear={() => setCondition(undefined)}
+			chipOperator={chipOperator(menu)}
+			chipValue={
+				<ChipDropdown label={label} text={selected.map((entity) => entity.name).join(", ")}>
+					<EntityMultiSelect {...picker} />
+				</ChipDropdown>
+			}
 		>
-			<Group gap="xs" wrap="nowrap" align="flex-start">
-				<OperatorSelect
-					label={operatorLabel}
-					operators={operators}
-					value={operator}
-					labels={operatorLabels}
-					onChange={(next) => {
-						setOperator(next);
-						setCondition({ field, operator: next, value: ids });
-					}}
-				/>
-				<EntityMultiSelect
-					aria-label={label}
-					placeholder={placeholder}
-					value={selected}
-					onChange={(next) => {
-						setPicked((current) => [...next, ...current]);
-						setCondition({ field, operator, value: next.map((entity) => entity.id) });
-					}}
-					search={searchOptions}
-					recents={options}
-					comboboxProps={{ withinPortal: false }}
-					flex={1}
-				/>
-			</Group>
+			<EntityMultiSelect {...picker} {...operatorSection(menu)} />
 		</FilterShell>
 	);
 });

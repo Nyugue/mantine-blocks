@@ -1,0 +1,100 @@
+.operator {
+	min-height: 0;
+	padding-inline: calc(var(--input-height) / 3);
+	border-radius: var(--input-radius);
+	cursor: pointer;
+}
+
+.operator:hover,
+.operator:focus-visible {
+	background-color: var(--mantine-color-default-hover);
+}
+
+.fill {
+	height: 100%;
+}
+
+.section {
+	height: 100%;
+	text-align: center;
+	text-align-last: center;
+	border-inline-end: 1px solid var(--mantine-color-default-border);
+	border-start-end-radius: 0;
+	border-end-end-radius: 0;
+}
+
+.chip {
+	display: inline-flex;
+	align-items: stretch;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	height: calc(1.875rem * var(--mantine-scale));
+	border: 1px solid var(--mantine-color-default-border);
+	border-radius: var(--mantine-radius-default);
+	background-color: var(--mantine-color-default);
+	font-size: var(--mantine-font-size-xs);
+}
+
+.chip > * + * {
+	border-inline-start: 1px solid var(--mantine-color-default-border);
+}
+
+.chipLabel {
+	display: flex;
+	align-items: center;
+	padding-inline: var(--mantine-spacing-xs);
+	white-space: nowrap;
+}
+
+.chipSelect {
+	height: 100%;
+	padding-inline: var(--mantine-spacing-xs);
+	border-radius: 0;
+	font-size: inherit;
+	line-height: inherit;
+	color: var(--mantine-color-dimmed);
+}
+
+.chipButton {
+	display: flex;
+	align-items: center;
+	padding-inline: var(--mantine-spacing-xs);
+	font-size: inherit;
+	white-space: nowrap;
+}
+
+.chipButton:hover,
+.chipButton:focus-visible {
+	background-color: var(--mantine-color-default-hover);
+}
+
+.chipValue {
+	font-weight: 500;
+	color: var(--mantine-color-text);
+}
+
+.chipClear {
+	border-start-end-radius: inherit;
+	border-end-end-radius: inherit;
+}
+
+.chipInput {
+	height: 100%;
+	min-height: 0;
+	padding-inline: var(--mantine-spacing-xs);
+	border-radius: 0;
+	font-size: inherit;
+	line-height: inherit;
+	font-weight: 500;
+}
+
+.chipInput:focus {
+	background-color: var(--mantine-color-default-hover);
+}
+
+.chipRange {
+	display: flex;
+	align-items: center;
+	color: var(--mantine-color-dimmed);
+}

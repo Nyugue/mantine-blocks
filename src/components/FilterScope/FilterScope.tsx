@@ -10,6 +10,7 @@ import {
 	type FilterNode,
 	withCondition,
 } from "../../core/filters";
+import { ConditionSlotContext } from "../../shared/conditionSlot";
 
 export interface FilterState {
 	search: string;
@@ -113,12 +114,15 @@ export function useFilterScope() {
 
 export function useFieldCondition(field: string) {
 	const scope = use(FilterScopeContext);
+	const slot = use(ConditionSlotContext);
 
 	const setCondition = useCallback(
 		(condition: FilterCondition | undefined) =>
 			scope?.setState({ ...scope.state, where: withCondition(scope.state.where, field, condition) }),
 		[scope, field],
 	);
+
+	if (slot) return [slot.condition, slot.setCondition] as const;
 
 	return [scope ? conditionOf(scope.state.where, field) : undefined, setCondition] as const;
 }

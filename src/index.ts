@@ -1,5 +1,6 @@
 export * from "./components/ActorChip/index.js";
 export * from "./components/AddressInput/index.js";
+export * from "./components/AdvancedFilterBuilder/index.js";
 export * from "./components/AsyncState/index.js";
 export * from "./components/BooleanFilter/index.js";
 export * from "./components/ConfirmAction/index.js";
@@ -13,7 +14,9 @@ export * from "./components/DurationInput/index.js";
 export * from "./components/EntityMultiSelect/index.js";
 export * from "./components/EntitySelect/index.js";
 export * from "./components/EnumFilter/index.js";
+export * from "./components/FilterBar/index.js";
 export * from "./components/FilterScope/index.js";
+export * from "./components/FilterSidebar/index.js";
 export * from "./components/IbanInput/index.js";
 export * from "./components/LanguageSelect/index.js";
 export * from "./components/MoneyFilter/index.js";

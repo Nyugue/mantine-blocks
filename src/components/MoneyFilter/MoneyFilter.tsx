@@ -1,5 +1,6 @@
 import { type Factory, factory, useProps } from "@mantine/core";
 import { formatMoney } from "../../core/format";
+import { formatParts } from "../../shared/formatParts";
 import { type NumberFilterBaseProps, NumberLikeFilter, numberFilterDefaults } from "../../shared/numberFilter";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { MoneyInput } from "../MoneyInput/MoneyInput";
@@ -17,12 +18,14 @@ export const MoneyFilter = factory<MoneyFilterFactory>((_props) => {
 	const { currency: currencyProp, ...props } = useProps("MoneyFilter", numberFilterDefaults, _props);
 	const [settings] = useFormatSettings();
 	const currency = currencyProp ?? settings.currency;
+	const { symbol, symbolAfter } = formatParts(currency, settings.locale);
 
 	return (
 		<NumberLikeFilter
 			{...props}
 			format={(value) => formatMoney(value, currency, settings.locale)}
-			input={({ value, onChange, label, placeholder }) => (
+			sectionAfter={symbolAfter ? undefined : symbol}
+			input={({ value, onChange, label, placeholder, props, chip }) => (
 				<MoneyInput
 					aria-label={label}
 					placeholder={placeholder}
@@ -30,6 +33,14 @@ export const MoneyFilter = factory<MoneyFilterFactory>((_props) => {
 					value={value}
 					onChange={onChange}
 					flex={1}
+					miw={0}
+					{...props}
+					{...(chip && {
+						leftSection: null,
+						rightSection: null,
+						prefix: symbolAfter ? undefined : symbol,
+						suffix: symbolAfter ? ` ${symbol}` : undefined,
+					})}
 				/>
 			)}
 		/>

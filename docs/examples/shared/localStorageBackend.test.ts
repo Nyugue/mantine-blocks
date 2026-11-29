@@ -18,10 +18,14 @@ it("filters, sorts and paginates like a server", async () => {
 
 	const page = await dataProvider.getList({
 		resource: "people",
-		filters: [
-			{ field: "name", operator: "contains", value: "A" },
-			{ field: "tags", operator: "in", value: ["ops", "admin"] },
-		],
+		meta: {
+			where: {
+				and: [
+					{ field: "name", operator: "contains", value: "A" },
+					{ field: "tags", operator: "isAnyOf", value: ["ops", "admin"] },
+				],
+			},
+		},
 		sorters: [{ field: "name", order: "desc" }],
 		pagination: { currentPage: 2, pageSize: 1 },
 	});
@@ -32,7 +36,7 @@ it("filters, sorts and paginates like a server", async () => {
 it("matches URL strings against numbers and sorts empty values last", async () => {
 	const { data } = await createBackend().dataProvider.getList({
 		resource: "people",
-		filters: [{ field: "id", operator: "in", value: ["1", "3"] }],
+		meta: { where: { field: "id", operator: "isAnyOf", value: ["1", "3"] } },
 		sorters: [{ field: "age", order: "asc" }],
 	});
 

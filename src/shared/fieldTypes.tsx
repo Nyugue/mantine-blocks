@@ -1,11 +1,11 @@
-import type { ComponentType } from "react";
+import { type ComponentType, useCallback } from "react";
 import { BooleanFilter } from "../components/BooleanFilter/BooleanFilter";
 import { EnumFilter } from "../components/EnumFilter/EnumFilter";
 import { MoneyFilter } from "../components/MoneyFilter/MoneyFilter";
 import { NumberFilter } from "../components/NumberFilter/NumberFilter";
-import { RelationFilter } from "../components/RelationFilter/RelationFilter";
+import { RelationFilter, type RelationFilterProps } from "../components/RelationFilter/RelationFilter";
 import { TextFilter } from "../components/TextFilter/TextFilter";
-import { type FilterOperator, fieldOperators } from "../core/filters";
+import { type FieldDefinition, type FilterOperator, fieldOperators } from "../core/filters";
 import { useBlocksSettings } from "../theme/BlocksProvider";
 
 export interface FieldTypeDefinition {
@@ -15,18 +15,43 @@ export interface FieldTypeDefinition {
 	filter: ComponentType<any>;
 }
 
+function RelationFieldFilter({
+	options,
+	...props
+}: Omit<RelationFilterProps, "options"> & Pick<FieldDefinition, "options">) {
+	return <RelationFilter {...props} options={options?.map(({ value, label }) => ({ id: value, name: label }))} />;
+}
+
 const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 	text: { operators: fieldOperators.text, filter: TextFilter },
 	number: { operators: fieldOperators.number, filter: NumberFilter },
 	money: { operators: fieldOperators.money, filter: MoneyFilter },
 	enum: { operators: fieldOperators.enum, filter: EnumFilter },
-	relation: { operators: fieldOperators.relation, filter: RelationFilter },
+	relation: { operators: fieldOperators.relation, filter: RelationFieldFilter },
 	boolean: { operators: fieldOperators.boolean, filter: BooleanFilter },
 };
 
-/** The type's definition, from the provider's `fieldTypes` or the built-in ones */
-export function useFieldType(type: string): FieldTypeDefinition | undefined {
+export function useFieldTypes() {
 	const { fieldTypes } = useBlocksSettings();
 
-	return fieldTypes[type] ?? builtInFieldTypes[type];
+	return useCallback(
+		(type: string): FieldTypeDefinition | undefined => fieldTypes[type] ?? builtInFieldTypes[type],
+		[fieldTypes],
+	);
+}
+
+export function FieldFilter({ field, variant }: { field: FieldDefinition; variant: "field" | "chip" }) {
+	const Filter = useFieldTypes()(field.type)?.filter;
+
+	if (!Filter) return null;
+
+	return (
+		<Filter
+			field={field.name}
+			label={field.label}
+			variant={variant}
+			options={field.options}
+			currency={field.currency}
+		/>
+	);
 }

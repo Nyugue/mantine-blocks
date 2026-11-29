@@ -39,10 +39,13 @@ export const navigation = [
 	{
 		label: "Filters",
 		components: [
+			"AdvancedFilterBuilder",
 			"BooleanFilter",
 			"DateFilter",
 			"EnumFilter",
+			"FilterBar",
 			"FilterScope",
+			"FilterSidebar",
 			"MoneyFilter",
 			"NumberFilter",
 			"RelationFilter",

@@ -1,6 +1,7 @@
 import { type Factory, factory, NumberInput, type NumberInputProps, useProps } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { currencyFractionDigits } from "../../core/format";
+import { formatParts } from "../../shared/formatParts";
 import { SectionSelect } from "../../shared/SectionSelect";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import classes from "./MoneyInput.module.css";
@@ -44,13 +45,6 @@ const defaultProps = {
 	hideControls: true,
 } satisfies Partial<MoneyInputProps>;
 
-function formatParts(currency: string, locale: string | undefined) {
-	const parts = new Intl.NumberFormat(locale, { style: "currency", currency }).formatToParts(1234567.5);
-	const part = (type: Intl.NumberFormatPartTypes) => parts.find((item) => item.type === type)?.value;
-
-	return { symbol: part("currency") ?? currency, group: part("group") ?? ",", decimal: part("decimal") ?? "." };
-}
-
 export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 	const {
 		value,
@@ -72,7 +66,8 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 
 	const digits = currencyFractionDigits(currency, locale);
 	const scale = 10 ** digits;
-	const { symbol, group, decimal } = formatParts(currency, locale);
+	const { symbol, symbolAfter, group, decimal } = formatParts(currency, locale);
+	const symbolSection = <span className={classes.symbol}>{symbol}</span>;
 
 	const changeCurrency = (next: string) => {
 		const nextDigits = currencyFractionDigits(next, locale);
@@ -94,19 +89,21 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 			allowDecimal={digits > 0}
 			thousandSeparator={group}
 			decimalSeparator={decimal}
-			leftSection={<span className={classes.symbol}>{symbol}</span>}
+			leftSection={(onCurrencyChange || !symbolAfter) && symbolSection}
 			rightSection={
-				onCurrencyChange && (
+				onCurrencyChange ? (
 					<SectionSelect
 						aria-label={currencyLabel}
 						data={currencies.includes(currency) ? currencies : [currency, ...currencies]}
 						value={currency}
 						onChange={(event) => changeCurrency(event.currentTarget.value)}
 					/>
+				) : (
+					symbolAfter && symbolSection
 				)
 			}
 			rightSectionWidth={onCurrencyChange ? "calc(var(--input-height) * 2)" : undefined}
-			rightSectionPointerEvents="all"
+			rightSectionPointerEvents={onCurrencyChange ? "all" : "none"}
 			{...others}
 		/>
 	);

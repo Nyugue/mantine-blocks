@@ -8,7 +8,7 @@ export interface FieldDefinition {
 	name: string;
 	label: string;
 	type: FieldType | (string & {});
-	/** The choices of an enum */
+	/** The choices of an enum or a relation */
 	options?: { value: string; label: string }[];
 	/** The currency of a money field */
 	currency?: string;

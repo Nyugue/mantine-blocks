@@ -17,7 +17,7 @@ export const NumberFilter = factory<NumberFilterFactory>((_props) => {
 		<NumberLikeFilter
 			{...props}
 			format={(value) => formatNumber(value, { locale })}
-			input={({ value, onChange, label, placeholder }) => (
+			input={({ value, onChange, label, placeholder, props }) => (
 				<NumberInput
 					aria-label={label}
 					placeholder={placeholder}
@@ -25,6 +25,8 @@ export const NumberFilter = factory<NumberFilterFactory>((_props) => {
 					onChange={(next) => onChange(typeof next === "number" ? next : null)}
 					hideControls
 					flex={1}
+					miw={0}
+					{...props}
 				/>
 			)}
 		/>

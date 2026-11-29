@@ -4,20 +4,18 @@ import { IconCircleCheck, IconTrash } from "@tabler/icons-react";
 import {
 	ConfirmAction,
 	CopyableId,
-	EnumFilter,
+	FilterBar,
 	FilterScope,
 	NumberText,
-	RelationFilter,
 	RelativeTime,
 	StatusBadge,
-	TextFilter,
 	UserChip,
 	useFilters,
 	useFormatSettings,
 } from "mantine-blocks";
-import { encodeFilters, formatNumber } from "mantine-blocks/core";
+import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
 
 const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value, label }));
@@ -29,27 +27,46 @@ export function meta() {
 }
 
 export default function IssuesPage() {
+	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
+
+	const fields = useMemo<FieldDefinition[]>(
+		() => [
+			{ name: "status", label: "Status", type: "enum", options: statusOptions },
+			{ name: "priority", label: "Priority", type: "enum", options: priorityOptions },
+			{
+				name: "assigneeId",
+				label: "Assignee",
+				type: "relation",
+				options: usersResult.data.map(({ id, name }) => ({ value: id, label: name })),
+			},
+			{ name: "labels", label: "Labels", type: "enum", options: labelOptions },
+			{ name: "estimate", label: "Estimate", type: "number" },
+			{ name: "updatedAt", label: "Updated", type: "date" },
+		],
+		[usersResult.data],
+	);
+
 	return (
-		<FilterScope fields={[]} urlKey="issues">
-			<Issues />
+		<FilterScope fields={fields} urlKey="issues">
+			<Issues users={usersResult.data} />
 		</FilterScope>
 	);
 }
 
-function Issues() {
+function Issues({ users: userList }: { users: User[] }) {
 	const [{ locale }] = useFormatSettings();
-	const { where } = useFilters();
+	const { search, where } = useFilters();
 
 	const { tableQuery, result, currentPage, setCurrentPage, pageSize, setPageSize, sorters, setSorters } =
 		useTable<Issue>({
 			resource: "issues",
 			pagination: { pageSize: 25 },
 			sorters: { initial: [{ field: "updatedAt", order: "desc" }] },
-			meta: { where },
+			meta: { where, search },
 			syncWithLocation: false,
 		});
 
-	const filterKey = encodeFilters(where);
+	const filterKey = JSON.stringify([search, where]);
 	const [pagedFilterKey, setPagedFilterKey] = useState(filterKey);
 
 	if (filterKey !== pagedFilterKey) {
@@ -57,8 +74,7 @@ function Issues() {
 		setCurrentPage(1);
 	}
 
-	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
-	const users = new Map(usersResult.data.map((user) => [user.id, user]));
+	const users = new Map(userList.map((user) => [user.id, user]));
 
 	const { mutate: updateMany, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
@@ -147,22 +163,15 @@ function Issues() {
 
 	return (
 		<Stack gap="md">
-			<Group justify="space-between" align="baseline">
-				<Title order={2}>Issues</Title>
+			<Title order={2}>Issues</Title>
+
+			<FilterBar searchPlaceholder="Search issues" withAdvanced>
 				{result.total !== undefined && (
 					<Text size="sm" c="dimmed">
 						{result.total} {result.total === 1 ? "issue" : "issues"}
 					</Text>
 				)}
-			</Group>
-
-			<Group gap="xs">
-				<TextFilter field="title" label="Title" variant="chip" />
-				<EnumFilter field="status" label="Status" options={statusOptions} variant="chip" />
-				<EnumFilter field="priority" label="Priority" options={priorityOptions} variant="chip" />
-				<RelationFilter field="assigneeId" label="Assignee" options={usersResult.data} variant="chip" />
-				<EnumFilter field="labels" label="Labels" options={labelOptions} variant="chip" />
-			</Group>
+			</FilterBar>
 
 			{tableQuery.isError ? (
 				<Alert color="red" title="Couldn't load issues">
@@ -183,7 +192,7 @@ function Issues() {
 					records={result.data}
 					columns={columns}
 					fetching={tableQuery.isFetching}
-					noRecordsText={where ? "No issues match these filters" : "No issues yet"}
+					noRecordsText={search || where ? "No issues match these filters" : "No issues yet"}
 					sortStatus={{ columnAccessor: sort?.field ?? "updatedAt", direction: sort?.order ?? "desc" }}
 					onSortStatusChange={({ columnAccessor, direction }) =>
 						setSorters([{ field: String(columnAccessor), order: direction }])

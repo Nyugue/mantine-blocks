@@ -109,6 +109,7 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 								aria-label={ariaLabel}
 								value={entities.query}
 								placeholder={selected.length === 0 ? placeholder : undefined}
+								miw="3rem"
 								onChange={(event) => {
 									entities.changeQuery(event.currentTarget.value);
 									combobox.openDropdown();

@@ -9,7 +9,12 @@ import { Link, Outlet } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
 import { seedTracker } from "./data";
 
-const backend = createLocalStorageBackend({ namespace: "mantine-blocks:tracker", version: 1, seed: seedTracker });
+const backend = createLocalStorageBackend({
+	namespace: "mantine-blocks:tracker",
+	version: 1,
+	seed: seedTracker,
+	search: { issues: ["title"] },
+});
 
 function TrackerFrame() {
 	const [opened, { toggle, close }] = useDisclosure();
