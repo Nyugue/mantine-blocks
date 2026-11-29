@@ -1,4 +1,5 @@
 export * from "./components/ActorChip/index.js";
+export * from "./components/AsyncState/index.js";
 export * from "./components/ConfirmAction/index.js";
 export * from "./components/CopyableId/index.js";
 export * from "./components/CopyField/index.js";
@@ -6,9 +7,11 @@ export * from "./components/DateText/index.js";
 export * from "./components/DiffView/index.js";
 export * from "./components/MoneyText/index.js";
 export * from "./components/NumberText/index.js";
+export * from "./components/Panel/index.js";
 export * from "./components/PercentDelta/index.js";
 export * from "./components/PermissionGate/index.js";
 export * from "./components/RelativeTime/index.js";
+export * from "./components/ScrollPane/index.js";
 export * from "./components/ShortcutHint/index.js";
 export * from "./components/StatusBadge/index.js";
 export * from "./components/TruncatedText/index.js";

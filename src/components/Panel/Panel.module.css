@@ -1,0 +1,33 @@
+.header {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: start;
+	column-gap: var(--mantine-spacing-sm);
+}
+
+.header:not(:last-child) {
+	margin-bottom: var(--mantine-spacing-sm);
+}
+
+.description {
+	grid-column: 1;
+}
+
+.actions {
+	display: flex;
+	grid-row: 1 / span 2;
+	grid-column: 2;
+	gap: var(--mantine-spacing-xs);
+}
+
+.footer {
+	margin: var(--mantine-spacing-md) calc(var(--card-padding) * -1) calc(var(--card-padding) * -1);
+	padding: var(--mantine-spacing-sm) var(--card-padding);
+	border-top: 1px solid var(--paper-border-color);
+}
+
+/* A bordered Card.Section above already draws the line */
+[data-with-border] + .footer {
+	margin-top: 0;
+	border-top: 0;
+}
