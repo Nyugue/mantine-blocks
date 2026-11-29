@@ -15,7 +15,7 @@ for (const [path, target] of Object.entries(manifest.exports)) {
 }
 
 const exported = {};
-for (const entry of [".", "./core"]) {
+for (const entry of Object.keys(manifest.exports).filter((path) => manifest.exports[path].import)) {
 	const esm = Object.keys(await import(join(process.cwd(), manifest.exports[entry].import.default))).sort();
 	const cjs = Object.keys(
 		createRequire(import.meta.url)(join(process.cwd(), manifest.exports[entry].require.default)),

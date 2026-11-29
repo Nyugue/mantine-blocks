@@ -21,6 +21,8 @@ export const navigation = [
 			"AddressInput",
 			"CountrySelect",
 			"CurrencySelect",
+			"DateRangeInput",
+			"DateRangePicker",
 			"DurationInput",
 			"IbanInput",
 			"LanguageSelect",

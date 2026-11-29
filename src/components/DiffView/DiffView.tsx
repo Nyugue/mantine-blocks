@@ -83,7 +83,6 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 			<Text
 				span
 				size="sm"
-				td={kind === "before" ? "line-through" : undefined}
 				bg={`var(--mantine-color-${kind === "before" ? "danger" : "success"}-light)`}
 				px={6}
 				py={2}

@@ -155,6 +155,25 @@ const densities: Record<NonNullable<ThemeOptions["density"]>, MantineThemeOverri
 	},
 };
 
+const dayPickers = [
+	"Calendar",
+	"DatePicker",
+	"DateInput",
+	"DatePickerInput",
+	"DateTimePicker",
+	"InlineDateTimePicker",
+	"MaskedDateInput",
+	"WeekPicker",
+	"WeekPickerInput",
+];
+
+const dayPicker = {
+	defaultProps: { withCellSpacing: false },
+	styles: (_theme: unknown, props: { weekend?: boolean; selected?: boolean; outside?: boolean }) => ({
+		day: props.weekend && !props.selected && !props.outside ? { color: "var(--mantine-color-dimmed)" } : {},
+	}),
+};
+
 const border = "var(--mantine-color-default-border)";
 const borderShades = { "--mantine-color-gray-4": border, "--mantine-color-dark-4": border };
 
@@ -236,6 +255,7 @@ export function createTheme<H extends Hues<H> = typeof SHADCN_HUES>(
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
 				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
 				CodeHighlightControl: { defaultProps: { size: "md" } },
+				...Object.fromEntries(dayPickers.map((name) => [name, dayPicker])),
 				...(accentColor && { Anchor: Anchor.extend({ defaultProps: { c: "accent" } }) }),
 				...(buttonShadow && { Button: Button.extend({ styles: { root: { boxShadow: buttonShadow } } }) }),
 				...(cardShadow && { Card: Card.extend({ defaultProps: { shadow: cardShadow } }) }),

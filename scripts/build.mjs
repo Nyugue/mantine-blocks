@@ -18,7 +18,7 @@ import postcssModules from "postcss-modules";
 import { rolldown } from "rolldown";
 import banner from "rollup-plugin-banner2";
 import postcssPlugin from "rollup-plugin-postcss";
-import { withoutUseClient } from "./use-client.mjs";
+import { entries, withoutUseClient } from "./use-client.mjs";
 
 const require = createRequire(import.meta.url);
 
@@ -35,11 +35,10 @@ const postcssPlugins = Object.entries(postcssConfig.plugins).map(([name, options
 rmSync("dist", { recursive: true, force: true });
 
 execFileSync("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"], { stdio: "inherit" });
-copyFileSync("dist/lib/index.d.ts", "dist/lib/index.d.mts");
-copyFileSync("dist/lib/core/index.d.ts", "dist/lib/core/index.d.mts");
+for (const entry of entries) copyFileSync(`dist/lib/${entry}.d.ts`, `dist/lib/${entry}.d.mts`);
 
 const bundle = await rolldown({
-	input: ["src/index.ts", "src/core/index.ts"],
+	input: entries.map((entry) => `src/${entry}.ts`),
 	external: isExternal,
 	tsconfig: "tsconfig.json",
 	moduleTypes: { ".css": "js" },

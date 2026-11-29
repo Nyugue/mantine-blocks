@@ -33,6 +33,16 @@
 				"default": "./dist/cjs/core/index.cjs"
 			}
 		},
+		"./dates": {
+			"import": {
+				"types": "./dist/lib/dates/index.d.mts",
+				"default": "./dist/esm/dates/index.mjs"
+			},
+			"require": {
+				"types": "./dist/lib/dates/index.d.ts",
+				"default": "./dist/cjs/dates/index.cjs"
+			}
+		},
 		"./styles.css": "./dist/styles.css",
 		"./styles.layer.css": "./dist/styles.layer.css",
 		"./styles/*": "./dist/styles/*",
@@ -53,9 +63,15 @@
 	},
 	"peerDependencies": {
 		"@mantine/core": "^9.0.0",
+		"@mantine/dates": "^9.0.0",
 		"@mantine/hooks": "^9.0.0",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
+	},
+	"peerDependenciesMeta": {
+		"@mantine/dates": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
@@ -81,7 +97,6 @@
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.0",
 		"clsx": "^2.1.1",
-		"dayjs": "1.11.23",
 		"hash-css-selector": "^1.1.0",
 		"jsdom": "^31.0.1",
 		"lefthook": "^2.2.2",
@@ -106,6 +121,7 @@
 	"dependencies": {
 		"@tabler/icons-react": "^3.53.0",
 		"chroma-js": "^3.3.0",
+		"dayjs": "^1.11.23",
 		"ibantools": "4.5.4",
 		"stdnum": "1.17.5"
 	}
