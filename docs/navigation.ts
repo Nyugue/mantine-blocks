@@ -1,7 +1,17 @@
 export const navigation = [
 	{
 		label: "Elements",
-		components: ["CopyableId", "ShortcutHint", "StatusBadge"],
+		components: [
+			"ActorChip",
+			"CopyableId",
+			"CopyField",
+			"DiffView",
+			"ShortcutHint",
+			"StatusBadge",
+			"TruncatedText",
+			"UserChip",
+			"UserStack",
+		],
 	},
 	{ label: "Format", components: ["DateText", "MoneyText", "NumberText", "PercentDelta", "RelativeTime"] },
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },

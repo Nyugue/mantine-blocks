@@ -27,7 +27,7 @@ import { CopyableId } from "mantine-blocks";
 | `onCopy`       | `(value: string) => void`                                                |                   | Called once the value is on the clipboard                                          |
 | `size`         | `MantineSize`                                                            | `'sm'`            | Font size of the value and size of the button                                      |
 | `timeout`      | `number`                                                                 | `2000`            | How long the copied state lasts, in milliseconds                                   |
-| `tooltipProps` | `Omit<TooltipProps, "children" \| "label">`                              |                   | Props passed to the Tooltip                                                        |
+| `tooltipProps` | `Omit<TooltipProps, "label" \| "children">`                              |                   | Props passed to the Tooltip                                                        |
 | `value`        | `string`                                                                 | required          | The identifier to show and copy                                                    |
 | `withTooltip`  | `boolean`                                                                | `true`            | Shows the button's label in a tooltip                                              |
 

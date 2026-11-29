@@ -1,20 +1,16 @@
-import {
-	ActionBar,
-	Alert,
-	Avatar,
-	Badge,
-	Button,
-	Group,
-	MultiSelect,
-	Stack,
-	Text,
-	TextInput,
-	Title,
-} from "@mantine/core";
+import { ActionBar, Alert, Badge, Button, Group, MultiSelect, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { getDefaultFilter, type LogicalFilter, useDeleteMany, useList, useTable, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconSearch, IconTrash } from "@tabler/icons-react";
-import { ConfirmAction, CopyableId, NumberText, RelativeTime, StatusBadge, useFormatSettings } from "mantine-blocks";
+import {
+	ConfirmAction,
+	CopyableId,
+	NumberText,
+	RelativeTime,
+	StatusBadge,
+	UserChip,
+	useFormatSettings,
+} from "mantine-blocks";
 import { formatNumber } from "mantine-blocks/core";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useState } from "react";
@@ -113,10 +109,7 @@ export default function IssuesPage() {
 				const user = assigneeId ? users.get(assigneeId) : undefined;
 
 				return user ? (
-					<Group gap="xs" wrap="nowrap">
-						<Avatar name={user.name} color="initials" size="sm" />
-						<Text size="sm">{user.name}</Text>
-					</Group>
+					<UserChip user={user} />
 				) : (
 					<Text size="sm" c="dimmed">
 						Unassigned

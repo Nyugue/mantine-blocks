@@ -21,6 +21,6 @@ import { PermissionGate } from "mantine-blocks";
 | `allowed`        | `boolean`                                                                                                                                                         | `true`   | Hides the action when false, for actions the user can never take      |
 | `children`       | `ReactElement<{ "aria-describedby"?: string; onClick?: ((event: MouseEvent<Element, MouseEvent>) => void) \| undefined; }, string \| JSXElementConstructor<any>>` | required | The action, usually a button                                          |
 | `disabledReason` | `React.ReactNode`                                                                                                                                                 |          | Disables the action and shows why, in a tooltip and to screen readers |
-| `tooltipProps`   | `Omit<TooltipProps, "children" \| "label">`                                                                                                                       |          | Props passed to the Tooltip                                           |
+| `tooltipProps`   | `Omit<TooltipProps, "label" \| "children">`                                                                                                                       |          | Props passed to the Tooltip                                           |
 
 <!-- props:end -->

@@ -1,9 +1,7 @@
 import {
-	ActionIcon,
 	type ActionIconProps,
 	Box,
 	type BoxProps,
-	CheckIcon,
 	createVarsResolver,
 	type ElementProps,
 	type Factory,
@@ -11,15 +9,11 @@ import {
 	getFontSize,
 	type MantineSize,
 	type StylesApiProps,
-	Tooltip,
 	type TooltipProps,
 	useProps,
 	useStyles,
-	VisuallyHidden,
 } from "@mantine/core";
-import { useTimeout } from "@mantine/hooks";
-import { IconCopy } from "@tabler/icons-react";
-import { useState } from "react";
+import { CopyActionIcon } from "./CopyActionIcon";
 import classes from "./CopyableId.module.css";
 
 export type CopyableIdStylesNames = "root" | "value" | "button";
@@ -110,42 +104,6 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 		varsResolver,
 	});
 
-	const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-	const reset = useTimeout(() => setState("idle"), timeout);
-
-	const copy = async () => {
-		reset.clear();
-
-		try {
-			await navigator.clipboard.writeText(value);
-			setState("copied");
-			onCopy?.(value);
-		} catch {
-			setState("failed");
-		}
-
-		reset.start();
-	};
-
-	const label = { idle: copyLabel, copied: copiedLabel, failed: failedLabel }[state];
-
-	const button = (
-		<ActionIcon
-			variant="subtle"
-			color={state === "copied" ? "success" : "gray"}
-			size={size}
-			aria-label={label}
-			{...buttonProps}
-			{...getStyles("button", { className: buttonProps?.className, style: buttonProps?.style })}
-			onClick={(event) => {
-				buttonProps?.onClick?.(event);
-				void copy();
-			}}
-		>
-			{state === "copied" ? <CheckIcon size="0.8em" /> : <IconCopy size="1em" />}
-		</ActionIcon>
-	);
-
 	return (
 		<Box
 			{...getStyles("root")}
@@ -156,14 +114,19 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 			}}
 		>
 			<span {...getStyles("value")}>{value}</span>
-			{withTooltip ? (
-				<Tooltip label={label} withArrow {...tooltipProps}>
-					{button}
-				</Tooltip>
-			) : (
-				button
-			)}
-			<VisuallyHidden role="status">{state === "idle" ? "" : label}</VisuallyHidden>
+			<CopyActionIcon
+				size={size}
+				{...buttonProps}
+				value={value}
+				copyLabel={copyLabel}
+				copiedLabel={copiedLabel}
+				failedLabel={failedLabel}
+				timeout={timeout}
+				onCopy={onCopy}
+				withTooltip={withTooltip}
+				tooltipProps={tooltipProps}
+				{...getStyles("button", { className: buttonProps?.className, style: buttonProps?.style })}
+			/>
 		</Box>
 	);
 });
