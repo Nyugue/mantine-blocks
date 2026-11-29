@@ -1,0 +1,197 @@
+import {
+	Avatar,
+	Box,
+	Combobox,
+	Group,
+	Highlight,
+	Loader,
+	type MantineColor,
+	type MantineSize,
+	Text,
+} from "@mantine/core";
+import { useDebouncedCallback } from "@mantine/hooks";
+import { IconPlus } from "@tabler/icons-react";
+import { type ReactNode, useRef, useState } from "react";
+
+export interface EntityOption {
+	id: string;
+	name: string;
+	/** A second line, such as an email or an ID */
+	description?: ReactNode;
+	/** Replaces the initials, for things that aren't people */
+	icon?: ReactNode;
+	/** @default a colour picked from the name */
+	color?: MantineColor;
+	/** Shown at the end of the option, such as a StatusBadge */
+	status?: ReactNode;
+}
+
+export interface EntitySearchProps {
+	/** Finds entities for the typed text, usually through your API */
+	search: (query: string) => Promise<EntityOption[]>;
+	/** Listed before anything is typed */
+	recents?: EntityOption[];
+	/** Adds an option that creates the typed text when nothing matches it exactly */
+	onCreate?: (query: string) => void;
+	/** @default "Recent" */
+	recentLabel?: ReactNode;
+	/** Shown when nothing is typed and there are no recents @default "Type to search" */
+	emptyLabel?: ReactNode;
+	/** @default "Searching" */
+	searchingLabel?: ReactNode;
+	/** @default "Nothing matches "{query}"" */
+	nothingFoundLabel?: (query: string) => ReactNode;
+	/** @default "Create "{query}"" */
+	createLabel?: (query: string) => ReactNode;
+}
+
+export const entitySearchDefaults = {
+	recentLabel: "Recent",
+	emptyLabel: "Type to search",
+	searchingLabel: "Searching",
+	nothingFoundLabel: (query: string) => `Nothing matches "${query}"`,
+	createLabel: (query: string) => `Create "${query}"`,
+} satisfies Partial<EntitySearchProps>;
+
+export const createValue = "\u0000create";
+
+const noEntities: EntityOption[] = [];
+
+export function EntityAvatar({ entity, size }: { entity: EntityOption; size: MantineSize }) {
+	return (
+		<Avatar
+			size={size}
+			radius={entity.icon ? "sm" : "xl"}
+			name={entity.icon ? undefined : entity.name}
+			color={entity.color ?? "initials"}
+		>
+			{entity.icon}
+		</Avatar>
+	);
+}
+
+export function useEntitySearch(
+	search: EntitySearchProps["search"],
+	recents: EntityOption[] = noEntities,
+	hidden: Set<string>,
+) {
+	const [query, setQuery] = useState("");
+	const [results, setResults] = useState<EntityOption[]>([]);
+	const [loading, setLoading] = useState(false);
+	const latest = useRef(0);
+
+	const run = useDebouncedCallback(async (text: string) => {
+		const id = ++latest.current;
+		const found = await search(text).catch(() => noEntities);
+
+		if (id === latest.current) {
+			setResults(found);
+			setLoading(false);
+		}
+	}, 200);
+
+	const changeQuery = (next: string) => {
+		setQuery(next);
+
+		if (next.trim() === "") {
+			latest.current++;
+			setResults([]);
+			setLoading(false);
+		} else {
+			setLoading(true);
+			run(next.trim());
+		}
+	};
+
+	const trimmed = query.trim();
+	const showingRecents = trimmed === "";
+	const options = (showingRecents ? recents : results).filter((option) => !hidden.has(option.id));
+
+	return {
+		query,
+		trimmed,
+		showingRecents,
+		options,
+		loading,
+		exactMatch: results.some((option) => option.name.toLowerCase() === trimmed.toLowerCase()),
+		changeQuery,
+		clear: () => setQuery(""),
+		find: (id: string) => [...recents, ...results].find((option) => option.id === id),
+	};
+}
+
+type EntityDropdownProps = Required<Omit<EntitySearchProps, "search" | "recents" | "onCreate">> & {
+	entities: ReturnType<typeof useEntitySearch>;
+	selected: Set<string>;
+	creatable: boolean;
+};
+
+export function EntityDropdown({
+	entities,
+	selected,
+	creatable,
+	recentLabel,
+	emptyLabel,
+	searchingLabel,
+	nothingFoundLabel,
+	createLabel,
+}: EntityDropdownProps) {
+	const { trimmed, showingRecents, options, loading, exactMatch } = entities;
+
+	const option = (entity: EntityOption) => (
+		<Combobox.Option key={entity.id} value={entity.id} active={selected.has(entity.id)}>
+			<Group gap="sm" wrap="nowrap">
+				<EntityAvatar entity={entity} size="sm" />
+				<Box miw={0} flex={1}>
+					<Highlight highlight={trimmed} inherit truncate>
+						{entity.name}
+					</Highlight>
+					{entity.description && (
+						<Text size="xs" c="dimmed" truncate>
+							{entity.description}
+						</Text>
+					)}
+				</Box>
+				{entity.status}
+			</Group>
+		</Combobox.Option>
+	);
+
+	return (
+		<Combobox.Dropdown>
+			<Combobox.Options mah={250} style={{ overflowY: "auto" }}>
+				{showingRecents && options.length > 0 ? (
+					<Combobox.Group label={recentLabel}>{options.map(option)}</Combobox.Group>
+				) : (
+					options.map(option)
+				)}
+
+				{options.length === 0 && (
+					<Combobox.Empty>
+						{showingRecents ? (
+							emptyLabel
+						) : loading ? (
+							<Group gap="xs" justify="center">
+								<Loader size="xs" />
+								{searchingLabel}
+							</Group>
+						) : (
+							nothingFoundLabel(trimmed)
+						)}
+					</Combobox.Empty>
+				)}
+
+				{creatable && !showingRecents && !loading && !exactMatch && (
+					<Combobox.Option value={createValue}>
+						<Group gap="xs" wrap="nowrap">
+							<IconPlus size="1em" aria-hidden />
+							<Text inherit truncate>
+								{createLabel(trimmed)}
+							</Text>
+						</Group>
+					</Combobox.Option>
+				)}
+			</Combobox.Options>
+		</Combobox.Dropdown>
+	);
+}

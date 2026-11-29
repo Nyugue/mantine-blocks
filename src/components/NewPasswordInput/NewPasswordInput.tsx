@@ -1,0 +1,82 @@
+import { type Factory, factory, PasswordInput, type PasswordInputProps, useProps, VisuallyHidden } from "@mantine/core";
+import { useUncontrolled } from "@mantine/hooks";
+import { IconCheck, IconX } from "@tabler/icons-react";
+import type { ReactNode } from "react";
+import type { PasswordRule } from "../../core/passwordRules";
+import classes from "./NewPasswordInput.module.css";
+
+export interface NewPasswordInputProps extends Omit<PasswordInputProps, "value" | "defaultValue"> {
+	value?: string;
+	defaultValue?: string;
+	/** Listed under the field, such as `passwordRules.minLength(12)` from core or your own `{ label, test }` */
+	rules: PasswordRule[];
+	/** Read after a rule the password meets @default "done" */
+	passedLabel?: string;
+	/** Read after a rule it doesn't meet yet @default "not yet" */
+	pendingLabel?: string;
+}
+
+export type NewPasswordInputFactory = Factory<{
+	props: NewPasswordInputProps;
+	ref: HTMLInputElement;
+}>;
+
+const defaultProps = {
+	autoComplete: "new-password",
+	passedLabel: "done",
+	pendingLabel: "not yet",
+} satisfies Partial<NewPasswordInputProps>;
+
+export const NewPasswordInput = factory<NewPasswordInputFactory>((_props) => {
+	const {
+		value,
+		defaultValue,
+		onChange,
+		rules,
+		passedLabel,
+		pendingLabel,
+		inputContainer = (children: ReactNode) => children,
+		...others
+	} = useProps("NewPasswordInput", defaultProps, _props);
+
+	const [password, setPassword] = useUncontrolled({ value, defaultValue, finalValue: "" });
+
+	const list = (
+		<ul className={classes.rules} aria-live="polite">
+			{rules.map((rule) => {
+				const passed = password !== "" && rule.test(password);
+
+				return (
+					<li key={rule.label} className={classes.rule} data-passed={passed || undefined}>
+						{passed ? <IconCheck size="1em" aria-hidden /> : <IconX size="1em" aria-hidden />}
+						<span>
+							{rule.label}
+							<VisuallyHidden>, {passed ? passedLabel : pendingLabel}</VisuallyHidden>
+						</span>
+					</li>
+				);
+			})}
+		</ul>
+	);
+
+	return (
+		<PasswordInput
+			value={password}
+			onChange={(event) => {
+				setPassword(event.currentTarget.value);
+				onChange?.(event);
+			}}
+			inputContainer={(children) =>
+				inputContainer(
+					<>
+						{children}
+						{list}
+					</>,
+				)
+			}
+			{...others}
+		/>
+	);
+});
+
+NewPasswordInput.displayName = "mantine-blocks/NewPasswordInput";

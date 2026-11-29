@@ -1,0 +1,150 @@
+import {
+	Combobox,
+	type ComboboxProps,
+	type Factory,
+	factory,
+	Loader,
+	Pill,
+	PillsInput,
+	type PillsInputProps,
+	useCombobox,
+	useProps,
+} from "@mantine/core";
+import { useId, useUncontrolled } from "@mantine/hooks";
+import type { FocusEvent } from "react";
+import {
+	createValue,
+	EntityDropdown,
+	type EntityOption,
+	type EntitySearchProps,
+	entitySearchDefaults,
+	useEntitySearch,
+} from "../../shared/entitySearch";
+
+export interface EntityMultiSelectProps
+	extends Omit<PillsInputProps, "value" | "defaultValue" | "onChange" | "onFocus" | "onBlur">,
+		EntitySearchProps {
+	value?: EntityOption[];
+	defaultValue?: EntityOption[];
+	onChange?: (value: EntityOption[]) => void;
+	placeholder?: string;
+	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
+	onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
+	comboboxProps?: ComboboxProps;
+}
+
+export type EntityMultiSelectFactory = Factory<{
+	props: EntityMultiSelectProps;
+	ref: HTMLDivElement;
+}>;
+
+const defaultProps = {
+	...entitySearchDefaults,
+} satisfies Partial<EntityMultiSelectProps>;
+
+export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
+	const {
+		value,
+		defaultValue,
+		onChange,
+		search,
+		recents,
+		onCreate,
+		recentLabel,
+		emptyLabel,
+		searchingLabel,
+		nothingFoundLabel,
+		createLabel,
+		comboboxProps,
+		placeholder,
+		onFocus,
+		onBlur,
+		id,
+		...others
+	} = useProps("EntityMultiSelect", defaultProps, _props);
+
+	const inputId = useId(id);
+
+	const [selected, setSelected] = useUncontrolled({ value, defaultValue, finalValue: [], onChange });
+	const ids = new Set(selected.map((entity) => entity.id));
+
+	const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
+	const entities = useEntitySearch(search, recents, ids);
+
+	const choose = (id: string) => {
+		const entity = entities.find(id);
+
+		if (id === createValue) onCreate?.(entities.trimmed);
+		else if (entity) setSelected([...selected, entity]);
+
+		entities.clear();
+		combobox.resetSelectedOption();
+	};
+
+	return (
+		<Combobox store={combobox} onOptionSubmit={choose} {...comboboxProps}>
+			<Combobox.DropdownTarget>
+				<PillsInput
+					id={inputId}
+					onClick={() => combobox.openDropdown()}
+					rightSection={entities.loading ? <Loader size="xs" /> : <Combobox.Chevron />}
+					rightSectionPointerEvents="none"
+					{...others}
+				>
+					<Pill.Group>
+						{selected.map((entity) => (
+							<Pill
+								key={entity.id}
+								withRemoveButton
+								onRemove={() => setSelected(selected.filter((item) => item.id !== entity.id))}
+							>
+								{entity.name}
+							</Pill>
+						))}
+
+						<Combobox.EventsTarget>
+							<PillsInput.Field
+								id={inputId}
+								value={entities.query}
+								placeholder={selected.length === 0 ? placeholder : undefined}
+								onChange={(event) => {
+									entities.changeQuery(event.currentTarget.value);
+									combobox.openDropdown();
+									combobox.updateSelectedOptionIndex();
+								}}
+								onFocus={(event) => {
+									combobox.openDropdown();
+									onFocus?.(event);
+								}}
+								onBlur={(event) => {
+									combobox.closeDropdown();
+									entities.clear();
+									onBlur?.(event);
+								}}
+								onKeyDown={(event) => {
+									if (event.key === "Backspace" && entities.query === "" && selected.length > 0) {
+										event.preventDefault();
+										setSelected(selected.slice(0, -1));
+									}
+								}}
+							/>
+						</Combobox.EventsTarget>
+					</Pill.Group>
+				</PillsInput>
+			</Combobox.DropdownTarget>
+
+			<EntityDropdown
+				entities={entities}
+				selected={ids}
+				creatable={Boolean(onCreate)}
+				recentLabel={recentLabel}
+				emptyLabel={emptyLabel}
+				searchingLabel={searchingLabel}
+				nothingFoundLabel={nothingFoundLabel}
+				createLabel={createLabel}
+			/>
+		</Combobox>
+	);
+});
+
+EntityMultiSelect.displayName = "mantine-blocks/EntityMultiSelect";

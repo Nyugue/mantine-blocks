@@ -10,3 +10,4 @@ export {
 	isValidSiret,
 	isValidVatNumber,
 } from "./identifiers.js";
+export * from "./passwordRules.js";
