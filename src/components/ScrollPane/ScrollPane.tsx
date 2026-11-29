@@ -6,7 +6,7 @@ import {
 	Paper,
 	type PaperProps,
 	type StylesApiProps,
-	Text,
+	Title,
 	useProps,
 	useStyles,
 } from "@mantine/core";
@@ -79,9 +79,9 @@ export const ScrollPane = factory<ScrollPaneFactory>((_props) => {
 				<div {...getStyles("header")}>
 					{header ?? (
 						<>
-							<Text component="h2" size="sm" fw={600} truncate {...getStyles("title")}>
+							<Title order={2} size="h6" {...getStyles("title")}>
 								{title}
-							</Text>
+							</Title>
 							{actions && <div {...getStyles("actions")}>{actions}</div>}
 						</>
 					)}

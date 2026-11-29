@@ -11,7 +11,7 @@ import {
 	useProps,
 } from "@mantine/core";
 import { useDebouncedCallback, useUncontrolled } from "@mantine/hooks";
-import { type ReactNode, useRef, useState } from "react";
+import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
 import { CountrySelect } from "../CountrySelect/CountrySelect";
 
 export interface AddressValue {
@@ -108,7 +108,10 @@ export const AddressInput = factory<AddressInputFactory>((_props) => {
 		if (id === latestSearch.current) setSuggestions(results);
 	}, 300);
 
-	const set = (field: keyof AddressValue) => (next: string) => setAddress({ ...address, [field]: next });
+	const field = (name: keyof AddressValue) => ({
+		value: address[name] ?? "",
+		onChange: (event: ChangeEvent<HTMLInputElement>) => setAddress({ ...address, [name]: event.currentTarget.value }),
+	});
 
 	const typeOrPick = (next: string) => {
 		const picked = suggestions.find((suggestion) => suggestion.label === next);
@@ -117,8 +120,6 @@ export const AddressInput = factory<AddressInputFactory>((_props) => {
 
 		if (!picked) search(next);
 	};
-
-	const line1Props = { label: line1Label, required, autoComplete: "address-line1", value: address.line1 };
 
 	return (
 		<Input.Wrapper label={label} description={description} error={error} labelElement="div" {...others}>
@@ -129,54 +130,38 @@ export const AddressInput = factory<AddressInputFactory>((_props) => {
 					autoComplete="country"
 					allowDeselect={false}
 					value={address.country || null}
-					onChange={(next) => next && set("country")(next)}
+					onChange={(next) => next && setAddress({ ...address, country: next })}
 				/>
 
 				{onSearch ? (
 					<Autocomplete
-						{...line1Props}
+						label={line1Label}
+						required={required}
+						autoComplete="address-line1"
+						value={address.line1}
 						data={[...new Set(suggestions.map((suggestion) => suggestion.label))]}
 						filter={({ options }) => options}
 						onChange={typeOrPick}
 					/>
 				) : (
-					<TextInput {...line1Props} onChange={(event) => set("line1")(event.currentTarget.value)} />
+					<TextInput label={line1Label} required={required} autoComplete="address-line1" {...field("line1")} />
 				)}
 
-				<TextInput
-					label={line2Label}
-					autoComplete="address-line2"
-					value={address.line2}
-					onChange={(event) => set("line2")(event.currentTarget.value)}
-				/>
+				<TextInput label={line2Label} autoComplete="address-line2" {...field("line2")} />
 
 				<Group gap="sm" wrap="nowrap" align="flex-start">
 					<TextInput
 						label={postalCodeLabel}
 						required={required}
 						autoComplete="postal-code"
-						value={address.postalCode}
-						onChange={(event) => set("postalCode")(event.currentTarget.value)}
+						{...field("postalCode")}
 						w="35%"
 					/>
-					<TextInput
-						label={cityLabel}
-						required={required}
-						autoComplete="address-level2"
-						value={address.city}
-						onChange={(event) => set("city")(event.currentTarget.value)}
-						flex={1}
-					/>
+					<TextInput label={cityLabel} required={required} autoComplete="address-level2" {...field("city")} flex={1} />
 				</Group>
 
 				{withRegion && (
-					<TextInput
-						label={regionLabel}
-						required={required}
-						autoComplete="address-level1"
-						value={address.region ?? ""}
-						onChange={(event) => set("region")(event.currentTarget.value)}
-					/>
+					<TextInput label={regionLabel} required={required} autoComplete="address-level1" {...field("region")} />
 				)}
 			</Stack>
 		</Input.Wrapper>

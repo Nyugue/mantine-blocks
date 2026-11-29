@@ -78,26 +78,24 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 	const textProps = { size, c: color, ff: monospace ? "monospace" : undefined, miw: 0 } as const;
 
 	return (
-		<Box miw={0} display="inline-flex" style={[{ verticalAlign: "middle" }, style]} {...others}>
-			<Tooltip label={value} disabled={!overflowing} multiline maw={360} withArrow style={{ wordBreak: "break-word" }}>
-				<Box miw={0} style={{ display: "grid" }}>
-					<Text
-						ref={ref}
-						{...textProps}
-						truncate="end"
-						aria-hidden={shortened || undefined}
-						style={{ gridArea: "1 / 1", visibility: shortened ? "hidden" : undefined }}
-					>
-						{value}
+		<Tooltip label={value} disabled={!overflowing} multiline maw={360} withArrow style={{ wordBreak: "break-word" }}>
+			<Box miw={0} display="inline-grid" style={[{ verticalAlign: "middle" }, style]} {...others}>
+				<Text
+					ref={ref}
+					{...textProps}
+					truncate="end"
+					aria-hidden={shortened || undefined}
+					style={{ gridArea: "1 / 1", visibility: shortened ? "hidden" : undefined }}
+				>
+					{value}
+				</Text>
+				{shortened && (
+					<Text {...textProps} style={{ gridArea: "1 / 1", whiteSpace: "nowrap", overflow: "hidden" }}>
+						{`${value.slice(0, headCount)}…${value.slice(-tailCount)}`}
 					</Text>
-					{shortened && (
-						<Text {...textProps} style={{ gridArea: "1 / 1", whiteSpace: "nowrap", overflow: "hidden" }}>
-							{`${value.slice(0, headCount)}…${value.slice(-tailCount)}`}
-						</Text>
-					)}
-				</Box>
-			</Tooltip>
-		</Box>
+				)}
+			</Box>
+		</Tooltip>
 	);
 });
 

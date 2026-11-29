@@ -1,5 +1,6 @@
-import { type ComboboxData, Group, type SelectProps, Text } from "@mantine/core";
-import type { ReactNode } from "react";
+import type { ComboboxData, SelectProps } from "@mantine/core";
+import { type CSSProperties, type ReactNode, useMemo } from "react";
+import { useFormatSettings } from "../theme/BlocksProvider";
 
 export interface IntlSelectProps extends Omit<SelectProps, "data"> {
 	/** Codes listed first, under their own heading */
@@ -10,6 +11,13 @@ export interface IntlSelectProps extends Omit<SelectProps, "data"> {
 	locale?: string;
 }
 
+interface IntlDataOptions {
+	pinned?: string[];
+	pinnedLabel: string;
+	allLabel: string;
+	locale?: string;
+}
+
 const pairs = (letters: string) => [...letters].flatMap((first) => [...letters].map((second) => first + second));
 
 let regions: string[] | undefined;
@@ -17,7 +25,7 @@ let regions: string[] | undefined;
 let languages: string[] | undefined;
 
 /** ISO 3166-1 alpha-2 codes the browser can name, plus Kosovo's XK, without reserved and grouping codes */
-export function regionCodes() {
+function regionCodes() {
 	if (!regions) {
 		const names = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
 
@@ -32,8 +40,7 @@ export function regionCodes() {
 	return regions;
 }
 
-/** ISO 639-1 codes the browser can name */
-export function languageCodes() {
+function languageCodes() {
 	if (!languages) {
 		const names = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
 
@@ -45,15 +52,16 @@ export function languageCodes() {
 	return languages;
 }
 
+const codesOf = {
+	region: regionCodes,
+	currency: () => Intl.supportedValuesOf("currency"),
+	language: languageCodes,
+};
+
 export function intlData(
 	codes: readonly string[],
 	name: (code: string) => string,
-	{
-		pinned,
-		pinnedLabel,
-		allLabel,
-		locale,
-	}: { pinned?: string[]; pinnedLabel: string; allLabel: string; locale?: string },
+	{ pinned, pinnedLabel, allLabel, locale }: IntlDataOptions,
 ): ComboboxData {
 	const items = codes
 		.map((code) => ({ value: code, label: name(code) }))
@@ -67,22 +75,59 @@ export function intlData(
 	];
 }
 
-/** An option with its name, an optional flag before it and a detail such as the code after it */
+export function useIntlData(type: keyof typeof codesOf, { pinned, pinnedLabel, allLabel, locale }: IntlDataOptions) {
+	const [settings] = useFormatSettings();
+	const resolved = locale ?? settings.locale;
+
+	return useMemo(() => {
+		const names = new Intl.DisplayNames(resolved, { type });
+
+		return intlData(codesOf[type](), (code) => names.of(code) ?? code, {
+			pinned,
+			pinnedLabel,
+			allLabel,
+			locale: resolved,
+		});
+	}, [type, pinned, pinnedLabel, allLabel, resolved]);
+}
+
+const optionStyle: CSSProperties = {
+	display: "flex",
+	justifyContent: "space-between",
+	gap: "var(--mantine-spacing-sm)",
+	width: "100%",
+};
+
+const nameStyle: CSSProperties = {
+	display: "flex",
+	alignItems: "center",
+	gap: "var(--mantine-spacing-xs)",
+	minWidth: 0,
+};
+
+const labelStyle: CSSProperties = {
+	overflow: "hidden",
+	textOverflow: "ellipsis",
+	whiteSpace: "nowrap",
+};
+
+const detailStyle: CSSProperties = {
+	flexShrink: 0,
+	color: "var(--mantine-color-dimmed)",
+	fontFamily: "var(--mantine-font-family-monospace)",
+};
+
 export function optionRenderer(
 	detail: (code: string) => ReactNode,
-	before?: (code: string) => ReactNode,
+	flag?: (code: string) => ReactNode,
 ): SelectProps["renderOption"] {
 	return ({ option }) => (
-		<Group justify="space-between" wrap="nowrap" gap="sm" w="100%">
-			<Group gap="xs" wrap="nowrap" miw={0}>
-				{before?.(option.value)}
-				<Text inherit truncate>
-					{option.label}
-				</Text>
-			</Group>
-			<Text inherit c="dimmed" ff="monospace" style={{ flexShrink: 0 }}>
-				{detail(option.value)}
-			</Text>
-		</Group>
+		<span style={optionStyle}>
+			<span style={nameStyle}>
+				{flag?.(option.value)}
+				<span style={labelStyle}>{option.label}</span>
+			</span>
+			<span style={detailStyle}>{detail(option.value)}</span>
+		</span>
 	);
 }

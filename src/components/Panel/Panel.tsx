@@ -112,7 +112,6 @@ export const Panel = factory<PanelFactory>((_props) => {
 	);
 });
 
-/** A border, then a row such as a save button */
 const PanelFooter = factory<PanelFooterFactory>((_props) => {
 	const { classNames, className, style, styles, vars, ...others } = useProps("PanelFooter", null, _props);
 	const getStyles = usePanelContext();

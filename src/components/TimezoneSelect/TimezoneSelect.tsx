@@ -19,14 +19,26 @@ const defaultProps = {
 	allLabel: "All time zones",
 } satisfies Partial<TimezoneSelectProps>;
 
-function currentOffsets(zones: readonly string[], locale: string | undefined) {
+const offsetFormats = new Map<string, Intl.DateTimeFormat>();
+
+function offsetFormat(timeZone: string, locale: string | undefined) {
+	const key = `${locale}|${timeZone}`;
+
+	if (!offsetFormats.has(key)) {
+		offsetFormats.set(key, new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "shortOffset" }));
+	}
+
+	return offsetFormats.get(key);
+}
+
+function currentOffsets(locale: string | undefined) {
 	const now = new Date();
 
 	return new Map(
-		zones.map((timeZone) => [
+		Intl.supportedValuesOf("timeZone").map((timeZone) => [
 			timeZone,
-			new Intl.DateTimeFormat(locale, { timeZone, timeZoneName: "shortOffset" })
-				.formatToParts(now)
+			offsetFormat(timeZone, locale)
+				?.formatToParts(now)
 				.find((part) => part.type === "timeZoneName")?.value,
 		]),
 	);
@@ -61,7 +73,7 @@ export const TimezoneSelect = factory<TimezoneSelectFactory>((_props) => {
 			data={data}
 			renderOption={optionRenderer((zone) => offsets?.get(zone))}
 			onDropdownOpen={() => {
-				setOffsets(currentOffsets(Intl.supportedValuesOf("timeZone"), resolved));
+				setOffsets(currentOffsets(resolved));
 				onDropdownOpen?.();
 			}}
 			{...others}

@@ -1,8 +1,8 @@
-import { type Factory, factory, NativeSelect, NumberInput, type NumberInputProps, useProps } from "@mantine/core";
+import { type Factory, factory, NumberInput, type NumberInputProps, useProps } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { useState } from "react";
+import { SectionSelect } from "../../shared/SectionSelect";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import classes from "./DurationInput.module.css";
 
 export type DurationUnit = "minute" | "hour" | "day" | "week";
 
@@ -38,7 +38,7 @@ const largestUnit = (minutes: number | null, units: DurationUnit[]) =>
 	units.findLast((unit) => minutes && minutes % minutesIn[unit] === 0) ?? units[0] ?? "minute";
 
 export const DurationInput = factory<DurationInputFactory>((_props) => {
-	const { value, defaultValue, onChange, units, locale, unitLabel, className, ...others } = useProps(
+	const { value, defaultValue, onChange, units, locale, unitLabel, ...others } = useProps(
 		"DurationInput",
 		defaultProps,
 		_props,
@@ -60,7 +60,6 @@ export const DurationInput = factory<DurationInputFactory>((_props) => {
 
 	return (
 		<NumberInput
-			className={[classes.root, className].join(" ")}
 			value={amount ?? ""}
 			onChange={(next) => {
 				setChosenUnit(unit);
@@ -70,8 +69,7 @@ export const DurationInput = factory<DurationInputFactory>((_props) => {
 			}}
 			decimalScale={2}
 			rightSection={
-				<NativeSelect
-					variant="unstyled"
+				<SectionSelect
 					aria-label={unitLabel}
 					data={units.map((option) => ({ value: option, label: unitName(option) }))}
 					value={unit}
@@ -82,8 +80,6 @@ export const DurationInput = factory<DurationInputFactory>((_props) => {
 
 						if (amount !== null) setMinutes(Math.round(amount * minutesIn[next]));
 					}}
-					w="100%"
-					rightSectionWidth="calc(var(--input-height) * 2 / 3)"
 				/>
 			}
 			rightSectionWidth="calc(var(--input-height) * 3)"

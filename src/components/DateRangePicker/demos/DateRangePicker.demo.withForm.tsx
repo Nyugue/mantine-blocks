@@ -1,4 +1,4 @@
-import { Button, Code, Stack, Text } from "@mantine/core";
+import { Button, Code, Stack } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
@@ -6,7 +6,7 @@ import type { DateRange } from "../../../core/dateRange";
 import { DateRangePicker } from "../DateRangePicker";
 
 const code = `
-import { Button, Code, Stack, Text } from "@mantine/core";
+import { Button, Code, Stack } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
 import { DateRangePicker } from "mantine-blocks/dates";
@@ -24,12 +24,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <DateRangePicker key={form.key("period")} {...form.getInputProps("period")} />
-        {form.errors.period && (
-          <Text c="danger" size="sm">
-            {form.errors.period}
-          </Text>
-        )}
+        <DateRangePicker label="Period" key={form.key("period")} {...form.getInputProps("period")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -50,12 +45,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<DateRangePicker key={form.key("period")} {...form.getInputProps("period")} />
-				{form.errors.period && (
-					<Text c="danger" size="sm">
-						{form.errors.period}
-					</Text>
-				)}
+				<DateRangePicker label="Period" key={form.key("period")} {...form.getInputProps("period")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

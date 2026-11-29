@@ -19,6 +19,7 @@ import {
 	Menu,
 	mergeThemeOverrides,
 	Notification,
+	NumberInput,
 	Pagination,
 	Paper,
 	Popover,
@@ -29,6 +30,7 @@ import {
 	virtualColor,
 } from "@mantine/core";
 import chroma from "chroma-js";
+import { tabularStyle } from "../core/format";
 import { SHADCN_HUES } from "./palettes/shadcn";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -255,6 +257,7 @@ export function createTheme<H extends Hues<H> = typeof SHADCN_HUES>(
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
 				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
 				CodeHighlightControl: { defaultProps: { size: "md" } },
+				NumberInput: NumberInput.extend({ styles: { input: tabularStyle } }),
 				...Object.fromEntries(dayPickers.map((name) => [name, dayPicker])),
 				...(accentColor && { Anchor: Anchor.extend({ defaultProps: { c: "accent" } }) }),
 				...(buttonShadow && { Button: Button.extend({ styles: { root: { boxShadow: buttonShadow } } }) }),

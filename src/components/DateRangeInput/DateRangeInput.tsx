@@ -1,5 +1,4 @@
 import {
-	CloseButton,
 	type ElementProps,
 	type Factory,
 	factory,
@@ -14,33 +13,20 @@ import type { DateStringValue } from "@mantine/dates";
 import { useUncontrolled } from "@mantine/hooks";
 import dayjs from "dayjs";
 import { useState } from "react";
-import { type DateRange, isSameDateRange } from "../../core/dateRange";
+import { isSameDateRange } from "../../core/dateRange";
+import { defaultPresets, useResolvedDateRange } from "../../shared/dateRange";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import {
-	DateRangePicker,
-	type DateRangePreset,
-	defaultPresets,
-	useResolvedDateRange,
-} from "../DateRangePicker/DateRangePicker";
+import { DateRangePicker, type DateRangePickerProps } from "../DateRangePicker/DateRangePicker";
 
 export interface DateRangeInputProps
 	extends Omit<InputBaseProps, "value" | "defaultValue" | "onChange">,
+		Pick<DateRangePickerProps, "value" | "defaultValue" | "onChange" | "presets" | "fromLabel" | "toLabel">,
 		ElementProps<"button", "value" | "defaultValue" | "onChange"> {
-	/** Fixed dates, or a period such as the last 30 days that stays relative to today. `null` is any date. */
-	value?: DateRange | null;
-	defaultValue?: DateRange | null;
-	onChange?: (value: DateRange | null) => void;
-	/** @default Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year */
-	presets?: DateRangePreset[];
 	placeholder?: string;
 	/** Adds a button that clears the range */
 	clearable?: boolean;
 	/** Accessible name of the clear button @default "Clear" */
 	clearLabel?: string;
-	/** @default "From" */
-	fromLabel?: string;
-	/** @default "To" */
-	toLabel?: string;
 	popoverProps?: Omit<PopoverProps, "children" | "opened" | "onChange">;
 }
 
@@ -50,10 +36,7 @@ export type DateRangeInputFactory = Factory<{
 }>;
 
 const defaultProps = {
-	presets: defaultPresets,
 	clearLabel: "Clear",
-	fromLabel: "From",
-	toLabel: "To",
 } satisfies Partial<DateRangeInputProps>;
 
 function formatDates(from: DateStringValue | undefined, to: DateStringValue | undefined, locale: string | undefined) {
@@ -87,9 +70,11 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 
 	const [{ locale }] = useFormatSettings();
 	const { from, to } = useResolvedDateRange(range);
+	const pickerPresets = useProps("DateRangePicker", { presets: defaultPresets }, { presets }).presets;
 
 	const text =
-		(range && presets.find((preset) => isSameDateRange(preset.value, range))?.label) || formatDates(from, to, locale);
+		(range && pickerPresets.find((preset) => isSameDateRange(preset.value, range))?.label) ||
+		formatDates(from, to, locale);
 
 	return (
 		<Popover opened={opened} onChange={setOpened} position="bottom-start" shadow="md" trapFocus {...popoverProps}>
@@ -100,9 +85,8 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 					pointer
 					onClick={() => setOpened((current) => !current)}
 					rightSection={
-						clearable && range && <CloseButton size="sm" aria-label={clearLabel} onClick={() => setRange(null)} />
+						clearable && range && <Input.ClearButton aria-label={clearLabel} onClick={() => setRange(null)} />
 					}
-					rightSectionPointerEvents={clearable && range ? "all" : "none"}
 					{...others}
 				>
 					{text || <Input.Placeholder>{placeholder}</Input.Placeholder>}

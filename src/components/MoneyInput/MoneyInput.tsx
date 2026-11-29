@@ -1,6 +1,7 @@
-import { type Factory, factory, NativeSelect, NumberInput, type NumberInputProps, useProps } from "@mantine/core";
+import { type Factory, factory, NumberInput, type NumberInputProps, useProps } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { currencyFractionDigits } from "../../core/format";
+import { SectionSelect } from "../../shared/SectionSelect";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import classes from "./MoneyInput.module.css";
 
@@ -60,7 +61,6 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 		currencies,
 		locale: localeProp,
 		currencyLabel,
-		className,
 		...others
 	} = useProps("MoneyInput", defaultProps, _props);
 
@@ -71,6 +71,7 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 	const [amount, setAmount] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
 
 	const digits = currencyFractionDigits(currency, locale);
+	const scale = 10 ** digits;
 	const { symbol, group, decimal } = formatParts(currency, locale);
 
 	const changeCurrency = (next: string) => {
@@ -83,11 +84,10 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 
 	return (
 		<NumberInput
-			className={[classes.root, className].join(" ")}
-			value={amount === null ? "" : amount / 10 ** digits}
+			value={amount === null ? "" : amount / scale}
 			onChange={(next) => {
 				if (next === "") setAmount(null);
-				else if (Number.isFinite(Number(next))) setAmount(Math.round(Number(next) * 10 ** digits));
+				else if (Number.isFinite(Number(next))) setAmount(Math.round(Number(next) * scale));
 			}}
 			decimalScale={digits}
 			fixedDecimalScale={digits > 0}
@@ -97,15 +97,11 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 			leftSection={<span className={classes.symbol}>{symbol}</span>}
 			rightSection={
 				onCurrencyChange && (
-					<NativeSelect
-						variant="unstyled"
+					<SectionSelect
 						aria-label={currencyLabel}
 						data={currencies.includes(currency) ? currencies : [currency, ...currencies]}
 						value={currency}
 						onChange={(event) => changeCurrency(event.currentTarget.value)}
-						w="100%"
-						// Its own width, or it inherits the outer field's through the CSS variable
-						rightSectionWidth="calc(var(--input-height) * 2 / 3)"
 					/>
 				)
 			}

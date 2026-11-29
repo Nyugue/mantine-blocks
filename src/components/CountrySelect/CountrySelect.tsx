@@ -1,8 +1,6 @@
 import { type Factory, factory, Select, useProps } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { useMemo } from "react";
-import { type IntlSelectProps, intlData, optionRenderer, regionCodes } from "../../shared/intlSelect";
-import { useFormatSettings } from "../../theme/BlocksProvider";
+import { type IntlSelectProps, optionRenderer, useIntlData } from "../../shared/intlSelect";
 import classes from "./CountrySelect.module.css";
 
 export interface CountrySelectProps extends IntlSelectProps {
@@ -32,21 +30,9 @@ export const CountrySelect = factory<CountrySelectFactory>((_props) => {
 		_props,
 	);
 
-	const [settings] = useFormatSettings();
-	const resolved = locale ?? settings.locale;
+	const data = useIntlData("region", { pinned, pinnedLabel, allLabel, locale });
 
 	const [selected, setSelected] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
-
-	const data = useMemo(() => {
-		const names = new Intl.DisplayNames(resolved, { type: "region" });
-
-		return intlData(regionCodes(), (code) => names.of(code) ?? code, {
-			pinned,
-			pinnedLabel,
-			allLabel,
-			locale: resolved,
-		});
-	}, [pinned, pinnedLabel, allLabel, resolved]);
 
 	const flag = (code: string) =>
 		typeof withFlags === "function" ? (

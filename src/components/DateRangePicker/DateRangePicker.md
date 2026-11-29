@@ -20,13 +20,16 @@ import { DateRangePicker } from "mantine-blocks/dates";
 
 <!-- Generated from DateRangePicker.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop       | Type                         | Default  | Description |
-| ---------- | ---------------------------- | -------- | ----------- |
-| `current`  | `DateRangeUnit`              | required |             |
-| `from`     | `string`                     |          |             |
-| `last`     | `number`                     | required |             |
-| `previous` | `DateRangeUnit`              | required |             |
-| `to`       | `string`                     |          |             |
-| `unit`     | `"month" \| "week" \| "day"` | required |             |
+| Prop           | Type                                 | Default                                                                          | Description                                                                                         |
+| -------------- | ------------------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `defaultValue` | `DateRange \| null`                  |                                                                                  |                                                                                                     |
+| `description`  | `React.ReactNode`                    |                                                                                  |                                                                                                     |
+| `error`        | `React.ReactNode`                    |                                                                                  |                                                                                                     |
+| `fromLabel`    | `string`                             | `"From"`                                                                         |                                                                                                     |
+| `label`        | `React.ReactNode`                    |                                                                                  |                                                                                                     |
+| `onChange`     | `(value: DateRange \| null) => void` |                                                                                  |                                                                                                     |
+| `presets`      | `DateRangePreset[]`                  | `Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year` |                                                                                                     |
+| `toLabel`      | `string`                             | `"To"`                                                                           |                                                                                                     |
+| `value`        | `DateRange \| null`                  |                                                                                  | Fixed dates, or a period such as the last 30 days that stays relative to today. `null` is any date. |
 
 <!-- props:end -->
