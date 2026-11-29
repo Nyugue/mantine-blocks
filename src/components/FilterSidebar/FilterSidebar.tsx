@@ -1,7 +1,7 @@
 import { type Factory, factory, Stack } from "@mantine/core";
-import { FieldFilter, useFieldTypes } from "../../shared/fieldTypes";
-import { InSidebarContext } from "../../shared/filterSidebar";
-import { useFilterScope } from "../FilterScope/FilterScope";
+import { FieldFilter } from "../../shared/fieldTypes";
+import { useFilterScope } from "../../shared/filterScope";
+import { InSidebarContext } from "../../shared/filterShell";
 
 export type FilterSidebarProps = Record<string, never>;
 
@@ -10,17 +10,16 @@ export type FilterSidebarFactory = Factory<{
 }>;
 
 export const FilterSidebar = factory<FilterSidebarFactory>(() => {
+	"use memo";
+
 	const scope = useFilterScope();
-	const fieldType = useFieldTypes();
 
 	return (
 		<InSidebarContext value>
 			<Stack gap="md">
-				{(scope?.fields ?? [])
-					.filter((field) => fieldType(field.type))
-					.map((field) => (
-						<FieldFilter key={field.name} field={field} variant="field" />
-					))}
+				{scope?.fields.map((field) => (
+					<FieldFilter key={field.name} field={field} variant="field" />
+				))}
 			</Stack>
 		</InSidebarContext>
 	);

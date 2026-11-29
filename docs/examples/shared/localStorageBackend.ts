@@ -47,7 +47,6 @@ export function createLocalStorageBackend({
 	seed: () => Record<string, BaseRecord[]>;
 	latency?: number | [number, number];
 	failureRate?: number;
-	/** The fields that `meta.search` looks in, by resource */
 	search?: Record<string, string[]>;
 }) {
 	const versionKey = `${namespace}:version`;

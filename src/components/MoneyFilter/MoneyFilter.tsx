@@ -15,6 +15,8 @@ export type MoneyFilterFactory = Factory<{
 }>;
 
 export const MoneyFilter = factory<MoneyFilterFactory>((_props) => {
+	"use memo";
+
 	const { currency: currencyProp, ...props } = useProps("MoneyFilter", numberFilterDefaults, _props);
 	const [settings] = useFormatSettings();
 	const currency = currencyProp ?? settings.currency;

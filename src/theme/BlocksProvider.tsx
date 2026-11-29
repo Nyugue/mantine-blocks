@@ -45,17 +45,17 @@ type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<T
 const BlocksThemeContext = createContext<ThemeState<Record<string, string>>>([{}, () => {}]);
 
 export interface BlocksProviderProps<H extends Hues<H> = typeof SHADCN_HUES>
-	extends Omit<MantineProviderProps, "theme" | "cssVariablesResolver">,
-		// Starting values, which useFormatSettings can change
-		Partial<FormatSettings> {
+	extends Omit<MantineProviderProps, "theme" | "cssVariablesResolver"> {
 	/** Starting theme options, which `useBlocksTheme` can change */
 	defaultTheme?: ThemeOptions<H>;
+	/** Starting format settings, which `useFormatSettings` can change */
+	defaultFormats?: Partial<FormatSettings>;
 	/** Passed to `createTheme` as Mantine overrides */
 	override?: MantineThemeOverride;
 	/** Renders links, such as your router's `Link` @default "a" */
 	linkComponent?: ElementType;
 	statuses?: Statuses;
-	/** Field types of your own, or `dateFieldType` from `mantine-blocks/dates`, which FilterBar picks filters from */
+	/** Field types of your own, or `dateFieldType` from `mantine-blocks/dates`, which filter hosts pick filters from */
 	fieldTypes?: Record<string, FieldTypeDefinition>;
 }
 
@@ -65,11 +65,7 @@ export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
 	linkComponent = "a",
 	statuses = noStatuses,
 	fieldTypes = noFieldTypes,
-	locale,
-	timeZone = browserTimeZone,
-	currency = "EUR",
-	dateFormat,
-	hourCycle,
+	defaultFormats,
 	children,
 	...others
 }: BlocksProviderProps<H>) {
@@ -79,11 +75,9 @@ export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
 	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
 
 	const [formats, setFormats] = useState<FormatSettings>({
-		locale,
-		timeZone,
-		currency,
-		dateFormat,
-		hourCycle,
+		timeZone: browserTimeZone,
+		currency: "EUR",
+		...defaultFormats,
 	});
 
 	const settings = useMemo(

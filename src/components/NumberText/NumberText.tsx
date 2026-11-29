@@ -18,6 +18,8 @@ export type NumberTextFactory = Factory<{
 }>;
 
 export const NumberText = factory<NumberTextFactory>((_props) => {
+	"use memo";
+
 	const [settings] = useFormatSettings();
 
 	const { value, compact, decimals, locale, style, ...others } = useProps("NumberText", null, _props);

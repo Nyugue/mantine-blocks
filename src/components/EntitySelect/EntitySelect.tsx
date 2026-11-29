@@ -50,6 +50,8 @@ const defaultProps = {
 const nothingHidden = new Set<string>();
 
 export const EntitySelect = factory<EntitySelectFactory>((_props) => {
+	"use memo";
+
 	const {
 		value,
 		defaultValue,

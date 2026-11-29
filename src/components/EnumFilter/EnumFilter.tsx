@@ -6,12 +6,11 @@ import {
 	type FilterProps,
 	FilterShell,
 	filterDefaults,
+	InSidebarContext,
 	OperatorMenu,
 	operatorSection,
-	useFilterOperator,
+	useOperatorMenu,
 } from "../../shared/filterShell";
-import { InSidebarContext } from "../../shared/filterSidebar";
-import { useFieldCondition } from "../FilterScope/FilterScope";
 
 type EnumOperator = "isAnyOf" | "isNoneOf";
 
@@ -61,29 +60,21 @@ const defaultProps = {
 } satisfies Partial<EnumFilterProps>;
 
 export const EnumFilter = factory<EnumFilterFactory>((_props) => {
+	"use memo";
+
 	const { field, label, variant, clearLabel, operatorLabel, options, operators, operatorLabels, placeholder } =
 		useProps("EnumFilter", defaultProps, _props);
 
-	const [condition, setCondition] = useFieldCondition(field);
-	const [operator, setOperator] = useFilterOperator(condition, operators);
+	const { condition, setCondition, operator, menu } = useOperatorMenu(field, {
+		operators,
+		operatorLabels,
+		operatorLabel,
+	});
 	const value = Array.isArray(condition?.value) ? (condition.value as string[]) : [];
 
 	const names = options.filter((option) => value.includes(option.value)).map((option) => option.label);
 
-	const inSidebar = use(InSidebarContext);
-
-	const listed = inSidebar && variant === "field";
-
-	const menu = {
-		label: operatorLabel,
-		operators,
-		value: operator,
-		labels: operatorLabels,
-		onChange: (next: EnumOperator) => {
-			setOperator(next);
-			setCondition({ field, operator: next, value });
-		},
-	};
+	const listed = use(InSidebarContext) && variant === "field";
 
 	const setValue = (next: string[]) => setCondition({ field, operator, value: next });
 

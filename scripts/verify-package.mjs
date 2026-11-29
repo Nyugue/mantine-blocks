@@ -43,7 +43,7 @@ const styles = readFileSync("dist/styles.css", "utf8");
 if (readFileSync("dist/styles.layer.css", "utf8") !== `@layer ${manifest.name} {${styles}}`) {
 	problems.push(`styles.layer.css is not styles.css inside @layer ${manifest.name}`);
 }
-for (const file of globSync("src/components/*/*.module.css")) {
+for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {
 	const name = basename(file, ".module.css");
 	const own = `dist/styles/${name}.css`;
 	if (!existsSync(own) || !existsSync(`dist/styles/${name}.layer.css`)) {
@@ -52,6 +52,13 @@ for (const file of globSync("src/components/*/*.module.css")) {
 	}
 	for (const className of readFileSync(own, "utf8").match(/\.mb_[0-9a-f]+/g) ?? []) {
 		if (!styles.includes(className)) problems.push(`${own} uses ${className}, which styles.css lacks`);
+	}
+}
+
+for (const file of globSync("dist/esm/components/*/*.mjs")) {
+	const name = basename(file, ".mjs");
+	if (file.endsWith(`/${name}/${name}.mjs`) && !readFileSync(file, "utf8").includes("react/compiler-runtime")) {
+		problems.push(`${name} isn't compiled by the React Compiler: start its render function with "use memo"`);
 	}
 }
 

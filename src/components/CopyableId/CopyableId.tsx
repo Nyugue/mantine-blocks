@@ -11,27 +11,21 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { CopyActionIcon } from "../../shared/CopyActionIcon";
+import { CopyActionIcon, type CopyProps, copyDefaults } from "../../shared/CopyActionIcon";
 import { TruncatedText } from "../TruncatedText/TruncatedText";
 import classes from "./CopyableId.module.css";
 
 export type CopyableIdStylesNames = "root" | "value" | "button";
 
-export interface CopyableIdProps extends BoxProps, StylesApiProps<CopyableIdFactory>, ElementProps<"div", "onCopy"> {
+export interface CopyableIdProps
+	extends BoxProps,
+		StylesApiProps<CopyableIdFactory>,
+		ElementProps<"div", "onCopy">,
+		CopyProps {
 	/** The identifier to show and copy */
 	value: string;
-	/** Font size of the value and size of the button @default 'sm' */
+	/** Font size of the value and size of the button @default "sm" */
 	size?: MantineSize;
-	/** Accessible name and tooltip of the button @default 'Copy' */
-	copyLabel?: string;
-	/** Accessible name, tooltip and screen reader announcement once copied @default 'Copied' */
-	copiedLabel?: string;
-	/** Shown when the browser refuses to copy @default "Couldn't copy" */
-	failedLabel?: string;
-	/** How long the copied state lasts, in milliseconds @default 2000 */
-	timeout?: number;
-	/** Called when the copy button is clicked */
-	onCopy?: (value: string) => void;
 	/** Shows the button's label in a tooltip @default true */
 	withTooltip?: boolean;
 	/** Props passed to the copy button, a Mantine ActionIcon */
@@ -47,15 +41,14 @@ export type CopyableIdFactory = Factory<{
 }>;
 
 const defaultProps = {
+	...copyDefaults,
 	size: "sm",
-	copyLabel: "Copy",
-	copiedLabel: "Copied",
-	failedLabel: "Couldn't copy",
-	timeout: 2000,
 	withTooltip: true,
 } satisfies Partial<CopyableIdProps>;
 
 export const CopyableId = factory<CopyableIdFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("CopyableId", defaultProps, _props);
 	const {
 		value,

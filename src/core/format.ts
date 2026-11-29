@@ -155,7 +155,6 @@ export function formatWeekday(
 ) {
 	if (!isNumber(dayIndex)) return emptyValue;
 
-	// 1 January 2023 was a Sunday
 	return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + dayIndex));
 }
 

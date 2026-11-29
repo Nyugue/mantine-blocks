@@ -1,6 +1,6 @@
 import { type Factory, factory, Select, useProps } from "@mantine/core";
-import { useMemo, useState } from "react";
-import { type IntlSelectProps, intlData, optionRenderer } from "../../shared/intlSelect";
+import { useState } from "react";
+import { type IntlSelectProps, intlSelectDefaults, optionRenderer, useIntlData } from "../../shared/intlSelect";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
 export interface TimezoneSelectProps extends IntlSelectProps {
@@ -14,8 +14,7 @@ export type TimezoneSelectFactory = Factory<{
 }>;
 
 const defaultProps = {
-	searchable: true,
-	pinnedLabel: "Pinned",
+	...intlSelectDefaults,
 	allLabel: "All time zones",
 } satisfies Partial<TimezoneSelectProps>;
 
@@ -45,6 +44,8 @@ function currentOffsets(locale: string | undefined) {
 }
 
 export const TimezoneSelect = factory<TimezoneSelectFactory>((_props) => {
+	"use memo";
+
 	const { pinned, pinnedLabel, allLabel, locale, onDropdownOpen, ...others } = useProps(
 		"TimezoneSelect",
 		defaultProps,
@@ -57,16 +58,7 @@ export const TimezoneSelect = factory<TimezoneSelectFactory>((_props) => {
 	// Offsets change with daylight saving, so they're read when the list opens
 	const [offsets, setOffsets] = useState<Map<string, string | undefined>>();
 
-	const data = useMemo(
-		() =>
-			intlData(Intl.supportedValuesOf("timeZone"), (zone) => zone.replaceAll("_", " "), {
-				pinned,
-				pinnedLabel,
-				allLabel,
-				locale: resolved,
-			}),
-		[pinned, pinnedLabel, allLabel, resolved],
-	);
+	const data = useIntlData("timeZone", { pinned, pinnedLabel, allLabel, locale });
 
 	return (
 		<Select

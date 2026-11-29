@@ -9,6 +9,8 @@ export type VatNumberInputFactory = Factory<{
 }>;
 
 export const VatNumberInput = factory<VatNumberInputFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("VatNumberInput", null, _props);
 
 	return <IdentifierInput mask="AA************" {...props} />;

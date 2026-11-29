@@ -15,7 +15,8 @@ import { DateInput, DatePicker, type DateStringValue, DatesProvider, useDatesCon
 import { useUncontrolled } from "@mantine/hooks";
 import { type ReactNode, useState } from "react";
 import { type DateRange, isSameDateRange } from "../../core/dateRange";
-import { type DateRangePreset, defaultPresets, useResolvedDateRange } from "../../shared/dateRange";
+import { type DateRangePreset, dateInputFormats, defaultPresets, useResolvedDateRange } from "../../shared/dateRange";
+import { useFormatSettings } from "../../theme/BlocksProvider";
 
 export type { DateRangePreset };
 
@@ -47,6 +48,8 @@ const defaultProps = {
 } satisfies Partial<DateRangePickerProps>;
 
 export const DateRangePicker = factory<DateRangePickerFactory>((_props) => {
+	"use memo";
+
 	const { value, defaultValue, onChange, label, description, error, presets, fromLabel, toLabel, ...others } = useProps(
 		"DateRangePicker",
 		defaultProps,
@@ -63,7 +66,8 @@ export const DateRangePicker = factory<DateRangePickerFactory>((_props) => {
 	const setDates = (nextFrom: DateStringValue | null, nextTo: DateStringValue | null) =>
 		setRange(nextFrom || nextTo ? { ...(nextFrom && { from: nextFrom }), ...(nextTo && { to: nextTo }) } : null);
 
-	const dateInput = { clearable: true, valueFormat: "MMM D, YYYY", miw: 0 };
+	const [{ dateFormat = "medium" }] = useFormatSettings();
+	const dateInput = { clearable: true, valueFormat: dateInputFormats[dateFormat], miw: 0 };
 
 	return (
 		<Input.Wrapper label={label} description={description} error={error} labelElement="div" {...others}>

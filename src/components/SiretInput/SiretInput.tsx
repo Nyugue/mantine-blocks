@@ -9,6 +9,8 @@ export type SiretInputFactory = Factory<{
 }>;
 
 export const SiretInput = factory<SiretInputFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("SiretInput", null, _props);
 
 	return <IdentifierInput mask="999 999 999 99999" {...props} />;

@@ -43,6 +43,8 @@ const defaultProps = {
 } satisfies Partial<ScrollPaneProps>;
 
 export const ScrollPane = factory<ScrollPaneFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("ScrollPane", defaultProps, _props);
 	const {
 		title,

@@ -62,6 +62,8 @@ const defaultProps = {
 } satisfies Partial<PanelProps>;
 
 export const Panel = factory<PanelFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("Panel", defaultProps, _props);
 	const {
 		title,
@@ -113,6 +115,8 @@ export const Panel = factory<PanelFactory>((_props) => {
 });
 
 const PanelFooter = factory<PanelFooterFactory>((_props) => {
+	"use memo";
+
 	const { classNames, className, style, styles, vars, ...others } = useProps("PanelFooter", null, _props);
 	const getStyles = usePanelContext();
 

@@ -12,6 +12,8 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join } from "node:path";
+import babel from "@rolldown/plugin-babel";
+import { reactCompilerPreset } from "@vitejs/plugin-react";
 import { createGenerateScopedName } from "hash-css-selector";
 import postcss from "postcss";
 import postcssModules from "postcss-modules";
@@ -43,6 +45,7 @@ const bundle = await rolldown({
 	tsconfig: "tsconfig.json",
 	moduleTypes: { ".css": "js" },
 	plugins: [
+		babel({ presets: [reactCompilerPreset()] }),
 		postcssPlugin({ extract: true, modules: { generateScopedName } }),
 		banner((chunk) => {
 			const name = chunk.fileName.replace(/\.(mjs|cjs)$/, "");
@@ -65,7 +68,7 @@ rmSync("dist/cjs/index.css", { force: true });
 writeFileSync("dist/styles.layer.css", `@layer ${layer} {${readFileSync("dist/styles.css", "utf8")}}`);
 
 mkdirSync("dist/styles", { recursive: true });
-for (const file of globSync("src/components/*/*.module.css")) {
+for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {
 	const result = await postcss([
 		...postcssPlugins,
 		postcssModules({ generateScopedName, getJSON: () => {}, scopeBehaviour: "local" }),

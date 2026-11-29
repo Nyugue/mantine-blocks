@@ -24,7 +24,7 @@ export interface MoneyInputProps
 	onChange?: (value: number | null) => void;
 	/** ISO 4217 code. Replaces the provider's currency. */
 	currency?: string;
-	/** Adds a currency menu to the field, which calls this. The amount keeps its value when the number of decimals changes. */
+	/** Adds a currency menu to the field, which calls this. The shown amount stays the same when the number of decimals changes. */
 	onCurrencyChange?: (currency: string) => void;
 	/** Codes in the currency menu @default ["EUR", "USD", "GBP"] */
 	currencies?: string[];
@@ -46,6 +46,8 @@ const defaultProps = {
 } satisfies Partial<MoneyInputProps>;
 
 export const MoneyInput = factory<MoneyInputFactory>((_props) => {
+	"use memo";
+
 	const {
 		value,
 		defaultValue,

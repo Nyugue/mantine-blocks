@@ -77,7 +77,6 @@ const subjects = [
 
 const day = 24 * 60 * 60 * 1000;
 
-/** Always the same issues, dated relative to `now` so they look recent */
 export function seedTracker(now = Date.now()) {
 	const random = createRandom(42);
 

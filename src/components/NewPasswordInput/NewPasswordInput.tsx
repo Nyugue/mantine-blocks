@@ -27,7 +27,11 @@ const defaultProps = {
 	pendingLabel: "not yet",
 } satisfies Partial<NewPasswordInputProps>;
 
+const asIs = (children: ReactNode) => children;
+
 export const NewPasswordInput = factory<NewPasswordInputFactory>((_props) => {
+	"use memo";
+
 	const {
 		value,
 		defaultValue,
@@ -35,7 +39,7 @@ export const NewPasswordInput = factory<NewPasswordInputFactory>((_props) => {
 		rules,
 		passedLabel,
 		pendingLabel,
-		inputContainer = (children: ReactNode) => children,
+		inputContainer = asIs,
 		...others
 	} = useProps("NewPasswordInput", defaultProps, _props);
 

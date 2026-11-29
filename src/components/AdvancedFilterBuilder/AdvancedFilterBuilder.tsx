@@ -13,9 +13,8 @@ import {
 } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import type { FieldDefinition, FilterCondition, FilterGroup, FilterNode } from "../../core/filters";
-import { ConditionSlotContext } from "../../shared/conditionSlot";
 import { FieldFilter, useFieldTypes } from "../../shared/fieldTypes";
-import { useFilterScope } from "../FilterScope/FilterScope";
+import { ConditionSlotContext, useFilterScope } from "../../shared/filterScope";
 
 export interface AdvancedFilterBuilderProps {
 	/** Before the first condition @default "Where" */
@@ -64,6 +63,8 @@ const conjunctionOf = (group: FilterGroup): Conjunction => ("and" in group ? "an
 
 const groupOf = (conjunction: Conjunction, children: FilterNode[]): FilterGroup =>
 	conjunction === "and" ? { and: children } : { or: children };
+
+const append = (group: FilterGroup, node: FilterNode) => groupOf(conjunctionOf(group), [...childrenOf(group), node]);
 
 interface RowsProps {
 	group: FilterGroup;
@@ -147,7 +148,7 @@ function Rows({ group, onChange, nested, fields, newCondition, blank, labels }: 
 										variant="subtle"
 										size="xs"
 										leftSection={<IconPlus size="1em" aria-hidden />}
-										onClick={() => setChild(index, groupOf(conjunctionOf(node), [...childrenOf(node), blank()]))}
+										onClick={() => setChild(index, append(node, blank()))}
 									>
 										{labels.addConditionLabel}
 									</Button>
@@ -205,6 +206,8 @@ function ConditionRow({
 }
 
 export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_props) => {
+	"use memo";
+
 	const labels = useProps("AdvancedFilterBuilder", defaultProps, _props);
 
 	const scope = useFilterScope();
@@ -249,7 +252,7 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 					variant="subtle"
 					size="xs"
 					leftSection={<IconPlus size="1em" aria-hidden />}
-					onClick={() => setRoot(groupOf(conjunctionOf(root), [...childrenOf(root), blank()]))}
+					onClick={() => setRoot(append(root, blank()))}
 				>
 					{labels.addConditionLabel}
 				</Button>
@@ -257,7 +260,7 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 					variant="subtle"
 					size="xs"
 					leftSection={<IconPlus size="1em" aria-hidden />}
-					onClick={() => setRoot(groupOf(conjunctionOf(root), [...childrenOf(root), { or: [blank()] }]))}
+					onClick={() => setRoot(append(root, { or: [blank()] }))}
 				>
 					{labels.addGroupLabel}
 				</Button>

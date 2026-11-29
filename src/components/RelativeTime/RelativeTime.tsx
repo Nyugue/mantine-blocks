@@ -26,6 +26,8 @@ const defaultProps = {
 } satisfies Partial<RelativeTimeProps>;
 
 export const RelativeTime = factory<RelativeTimeFactory>((_props) => {
+	"use memo";
+
 	const [settings] = useFormatSettings();
 
 	const { value, absoluteAfterDays, capitalize, locale, timeZone, style, ...others } = useProps(

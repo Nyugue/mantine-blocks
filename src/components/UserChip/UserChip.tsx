@@ -38,6 +38,8 @@ const defaultProps = {
 } satisfies Partial<UserChipProps>;
 
 export const UserChip = factory<UserChipFactory>((_props) => {
+	"use memo";
+
 	const { user, size, withEmail, ...others } = useProps("UserChip", defaultProps, _props);
 
 	return (

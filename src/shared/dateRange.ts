@@ -1,8 +1,22 @@
+import { useProps } from "@mantine/core";
 import { type DateStringValue, useDatesContext } from "@mantine/dates";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat.js";
+import localizedFormat from "dayjs/plugin/localizedFormat.js";
 import { useState } from "react";
 import { type DateRange, isSameDateRange, resolveDateRange } from "../core/dateRange";
+import type { DateFormat } from "../core/format";
 import { useFormatSettings } from "../theme/BlocksProvider";
+
+dayjs.extend(localizedFormat);
+dayjs.extend(customParseFormat);
+
+export const dateInputFormats: Record<DateFormat, string> = {
+	long: "LL",
+	medium: "ll",
+	numeric: "L",
+	iso: "YYYY-MM-DD",
+};
 
 export interface DateRangePreset {
 	label: string;
@@ -18,6 +32,10 @@ export const defaultPresets: DateRangePreset[] = [
 	{ label: "Last month", value: { previous: "month" } },
 	{ label: "This year", value: { current: "year" } },
 ];
+
+export function useDateRangePresets(presets: DateRangePreset[] | undefined) {
+	return useProps("DateRangePicker", { presets: defaultPresets }, { presets }).presets;
+}
 
 export function useResolvedDateRange(range: DateRange | null | undefined) {
 	const [{ timeZone }] = useFormatSettings();

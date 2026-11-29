@@ -48,6 +48,8 @@ const defaultProps = {
 } satisfies Partial<AsyncStateProps>;
 
 export const AsyncState = factory<AsyncStateFactory>((_props) => {
+	"use memo";
+
 	const {
 		children,
 		loading,

@@ -1,10 +1,10 @@
 import { type Factory, factory, useProps } from "@mantine/core";
 import type { DateRange } from "../../core/dateRange";
-import { type DateRangePreset, defaultPresets, useDateRangeText } from "../../shared/dateRange";
+import { type DateRangePreset, useDateRangePresets, useDateRangeText } from "../../shared/dateRange";
+import { useFieldCondition } from "../../shared/filterScope";
 import { ChipDropdown, type FilterProps, FilterShell, filterDefaults } from "../../shared/filterShell";
 import { DateRangeInput } from "../DateRangeInput/DateRangeInput";
 import { DateRangePicker } from "../DateRangePicker/DateRangePicker";
-import { useFieldCondition } from "../FilterScope/FilterScope";
 
 export interface DateFilterProps extends Omit<FilterProps, "operatorLabel"> {
 	/** @default Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year */
@@ -18,11 +18,20 @@ export type DateFilterFactory = Factory<{
 
 const defaultProps = {
 	...filterDefaults,
-	presets: defaultPresets,
 } satisfies Partial<DateFilterProps>;
 
 export const DateFilter = factory<DateFilterFactory>((_props) => {
-	const { field, label, variant, clearLabel, presets, placeholder } = useProps("DateFilter", defaultProps, _props);
+	"use memo";
+
+	const {
+		field,
+		label,
+		variant,
+		clearLabel,
+		presets: presetsProp,
+		placeholder,
+	} = useProps("DateFilter", defaultProps, _props);
+	const presets = useDateRangePresets(presetsProp);
 
 	const [condition, setCondition] = useFieldCondition(field);
 	const range = condition?.operator === "within" ? (condition.value as DateRange) : null;
@@ -50,6 +59,7 @@ export const DateFilter = factory<DateFilterFactory>((_props) => {
 				onChange={setRange}
 				presets={presets}
 				clearable
+				clearLabel={clearLabel}
 				popoverProps={{ withinPortal: false }}
 			/>
 		</FilterShell>

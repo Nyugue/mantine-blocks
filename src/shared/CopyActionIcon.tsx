@@ -10,6 +10,26 @@ import {
 import { useClipboard } from "@mantine/hooks";
 import { IconCopy } from "@tabler/icons-react";
 
+export interface CopyProps {
+	/** Accessible name and tooltip of the button @default "Copy" */
+	copyLabel?: string;
+	/** Accessible name, tooltip and screen reader announcement once copied @default "Copied" */
+	copiedLabel?: string;
+	/** Shown when the browser refuses to copy @default "Couldn't copy" */
+	failedLabel?: string;
+	/** How long the copied state lasts, in milliseconds @default 2000 */
+	timeout?: number;
+	/** Called when the copy button is clicked */
+	onCopy?: (value: string) => void;
+}
+
+export const copyDefaults = {
+	copyLabel: "Copy",
+	copiedLabel: "Copied",
+	failedLabel: "Couldn't copy",
+	timeout: 2000,
+} satisfies CopyProps;
+
 export interface CopyActionIconProps
 	extends Omit<ActionIconProps, "children">,
 		ElementProps<"button", "children" | "onCopy" | "color"> {
@@ -42,7 +62,7 @@ export function CopyActionIcon({
 	const button = (
 		<ActionIcon
 			variant="subtle"
-			color={clipboard.copied ? "success" : "gray"}
+			color={clipboard.copied ? "success" : "neutral"}
 			aria-label={label}
 			{...others}
 			onClick={(event) => {

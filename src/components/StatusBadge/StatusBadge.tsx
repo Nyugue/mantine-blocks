@@ -20,6 +20,8 @@ const defaultProps = {
 } satisfies Partial<StatusBadgeProps>;
 
 export const StatusBadge = factory<StatusBadgeFactory>((_props) => {
+	"use memo";
+
 	const { namespace, value, children, ...others } = useProps("StatusBadge", defaultProps, _props);
 	const { statuses } = useBlocksSettings();
 

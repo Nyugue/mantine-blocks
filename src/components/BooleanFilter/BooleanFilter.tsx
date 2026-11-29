@@ -1,5 +1,6 @@
 import { type Factory, factory, SegmentedControl, useProps } from "@mantine/core";
 import { use } from "react";
+import { useFieldCondition } from "../../shared/filterScope";
 import {
 	AddedChipContext,
 	type FilterProps,
@@ -7,7 +8,6 @@ import {
 	filterDefaults,
 	OperatorMenu,
 } from "../../shared/filterShell";
-import { useFieldCondition } from "../FilterScope/FilterScope";
 
 export interface BooleanFilterProps extends Omit<FilterProps, "operatorLabel"> {
 	/** @default "Any" */
@@ -30,6 +30,8 @@ const defaultProps = {
 } satisfies Partial<BooleanFilterProps>;
 
 export const BooleanFilter = factory<BooleanFilterFactory>((_props) => {
+	"use memo";
+
 	const { field, label, variant, clearLabel, anyLabel, yesLabel, noLabel } = useProps(
 		"BooleanFilter",
 		defaultProps,
@@ -40,6 +42,8 @@ export const BooleanFilter = factory<BooleanFilterFactory>((_props) => {
 	const operator = condition?.operator === "isTrue" || condition?.operator === "isFalse" ? condition.operator : "";
 
 	const added = use(AddedChipContext) !== null;
+
+	const labels = { "": anyLabel, isTrue: yesLabel, isFalse: noLabel };
 
 	const choose = (next: string) =>
 		setCondition(next === "isTrue" || next === "isFalse" ? { field, operator: next } : undefined);
@@ -53,8 +57,8 @@ export const BooleanFilter = factory<BooleanFilterFactory>((_props) => {
 			chipValue={
 				<OperatorMenu
 					label={label}
-					operators={["", "isTrue", "isFalse"]}
-					labels={{ "": anyLabel, isTrue: yesLabel, isFalse: noLabel }}
+					operators={Object.keys(labels)}
+					labels={labels}
 					value={operator}
 					onChange={choose}
 					place="chipValue"
@@ -67,11 +71,7 @@ export const BooleanFilter = factory<BooleanFilterFactory>((_props) => {
 			<div>
 				<SegmentedControl
 					aria-label={label}
-					data={[
-						{ value: "", label: anyLabel },
-						{ value: "isTrue", label: yesLabel },
-						{ value: "isFalse", label: noLabel },
-					]}
+					data={Object.entries(labels).map(([value, label]) => ({ value, label }))}
 					value={operator}
 					onChange={choose}
 				/>

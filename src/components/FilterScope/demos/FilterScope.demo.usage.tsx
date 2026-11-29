@@ -2,7 +2,8 @@ import { SegmentedControl, Stack, Table } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
-import { FilterScope, useFilters } from "../FilterScope";
+import { useFilters } from "../../../shared/filterScope";
+import { FilterScope } from "../FilterScope";
 
 const code = `
 import { SegmentedControl, Stack, Table } from "@mantine/core";

@@ -20,6 +20,8 @@ export type MoneyTextFactory = Factory<{
 }>;
 
 export const MoneyText = factory<MoneyTextFactory>((_props) => {
+	"use memo";
+
 	const [settings] = useFormatSettings();
 
 	const { amount, currency, locale, compact, wholeUnits, decimals, style, ...others } = useProps(

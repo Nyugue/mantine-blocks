@@ -8,10 +8,9 @@ import {
 	FilterShell,
 	filterDefaults,
 	operatorSection,
-	useFilterOperator,
+	useOperatorMenu,
 } from "../../shared/filterShell";
 import { EntityMultiSelect } from "../EntityMultiSelect/EntityMultiSelect";
-import { useFieldCondition } from "../FilterScope/FilterScope";
 
 type RelationOperator = "isAnyOf" | "isNoneOf";
 
@@ -40,6 +39,8 @@ const defaultProps = {
 const noOptions: EntityOption[] = [];
 
 export const RelationFilter = factory<RelationFilterFactory>((_props) => {
+	"use memo";
+
 	const {
 		field,
 		label,
@@ -53,8 +54,11 @@ export const RelationFilter = factory<RelationFilterFactory>((_props) => {
 		placeholder,
 	} = useProps("RelationFilter", defaultProps, _props);
 
-	const [condition, setCondition] = useFieldCondition(field);
-	const [operator, setOperator] = useFilterOperator(condition, operators);
+	const { condition, setCondition, operator, menu } = useOperatorMenu(field, {
+		operators,
+		operatorLabels,
+		operatorLabel,
+	});
 	const ids = Array.isArray(condition?.value) ? (condition.value as string[]) : [];
 
 	const [picked, setPicked] = useState<EntityOption[]>([]);
@@ -65,23 +69,12 @@ export const RelationFilter = factory<RelationFilterFactory>((_props) => {
 		search ??
 		(async (query: string) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase())));
 
-	const menu = {
-		label: operatorLabel,
-		operators,
-		value: operator,
-		labels: operatorLabels,
-		onChange: (next: RelationOperator) => {
-			setOperator(next);
-			setCondition({ field, operator: next, value: ids });
-		},
-	};
-
 	const picker = {
 		"aria-label": label,
 		placeholder,
 		value: selected,
 		onChange: (next: EntityOption[]) => {
-			setPicked((current) => [...next, ...current]);
+			setPicked((current) => [...next, ...current.filter((entity) => !next.some((item) => item.id === entity.id))]);
 			setCondition({ field, operator, value: next.map((entity) => entity.id) });
 		},
 		search: searchOptions,

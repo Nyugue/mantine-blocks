@@ -24,6 +24,10 @@ export interface ActorChipProps extends BoxProps, ElementProps<"div"> {
 	actor: Actor;
 	/** Shown after the name, such as who the actor acted for */
 	children?: ReactNode;
+	/** Accessible name of a system job's icon @default "System" */
+	systemLabel?: string;
+	/** Accessible name of an API key's icon @default "API key" */
+	apiKeyLabel?: string;
 }
 
 export type ActorChipFactory = Factory<{
@@ -31,16 +35,29 @@ export type ActorChipFactory = Factory<{
 	ref: HTMLDivElement;
 }>;
 
+const defaultProps = {
+	systemLabel: "System",
+	apiKeyLabel: "API key",
+} satisfies Partial<ActorChipProps>;
+
 export const ActorChip = factory<ActorChipFactory>((_props) => {
-	const { actor, children, ...others } = useProps("ActorChip", null, _props);
+	"use memo";
+
+	const { actor, children, systemLabel, apiKeyLabel, ...others } = useProps("ActorChip", defaultProps, _props);
 
 	return (
 		<Group gap="xs" wrap="nowrap" miw={0} {...others}>
 			{actor.type === "user" ? (
 				<Avatar name={actor.name} color={actor.color ?? "initials"} size="sm" />
 			) : (
-				<Avatar size="sm" radius="sm" color="gray">
-					{actor.type === "system" ? <IconRobot size={16} /> : <IconKey size={16} />}
+				<Avatar
+					size="sm"
+					radius="sm"
+					color="neutral"
+					role="img"
+					aria-label={actor.type === "system" ? systemLabel : apiKeyLabel}
+				>
+					{actor.type === "system" ? <IconRobot size="1em" /> : <IconKey size="1em" />}
 				</Avatar>
 			)}
 			<Text size="sm" truncate>

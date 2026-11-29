@@ -1,21 +1,10 @@
 import { useUncontrolled } from "@mantine/hooks";
 import { createParser, parseAsString, useQueryStates } from "nuqs";
-import { createContext, type ReactNode, use, useCallback, useMemo } from "react";
-import {
-	conditionOf,
-	decodeFilters,
-	encodeFilters,
-	type FieldDefinition,
-	type FilterCondition,
-	type FilterNode,
-	withCondition,
-} from "../../core/filters";
-import { ConditionSlotContext } from "../../shared/conditionSlot";
+import { type ReactNode, use, useMemo } from "react";
+import { decodeFilters, encodeFilters, type FieldDefinition, type FilterNode } from "../../core/filters";
+import { combine, emptyState, FilterScopeContext, type FilterState, type Scope } from "../../shared/filterScope";
 
-export interface FilterState {
-	search: string;
-	where?: FilterNode;
-}
+export type { FilterState } from "../../shared/filterScope";
 
 export interface FilterScopeProps {
 	/** The fields its filters can target */
@@ -28,28 +17,11 @@ export interface FilterScopeProps {
 	children?: ReactNode;
 }
 
-interface Scope {
-	fields: FieldDefinition[];
-	state: FilterState;
-	setState: (state: FilterState) => void;
-	/** What the scopes around it set, which this one adds to */
-	outer: FilterState;
-}
+const cleared: FilterNode = { and: [] };
 
-const emptyState: FilterState = { search: "" };
-
-const FilterScopeContext = createContext<Scope | null>(null);
+const isCleared = (node: FilterNode) => "and" in node && node.and.length === 0;
 
 const filtersParser = createParser({ parse: (text) => decodeFilters(text) ?? null, serialize: encodeFilters });
-
-function combine(outer: FilterState, inner: FilterState): FilterState {
-	const where = [outer.where, inner.where].filter((node) => node !== undefined);
-
-	return {
-		search: [outer.search, inner.search].filter(Boolean).join(" "),
-		where: where.length > 1 ? { and: where } : where[0],
-	};
-}
 
 function ScopeProvider({ fields, state, setState, children }: Omit<Scope, "outer"> & { children?: ReactNode }) {
 	const parent = use(FilterScopeContext);
@@ -85,16 +57,22 @@ function UrlScope({
 	);
 
 	const state = useMemo(
-		() => ({ search: search ?? defaultValue.search, where: where ?? defaultValue.where }),
+		() => ({
+			search: search ?? defaultValue.search,
+			where: where === null ? defaultValue.where : isCleared(where) ? undefined : where,
+		}),
 		[search, where, defaultValue],
 	);
 
 	const setState = useMemo(
 		() => (next: FilterState) => {
-			setParams({ where: next.where ?? null, search: next.search || null });
+			setParams({
+				where: next.where ?? (defaultValue.where ? cleared : null),
+				search: next.search || (defaultValue.search ? "" : null),
+			});
 			onChange?.(next);
 		},
-		[setParams, onChange],
+		[setParams, onChange, defaultValue],
 	);
 
 	return (
@@ -106,57 +84,4 @@ function UrlScope({
 
 export function FilterScope({ urlKey, ...props }: FilterScopeProps) {
 	return urlKey ? <UrlScope urlKey={urlKey} {...props} /> : <LocalScope {...props} />;
-}
-
-export function useFilterScope() {
-	return use(FilterScopeContext);
-}
-
-export function useFieldCondition(field: string) {
-	const scope = use(FilterScopeContext);
-	const slot = use(ConditionSlotContext);
-
-	const setCondition = useCallback(
-		(condition: FilterCondition | undefined) =>
-			scope?.setState({ ...scope.state, where: withCondition(scope.state.where, field, condition) }),
-		[scope, field],
-	);
-
-	if (slot) return [slot.condition, slot.setCondition] as const;
-
-	return [scope ? conditionOf(scope.state.where, field) : undefined, setCondition] as const;
-}
-
-function rename(node: FilterNode, map: Record<string, string>, ignored: Set<string>): FilterNode | undefined {
-	if ("field" in node) {
-		const field = map[node.field];
-
-		if (field) return { ...node, field };
-
-		ignored.add(node.field);
-
-		return undefined;
-	}
-
-	const children = "and" in node ? node.and : node.or;
-	const renamed = children.map((child) => rename(child, map, ignored));
-	const kept = renamed.filter((child) => child !== undefined);
-
-	if ("or" in node) return kept.length === children.length ? { or: kept } : undefined;
-
-	return kept.length > 0 ? { and: kept } : undefined;
-}
-
-export function useFilters({ map }: { map?: Record<string, string> } = {}) {
-	const scope = use(FilterScopeContext);
-
-	return useMemo(() => {
-		const { search, where } = scope ? combine(scope.outer, scope.state) : emptyState;
-
-		if (!map || !where) return { search, where, ignored: [] as string[] };
-
-		const ignored = new Set<string>();
-
-		return { search, where: rename(where, map, ignored), ignored: [...ignored] };
-	}, [scope, map]);
 }

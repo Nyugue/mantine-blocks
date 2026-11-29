@@ -29,7 +29,6 @@ const cell = (text) => text.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
 const code = (text) => (text ? `\`${cell(text)}\`` : "");
 const markdown = (html) => html.replace(/<code>(.*?)<\/code>/g, "`$1`");
 
-/** A table padded the way Biome formats Markdown, so `pnpm check` and this script agree */
 function table(header, rows) {
 	const widths = header.map((title, column) => Math.max(title.length, 3, ...rows.map((row) => row[column].length)));
 	const line = (cells) => `| ${cells.map((text, column) => text.padEnd(widths[column])).join(" | ")} |`;

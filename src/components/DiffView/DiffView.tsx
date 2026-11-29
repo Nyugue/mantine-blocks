@@ -9,6 +9,8 @@ export interface DiffChange {
 	after: unknown;
 	/** Formats both values, which show as text without it */
 	render?: (value: unknown) => ReactNode;
+	/** Names the keys of a changed object, which show as they are without it */
+	labels?: Record<string, string>;
 }
 
 export interface DiffViewProps extends Omit<TableProps, "children"> {
@@ -54,7 +56,7 @@ function rows(changes: DiffChange[]) {
 			.map((key) => ({
 				...change,
 				field: `${change.field}.${key}`,
-				label: `${change.label} · ${key}`,
+				label: `${change.label} · ${change.labels?.[key] ?? key}`,
 				before: before[key],
 				after: after[key],
 			}));
@@ -62,6 +64,8 @@ function rows(changes: DiffChange[]) {
 }
 
 export const DiffView = factory<DiffViewFactory>((_props) => {
+	"use memo";
+
 	const { changes, fieldLabel, beforeLabel, afterLabel, showAllLabel, showLessLabel, ...others } = useProps(
 		"DiffView",
 		defaultProps,

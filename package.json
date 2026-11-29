@@ -65,6 +65,7 @@
 		"@mantine/core": "^9.0.0",
 		"@mantine/dates": "^9.0.0",
 		"@mantine/hooks": "^9.0.0",
+		"nuqs": "^2.10.0",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},
@@ -74,6 +75,7 @@
 		}
 	},
 	"devDependencies": {
+		"@babel/core": "^7.29.13",
 		"@biomejs/biome": "2.6.9",
 		"@mantine/code-highlight": "9.8.2",
 		"@mantine/core": "^9.8.2",
@@ -86,6 +88,7 @@
 		"@react-router/dev": "^8.5.3",
 		"@refinedev/core": "^5.0.12",
 		"@refinedev/react-router": "^2.0.4",
+		"@rolldown/plugin-babel": "^0.3.2",
 		"@tanstack/react-query": "^5.108.4",
 		"@testing-library/dom": "^10.4.1",
 		"@testing-library/jest-dom": "^8.0.0",
@@ -96,6 +99,7 @@
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.3.0",
+		"babel-plugin-react-compiler": "^1.0.0",
 		"clsx": "^2.1.1",
 		"hash-css-selector": "^1.1.0",
 		"jsdom": "^31.0.1",
@@ -103,6 +107,7 @@
 		"mantine-datatable": "^9.8.4",
 		"mantine-docgen-script": "^3.0.0",
 		"marked": "^18.3.0",
+		"nuqs": "2.10.3",
 		"postcss": "^8.5.34",
 		"postcss-modules": "^9.1.4",
 		"postcss-preset-mantine": "^1.18.0",
@@ -123,7 +128,6 @@
 		"chroma-js": "^3.3.0",
 		"dayjs": "^1.11.23",
 		"ibantools": "4.5.4",
-		"nuqs": "2.10.3",
 		"stdnum": "1.17.5"
 	}
 }

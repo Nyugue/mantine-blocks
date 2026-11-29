@@ -1,6 +1,5 @@
 import { Group, Text } from "@mantine/core";
 import type { ReactNode } from "react";
-import { useFieldCondition } from "../components/FilterScope/FilterScope";
 import type { FilterValue } from "../core/filters";
 import {
 	ChipRange,
@@ -10,7 +9,7 @@ import {
 	filterDefaults,
 	operatorSection,
 	useChipInput,
-	useFilterOperator,
+	useOperatorMenu,
 } from "./filterShell";
 
 export type NumberOperator = "is" | "greaterThan" | "lessThan" | "between";
@@ -20,9 +19,9 @@ export interface NumberFilterBaseProps extends FilterProps {
 	operators?: NumberOperator[];
 	/** @default { is: "=", greaterThan: ">", lessThan: "<", between: "↔" } */
 	operatorLabels?: Record<NumberOperator, string>;
-	/** Placeholder of a range's first field @default "Min" */
+	/** Placeholder of a range's first field, and part of its accessible name @default "Min" */
 	minLabel?: string;
-	/** Placeholder of a range's second field @default "Max" */
+	/** Placeholder of a range's second field, and part of its accessible name @default "Max" */
 	maxLabel?: string;
 }
 
@@ -68,18 +67,15 @@ export function NumberLikeFilter({
 	/** After the operator, such as a currency symbol */
 	sectionAfter?: string;
 }) {
-	const [condition, setCondition] = useFieldCondition(field);
-	const [operator, setOperator] = useFilterOperator(condition, operators);
+	const { condition, setCondition, operator, menu } = useOperatorMenu(
+		field,
+		{ operators, operatorLabels, operatorLabel },
+		(next: NumberOperator): FilterValue => (next === "between" ? [single ?? min, max] : (single ?? min ?? max)),
+	);
 
 	const [min, max] = asRange(condition?.value);
 	const single = typeof condition?.value === "number" ? condition.value : null;
 
-	const changeOperator = (next: NumberOperator) => {
-		setOperator(next);
-		setCondition({ field, operator: next, value: next === "between" ? [single ?? min, max] : (single ?? min ?? max) });
-	};
-
-	const menu = { label: operatorLabel, operators, value: operator, labels: operatorLabels, onChange: changeOperator };
 	const section = operatorSection({ ...menu, after: sectionAfter });
 
 	const singleChip = useChipInput(single === null ? "" : format(single));

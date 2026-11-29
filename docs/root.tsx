@@ -22,6 +22,8 @@ const statuses = {
 
 const fieldTypes = { date: dateFieldType };
 
+const defaultFormats = { locale: "en-US" };
+
 export function Layout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="en" {...mantineHtmlProps}>
@@ -34,7 +36,12 @@ export function Layout({ children }: { children: ReactNode }) {
 				<Links />
 			</head>
 			<body>
-				<BlocksProvider defaultColorScheme="auto" statuses={statuses} fieldTypes={fieldTypes} locale="en-US">
+				<BlocksProvider
+					defaultColorScheme="auto"
+					statuses={statuses}
+					fieldTypes={fieldTypes}
+					defaultFormats={defaultFormats}
+				>
 					<NuqsAdapter>{children}</NuqsAdapter>
 				</BlocksProvider>
 				<ScrollRestoration />

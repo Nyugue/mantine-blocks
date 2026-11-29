@@ -16,9 +16,11 @@ import { ActorChip } from "mantine-blocks";
 
 <!-- Generated from ActorChip.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop       | Type              | Default  | Description                                           |
-| ---------- | ----------------- | -------- | ----------------------------------------------------- |
-| `actor`    | `Actor`           | required | Who did it: a person, a system job or an API key      |
-| `children` | `React.ReactNode` |          | Shown after the name, such as who the actor acted for |
+| Prop          | Type              | Default     | Description                                           |
+| ------------- | ----------------- | ----------- | ----------------------------------------------------- |
+| `actor`       | `Actor`           | required    | Who did it: a person, a system job or an API key      |
+| `apiKeyLabel` | `string`          | `"API key"` | Accessible name of an API key's icon                  |
+| `children`    | `React.ReactNode` |             | Shown after the name, such as who the actor acted for |
+| `systemLabel` | `string`          | `"System"`  | Accessible name of a system job's icon                |
 
 <!-- props:end -->

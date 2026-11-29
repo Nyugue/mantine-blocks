@@ -1,12 +1,14 @@
 import { Group, Input, type NativeSelectProps, Popover, UnstyledButton } from "@mantine/core";
 import { IconX } from "@tabler/icons-react";
 import { createContext, type ReactNode, use, useState } from "react";
-import type { FilterCondition } from "../core/filters";
-import { ConditionSlotContext } from "./conditionSlot";
+import type { FilterOperator, FilterValue } from "../core/filters";
+import { ConditionSlotContext, useFieldCondition } from "./filterScope";
 import classes from "./filterShell.module.css";
 import { SectionSelect } from "./SectionSelect";
 
 export const AddedChipContext = createContext<(() => void) | null>(null);
+
+export const InSidebarContext = createContext(false);
 
 export interface FilterProps {
 	/** The record field it filters, such as "status" or "customer.region" */
@@ -14,7 +16,7 @@ export interface FilterProps {
 	label: string;
 	/** A labelled field for a toolbar or a sidebar, or a chip whose parts edit in place, as in a FilterBar @default "field" */
 	variant?: "field" | "chip";
-	/** Accessible name of the chip's clear button @default "Clear" */
+	/** Accessible name of the clear button @default "Clear" */
 	clearLabel?: string;
 	/** Accessible name of the operator menu @default "Condition" */
 	operatorLabel?: string;
@@ -175,7 +177,7 @@ export function ChipDropdown({ label, text, children }: { label: string; text: R
 					{text || "…"}
 				</UnstyledButton>
 			</Popover.Target>
-			<Popover.Dropdown miw="18rem">{children}</Popover.Dropdown>
+			<Popover.Dropdown>{children}</Popover.Dropdown>
 		</Popover>
 	);
 }
@@ -196,11 +198,30 @@ export function useChipInput(text: string) {
 	};
 }
 
-export function useFilterOperator<Operator extends string>(
-	condition: FilterCondition | undefined,
-	operators: readonly Operator[],
+/** The field's condition, and the operator menu that edits it. `carry` gives the value to keep when the operator changes. */
+export function useOperatorMenu<Operator extends FilterOperator>(
+	field: string,
+	{
+		operators,
+		operatorLabels,
+		operatorLabel,
+	}: { operators: readonly Operator[]; operatorLabels: Record<Operator, string>; operatorLabel: string },
+	carry?: (operator: Operator) => FilterValue | undefined,
 ) {
+	const [condition, setCondition] = useFieldCondition(field);
 	const [picked, setPicked] = useState<Operator>();
+	const operator = (condition?.operator as Operator | undefined) ?? picked ?? (operators[0] as Operator);
 
-	return [(condition?.operator as Operator | undefined) ?? picked ?? (operators[0] as Operator), setPicked] as const;
+	const menu: OperatorMenuProps<Operator> = {
+		label: operatorLabel,
+		operators,
+		value: operator,
+		labels: operatorLabels,
+		onChange: (next) => {
+			setPicked(next);
+			setCondition({ field, operator: next, value: carry ? carry(next) : condition?.value });
+		},
+	};
+
+	return { condition, setCondition, operator, menu };
 }

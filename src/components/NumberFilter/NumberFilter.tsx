@@ -10,6 +10,8 @@ export type NumberFilterFactory = Factory<{
 }>;
 
 export const NumberFilter = factory<NumberFilterFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("NumberFilter", numberFilterDefaults, _props);
 	const [{ locale }] = useFormatSettings();
 

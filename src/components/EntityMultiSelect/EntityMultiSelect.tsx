@@ -43,6 +43,8 @@ const defaultProps = {
 } satisfies Partial<EntityMultiSelectProps>;
 
 export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
+	"use memo";
+
 	const {
 		value,
 		defaultValue,

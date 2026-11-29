@@ -12,6 +12,8 @@ export type IbanInputFactory = Factory<{
 const ibanMask = (length: number) => `AA99${"*".repeat(length - 4)}`.replace(/(.{4})(?=.)/g, "$1 ");
 
 export const IbanInput = factory<IbanInputFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("IbanInput", null, _props);
 
 	return <IdentifierInput mask={ibanMask(34)} modify={(raw) => ({ mask: ibanMask(ibanLength(raw)) })} {...props} />;

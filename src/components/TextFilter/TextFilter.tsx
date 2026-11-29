@@ -7,9 +7,8 @@ import {
 	filterDefaults,
 	operatorSection,
 	useChipInput,
-	useFilterOperator,
+	useOperatorMenu,
 } from "../../shared/filterShell";
-import { useFieldCondition } from "../FilterScope/FilterScope";
 
 type TextOperator = "contains" | "is" | "isNot";
 
@@ -32,26 +31,20 @@ const defaultProps = {
 } satisfies Partial<TextFilterProps>;
 
 export const TextFilter = factory<TextFilterFactory>((_props) => {
+	"use memo";
+
 	const { field, label, variant, clearLabel, operatorLabel, operators, operatorLabels, placeholder } = useProps(
 		"TextFilter",
 		defaultProps,
 		_props,
 	);
 
-	const [condition, setCondition] = useFieldCondition(field);
-	const [operator, setOperator] = useFilterOperator(condition, operators);
-	const value = typeof condition?.value === "string" ? condition.value : "";
-
-	const menu = {
-		label: operatorLabel,
+	const { condition, setCondition, operator, menu } = useOperatorMenu(field, {
 		operators,
-		value: operator,
-		labels: operatorLabels,
-		onChange: (next: TextOperator) => {
-			setOperator(next);
-			setCondition({ field, operator: next, value });
-		},
-	};
+		operatorLabels,
+		operatorLabel,
+	});
+	const value = typeof condition?.value === "string" ? condition.value : "";
 
 	const input = {
 		"aria-label": label,

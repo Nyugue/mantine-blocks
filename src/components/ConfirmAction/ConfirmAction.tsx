@@ -58,6 +58,15 @@ export type ConfirmActionFactory = Factory<{
 	props: ConfirmActionProps;
 }>;
 
+async function attempt(run: () => unknown) {
+	try {
+		await run();
+		return { ok: true } as const;
+	} catch (error) {
+		return { ok: false, error } as const;
+	}
+}
+
 const defaultProps = {
 	variant: "modal",
 	cancelLabel: "Cancel",
@@ -71,6 +80,8 @@ const defaultProps = {
 } satisfies Partial<ConfirmActionProps>;
 
 export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
+	"use memo";
+
 	const {
 		children,
 		label,
@@ -123,12 +134,10 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 		startTransition(async () => {
 			setFailure(null);
 
-			try {
-				await onConfirm({ reason: reason ? reasonText.trim() : undefined });
-				setOpened(false);
-			} catch (error) {
-				setFailure(error instanceof Error ? error.message : errorMessage);
-			}
+			const result = await attempt(() => onConfirm({ reason: reason ? reasonText.trim() : undefined }));
+
+			if (result.ok) setOpened(false);
+			else setFailure(result.error instanceof Error ? result.error.message : errorMessage);
 		});
 
 	const trigger =

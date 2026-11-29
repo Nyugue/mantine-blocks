@@ -2,8 +2,6 @@
 
 <!-- description: Monospace identifier with a copy-to-clipboard button -->
 
-An identifier in the monospace font, with a button that copies it.
-
 ```tsx
 import { CopyableId } from "mantine-blocks";
 ```
@@ -21,11 +19,11 @@ import { CopyableId } from "mantine-blocks";
 | Prop           | Type                                                                     | Default           | Description                                                         |
 | -------------- | ------------------------------------------------------------------------ | ----------------- | ------------------------------------------------------------------- |
 | `buttonProps`  | `Omit<ActionIconProps, "children"> & ElementProps<"button", "children">` |                   | Props passed to the copy button, a Mantine ActionIcon               |
-| `copiedLabel`  | `string`                                                                 | `'Copied'`        | Accessible name, tooltip and screen reader announcement once copied |
-| `copyLabel`    | `string`                                                                 | `'Copy'`          | Accessible name and tooltip of the button                           |
+| `copiedLabel`  | `string`                                                                 | `"Copied"`        | Accessible name, tooltip and screen reader announcement once copied |
+| `copyLabel`    | `string`                                                                 | `"Copy"`          | Accessible name and tooltip of the button                           |
 | `failedLabel`  | `string`                                                                 | `"Couldn't copy"` | Shown when the browser refuses to copy                              |
 | `onCopy`       | `(value: string) => void`                                                |                   | Called when the copy button is clicked                              |
-| `size`         | `MantineSize`                                                            | `'sm'`            | Font size of the value and size of the button                       |
+| `size`         | `MantineSize`                                                            | `"sm"`            | Font size of the value and size of the button                       |
 | `timeout`      | `number`                                                                 | `2000`            | How long the copied state lasts, in milliseconds                    |
 | `tooltipProps` | `Omit<TooltipProps, "label" \| "children">`                              |                   | Props passed to the Tooltip                                         |
 | `value`        | `string`                                                                 | required          | The identifier to show and copy                                     |

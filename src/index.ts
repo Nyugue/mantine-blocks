@@ -43,4 +43,5 @@ export * from "./components/UserStack/index.js";
 export * from "./components/VatNumberInput/index.js";
 export * from "./hooks/index.js";
 export type { FieldTypeDefinition } from "./shared/fieldTypes.js";
+export { useFieldCondition } from "./shared/filterScope.js";
 export * from "./theme/index.js";

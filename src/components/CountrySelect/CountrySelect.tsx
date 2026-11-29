@@ -1,6 +1,6 @@
 import { type Factory, factory, Select, useProps } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { type IntlSelectProps, optionRenderer, useIntlData } from "../../shared/intlSelect";
+import { type IntlSelectProps, intlSelectDefaults, optionRenderer, useIntlData } from "../../shared/intlSelect";
 import classes from "./CountrySelect.module.css";
 
 export interface CountrySelectProps extends IntlSelectProps {
@@ -16,14 +16,15 @@ export type CountrySelectFactory = Factory<{
 }>;
 
 const defaultProps = {
-	searchable: true,
-	pinnedLabel: "Pinned",
+	...intlSelectDefaults,
 	allLabel: "All countries",
 } satisfies Partial<CountrySelectProps>;
 
 const emojiFlag = (code: string) => String.fromCodePoint(...[...code].map((letter) => 0x1f1a5 + letter.charCodeAt(0)));
 
 export const CountrySelect = factory<CountrySelectFactory>((_props) => {
+	"use memo";
+
 	const { pinned, pinnedLabel, allLabel, locale, withFlags, value, defaultValue, onChange, ...others } = useProps(
 		"CountrySelect",
 		defaultProps,

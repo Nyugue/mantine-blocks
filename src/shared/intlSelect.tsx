@@ -56,9 +56,15 @@ const codesOf = {
 	region: regionCodes,
 	currency: () => Intl.supportedValuesOf("currency"),
 	language: languageCodes,
+	timeZone: () => Intl.supportedValuesOf("timeZone"),
 };
 
-export function intlData(
+export const intlSelectDefaults = {
+	searchable: true,
+	pinnedLabel: "Pinned",
+} satisfies Partial<IntlSelectProps>;
+
+function intlData(
 	codes: readonly string[],
 	name: (code: string) => string,
 	{ pinned, pinnedLabel, allLabel, locale }: IntlDataOptions,
@@ -80,9 +86,12 @@ export function useIntlData(type: keyof typeof codesOf, { pinned, pinnedLabel, a
 	const resolved = locale ?? settings.locale;
 
 	return useMemo(() => {
-		const names = new Intl.DisplayNames(resolved, { type });
+		const name =
+			type === "timeZone"
+				? (zone: string) => zone.replaceAll("_", " ")
+				: (code: string) => new Intl.DisplayNames(resolved, { type }).of(code) ?? code;
 
-		return intlData(codesOf[type](), (code) => names.of(code) ?? code, {
+		return intlData(codesOf[type](), name, {
 			pinned,
 			pinnedLabel,
 			allLabel,

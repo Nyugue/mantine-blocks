@@ -77,6 +77,8 @@ const defaultProps = {
 const emptyAddress: AddressValue = { line1: "", line2: "", postalCode: "", city: "", country: "" };
 
 export const AddressInput = factory<AddressInputFactory>((_props) => {
+	"use memo";
+
 	const {
 		value,
 		defaultValue,
@@ -103,7 +105,7 @@ export const AddressInput = factory<AddressInputFactory>((_props) => {
 
 	const search = useDebouncedCallback(async (query: string) => {
 		const id = ++latestSearch.current;
-		const results = onSearch && query.trim().length >= 3 ? await onSearch(query) : [];
+		const results = onSearch && query.trim().length >= 3 ? await onSearch(query).catch(() => []) : [];
 
 		if (id === latestSearch.current) setSuggestions(results);
 	}, 300);

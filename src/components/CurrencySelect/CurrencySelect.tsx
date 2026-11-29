@@ -1,5 +1,5 @@
 import { type Factory, factory, Select, useProps } from "@mantine/core";
-import { type IntlSelectProps, optionRenderer, useIntlData } from "../../shared/intlSelect";
+import { type IntlSelectProps, intlSelectDefaults, optionRenderer, useIntlData } from "../../shared/intlSelect";
 
 export interface CurrencySelectProps extends IntlSelectProps {
 	/** Heading of the other currencies when some are pinned @default "All currencies" */
@@ -12,12 +12,13 @@ export type CurrencySelectFactory = Factory<{
 }>;
 
 const defaultProps = {
-	searchable: true,
-	pinnedLabel: "Pinned",
+	...intlSelectDefaults,
 	allLabel: "All currencies",
 } satisfies Partial<CurrencySelectProps>;
 
 export const CurrencySelect = factory<CurrencySelectFactory>((_props) => {
+	"use memo";
+
 	const { pinned, pinnedLabel, allLabel, locale, ...others } = useProps("CurrencySelect", defaultProps, _props);
 
 	const data = useIntlData("currency", { pinned, pinnedLabel, allLabel, locale });

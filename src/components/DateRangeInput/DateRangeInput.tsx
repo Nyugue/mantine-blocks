@@ -11,7 +11,7 @@ import {
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { useState } from "react";
-import { defaultPresets, useDateRangeText } from "../../shared/dateRange";
+import { useDateRangePresets, useDateRangeText } from "../../shared/dateRange";
 import { DateRangePicker, type DateRangePickerProps } from "../DateRangePicker/DateRangePicker";
 
 export interface DateRangeInputProps
@@ -36,6 +36,8 @@ const defaultProps = {
 } satisfies Partial<DateRangeInputProps>;
 
 export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
+	"use memo";
+
 	const {
 		value,
 		defaultValue,
@@ -53,7 +55,7 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 	const [range, setRange] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
 	const [opened, setOpened] = useState(false);
 
-	const pickerPresets = useProps("DateRangePicker", { presets: defaultPresets }, { presets }).presets;
+	const pickerPresets = useDateRangePresets(presets);
 	const text = useDateRangeText(range, pickerPresets);
 
 	return (

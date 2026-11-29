@@ -154,6 +154,8 @@ const defaultProps = {
 } satisfies Partial<ShortcutHintProps>;
 
 export const ShortcutHint = factory<ShortcutHintFactory>((_props) => {
+	"use memo";
+
 	const props = useProps("ShortcutHint", defaultProps, _props);
 	const { keys, size, separator, labels, classNames, className, style, styles, unstyled, vars, attributes, ...others } =
 		props;

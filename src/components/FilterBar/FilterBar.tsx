@@ -4,9 +4,9 @@ import { IconAdjustmentsHorizontal, IconPlus, IconSearch } from "@tabler/icons-r
 import { type ReactNode, useCallback, useState } from "react";
 import { conditionOf } from "../../core/filters";
 import { FieldFilter, useFieldTypes } from "../../shared/fieldTypes";
+import { useFilterScope } from "../../shared/filterScope";
 import { AddedChipContext } from "../../shared/filterShell";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder/AdvancedFilterBuilder";
-import { useFilterScope } from "../FilterScope/FilterScope";
 
 export interface FilterBarProps {
 	/** Placeholder and accessible name of the search box @default "Search" */
@@ -35,6 +35,8 @@ const defaultProps = {
 } satisfies Partial<FilterBarProps>;
 
 export const FilterBar = factory<FilterBarFactory>((_props) => {
+	"use memo";
+
 	const { searchPlaceholder, addLabel, clearAllLabel, withAdvanced, advancedLabel, children } = useProps(
 		"FilterBar",
 		defaultProps,
@@ -117,7 +119,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 							{advancedLabel}
 						</Button>
 					</Popover.Target>
-					<Popover.Dropdown w="48rem" maw="calc(100vw - 2 * var(--mantine-spacing-md))">
+					<Popover.Dropdown maw="calc(100vw - 2 * var(--mantine-spacing-md))">
 						<AdvancedFilterBuilder />
 					</Popover.Dropdown>
 				</Popover>

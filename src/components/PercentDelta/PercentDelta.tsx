@@ -24,6 +24,8 @@ const defaultProps = {
 } satisfies Partial<PercentDeltaProps>;
 
 export const PercentDelta = factory<PercentDeltaFactory>((_props) => {
+	"use memo";
+
 	const [settings] = useFormatSettings();
 
 	const { value, goodWhen, decimals, locale, style, ...others } = useProps("PercentDelta", defaultProps, _props);

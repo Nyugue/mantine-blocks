@@ -1,21 +1,12 @@
 import { type Factory, factory, TextInput, type TextInputProps, useProps } from "@mantine/core";
-import { CopyActionIcon } from "../../shared/CopyActionIcon";
+import { CopyActionIcon, type CopyProps, copyDefaults } from "../../shared/CopyActionIcon";
 
 export interface CopyFieldProps
-	extends Omit<TextInputProps, "value" | "readOnly" | "rightSection" | "styles" | "onCopy"> {
+	extends Omit<TextInputProps, "value" | "readOnly" | "rightSection" | "styles" | "onCopy">,
+		CopyProps {
 	value: string;
 	/** @default true */
 	monospace?: boolean;
-	/** @default "Copy" */
-	copyLabel?: string;
-	/** @default "Copied" */
-	copiedLabel?: string;
-	/** @default "Couldn't copy" */
-	failedLabel?: string;
-	/** How long the copied state lasts, in milliseconds @default 2000 */
-	timeout?: number;
-	/** Called when the copy button is clicked */
-	onCopy?: (value: string) => void;
 }
 
 export type CopyFieldFactory = Factory<{
@@ -24,14 +15,13 @@ export type CopyFieldFactory = Factory<{
 }>;
 
 const defaultProps = {
+	...copyDefaults,
 	monospace: true,
-	copyLabel: "Copy",
-	copiedLabel: "Copied",
-	failedLabel: "Couldn't copy",
-	timeout: 2000,
 } satisfies Partial<CopyFieldProps>;
 
 export const CopyField = factory<CopyFieldFactory>((_props) => {
+	"use memo";
+
 	const { value, monospace, copyLabel, copiedLabel, failedLabel, timeout, onCopy, onFocus, ...others } = useProps(
 		"CopyField",
 		defaultProps,

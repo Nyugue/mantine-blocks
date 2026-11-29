@@ -18,7 +18,7 @@ import { RelationFilter } from "mantine-blocks";
 
 | Prop             | Type                                         | Default                                 | Description                                                                   |
 | ---------------- | -------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
-| `clearLabel`     | `string`                                     | `"Clear"`                               | Accessible name of the chip's clear button                                    |
+| `clearLabel`     | `string`                                     | `"Clear"`                               | Accessible name of the clear button                                           |
 | `field`          | `string`                                     | required                                | The record field it filters, such as "status" or "customer.region"            |
 | `label`          | `string`                                     | required                                |                                                                               |
 | `operatorLabel`  | `string`                                     | `"Condition"`                           | Accessible name of the operator menu                                          |

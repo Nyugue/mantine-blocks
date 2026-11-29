@@ -1,6 +1,6 @@
 # AdvancedFilterBuilder
 
-<!-- description: Every condition of the nearest FilterScope as rows, with and, or and nested groups -->
+<!-- description: Every condition of the nearest FilterScope as rows, with and/or and groups one level deep -->
 
 ```tsx
 import { AdvancedFilterBuilder } from "mantine-blocks";

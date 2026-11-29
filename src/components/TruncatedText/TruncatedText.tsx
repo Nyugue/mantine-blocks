@@ -9,6 +9,7 @@ import {
 	Text,
 	Tooltip,
 	useProps,
+	VisuallyHidden,
 } from "@mantine/core";
 import { useElementSize, useMergedRef } from "@mantine/hooks";
 import { useEffect, useState } from "react";
@@ -41,17 +42,13 @@ const defaultProps = {
 } satisfies Partial<TruncatedTextProps>;
 
 export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
-	const {
-		value,
-		mode,
-		head,
-		tail,
-		size,
-		monospace = mode === "middle",
-		color,
-		style,
-		...others
-	} = useProps("TruncatedText", defaultProps, _props);
+	"use memo";
+
+	const { value, mode, head, tail, size, monospace, color, style, ...others } = useProps(
+		"TruncatedText",
+		defaultProps,
+		_props,
+	);
 
 	const { ref: sizeRef, width } = useElementSize<HTMLParagraphElement>();
 	const [element, setElement] = useState<HTMLParagraphElement | null>(null);
@@ -75,7 +72,7 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 		});
 	}, [width, element, value]);
 
-	const textProps = { size, c: color, ff: monospace ? "monospace" : undefined, miw: 0 } as const;
+	const textProps = { size, c: color, ff: (monospace ?? mode === "middle") ? "monospace" : undefined, miw: 0 } as const;
 
 	return (
 		<Tooltip label={value} disabled={!overflowing} multiline maw={360} withArrow style={{ wordBreak: "break-word" }}>
@@ -90,9 +87,12 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 					{value}
 				</Text>
 				{shortened && (
-					<Text {...textProps} style={{ gridArea: "1 / 1", whiteSpace: "nowrap", overflow: "hidden" }}>
-						{`${value.slice(0, headCount)}…${value.slice(-tailCount)}`}
-					</Text>
+					<>
+						<Text {...textProps} aria-hidden style={{ gridArea: "1 / 1", whiteSpace: "nowrap", overflow: "hidden" }}>
+							{`${value.slice(0, headCount)}…${value.slice(-tailCount)}`}
+						</Text>
+						<VisuallyHidden>{value}</VisuallyHidden>
+					</>
 				)}
 			</Box>
 		</Tooltip>

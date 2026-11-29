@@ -1,8 +1,9 @@
 import { Stack, Table } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
+import { type FilterState, useFilters } from "../../../shared/filterScope";
 import { DateText } from "../../DateText/DateText";
-import { FilterScope, type FilterState, useFilters } from "../../FilterScope/FilterScope";
+import { FilterScope } from "../../FilterScope/FilterScope";
 import { MoneyText } from "../../MoneyText/MoneyText";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder";
 

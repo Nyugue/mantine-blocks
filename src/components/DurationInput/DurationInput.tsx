@@ -38,6 +38,8 @@ const largestUnit = (minutes: number | null, units: DurationUnit[]) =>
 	units.findLast((unit) => minutes && minutes % minutesIn[unit] === 0) ?? units[0] ?? "minute";
 
 export const DurationInput = factory<DurationInputFactory>((_props) => {
+	"use memo";
+
 	const { value, defaultValue, onChange, units, locale, unitLabel, ...others } = useProps(
 		"DurationInput",
 		defaultProps,

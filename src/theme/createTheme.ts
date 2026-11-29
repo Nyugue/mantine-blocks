@@ -35,10 +35,8 @@ import { SHADCN_HUES } from "./palettes/shadcn";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
-/** One colour, whose dark variant is inferred, or one per colour scheme */
 export type SchemeColor = string | { light: string; dark: string };
 
-// `dark` comes from the neutral colour
 type MantineHue =
 	| "gray"
 	| "red"
@@ -76,7 +74,6 @@ export interface ThemeOptions<H extends Hues<H> = typeof SHADCN_HUES> {
 	tones?: Partial<Record<Tone, NoInfer<keyof H & string>>>;
 }
 
-// Each palette keeps its source colour at this shade, which filled components use
 const filledShade = 7;
 
 const { blue, gray, dark } = DEFAULT_THEME.colors;
@@ -85,7 +82,6 @@ const lightness = (color: string) => chroma(color).get("oklch.l");
 
 const withLightnessOf = (color: string, reference: string) => chroma(color).set("oklch.l", lightness(reference)).hex();
 
-// Spacing of Mantine's blue shades, before and after the filled one
 const positions = blue.map((color, index) =>
 	index <= filledShade
 		? (lightness(blue[0]) - lightness(color)) / (lightness(blue[0]) - lightness(blue[filledShade]))
@@ -251,7 +247,7 @@ export function createTheme<H extends Hues<H> = typeof SHADCN_HUES>(
 				),
 			},
 			components: {
-				// Little trick to force autoconstrast
+				// Little trick to force autoContrast
 				Badge: Badge.extend({ defaultProps: { color: "primary" } }),
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
