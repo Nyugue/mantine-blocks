@@ -1,6 +1,6 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { Marked, type Token, type Tokens } from "marked";
-import { navigation } from "./navigation";
+import { examples, navigation } from "./navigation";
 
 const markdownFiles = import.meta.glob<string>("../src/components/*/*.md", {
 	query: "?raw",
@@ -89,6 +89,14 @@ function toBlocks(tokens: Token[], demos: Record<string, MantineDemo>) {
 	return blocks;
 }
 
+export function markdownBlocks(source: string) {
+	const tokens = markdown.lexer(source);
+
+	addHeadingIds(tokens.filter((token): token is Tokens.Heading => token.type === "heading" && token.depth <= 3));
+
+	return toBlocks(tokens, {});
+}
+
 export function pageContent(page: DocsPage) {
 	const intro: Token[] = [];
 
@@ -157,8 +165,16 @@ export const groups = [
 	{ label: "Other", pages: allPages.filter((page) => !listed.has(page.name)) },
 ].filter((group) => group.pages.length > 0);
 
+export const sections = [
+	...groups.map(({ label, pages }) => ({
+		label,
+		links: pages.map(({ name, description }) => ({ name, description, to: `/${name}` })),
+	})),
+	{ label: "Examples", links: examples },
+];
+
 const pages = groups.flatMap((group) => group.pages);
 
 export function findPage(name: string | undefined) {
-	return name === undefined ? pages[0] : pages.find((page) => page.name === name);
+	return pages.find((page) => page.name === name);
 }

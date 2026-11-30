@@ -102,7 +102,7 @@ function Issues() {
             head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
             body: matching.map((issue) => [
               issue.title,
-              issue.status,
+              <Text key="status" span inherit tt="capitalize">{issue.status}</Text>,
               issue.estimate,
               <MoneyText key="budget" amount={issue.budget} />,
               <DateText key="created" value={issue.createdAt} />,
@@ -215,7 +215,9 @@ function Issues() {
 						head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
 						body: matching.map((issue) => [
 							issue.title,
-							issue.status,
+							<Text key="status" span inherit tt="capitalize">
+								{issue.status}
+							</Text>,
 							issue.estimate,
 							<MoneyText key="budget" amount={issue.budget} />,
 							<DateText key="created" value={issue.createdAt} />,

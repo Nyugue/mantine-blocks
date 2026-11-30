@@ -1,0 +1,326 @@
+import { Button, Group, Stack, Text } from "@mantine/core";
+import {
+	ActorChip,
+	AddressInput,
+	AdvancedFilterBuilder,
+	AsyncState,
+	BooleanFilter,
+	ConfirmAction,
+	CopyableId,
+	CopyField,
+	CountrySelect,
+	CurrencySelect,
+	DateText,
+	DiffView,
+	DurationInput,
+	EntityMultiSelect,
+	EntitySelect,
+	EnumFilter,
+	FilterBar,
+	FilterScope,
+	FilterSidebar,
+	IbanInput,
+	LanguageSelect,
+	MoneyFilter,
+	MoneyInput,
+	MoneyText,
+	NewPasswordInput,
+	NumberFilter,
+	NumberText,
+	Panel,
+	PercentDelta,
+	PermissionGate,
+	RelationFilter,
+	RelativeTime,
+	ScrollPane,
+	ShortcutHint,
+	SirenInput,
+	SiretInput,
+	StatusBadge,
+	TextFilter,
+	TimezoneSelect,
+	TruncatedText,
+	UserChip,
+	UserStack,
+	VatNumberInput,
+} from "mantine-blocks";
+import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
+import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
+import type { ReactNode } from "react";
+
+const people = [
+	{ id: "usr_1", name: "Ada Moreau" },
+	{ id: "usr_2", name: "Bruno Silva" },
+	{ id: "usr_3", name: "Chloé Martin" },
+];
+
+const statuses = [
+	{ value: "open", label: "Open" },
+	{ value: "doing", label: "Doing" },
+	{ value: "done", label: "Done" },
+];
+
+const fields: FieldDefinition[] = [
+	{ name: "title", label: "Title", type: "text" },
+	{ name: "status", label: "Status", type: "enum", options: statuses },
+	{
+		name: "assignee",
+		label: "Assignee",
+		type: "relation",
+		options: people.map(({ id, name }) => ({ value: id, label: name })),
+	},
+	{ name: "estimate", label: "Estimate", type: "number" },
+	{ name: "budget", label: "Budget", type: "money" },
+	{ name: "createdAt", label: "Created", type: "date" },
+	{ name: "blocked", label: "Blocked", type: "boolean" },
+];
+
+const noSearch = async () => [];
+
+const noop = () => {};
+
+function Scope({ where, children }: { where?: FilterNode; children: ReactNode }) {
+	return (
+		<FilterScope fields={fields} defaultValue={{ search: "", where }}>
+			{children}
+		</FilterScope>
+	);
+}
+
+/** Scales a preview that is too large for its card */
+function Zoom({ factor, children }: { factor: number; children: ReactNode }) {
+	return <div style={{ zoom: factor, width: `${100 / factor}%` }}>{children}</div>;
+}
+
+const minutes = (count: number) => new Date(Date.now() + count * 60_000);
+
+/** What each component's card on the home page shows */
+export const previews: Record<string, ReactNode> = {
+	ActorChip: (
+		<Stack gap="xs">
+			<ActorChip actor={{ type: "user", name: "Ada Moreau" }} />
+			<ActorChip actor={{ type: "system", name: "nightly-sync" }} />
+			<ActorChip actor={{ type: "api_key", name: "Production backend" }} />
+		</Stack>
+	),
+	CopyableId: <CopyableId value="cus_8f2KqL" />,
+	CopyField: <CopyField value="sk_live_51Hx8f2KqLmN0pQrStUv" w="100%" />,
+	DiffView: (
+		<Zoom factor={0.8}>
+			<DiffView
+				changes={[
+					{ field: "plan", label: "Plan", before: "Starter", after: "Business" },
+					{ field: "seats", label: "Seats", before: 5, after: 12 },
+				]}
+			/>
+		</Zoom>
+	),
+	ShortcutHint: (
+		<Group gap="lg">
+			<ShortcutHint keys="mod+K" size="md" />
+			<ShortcutHint keys="mod+shift+P" size="md" />
+		</Group>
+	),
+	StatusBadge: (
+		<Group gap="xs" justify="center">
+			<StatusBadge namespace="invoice" value="sent" />
+			<StatusBadge namespace="invoice" value="paid" />
+			<StatusBadge namespace="invoice" value="overdue" />
+		</Group>
+	),
+	TruncatedText: (
+		<Stack gap="xs" align="center">
+			<TruncatedText value="Moved to annual billing after the sales call" maw={200} />
+			<TruncatedText value="evt_1Px8f2KqLmN0pQrStUvWxYz9" mode="middle" maw={200} />
+		</Stack>
+	),
+	UserChip: <UserChip user={{ name: "Ada Moreau", email: "ada@example.com" }} withEmail />,
+	UserStack: (
+		<UserStack
+			users={["Ada Moreau", "Bilal Haddad", "Chen Wei", "Dana Okafor", "Emil Lindqvist"].map((name) => ({ name }))}
+			size="md"
+		/>
+	),
+
+	DateText: (
+		<Stack gap={4} align="center">
+			<DateText value="2026-11-28T09:30:00Z" />
+			<DateText value="2026-11-28T09:30:00Z" format="datetime" c="dimmed" size="sm" />
+		</Stack>
+	),
+	MoneyText: (
+		<Stack gap={4} align="center">
+			<MoneyText amount={123456} fw={500} />
+			<MoneyText amount={98000} currency="JPY" c="dimmed" size="sm" />
+		</Stack>
+	),
+	NumberText: <NumberText value={1234567.89} fw={500} />,
+	PercentDelta: (
+		<Group gap="lg">
+			<PercentDelta value={0.042} />
+			<PercentDelta value={-0.018} />
+			<PercentDelta value={0.031} goodWhen="down" />
+		</Group>
+	),
+	RelativeTime: (
+		<Stack gap={4} align="center">
+			<RelativeTime value={minutes(-5)} />
+			<RelativeTime value={minutes(2 * 60)} c="dimmed" size="sm" />
+		</Stack>
+	),
+
+	AsyncState: (
+		<Zoom factor={0.8}>
+			<AsyncState empty emptyTitle="No payouts yet" emptyDescription="They start after the first charge." />
+		</Zoom>
+	),
+	Panel: (
+		<Zoom factor={0.8}>
+			<Panel title="Payment terms">
+				<Text size="sm">Due 30 days after the invoice date</Text>
+			</Panel>
+		</Zoom>
+	),
+	ScrollPane: (
+		<Zoom factor={0.8}>
+			<ScrollPane h={140} footer={<MoneyText amount={1186500} size="sm" fw={500} />}>
+				{["Acme Logistics", "Bluebird Studio", "Orbit Foods", "Kestrel Labs"].map((customer) => (
+					<Group key={customer} justify="space-between" px="md" py={6}>
+						<Text size="sm">{customer}</Text>
+						<MoneyText amount={296625} size="sm" />
+					</Group>
+				))}
+			</ScrollPane>
+		</Zoom>
+	),
+
+	AddressInput: (
+		<Zoom factor={0.7}>
+			<AddressInput
+				defaultValue={{ line1: "12 rue des Acacias", line2: "", postalCode: "69003", city: "Lyon", country: "FR" }}
+				onSearch={noSearch}
+			/>
+		</Zoom>
+	),
+	CountrySelect: <CountrySelect label="Country" defaultValue="FR" withFlags w="100%" />,
+	CurrencySelect: <CurrencySelect label="Currency" defaultValue="EUR" w="100%" />,
+	DateRangeInput: <DateRangeInput label="Created" defaultValue={{ current: "month" }} w="100%" />,
+	DateRangePicker: (
+		<Zoom factor={0.38}>
+			<DateRangePicker defaultValue={{ last: 3, unit: "day" }} />
+		</Zoom>
+	),
+	DurationInput: <DurationInput label="Send a reminder after" defaultValue={120} w="100%" />,
+	EntityMultiSelect: (
+		<EntityMultiSelect label="Watchers" defaultValue={people.slice(0, 1)} search={noSearch} w="100%" />
+	),
+	EntitySelect: (
+		<EntitySelect
+			label="Customer"
+			defaultValue={{ id: "cus_8f2KqL", name: "Acme Logistics", description: "cus_8f2KqL · Paris" }}
+			search={noSearch}
+			w="100%"
+		/>
+	),
+	IbanInput: <IbanInput label="IBAN" defaultValue="FR7630006000011234567890189" w="100%" />,
+	LanguageSelect: <LanguageSelect label="Language" defaultValue="fr" w="100%" />,
+	MoneyInput: <MoneyInput label="Amount" defaultValue={125000} currency="EUR" onCurrencyChange={noop} w="100%" />,
+	NewPasswordInput: (
+		<Zoom factor={0.8}>
+			<NewPasswordInput
+				label="New password"
+				defaultValue="tangerine42"
+				rules={[passwordRules.minLength(12), passwordRules.number()]}
+			/>
+		</Zoom>
+	),
+	SirenInput: <SirenInput label="SIREN" defaultValue="123456782" w="100%" />,
+	SiretInput: <SiretInput label="SIRET" defaultValue="12345678200010" w="100%" />,
+	TimezoneSelect: <TimezoneSelect label="Time zone" defaultValue="Europe/Paris" w="100%" />,
+	VatNumberInput: <VatNumberInput label="VAT number" defaultValue="FR11123456782" w="100%" />,
+
+	AdvancedFilterBuilder: (
+		<Zoom factor={0.45}>
+			<Scope
+				where={{
+					and: [
+						{ field: "status", operator: "isAnyOf", value: ["open"] },
+						{ field: "estimate", operator: "greaterThan", value: 4 },
+					],
+				}}
+			>
+				<AdvancedFilterBuilder />
+			</Scope>
+		</Zoom>
+	),
+	BooleanFilter: (
+		<Scope where={{ field: "blocked", operator: "isTrue" }}>
+			<BooleanFilter field="blocked" label="Blocked" variant="chip" />
+		</Scope>
+	),
+	DateFilter: (
+		<Scope where={{ field: "createdAt", operator: "within", value: { last: 30, unit: "day" } }}>
+			<DateFilter field="createdAt" label="Created" variant="chip" />
+		</Scope>
+	),
+	EnumFilter: (
+		<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
+			<EnumFilter field="status" label="Status" options={statuses} variant="chip" />
+		</Scope>
+	),
+	FilterBar: (
+		<Zoom factor={0.7}>
+			<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
+				<FilterBar />
+			</Scope>
+		</Zoom>
+	),
+	FilterScope: (
+		<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
+			<Stack gap="xs" align="center">
+				<EnumFilter field="status" label="Status" options={statuses} variant="chip" />
+			</Stack>
+		</Scope>
+	),
+	FilterSidebar: (
+		<Zoom factor={0.6}>
+			<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
+				<FilterSidebar />
+			</Scope>
+		</Zoom>
+	),
+	MoneyFilter: (
+		<Scope where={{ field: "budget", operator: "greaterThan", value: 100000 }}>
+			<MoneyFilter field="budget" label="Budget" variant="chip" />
+		</Scope>
+	),
+	NumberFilter: (
+		<Scope where={{ field: "estimate", operator: "greaterThan", value: 4 }}>
+			<NumberFilter field="estimate" label="Estimate" variant="chip" />
+		</Scope>
+	),
+	RelationFilter: (
+		<Scope where={{ field: "assignee", operator: "isAnyOf", value: ["usr_1"] }}>
+			<RelationFilter field="assignee" label="Assignee" options={people} variant="chip" />
+		</Scope>
+	),
+	TextFilter: (
+		<Scope where={{ field: "title", operator: "contains", value: "safari" }}>
+			<TextFilter field="title" label="Title" variant="chip" />
+		</Scope>
+	),
+
+	ConfirmAction: (
+		<ConfirmAction label="Delete Acme Logistics" tone="danger" onConfirm={noop}>
+			<Button color="danger">Delete customer</Button>
+		</ConfirmAction>
+	),
+	PermissionGate: (
+		<Group gap="xs">
+			<PermissionGate disabledReason="Paid invoices can't be edited">
+				<Button>Edit</Button>
+			</PermissionGate>
+			<Button variant="default">Duplicate</Button>
+		</Group>
+	),
+};

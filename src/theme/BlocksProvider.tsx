@@ -11,7 +11,7 @@ import {
 import type { DateFormatOptions } from "../core/format";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions, type Tone } from "./createTheme";
-import type { SHADCN_HUES } from "./palettes/shadcn";
+import type { MANTINE_HUES } from "./palettes/mantine";
 
 /** The tone of each status, by namespace: `{ invoice: { paid: "success" } }` */
 export type Statuses = Record<string, Record<string | number, Tone>>;
@@ -44,7 +44,7 @@ type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<T
 
 const BlocksThemeContext = createContext<ThemeState<Record<string, string>>>([{}, () => {}]);
 
-export interface BlocksProviderProps<H extends Hues<H> = typeof SHADCN_HUES>
+export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	extends Omit<MantineProviderProps, "theme" | "cssVariablesResolver"> {
 	/** Starting theme options, which `useBlocksTheme` can change */
 	defaultTheme?: ThemeOptions<H>;
@@ -59,7 +59,7 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof SHADCN_HUES>
 	fieldTypes?: Record<string, FieldTypeDefinition>;
 }
 
-export function BlocksProvider<H extends Hues<H> = typeof SHADCN_HUES>({
+export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	defaultTheme = {},
 	override,
 	linkComponent = "a",
@@ -102,6 +102,6 @@ export function useFormatSettings() {
 	return useContext(BlocksSettingsContext).formats;
 }
 
-export function useBlocksTheme<H extends Hues<H> = typeof SHADCN_HUES>() {
+export function useBlocksTheme<H extends Hues<H> = typeof MANTINE_HUES>() {
 	return useContext(BlocksThemeContext) as unknown as ThemeState<H>;
 }

@@ -1,0 +1,15 @@
+export const MANTINE_HUES = {
+	gray: "#495057",
+	red: "#f03e3e",
+	pink: "#d6336c",
+	grape: "#ae3ec9",
+	violet: "#7048e8",
+	indigo: "#4263eb",
+	blue: "#1c7ed6",
+	cyan: "#1098ad",
+	teal: "#0ca678",
+	green: "#37b24d",
+	lime: "#74b816",
+	yellow: "#f59f00",
+	orange: "#f76707",
+};

@@ -6,7 +6,6 @@ import {
 	CopyableId,
 	FilterBar,
 	FilterScope,
-	NumberText,
 	RelativeTime,
 	StatusBadge,
 	UserChip,
@@ -14,9 +13,11 @@ import {
 	useFormatSettings,
 } from "mantine-blocks";
 import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
+import { useUrlFilterState } from "mantine-blocks/nuqs";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useMemo, useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
+import classes from "./IssuesPage.module.css";
 
 const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value, label }));
 const priorityOptions = priorities.map(({ value, label }) => ({ value: `${value}`, label }));
@@ -27,6 +28,8 @@ export function meta() {
 }
 
 export default function IssuesPage() {
+	const urlState = useUrlFilterState("issues");
+
 	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
 
 	const fields = useMemo<FieldDefinition[]>(
@@ -47,7 +50,7 @@ export default function IssuesPage() {
 	);
 
 	return (
-		<FilterScope fields={fields} urlKey="issues">
+		<FilterScope fields={fields} {...urlState}>
 			<Issues users={usersResult.data} />
 		</FilterScope>
 	);
@@ -97,12 +100,14 @@ function Issues({ users: userList }: { users: User[] }) {
 			title: "Key",
 			sortable: true,
 			width: 120,
-			render: ({ id }) => <CopyableId value={`TRK-${id}`} size="xs" />,
+			noWrap: true,
+			render: ({ id }) => <CopyableId value={`TRK-${id}`} size="xs" classNames={{ button: classes.copy }} />,
 		},
 		{ accessor: "title", sortable: true },
 		{
 			accessor: "status",
 			width: 130,
+			noWrap: true,
 			render: ({ status }) => (
 				<StatusBadge namespace="issue" value={status}>
 					{statuses[status]}
@@ -112,6 +117,7 @@ function Issues({ users: userList }: { users: User[] }) {
 		{
 			accessor: "priority",
 			sortable: true,
+			noWrap: true,
 			render: ({ priority }) => (
 				<Text size="sm" c={priority === 0 ? "dimmed" : undefined}>
 					{priorities.find((item) => item.value === priority)?.label}
@@ -121,6 +127,7 @@ function Issues({ users: userList }: { users: User[] }) {
 		{
 			accessor: "assigneeId",
 			title: "Assignee",
+			noWrap: true,
 			render: ({ assigneeId }) => {
 				const user = assigneeId ? users.get(assigneeId) : undefined;
 
@@ -135,10 +142,11 @@ function Issues({ users: userList }: { users: User[] }) {
 		},
 		{
 			accessor: "labels",
+			noWrap: true,
 			render: ({ labels }) => (
 				<Group gap={4} wrap="nowrap">
 					{labels.map((label) => (
-						<Badge key={label} variant="outline" color="gray" size="sm">
+						<Badge key={label} variant="outline" color="gray" size="sm" miw="max-content">
 							{label}
 						</Badge>
 					))}
@@ -146,15 +154,10 @@ function Issues({ users: userList }: { users: User[] }) {
 			),
 		},
 		{
-			accessor: "estimate",
-			sortable: true,
-			textAlign: "right",
-			render: ({ estimate }) => <NumberText value={estimate} size="sm" />,
-		},
-		{
 			accessor: "updatedAt",
 			title: "Updated",
 			sortable: true,
+			noWrap: true,
 			render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" />,
 		},
 	];

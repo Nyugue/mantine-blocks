@@ -5,6 +5,7 @@ import "@mantinex/demo/styles.css";
 import { CodeHighlightAdapterProvider, createShikiAdapter } from "@mantine/code-highlight";
 import {
 	ActionIcon,
+	Anchor,
 	Box,
 	Burger,
 	Container,
@@ -23,9 +24,8 @@ import { Spotlight, spotlight } from "@mantine/spotlight";
 import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
 import { ShortcutHint } from "mantine-blocks";
 import { flushSync } from "react-dom";
-import { Link, Outlet, useNavigate, useParams } from "react-router";
-import { examples } from "./navigation";
-import { findPage, groups } from "./pages";
+import { Link, Outlet, useMatch, useNavigate, useParams } from "react-router";
+import { findPage, sections } from "./pages";
 import classes from "./Shell.module.css";
 import { ThemeEditor } from "./ThemeEditor";
 
@@ -37,7 +37,13 @@ const shikiAdapter = createShikiAdapter(async () => {
 	]);
 
 	return createHighlighterCore({
-		langs: [bundledLanguages.tsx, bundledLanguages.bash, bundledLanguages.css, bundledLanguages.json],
+		langs: [
+			bundledLanguages.tsx,
+			bundledLanguages.bash,
+			bundledLanguages.css,
+			bundledLanguages.json,
+			bundledLanguages.diff,
+		],
 		themes: [],
 		engine: createJavaScriptRegexEngine(),
 	});
@@ -45,17 +51,26 @@ const shikiAdapter = createShikiAdapter(async () => {
 
 const containerSize = "90rem";
 
-const sections = [
-	...groups.map(({ label, pages }) => ({
-		label,
-		links: pages.map(({ name, description }) => ({ name, description, to: `/${name}` })),
-	})),
-	{ label: "Examples", links: examples },
-];
+const linkProps = {
+	p: 4,
+	pl: "xs",
+	styles: { root: { borderRadius: "var(--mantine-radius-md)", cursor: "pointer" } },
+} as const;
 
 function Navigation({ activeName, onNavigate }: { activeName: string | undefined; onNavigate: () => void }) {
+	const home = useMatch("/") !== null;
+
 	return (
 		<Stack component="nav" aria-label="Documentation" gap="xl">
+			<NavLink
+				component={Link}
+				to="/"
+				label="Getting started"
+				active={home}
+				aria-current={home ? "page" : undefined}
+				onClick={onNavigate}
+				{...linkProps}
+			/>
 			{sections.map((section) => (
 				<div key={section.label}>
 					<Text size="sm" fw={600} c="bright" pl="sm" mb={5}>
@@ -70,9 +85,7 @@ function Navigation({ activeName, onNavigate }: { activeName: string | undefined
 							active={name === activeName}
 							aria-current={name === activeName ? "page" : undefined}
 							onClick={onNavigate}
-							p={4}
-							pl="xs"
-							styles={{ root: { borderRadius: "var(--mantine-radius-md)", cursor: "pointer" } }}
+							{...linkProps}
 						/>
 					))}
 				</div>
@@ -116,7 +129,9 @@ export default function Shell() {
 									size="sm"
 									aria-label="Toggle navigation"
 								/>
-								<Text fw={700}>Mantine blocks</Text>
+								<Anchor component={Link} to="/" fw={700} c="bright" underline="never">
+									Mantine blocks
+								</Anchor>
 							</Group>
 							<Group gap="xs" wrap="nowrap">
 								<Input

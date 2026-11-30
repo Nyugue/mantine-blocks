@@ -1,6 +1,6 @@
 import "mantine-datatable/styles.css";
 
-import { AppShell, Burger, Button, Group, NavLink, Stack, Text } from "@mantine/core";
+import { AppShell, Burger, Button, Group, NavLink, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Refine, useInvalidate, useMenu } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
@@ -9,10 +9,13 @@ import { Link, Outlet } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
 import { seedTracker } from "./data";
 
+const embedded = typeof window !== "undefined" && window.self !== window.top;
+
 const backend = createLocalStorageBackend({
 	namespace: "mantine-blocks:tracker",
-	version: 1,
+	version: 2,
 	seed: seedTracker,
+	latency: embedded ? 0 : undefined,
 	search: { issues: ["title"] },
 });
 
@@ -36,10 +39,7 @@ function TrackerFrame() {
 				<Group h="100%" px="md" justify="space-between" wrap="nowrap">
 					<Group gap="sm" wrap="nowrap">
 						<Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
-						<Text fw={700}>Tracker</Text>
-						<Text size="sm" c="dimmed" visibleFrom="xs">
-							A mantine-blocks example
-						</Text>
+						<Text fw={700}>Mantine-blocks example issue tracker</Text>
 					</Group>
 					<Button component={Link} to="/" variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />}>
 						Docs
@@ -62,14 +62,9 @@ function TrackerFrame() {
 					))}
 				</AppShell.Section>
 				<AppShell.Section>
-					<Stack gap="xs">
-						<Text size="xs" c="dimmed">
-							Data lives in this browser's local storage. Calls take a few hundred milliseconds on purpose.
-						</Text>
-						<Button variant="default" size="xs" leftSection={<IconRestore size={16} />} onClick={resetData}>
-							Reset demo data
-						</Button>
-					</Stack>
+					<Button variant="default" size="xs" leftSection={<IconRestore size={16} />} onClick={resetData} fullWidth>
+						Reset demo data
+					</Button>
 				</AppShell.Section>
 			</AppShell.Navbar>
 

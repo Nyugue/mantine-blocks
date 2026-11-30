@@ -1,3 +1,4 @@
+import { generateColors } from "@mantine/colors-generator";
 import {
 	Accordion,
 	ActionIcon,
@@ -31,7 +32,7 @@ import {
 } from "@mantine/core";
 import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
-import { SHADCN_HUES } from "./palettes/shadcn";
+import { MANTINE_HUES } from "./palettes/mantine";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -55,11 +56,11 @@ type MantineHue =
 /** Every Mantine colour, plus any other, each named to its hue */
 export type Hues<H = object> = Record<MantineHue | keyof H, string>;
 
-export interface ThemeOptions<H extends Hues<H> = typeof SHADCN_HUES> {
+export interface ThemeOptions<H extends Hues<H> = typeof MANTINE_HUES> {
 	hues?: H;
 	/** @default "blue" */
 	primaryColor?: NoInfer<keyof H & string>;
-	/** Tints the gray and dark palettes @default "gray" */
+	/** Generates the gray palette and tints the dark one @default "gray" */
 	neutralColor?: NoInfer<keyof H & string>;
 	/** Colour of links */
 	accentColor?: NoInfer<keyof H & string>;
@@ -76,7 +77,7 @@ export interface ThemeOptions<H extends Hues<H> = typeof SHADCN_HUES> {
 
 const filledShade = 7;
 
-const { blue, gray, dark } = DEFAULT_THEME.colors;
+const { blue, dark } = DEFAULT_THEME.colors;
 
 const lightness = (color: string) => chroma(color).get("oklch.l");
 
@@ -209,9 +210,9 @@ function bothSchemes(color: SchemeColor, darkReference: string) {
 	return typeof color === "string" ? { light: color, dark: withLightnessOf(color, darkReference) } : color;
 }
 
-export function createTheme<H extends Hues<H> = typeof SHADCN_HUES>(
+export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 	{
-		hues = SHADCN_HUES as unknown as H,
+		hues = MANTINE_HUES as unknown as H,
 		primaryColor = "blue",
 		neutralColor = "gray",
 		accentColor,
@@ -236,7 +237,7 @@ export function createTheme<H extends Hues<H> = typeof SHADCN_HUES>(
 			colors: {
 				...Object.fromEntries(Object.entries(hues).map(([name, hue]) => [name, palette(hue)])),
 				primary: palette(hues[primaryColor]),
-				gray: colorsTuple(gray.map((shade) => withLightnessOf(hues[neutralColor], shade))),
+				gray: generateColors(hues[neutralColor]),
 				dark: colorsTuple(dark.map((shade) => withLightnessOf(hues[neutralColor], shade))),
 				accent: palette(hues[accentColor ?? primaryColor]),
 				...Object.fromEntries(

@@ -1,0 +1,5 @@
+@media (hover: hover) {
+	tr:not(:hover) .copy:not(:focus-visible) {
+		opacity: 0;
+	}
+}

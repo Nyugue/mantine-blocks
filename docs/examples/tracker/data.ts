@@ -86,13 +86,15 @@ export function seedTracker(now = Date.now()) {
 		email: `${first.toLowerCase()}@example.com`,
 	}));
 
-	const issues: Issue[] = Array.from({ length: 140 }, (_, index) => {
+	const titles = verbs.flatMap((verb) => subjects.map((subject) => `${verb} ${subject}`));
+
+	const issues: Issue[] = random.sample(titles, 140).map((title, index) => {
 		const createdAt = now - random.int(1, 120) * day - random.int(0, day);
 		const updatedAt = createdAt + random.next() * (now - createdAt);
 
 		return {
 			id: index + 1,
-			title: `${random.pick(verbs)} ${random.pick(subjects)}`,
+			title,
 			status: random.weighted<IssueStatus>([
 				["backlog", 17],
 				["todo", 20],

@@ -1,9 +1,8 @@
-import { CodeHighlight } from "@mantine/code-highlight";
-import { Alert, Anchor, Center, EmptyState, Stack, Tabs, Text, Title, Typography } from "@mantine/core";
-import { Demo } from "@mantinex/demo";
+import { Anchor, Center, EmptyState, Stack, Tabs, Text, Title } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { Link } from "react-router";
-import { type Block, findPage, pageContent } from "../pages";
+import { findPage, pageContent } from "../pages";
+import { renderBlock } from "../renderBlock";
 import { TableOfContents } from "../TableOfContents";
 import type { Route } from "./+types/component";
 import classes from "./component.module.css";
@@ -17,24 +16,6 @@ export function meta({ params }: Route.MetaArgs) {
 		{ title: `${page.name} | Mantine blocks` },
 		...(page.description ? [{ name: "description", content: page.description }] : []),
 	];
-}
-
-function renderBlock(block: Block, key: number) {
-	switch (block.type) {
-		case "html":
-			// biome-ignore lint/security/noDangerouslySetInnerHtml: renders this repository's own docs pages, never user input
-			return <Typography key={key} dangerouslySetInnerHTML={{ __html: block.html }} />;
-		case "code":
-			return <CodeHighlight key={key} code={block.code} language={block.language} withBorder radius="md" />;
-		case "demo":
-			return block.data ? (
-				<Demo key={key} data={block.data} />
-			) : (
-				<Alert key={key} color="red" title={`No demo named "${block.name}"`}>
-					Export it from this component's demos/index.ts.
-				</Alert>
-			);
-	}
 }
 
 export default function ComponentRoute({ params }: Route.ComponentProps) {

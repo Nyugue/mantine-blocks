@@ -43,6 +43,16 @@
 				"default": "./dist/cjs/dates/index.cjs"
 			}
 		},
+		"./nuqs": {
+			"import": {
+				"types": "./dist/lib/nuqs/index.d.mts",
+				"default": "./dist/esm/nuqs/index.mjs"
+			},
+			"require": {
+				"types": "./dist/lib/nuqs/index.d.ts",
+				"default": "./dist/cjs/nuqs/index.cjs"
+			}
+		},
 		"./styles.css": "./dist/styles.css",
 		"./styles.layer.css": "./dist/styles.layer.css",
 		"./styles/*": "./dist/styles/*",
@@ -71,6 +81,9 @@
 	},
 	"peerDependenciesMeta": {
 		"@mantine/dates": {
+			"optional": true
+		},
+		"nuqs": {
 			"optional": true
 		}
 	},
@@ -124,6 +137,7 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
+		"@mantine/colors-generator": "^9.8.3",
 		"@tabler/icons-react": "^3.53.0",
 		"chroma-js": "^3.3.0",
 		"dayjs": "^1.11.23",

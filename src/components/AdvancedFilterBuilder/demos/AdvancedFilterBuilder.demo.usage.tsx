@@ -1,4 +1,4 @@
-import { Stack, Table } from "@mantine/core";
+import { Stack, Table, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
 import { type FilterState, useFilters } from "../../../shared/filterScope";
@@ -8,7 +8,7 @@ import { MoneyText } from "../../MoneyText/MoneyText";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder";
 
 const code = `
-import { Stack, Table } from "@mantine/core";
+import { Stack, Table, Text } from "@mantine/core";
 import { AdvancedFilterBuilder, DateText, FilterScope, type FilterState, MoneyText, useFilters } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
 
@@ -109,7 +109,7 @@ function Issues() {
             .filter((issue) => matchFilters(issue, where))
             .map((issue) => [
               issue.title,
-              issue.status,
+              <Text key="status" span inherit tt="capitalize">{issue.status}</Text>,
               issue.estimate,
               <MoneyText key="budget" amount={issue.budget} />,
               <DateText key="created" value={issue.createdAt} />,
@@ -231,7 +231,9 @@ function Issues() {
 						.filter((issue) => matchFilters(issue, where))
 						.map((issue) => [
 							issue.title,
-							issue.status,
+							<Text key="status" span inherit tt="capitalize">
+								{issue.status}
+							</Text>,
 							issue.estimate,
 							<MoneyText key="budget" amount={issue.budget} />,
 							<DateText key="created" value={issue.createdAt} />,

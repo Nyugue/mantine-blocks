@@ -17,6 +17,7 @@ import {
 	CATPPUCCIN_HUES,
 	DRACULA_HUES,
 	GRUVBOX_HUES,
+	MANTINE_HUES,
 	NORD_HUES,
 	SHADCN_HUES,
 	type ThemeOptions,
@@ -26,6 +27,7 @@ import {
 import { locales } from "./demoCode";
 
 const palettes: Record<string, Record<string, string>> = {
+	Mantine: MANTINE_HUES,
 	Shadcn: SHADCN_HUES,
 	Catppuccin: CATPPUCCIN_HUES,
 	Nord: NORD_HUES,
@@ -35,6 +37,7 @@ const palettes: Record<string, Record<string, string>> = {
 
 function FormatsEditor() {
 	const [formats, setFormats] = useFormatSettings();
+
 	const set = (change: Partial<typeof formats>) => setFormats((current) => ({ ...current, ...change }));
 
 	return (
@@ -97,7 +100,8 @@ function FormatsEditor() {
 
 export function ThemeEditor() {
 	const [theme, setTheme] = useBlocksTheme<Record<string, string>>();
-	const hues: Record<string, string> = theme.hues ?? SHADCN_HUES;
+
+	const hues: Record<string, string> = theme.hues ?? MANTINE_HUES;
 	const palette = Object.keys(palettes).find((name) => palettes[name] === hues);
 
 	const swatch = (hue: string | undefined) => <ColorSwatch color={(hue && hues[hue]) || ""} size={14} />;
@@ -154,7 +158,7 @@ export function ThemeEditor() {
 							)}
 							onChange={(value) =>
 								setTheme((current) => {
-									const next = palettes[value ?? ""] ?? SHADCN_HUES;
+									const next = palettes[value ?? ""] ?? MANTINE_HUES;
 									const keep = (hue: string | undefined) => (hue && hue in next ? hue : undefined);
 
 									return {

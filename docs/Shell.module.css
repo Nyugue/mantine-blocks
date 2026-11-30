@@ -2,6 +2,10 @@
 	--docs-header-height: 56px;
 	--docs-scroll-offset: calc(var(--docs-header-height) + var(--mantine-spacing-md));
 	--docs-border: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
+
+	& pre {
+		tab-size: 2;
+	}
 }
 
 .header {

@@ -38,6 +38,7 @@ export function Layout({ children }: { children: ReactNode }) {
 			<body>
 				<BlocksProvider
 					defaultColorScheme="auto"
+					defaultTheme={{ primaryColor: "violet" }}
 					statuses={statuses}
 					fieldTypes={fieldTypes}
 					defaultFormats={defaultFormats}
