@@ -1,11 +1,11 @@
-import { Button, Card, Table } from "@mantine/core";
+import { Button, Table } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { DateText } from "../../DateText/DateText";
 import { MoneyText } from "../../MoneyText/MoneyText";
 import { Panel } from "../Panel";
 
 const code = `
-import { Button, Card, Table } from "@mantine/core";
+import { Button, Table } from "@mantine/core";
 import { DateText, MoneyText, Panel } from "mantine-blocks";
 
 const payouts = [
@@ -16,23 +16,21 @@ const payouts = [
 
 function Demo() {
   return (
-    <Panel title="Payouts" actions={<Button variant="default" size="xs">Export</Button>}>
-      <Card.Section withBorder>
-        <Table horizontalSpacing="md">
-          <Table.Tbody>
-            {payouts.map((payout) => (
-              <Table.Tr key={payout.id}>
-                <Table.Td>
-                  <DateText value={payout.arrives} />
-                </Table.Td>
-                <Table.Td ta="end">
-                  <MoneyText amount={payout.amount} />
-                </Table.Td>
-              </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
-      </Card.Section>
+    <Panel title="Payouts" actions={<Button variant="default" size="xs">Export</Button>} bodyPadding={0}>
+      <Table horizontalSpacing="md">
+        <Table.Tbody>
+          {payouts.map((payout) => (
+            <Table.Tr key={payout.id}>
+              <Table.Td>
+                <DateText value={payout.arrives} />
+              </Table.Td>
+              <Table.Td ta="end">
+                <MoneyText amount={payout.amount} />
+              </Table.Td>
+            </Table.Tr>
+          ))}
+        </Table.Tbody>
+      </Table>
     </Panel>
   );
 }
@@ -53,23 +51,22 @@ function Demo() {
 					Export
 				</Button>
 			}
+			bodyPadding={0}
 		>
-			<Card.Section withBorder>
-				<Table horizontalSpacing="md">
-					<Table.Tbody>
-						{payouts.map((payout) => (
-							<Table.Tr key={payout.id}>
-								<Table.Td>
-									<DateText value={payout.arrives} />
-								</Table.Td>
-								<Table.Td ta="end">
-									<MoneyText amount={payout.amount} />
-								</Table.Td>
-							</Table.Tr>
-						))}
-					</Table.Tbody>
-				</Table>
-			</Card.Section>
+			<Table horizontalSpacing="md">
+				<Table.Tbody>
+					{payouts.map((payout) => (
+						<Table.Tr key={payout.id}>
+							<Table.Td>
+								<DateText value={payout.arrives} />
+							</Table.Td>
+							<Table.Td ta="end">
+								<MoneyText amount={payout.amount} />
+							</Table.Td>
+						</Table.Tr>
+					))}
+				</Table.Tbody>
+			</Table>
 		</Panel>
 	);
 }

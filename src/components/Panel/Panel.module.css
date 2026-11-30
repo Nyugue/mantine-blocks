@@ -20,14 +20,22 @@
 	gap: var(--mantine-spacing-xs);
 }
 
+.body {
+	margin-inline: calc(var(--card-padding) * -1);
+	padding-inline: var(--panel-body-padding, var(--card-padding));
+}
+
+.body[data-edge-to-edge] {
+	margin-bottom: calc(var(--card-padding) * -1);
+	border-top: 1px solid var(--paper-border-color);
+}
+
 .footer {
 	margin: var(--mantine-spacing-md) calc(var(--card-padding) * -1) calc(var(--card-padding) * -1);
 	padding: var(--mantine-spacing-sm) var(--card-padding);
 	border-top: 1px solid var(--paper-border-color);
 }
 
-/* A bordered Card.Section above already draws the line */
-[data-with-border] + .footer {
-	margin-top: 0;
-	border-top: 0;
+.body[data-edge-to-edge] > .footer {
+	margin: 0;
 }

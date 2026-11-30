@@ -5,10 +5,13 @@ import {
 	type CardProps,
 	type CompoundStylesApiProps,
 	createSafeContext,
+	createVarsResolver,
 	type ElementProps,
 	type Factory,
 	factory,
 	type GetStylesApi,
+	getSpacing,
+	type MantineSpacing,
 	type StylesApiProps,
 	Text,
 	Title,
@@ -18,7 +21,11 @@ import {
 import type { ReactNode } from "react";
 import classes from "./Panel.module.css";
 
-export type PanelStylesNames = "root" | "header" | "title" | "description" | "actions" | "footer";
+export type PanelStylesNames = "root" | "header" | "title" | "description" | "actions" | "body" | "footer";
+
+export type PanelCssVariables = {
+	root: "--panel-body-padding";
+};
 
 export interface PanelProps
 	extends BoxProps,
@@ -33,7 +40,9 @@ export interface PanelProps
 	description?: ReactNode;
 	/** Buttons or menus next to the title */
 	actions?: ReactNode;
-	/** Mantine's `Card.Section` runs edge to edge, and `Panel.Footer` goes last */
+	/** Inline padding of the body. With `0`, the body runs edge to edge under a line, as for a table. @default the card's padding */
+	bodyPadding?: MantineSpacing;
+	/** The body, with `Panel.Footer` last */
 	children?: ReactNode;
 }
 
@@ -41,6 +50,7 @@ export type PanelFactory = Factory<{
 	props: PanelProps;
 	ref: HTMLDivElement;
 	stylesNames: PanelStylesNames;
+	vars: PanelCssVariables;
 	staticComponents: { Footer: typeof PanelFooter };
 }>;
 
@@ -61,6 +71,10 @@ const defaultProps = {
 	withBorder: true,
 } satisfies Partial<PanelProps>;
 
+const varsResolver = createVarsResolver<PanelFactory>((_, { bodyPadding }) => ({
+	root: { "--panel-body-padding": bodyPadding === undefined ? undefined : getSpacing(bodyPadding) },
+}));
+
 export const Panel = factory<PanelFactory>((_props) => {
 	"use memo";
 
@@ -69,6 +83,7 @@ export const Panel = factory<PanelFactory>((_props) => {
 		title,
 		description,
 		actions,
+		bodyPadding,
 		children,
 		classNames,
 		className,
@@ -91,6 +106,7 @@ export const Panel = factory<PanelFactory>((_props) => {
 		unstyled,
 		attributes,
 		vars,
+		varsResolver,
 	});
 
 	return (
@@ -108,7 +124,9 @@ export const Panel = factory<PanelFactory>((_props) => {
 					{actions && <div {...getStyles("actions")}>{actions}</div>}
 				</div>
 
-				{children}
+				<Box {...getStyles("body")} mod={{ "edge-to-edge": bodyPadding === 0 || bodyPadding === "0" }}>
+					{children}
+				</Box>
 			</Card>
 		</PanelContext>
 	);

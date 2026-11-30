@@ -35,7 +35,7 @@ function App() {
 }
 ```
 
-Filters kept in the URL (`useUrlFilterState`) live in `mantine-blocks/nuqs` and need [nuqs with the adapter for your router](https://nuqs.dev/docs/adapters). The rest of the library doesn't.
+Filters and lists kept in the URL (`useUrlFilterState`, `useUrlViewState`) live in `mantine-blocks/nuqs` and need [nuqs with the adapter for your router](https://nuqs.dev/docs/adapters). The rest of the library doesn't.
 
 ## License
 

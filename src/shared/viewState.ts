@@ -1,0 +1,48 @@
+import type { FilterState } from "./filterScope";
+
+export interface ViewSort {
+	field: string;
+	direction: "asc" | "desc";
+}
+
+export interface ViewState extends FilterState {
+	sort?: ViewSort;
+	page: number;
+	pageSize: number;
+}
+
+export function viewControls(state: ViewState, update: (change: Partial<ViewState>) => void) {
+	const pagination = {
+		page: state.page,
+		onPageChange: (page: number) => update({ page }),
+		recordsPerPage: state.pageSize,
+		onRecordsPerPageChange: (pageSize: number) => update({ pageSize, page: 1 }),
+	};
+
+	return {
+		scope: {
+			value: { search: state.search, where: state.where },
+			onChange: (filters: FilterState) => update({ search: filters.search, where: filters.where, page: 1 }),
+		},
+		table: {
+			sort: state.sort,
+			page: state.page,
+			pageSize: state.pageSize,
+			props: state.sort
+				? {
+						...pagination,
+						sortStatus: { columnAccessor: state.sort.field, direction: state.sort.direction },
+						onSortStatusChange: ({
+							columnAccessor,
+							direction,
+						}: {
+							columnAccessor: PropertyKey;
+							direction: ViewSort["direction"];
+						}) => update({ sort: { field: String(columnAccessor), direction }, page: 1 }),
+					}
+				: pagination,
+		},
+	};
+}
+
+export type ViewControls = ReturnType<typeof viewControls>;

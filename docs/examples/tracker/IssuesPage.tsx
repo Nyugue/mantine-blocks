@@ -1,7 +1,8 @@
-import { ActionBar, Alert, Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
-import { useDeleteMany, useList, useTable, useUpdateMany } from "@refinedev/core";
+import { ActionBar, Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { useDeleteMany, useList, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconTrash } from "@tabler/icons-react";
 import {
+	AsyncState,
 	ConfirmAction,
 	CopyableId,
 	FilterBar,
@@ -11,9 +12,10 @@ import {
 	UserChip,
 	useFilters,
 	useFormatSettings,
+	type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
-import { useUrlFilterState } from "mantine-blocks/nuqs";
+import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable, type DataTableColumn } from "mantine-datatable";
 import { useMemo, useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
@@ -23,12 +25,14 @@ const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value,
 const priorityOptions = priorities.map(({ value, label }) => ({ value: `${value}`, label }));
 const labelOptions = labels.map((label) => ({ value: label, label }));
 
+const viewDefaults = { sort: { field: "updatedAt", direction: "desc" as const }, pageSize: 25 };
+
 export function meta() {
 	return [{ title: "Issues | Tracker example | Mantine blocks" }];
 }
 
 export default function IssuesPage() {
-	const urlState = useUrlFilterState("issues");
+	const view = useUrlViewState("issues", viewDefaults);
 
 	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
 
@@ -50,32 +54,22 @@ export default function IssuesPage() {
 	);
 
 	return (
-		<FilterScope fields={fields} {...urlState}>
-			<Issues users={usersResult.data} />
+		<FilterScope fields={fields} {...view.scope}>
+			<Issues users={usersResult.data} table={view.table} />
 		</FilterScope>
 	);
 }
 
-function Issues({ users: userList }: { users: User[] }) {
+function Issues({ users: userList, table }: { users: User[]; table: ViewControls["table"] }) {
 	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
 
-	const { tableQuery, result, currentPage, setCurrentPage, pageSize, setPageSize, sorters, setSorters } =
-		useTable<Issue>({
-			resource: "issues",
-			pagination: { pageSize: 25 },
-			sorters: { initial: [{ field: "updatedAt", order: "desc" }] },
-			meta: { where, search },
-			syncWithLocation: false,
-		});
-
-	const filterKey = JSON.stringify([search, where]);
-	const [pagedFilterKey, setPagedFilterKey] = useState(filterKey);
-
-	if (filterKey !== pagedFilterKey) {
-		setPagedFilterKey(filterKey);
-		setCurrentPage(1);
-	}
+	const { query, result } = useList<Issue>({
+		resource: "issues",
+		pagination: { currentPage: table.page, pageSize: table.pageSize },
+		sorters: table.sort ? [{ field: table.sort.field, order: table.sort.direction }] : [],
+		meta: { where, search },
+	});
 
 	const users = new Map(userList.map((user) => [user.id, user]));
 
@@ -156,8 +150,6 @@ function Issues({ users: userList }: { users: User[] }) {
 		},
 	];
 
-	const sort = sorters[0];
-
 	return (
 		<Stack gap="md">
 			<Title order={2}>Issues</Title>
@@ -170,16 +162,7 @@ function Issues({ users: userList }: { users: User[] }) {
 				)}
 			</FilterBar>
 
-			{tableQuery.isError ? (
-				<Alert color="red" title="Couldn't load issues">
-					<Stack gap="xs" align="start">
-						<Text size="sm">{tableQuery.error.message}</Text>
-						<Button size="xs" variant="default" onClick={() => void tableQuery.refetch()}>
-							Try again
-						</Button>
-					</Stack>
-				</Alert>
-			) : (
+			<AsyncState error={query.error} errorTitle="Couldn't load issues" onRetry={() => void query.refetch()}>
 				<DataTable<Issue>
 					defaultColumnProps={{ noWrap: true }}
 					withTableBorder
@@ -189,25 +172,15 @@ function Issues({ users: userList }: { users: User[] }) {
 					idAccessor="id"
 					records={result.data}
 					columns={columns}
-					fetching={tableQuery.isFetching}
+					fetching={query.isFetching}
 					noRecordsText={search || where ? "No issues match these filters" : "No issues yet"}
-					sortStatus={{ columnAccessor: sort?.field ?? "updatedAt", direction: sort?.order ?? "desc" }}
-					onSortStatusChange={({ columnAccessor, direction }) =>
-						setSorters([{ field: String(columnAccessor), order: direction }])
-					}
-					page={currentPage}
-					onPageChange={setCurrentPage}
+					{...table.props}
 					totalRecords={result.total ?? 0}
-					recordsPerPage={pageSize}
 					recordsPerPageOptions={[10, 25, 50]}
-					onRecordsPerPageChange={(size) => {
-						setPageSize(size);
-						setCurrentPage(1);
-					}}
 					selectedRecords={selected}
 					onSelectedRecordsChange={setSelected}
 				/>
-			)}
+			</AsyncState>
 
 			<ActionBar opened={selected.length > 0} onClose={() => setSelected([])} aria-label="Selected issues">
 				<Text size="sm" fw={500} px="xs">
