@@ -1,6 +1,6 @@
 import "mantine-datatable/styles.css";
 
-import { AppShell, Burger, Button, Group, NavLink, Text } from "@mantine/core";
+import { AppShell, Burger, Button, Center, Group, Loader, NavLink, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Refine, useInvalidate, useMenu } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
@@ -77,6 +77,20 @@ function TrackerFrame() {
 
 export function meta() {
 	return [{ title: "Tracker example | Mantine blocks" }];
+}
+
+export async function clientLoader() {
+	return null;
+}
+
+clientLoader.hydrate = true as const;
+
+export function HydrateFallback() {
+	return (
+		<Center h="100dvh">
+			<Loader />
+		</Center>
+	);
 }
 
 export default function TrackerLayout() {

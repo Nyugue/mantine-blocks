@@ -1,4 +1,4 @@
-import { Stack, Table, Text } from "@mantine/core";
+import { Stack, Table } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
 import { type FilterState, useFilters } from "../../../shared/filterScope";
@@ -8,7 +8,7 @@ import { MoneyText } from "../../MoneyText/MoneyText";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder";
 
 const code = `
-import { Stack, Table, Text } from "@mantine/core";
+import { Stack, Table } from "@mantine/core";
 import { AdvancedFilterBuilder, DateText, FilterScope, type FilterState, MoneyText, useFilters } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
 
@@ -38,6 +38,8 @@ const fields: FieldDefinition[] = [
   { name: "createdAt", label: "Created", type: "date" },
   { name: "blocked", label: "Blocked", type: "boolean" },
 ];
+
+const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
 
 const issues = [
   {
@@ -109,7 +111,7 @@ function Issues() {
             .filter((issue) => matchFilters(issue, where))
             .map((issue) => [
               issue.title,
-              <Text key="status" span inherit tt="capitalize">{issue.status}</Text>,
+              statusLabels[issue.status],
               issue.estimate,
               <MoneyText key="budget" amount={issue.budget} />,
               <DateText key="created" value={issue.createdAt} />,
@@ -160,6 +162,8 @@ const fields: FieldDefinition[] = [
 	{ name: "createdAt", label: "Created", type: "date" },
 	{ name: "blocked", label: "Blocked", type: "boolean" },
 ];
+
+const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
 
 const issues = [
 	{
@@ -231,9 +235,7 @@ function Issues() {
 						.filter((issue) => matchFilters(issue, where))
 						.map((issue) => [
 							issue.title,
-							<Text key="status" span inherit tt="capitalize">
-								{issue.status}
-							</Text>,
+							statusLabels[issue.status],
 							issue.estimate,
 							<MoneyText key="budget" amount={issue.budget} />,
 							<DateText key="created" value={issue.createdAt} />,

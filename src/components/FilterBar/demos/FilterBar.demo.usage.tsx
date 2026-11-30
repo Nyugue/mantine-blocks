@@ -39,6 +39,8 @@ const fields: FieldDefinition[] = [
   { name: "blocked", label: "Blocked", type: "boolean" },
 ];
 
+const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
+
 const issues = [
   {
     id: 1,
@@ -102,7 +104,7 @@ function Issues() {
             head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
             body: matching.map((issue) => [
               issue.title,
-              <Text key="status" span inherit tt="capitalize">{issue.status}</Text>,
+              statusLabels[issue.status],
               issue.estimate,
               <MoneyText key="budget" amount={issue.budget} />,
               <DateText key="created" value={issue.createdAt} />,
@@ -151,6 +153,8 @@ const fields: FieldDefinition[] = [
 	{ name: "createdAt", label: "Created", type: "date" },
 	{ name: "blocked", label: "Blocked", type: "boolean" },
 ];
+
+const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
 
 const issues = [
 	{
@@ -215,9 +219,7 @@ function Issues() {
 						head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
 						body: matching.map((issue) => [
 							issue.title,
-							<Text key="status" span inherit tt="capitalize">
-								{issue.status}
-							</Text>,
+							statusLabels[issue.status],
 							issue.estimate,
 							<MoneyText key="budget" amount={issue.budget} />,
 							<DateText key="created" value={issue.createdAt} />,

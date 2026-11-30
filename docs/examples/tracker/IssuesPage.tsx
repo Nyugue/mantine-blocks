@@ -100,14 +100,12 @@ function Issues({ users: userList }: { users: User[] }) {
 			title: "Key",
 			sortable: true,
 			width: 120,
-			noWrap: true,
 			render: ({ id }) => <CopyableId value={`TRK-${id}`} size="xs" classNames={{ button: classes.copy }} />,
 		},
-		{ accessor: "title", sortable: true },
+		{ accessor: "title", sortable: true, noWrap: false },
 		{
 			accessor: "status",
 			width: 130,
-			noWrap: true,
 			render: ({ status }) => (
 				<StatusBadge namespace="issue" value={status}>
 					{statuses[status]}
@@ -117,7 +115,6 @@ function Issues({ users: userList }: { users: User[] }) {
 		{
 			accessor: "priority",
 			sortable: true,
-			noWrap: true,
 			render: ({ priority }) => (
 				<Text size="sm" c={priority === 0 ? "dimmed" : undefined}>
 					{priorities.find((item) => item.value === priority)?.label}
@@ -127,7 +124,6 @@ function Issues({ users: userList }: { users: User[] }) {
 		{
 			accessor: "assigneeId",
 			title: "Assignee",
-			noWrap: true,
 			render: ({ assigneeId }) => {
 				const user = assigneeId ? users.get(assigneeId) : undefined;
 
@@ -142,7 +138,6 @@ function Issues({ users: userList }: { users: User[] }) {
 		},
 		{
 			accessor: "labels",
-			noWrap: true,
 			render: ({ labels }) => (
 				<Group gap={4} wrap="nowrap">
 					{labels.map((label) => (
@@ -157,7 +152,6 @@ function Issues({ users: userList }: { users: User[] }) {
 			accessor: "updatedAt",
 			title: "Updated",
 			sortable: true,
-			noWrap: true,
 			render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" />,
 		},
 	];
@@ -187,6 +181,7 @@ function Issues({ users: userList }: { users: User[] }) {
 				</Alert>
 			) : (
 				<DataTable<Issue>
+					defaultColumnProps={{ noWrap: true }}
 					withTableBorder
 					borderRadius="md"
 					highlightOnHover

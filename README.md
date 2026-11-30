@@ -1,14 +1,14 @@
 # Mantine blocks
 
-Ready-made [Mantine](https://mantine.dev) components to quickly bootstrap your next internal app or admin panel.
+Ready-made [Mantine](https://mantine.dev) components for internal apps and admin panels.
 
-Mantine gives you solid primitives, and [Mantine UI](https://ui.mantine.dev) shows what you can build with them. mantine-blocks tries to go in the same direction by providing off the shelves themable components.
+Mantine gives you solid primitives, and [Mantine UI](https://ui.mantine.dev) shows what you can build with them. mantine-blocks goes the same way with off-the-shelf components that follow your theme.
 
 Unofficial project, not affiliated with Mantine.
 
-## Catalogue
+## Components
 
-Planned blocks, grouped by where they appear. Variants with a different layout are separate blocks.
+See [docs](https://nyugue.github.io/mantine-blocks/) for a full list of components.
 
 ## Quickstart
 
@@ -36,8 +36,6 @@ function App() {
 ```
 
 Filters kept in the URL (`useUrlFilterState`) live in `mantine-blocks/nuqs` and need [nuqs with the adapter for your router](https://nuqs.dev/docs/adapters). The rest of the library doesn't.
-
-Chart blocks (`KpiCard`, `ChartCard`) live in `mantine-blocks/charts` and need [`@mantine/charts`](https://mantine.dev/charts/getting-started/). The rest of the library doesn't, so apps without charts can never install it.
 
 ## License
 

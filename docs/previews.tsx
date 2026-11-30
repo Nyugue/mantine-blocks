@@ -87,14 +87,12 @@ function Scope({ where, children }: { where?: FilterNode; children: ReactNode })
 	);
 }
 
-/** Scales a preview that is too large for its card */
 function Zoom({ factor, children }: { factor: number; children: ReactNode }) {
 	return <div style={{ zoom: factor, width: `${100 / factor}%` }}>{children}</div>;
 }
 
 const minutes = (count: number) => new Date(Date.now() + count * 60_000);
 
-/** What each component's card on the home page shows */
 export const previews: Record<string, ReactNode> = {
 	ActorChip: (
 		<Stack gap="xs">

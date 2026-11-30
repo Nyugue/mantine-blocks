@@ -12,22 +12,7 @@ import { FilterScope, useFilters } from "mantine-blocks";
 
 ## In the URL
 
-`useUrlFilterState` from `mantine-blocks/nuqs` keeps the state in the URL under the key you give it. It needs [nuqs with the adapter for your router](https://nuqs.dev/docs/adapters).
-
-```tsx
-import { FilterScope } from "mantine-blocks";
-import { useUrlFilterState } from "mantine-blocks/nuqs";
-
-function Issues() {
-	const urlState = useUrlFilterState("issues");
-
-	return (
-		<FilterScope fields={fields} {...urlState}>
-			{/* Filters and results */}
-		</FilterScope>
-	);
-}
-```
+<!-- demo:url -->
 
 ## Props
 

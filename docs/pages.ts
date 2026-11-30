@@ -40,8 +40,16 @@ const markdown = new Marked({
 
 			return `<h${token.depth}${id ? ` id="${id}"` : ""}>${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
 		},
+		link({ href, title, tokens }) {
+			const page = !/^([a-z]+:|#|\/)/i.test(href);
+
+			return `<a href="${page ? import.meta.env.BASE_URL + href : href}"${title ? ` title="${title}"` : ""}>${this.parser.parseInline(tokens)}</a>`;
+		},
 	},
 });
+
+const tocHeadings = (tokens: Token[]) =>
+	tokens.filter((token): token is Tokens.Heading => token.type === "heading" && token.depth <= 3);
 
 function addHeadingIds(headings: Tokens.Heading[]) {
 	const slugs = new Map<string, number>();
@@ -92,7 +100,7 @@ function toBlocks(tokens: Token[], demos: Record<string, MantineDemo>) {
 export function markdownBlocks(source: string) {
 	const tokens = markdown.lexer(source);
 
-	addHeadingIds(tokens.filter((token): token is Tokens.Heading => token.type === "heading" && token.depth <= 3));
+	addHeadingIds(tocHeadings(tokens));
 
 	return toBlocks(tokens, {});
 }
@@ -130,9 +138,7 @@ export function pageContent(page: DocsPage) {
 	]
 		.filter((tab) => tab.sections.flat().some((token) => token.type !== "space"))
 		.map((tab) => {
-			const headings = tab.sections
-				.flat()
-				.filter((token): token is Tokens.Heading => token.type === "heading" && token.depth <= 3);
+			const headings = tocHeadings(tab.sections.flat());
 
 			addHeadingIds(headings);
 

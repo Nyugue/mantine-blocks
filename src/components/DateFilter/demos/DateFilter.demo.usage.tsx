@@ -1,4 +1,4 @@
-import { Group, Stack, Table, Text } from "@mantine/core";
+import { Group, Stack, Table } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { matchFilters } from "../../../core/filters";
 import { useFilters } from "../../../shared/filterScope";
@@ -8,10 +8,12 @@ import { MoneyText } from "../../MoneyText/MoneyText";
 import { DateFilter } from "../DateFilter";
 
 const code = `
-import { Group, Stack, Table, Text } from "@mantine/core";
+import { Group, Stack, Table } from "@mantine/core";
 import { DateText, FilterScope, MoneyText, useFilters } from "mantine-blocks";
 import { matchFilters } from "mantine-blocks/core";
 import { DateFilter } from "mantine-blocks/dates";
+
+const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
 
 const issues = [
   {
@@ -68,7 +70,7 @@ function IssueTable() {
             .filter((issue) => matchFilters(issue, where))
             .map((issue) => [
               issue.title,
-              <Text key="status" span inherit tt="capitalize">{issue.status}</Text>,
+              statusLabels[issue.status],
               issue.estimate,
               <MoneyText key="budget" amount={issue.budget} />,
               <DateText key="created" value={issue.createdAt} />,
@@ -95,6 +97,8 @@ function Demo() {
   );
 }
 `;
+
+const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
 
 const issues = [
 	{
@@ -151,9 +155,7 @@ function IssueTable() {
 						.filter((issue) => matchFilters(issue, where))
 						.map((issue) => [
 							issue.title,
-							<Text key="status" span inherit tt="capitalize">
-								{issue.status}
-							</Text>,
+							statusLabels[issue.status],
 							issue.estimate,
 							<MoneyText key="budget" amount={issue.budget} />,
 							<DateText key="created" value={issue.createdAt} />,
