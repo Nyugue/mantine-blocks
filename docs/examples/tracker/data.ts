@@ -16,7 +16,7 @@ export const priorities = [
 	{ value: 2, label: "High" },
 	{ value: 3, label: "Medium" },
 	{ value: 4, label: "Low" },
-	{ value: 0, label: "No priority" },
+	{ value: 5, label: "No priority" },
 ] as const;
 
 export const labels = ["bug", "feature", "design", "performance", "docs", "infra"] as const;
@@ -104,7 +104,7 @@ export function seedTracker(now = Date.now()) {
 				["canceled", 5],
 			]),
 			priority: random.weighted([
-				[0, 15],
+				[5, 15],
 				[1, 8],
 				[2, 22],
 				[3, 35],

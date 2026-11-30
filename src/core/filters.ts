@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { type DateRange, type DateRangeUnit, type ResolveDateRangeOptions, resolveDateRange } from "./dateRange";
+import { readPath } from "./path";
 
 export type FieldType = "text" | "number" | "money" | "date" | "enum" | "relation" | "boolean";
 
@@ -12,6 +13,8 @@ export interface FieldDefinition {
 	options?: { value: string; label: string }[];
 	/** The currency of a money field */
 	currency?: string;
+	/** The app's backend can sort by it */
+	sortable?: boolean;
 }
 
 export type FilterOperator =
@@ -83,9 +86,6 @@ export function resolveFilters(
 		: where;
 }
 
-const read = (record: object, path: string) =>
-	path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], record);
-
 const sameText = (actual: unknown, expected: unknown) =>
 	typeof actual === "string" && typeof expected === "string"
 		? actual.toLowerCase() === expected.toLowerCase()
@@ -146,10 +146,9 @@ function matches(record: object, node: FilterNode, timeZone: string | undefined)
 	if ("and" in node) return node.and.every((child) => matches(record, child, timeZone));
 	if ("or" in node) return node.or.some((child) => matches(record, child, timeZone));
 
-	return matchCondition(read(record, node.field), node, timeZone);
+	return matchCondition(readPath(record, node.field), node, timeZone);
 }
 
-/** Whether a record meets the conditions, for filtering in the browser */
 export function matchFilters(
 	record: object,
 	where: FilterNode | undefined,

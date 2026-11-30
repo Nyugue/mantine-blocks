@@ -13,7 +13,7 @@ const embedded = typeof window !== "undefined" && window.self !== window.top;
 
 const backend = createLocalStorageBackend({
 	namespace: "mantine-blocks:tracker",
-	version: 2,
+	version: 3,
 	seed: seedTracker,
 	latency: embedded ? 0 : undefined,
 	search: { issues: ["title"] },

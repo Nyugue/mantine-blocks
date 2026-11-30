@@ -10,13 +10,14 @@ import {
 	RelativeTime,
 	StatusBadge,
 	UserChip,
+	useFieldColumns,
 	useFilters,
 	useFormatSettings,
 	type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
 import { useUrlViewState } from "mantine-blocks/nuqs";
-import { DataTable, type DataTableColumn } from "mantine-datatable";
+import { DataTable } from "mantine-datatable";
 import { useMemo, useState } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
 import classes from "./IssuesPage.module.css";
@@ -39,7 +40,7 @@ export default function IssuesPage() {
 	const fields = useMemo<FieldDefinition[]>(
 		() => [
 			{ name: "status", label: "Status", type: "enum", options: statusOptions },
-			{ name: "priority", label: "Priority", type: "enum", options: priorityOptions },
+			{ name: "priority", label: "Priority", type: "enum", options: priorityOptions, sortable: true },
 			{
 				name: "assigneeId",
 				label: "Assignee",
@@ -48,7 +49,7 @@ export default function IssuesPage() {
 			},
 			{ name: "labels", label: "Labels", type: "enum", options: labelOptions },
 			{ name: "estimate", label: "Estimate", type: "number" },
-			{ name: "updatedAt", label: "Updated", type: "date" },
+			{ name: "updatedAt", label: "Updated", type: "date", sortable: true },
 		],
 		[usersResult.data],
 	);
@@ -88,7 +89,7 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 			{ onSuccess: () => setSelected([]) },
 		);
 
-	const columns: DataTableColumn<Issue>[] = [
+	const dataTable = useFieldColumns<Issue>(table, [
 		{
 			accessor: "id",
 			title: "Key",
@@ -98,7 +99,7 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 		},
 		{ accessor: "title", sortable: true, noWrap: false },
 		{
-			accessor: "status",
+			field: "status",
 			width: 130,
 			render: ({ status }) => (
 				<StatusBadge namespace="issue" value={status}>
@@ -106,18 +107,9 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 				</StatusBadge>
 			),
 		},
+		"priority",
 		{
-			accessor: "priority",
-			sortable: true,
-			render: ({ priority }) => (
-				<Text size="sm" c={priority === 0 ? "dimmed" : undefined}>
-					{priorities.find((item) => item.value === priority)?.label}
-				</Text>
-			),
-		},
-		{
-			accessor: "assigneeId",
-			title: "Assignee",
+			field: "assigneeId",
 			render: ({ assigneeId }) => {
 				const user = assigneeId ? users.get(assigneeId) : undefined;
 
@@ -131,7 +123,7 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 			},
 		},
 		{
-			accessor: "labels",
+			field: "labels",
 			render: ({ labels }) => (
 				<Group gap={4} wrap="nowrap">
 					{labels.map((label) => (
@@ -142,13 +134,8 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 				</Group>
 			),
 		},
-		{
-			accessor: "updatedAt",
-			title: "Updated",
-			sortable: true,
-			render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" />,
-		},
-	];
+		{ field: "updatedAt", render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" /> },
+	]);
 
 	return (
 		<Stack gap="md">
@@ -171,10 +158,9 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 					minHeight={result.data.length === 0 ? 240 : undefined}
 					idAccessor="id"
 					records={result.data}
-					columns={columns}
 					fetching={query.isFetching}
 					noRecordsText={search || where ? "No issues match these filters" : "No issues yet"}
-					{...table.props}
+					{...dataTable}
 					totalRecords={result.total ?? 0}
 					recordsPerPageOptions={[10, 25, 50]}
 					selectedRecords={selected}

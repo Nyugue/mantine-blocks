@@ -3,6 +3,7 @@ import { use } from "react";
 import { useFieldCondition } from "../../shared/filterScope";
 import {
 	AddedChipContext,
+	booleanLabelDefaults,
 	type FilterProps,
 	FilterShell,
 	filterDefaults,
@@ -24,9 +25,7 @@ export type BooleanFilterFactory = Factory<{
 
 const defaultProps = {
 	...filterDefaults,
-	anyLabel: "Any",
-	yesLabel: "Yes",
-	noLabel: "No",
+	...booleanLabelDefaults,
 } satisfies Partial<BooleanFilterProps>;
 
 export const BooleanFilter = factory<BooleanFilterFactory>((_props) => {

@@ -1,12 +1,12 @@
 import { Checkbox, type Factory, factory, MultiSelect, Stack, useProps } from "@mantine/core";
 import { use } from "react";
 import {
+	ChecklistContext,
 	ChipDropdown,
 	chipOperator,
 	type FilterProps,
 	FilterShell,
 	filterDefaults,
-	InSidebarContext,
 	OperatorMenu,
 	operatorSection,
 	useOperatorMenu,
@@ -74,7 +74,7 @@ export const EnumFilter = factory<EnumFilterFactory>((_props) => {
 
 	const names = options.filter((option) => value.includes(option.value)).map((option) => option.label);
 
-	const listed = use(InSidebarContext) && variant === "field";
+	const listed = use(ChecklistContext) && variant === "field";
 
 	const setValue = (next: string[]) => setCondition({ field, operator, value: next });
 

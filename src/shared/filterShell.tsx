@@ -8,7 +8,9 @@ import { SectionSelect } from "./SectionSelect";
 
 export const AddedChipContext = createContext<(() => void) | null>(null);
 
-export const InSidebarContext = createContext(false);
+export const ChecklistContext = createContext(false);
+
+export const booleanLabelDefaults = { anyLabel: "Any", yesLabel: "Yes", noLabel: "No" };
 
 export interface FilterProps {
 	/** The record field it filters, such as "status" or "customer.region" */
