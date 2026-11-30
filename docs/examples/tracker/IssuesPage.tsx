@@ -1,4 +1,4 @@
-import { ActionBar, Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
+import { Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
 import { useDeleteMany, useList, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconTrash } from "@tabler/icons-react";
 import {
@@ -8,17 +8,19 @@ import {
 	FilterBar,
 	FilterScope,
 	RelativeTime,
+	SelectionBar,
 	StatusBadge,
 	UserChip,
 	useFieldColumns,
 	useFilters,
 	useFormatSettings,
+	useRecordSelection,
 	type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
 import classes from "./IssuesPage.module.css";
 
@@ -77,16 +79,16 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 	const { mutate: updateMany, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
 
-	const [selected, setSelected] = useState<Issue[]>([]);
+	const selection = useRecordSelection({ records: result.data, total: result.total });
+	const selected =
+		"records" in selection.target
+			? { ids: selection.target.records.map((issue) => issue.id) }
+			: { ids: [], meta: selection.target.matching };
 
 	const markAsDone = () =>
 		updateMany(
-			{
-				resource: "issues",
-				ids: selected.map((issue) => issue.id),
-				values: { status: "done", updatedAt: new Date().toISOString() },
-			},
-			{ onSuccess: () => setSelected([]) },
+			{ resource: "issues", ...selected, values: { status: "done", updatedAt: new Date().toISOString() } },
+			{ onSuccess: selection.clear },
 		);
 
 	const dataTable = useFieldColumns<Issue>(table, [
@@ -163,16 +165,11 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 					{...dataTable}
 					totalRecords={result.total ?? 0}
 					recordsPerPageOptions={[10, 25, 50]}
-					selectedRecords={selected}
-					onSelectedRecordsChange={setSelected}
+					{...selection.props}
 				/>
 			</AsyncState>
 
-			<ActionBar opened={selected.length > 0} onClose={() => setSelected([])} aria-label="Selected issues">
-				<Text size="sm" fw={500} px="xs">
-					{selected.length} selected
-				</Text>
-				<ActionBar.Divider />
+			<SelectionBar selection={selection} aria-label="Selected issues">
 				<Button
 					variant="subtle"
 					size="xs"
@@ -183,20 +180,19 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 					Mark as done
 				</Button>
 				<ConfirmAction
-					label={`Delete issues (${formatNumber(selected.length, { locale })})`}
+					label={`Delete issues (${formatNumber(selection.count, { locale })})`}
 					consequence="This can't be undone."
 					tone="danger"
 					onConfirm={async () => {
-						await deleteMany({ resource: "issues", ids: selected.map((issue) => issue.id) });
-						setSelected([]);
+						await deleteMany({ resource: "issues", ...selected });
+						selection.clear();
 					}}
 				>
 					<Button variant="subtle" color="danger" size="xs" leftSection={<IconTrash size={16} />}>
 						Delete
 					</Button>
 				</ConfirmAction>
-				<ActionBar.CloseButton aria-label="Clear selection" />
-			</ActionBar>
+			</SelectionBar>
 		</Stack>
 	);
 }

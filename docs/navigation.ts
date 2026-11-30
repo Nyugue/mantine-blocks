@@ -52,7 +52,7 @@ export const navigation = [
 			"TextFilter",
 		],
 	},
-	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
+	{ label: "Actions", components: ["ConfirmAction", "PermissionGate", "SelectionBar"] },
 ];
 
 export const examples = [

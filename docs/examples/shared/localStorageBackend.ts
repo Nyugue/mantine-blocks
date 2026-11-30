@@ -4,10 +4,13 @@ import type {
 	CreateParams,
 	CrudSort,
 	DataProvider,
+	DeleteManyParams,
 	DeleteOneParams,
 	GetListParams,
 	GetOneParams,
 	HttpError,
+	MetaQuery,
+	UpdateManyParams,
 	UpdateParams,
 } from "@refinedev/core";
 import { type FilterNode, matchFilters } from "mantine-blocks/core";
@@ -74,6 +77,25 @@ export function createLocalStorageBackend({
 		return index;
 	};
 
+	const matches = (resource: string, meta: MetaQuery | undefined) => {
+		const query = String(meta?.search ?? "").toLowerCase();
+		const found = (record: BaseRecord) =>
+			(search[resource] ?? []).some((field) =>
+				String(record[field] ?? "")
+					.toLowerCase()
+					.includes(query),
+			);
+
+		return (record: BaseRecord) =>
+			(!query || found(record)) && matchFilters(record, meta?.where as FilterNode | undefined);
+	};
+
+	const targets = (resource: string, ids: BaseKey[], meta: MetaQuery | undefined) => {
+		const wanted = new Set(ids.map(String));
+
+		return ids.length > 0 ? (record: BaseRecord) => wanted.has(String(record.id)) : matches(resource, meta);
+	};
+
 	const respond = async <T>(run: () => T) => {
 		const [min, max] = typeof latency === "number" ? [latency, latency] : latency;
 
@@ -91,16 +113,8 @@ export function createLocalStorageBackend({
 			respond(() => {
 				if (filters.length > 0) throw httpError(400, "The demo backend reads its conditions from meta.where");
 
-				const query = String(meta?.search ?? "").toLowerCase();
-				const found = (record: BaseRecord) =>
-					(search[resource] ?? []).some((field) =>
-						String(record[field] ?? "")
-							.toLowerCase()
-							.includes(query),
-					);
-
 				const records = read(resource)
-					.filter((record) => (!query || found(record)) && matchFilters(record, meta?.where as FilterNode | undefined))
+					.filter(matches(resource, meta))
 					.sort((a, b) => compare(sorters, a, b));
 				const { currentPage = 1, pageSize = 10, mode = "server" } = pagination ?? {};
 
@@ -138,6 +152,17 @@ export function createLocalStorageBackend({
 				return { data: records[index] };
 			}),
 
+		updateMany: ({ resource, ids, variables, meta }: UpdateManyParams) =>
+			respond(() => {
+				const target = targets(resource, ids, meta);
+				const records = read(resource);
+				const next = records.map((record) => (target(record) ? { ...record, ...variables } : record));
+
+				write(resource, next);
+
+				return { data: next.filter((record, index) => record !== records[index]) };
+			}),
+
 		deleteOne: ({ resource, id }: DeleteOneParams) =>
 			respond(() => {
 				const records = read(resource);
@@ -146,6 +171,19 @@ export function createLocalStorageBackend({
 				write(resource, records);
 
 				return { data: deleted };
+			}),
+
+		deleteMany: ({ resource, ids, meta }: DeleteManyParams) =>
+			respond(() => {
+				const target = targets(resource, ids, meta);
+				const records = read(resource);
+
+				write(
+					resource,
+					records.filter((record) => !target(record)),
+				);
+
+				return { data: records.filter(target) };
 			}),
 	} as DataProvider;
 

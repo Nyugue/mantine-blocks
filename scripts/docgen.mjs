@@ -26,7 +26,7 @@ const declarations = Object.fromEntries(
 );
 
 const cell = (text) => text.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
-const code = (text) => (text ? `\`${cell(text)}\`` : "");
+const code = (text) => (!text ? "" : text.includes("`") ? `\`\` ${cell(text)} \`\`` : `\`${cell(text)}\``);
 const markdown = (html) => html.replace(/<code>(.*?)<\/code>/g, "`$1`");
 
 function table(header, rows) {

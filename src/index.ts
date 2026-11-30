@@ -31,6 +31,7 @@ export * from "./components/PermissionGate/index.js";
 export * from "./components/RelationFilter/index.js";
 export * from "./components/RelativeTime/index.js";
 export * from "./components/ScrollPane/index.js";
+export * from "./components/SelectionBar/index.js";
 export * from "./components/ShortcutHint/index.js";
 export * from "./components/SirenInput/index.js";
 export * from "./components/SiretInput/index.js";

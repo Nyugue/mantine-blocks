@@ -1,5 +1,3 @@
-import "mantine-datatable/styles.css";
-
 import { AppShell, Burger, Button, Center, Group, Loader, NavLink, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Refine, useInvalidate, useMenu } from "@refinedev/core";
