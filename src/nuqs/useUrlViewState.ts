@@ -13,7 +13,14 @@ const sameSort = (first: ViewSort | undefined, second: ViewSort | undefined) =>
 
 export function useUrlViewState(urlKey: string, defaultValue: Partial<ViewState> = {}) {
 	const [params, setParams] = useQueryStates(
-		{ where: filtersParser, search: parseAsString, sort: sortParser, page: parseAsInteger, size: parseAsInteger },
+		{
+			where: filtersParser,
+			search: parseAsString,
+			sort: sortParser,
+			page: parseAsInteger,
+			size: parseAsInteger,
+			view: parseAsString,
+		},
 		{
 			history: "replace",
 			urlKeys: {
@@ -22,6 +29,7 @@ export function useUrlViewState(urlKey: string, defaultValue: Partial<ViewState>
 				sort: `${urlKey}.sort`,
 				page: `${urlKey}.page`,
 				size: `${urlKey}.size`,
+				view: `${urlKey}.view`,
 			},
 		},
 	);
@@ -34,17 +42,23 @@ export function useUrlViewState(urlKey: string, defaultValue: Partial<ViewState>
 			sort: params.sort ?? defaultValue.sort,
 			page: params.page ?? 1,
 			pageSize: params.size ?? pageSize,
+			view: params.view ?? undefined,
 		};
 
-		return viewControls(state, (change) => {
-			const next = { ...state, ...change };
+		return viewControls(
+			state,
+			(change) => {
+				const next = { ...state, ...change };
 
-			setParams({
-				...filtersToUrl(next, defaultValue),
-				sort: next.sort && !sameSort(next.sort, defaultValue.sort) ? next.sort : null,
-				page: next.page > 1 ? next.page : null,
-				size: next.pageSize !== pageSize ? next.pageSize : null,
-			});
-		});
+				setParams({
+					...filtersToUrl(next, defaultValue),
+					sort: next.sort && !sameSort(next.sort, defaultValue.sort) ? next.sort : null,
+					page: next.page > 1 ? next.page : null,
+					size: next.pageSize !== pageSize ? next.pageSize : null,
+					view: next.view ?? null,
+				});
+			},
+			() => setParams(null),
+		);
 	}, [params, setParams, defaultValue]);
 }

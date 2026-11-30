@@ -1,3 +1,5 @@
+import type { FilterCondition } from "mantine-blocks/core";
+import type { SavedView } from "mantine-blocks/datatable";
 import { createRandom } from "../shared/random";
 
 export const statuses = {
@@ -125,5 +127,35 @@ export function seedTracker(now = Date.now()) {
 		};
 	});
 
-	return { users, issues };
+	const columns = ["id", "title", "status", "priority", "assigneeId", "labels", "updatedAt"];
+	const open: FilterCondition = { field: "status", operator: "isNoneOf", value: ["done", "canceled"] };
+
+	const views: SavedView[] = [
+		{
+			id: 1,
+			name: "My issues",
+			state: {
+				search: "",
+				where: {
+					and: [{ field: "assigneeId", operator: "isAnyOf", value: users.slice(0, 1).map(({ id }) => id) }, open],
+				},
+				sort: { field: "priority", direction: "asc" },
+				pageSize: 25,
+				columns: { order: columns, hidden: ["assigneeId"] },
+			},
+		},
+		{
+			id: 2,
+			name: "Urgent",
+			state: {
+				search: "",
+				where: { and: [{ field: "priority", operator: "isAnyOf", value: ["1"] }, open] },
+				sort: { field: "updatedAt", direction: "desc" },
+				pageSize: 25,
+				columns: { order: columns, hidden: ["labels"] },
+			},
+		},
+	];
+
+	return { users, issues, views };
 }

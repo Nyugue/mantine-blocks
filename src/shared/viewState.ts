@@ -9,9 +9,11 @@ export interface ViewState extends FilterState {
 	sort?: ViewSort;
 	page: number;
 	pageSize: number;
+	/** The id of the saved view in use */
+	view?: string;
 }
 
-export function viewControls(state: ViewState, update: (change: Partial<ViewState>) => void) {
+export function viewControls(state: ViewState, update: (change: Partial<ViewState>) => void, reset: () => void) {
 	const pagination = {
 		page: state.page,
 		onPageChange: (page: number) => update({ page }),
@@ -21,6 +23,9 @@ export function viewControls(state: ViewState, update: (change: Partial<ViewStat
 	};
 
 	return {
+		state,
+		update,
+		reset,
 		scope: {
 			value: { search: state.search, where: state.where },
 			onChange: (filters: FilterState) => update({ search: filters.search, where: filters.where, page: 1 }),

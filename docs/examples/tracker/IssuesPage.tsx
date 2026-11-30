@@ -1,5 +1,5 @@
 import { Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
-import { useDeleteMany, useList, useUpdateMany } from "@refinedev/core";
+import { useCreate, useDelete, useDeleteMany, useList, useUpdate, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconTrash } from "@tabler/icons-react";
 import {
 	AsyncState,
@@ -17,7 +17,7 @@ import {
 	type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
-import { ColumnsMenu, useFieldColumns } from "mantine-blocks/datatable";
+import { ColumnsMenu, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
 import { useMemo } from "react";
@@ -58,12 +58,13 @@ export default function IssuesPage() {
 
 	return (
 		<FilterScope fields={fields} {...view.scope}>
-			<Issues users={usersResult.data} table={view.table} />
+			<Issues users={usersResult.data} view={view} />
 		</FilterScope>
 	);
 }
 
-function Issues({ users: userList, table }: { users: User[]; table: ViewControls["table"] }) {
+function Issues({ users: userList, view }: { users: User[]; view: ViewControls }) {
+	const { table } = view;
 	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
 
@@ -78,6 +79,11 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 
 	const { mutate: updateMany, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
+
+	const { result: views } = useList<SavedView>({ resource: "views", pagination: { mode: "off" } });
+	const { mutateAsync: createView } = useCreate<SavedView>();
+	const { mutateAsync: updateView } = useUpdate<SavedView>();
+	const { mutateAsync: deleteView } = useDelete<SavedView>();
 
 	const selection = useRecordSelection({ records: result.data, total: result.total });
 	const selected =
@@ -155,6 +161,22 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 						{result.total} {result.total === 1 ? "issue" : "issues"}
 					</Text>
 				)}
+				<SavedViewsMenu
+					view={view}
+					dataTable={dataTable}
+					views={views.data}
+					onSave={async ({ id, name, state }) => {
+						const { data } =
+							id === undefined
+								? await createView({ resource: "views", values: { name, state } })
+								: await updateView({ resource: "views", id, values: { state } });
+
+						return data.id;
+					}}
+					onDelete={async (id) => {
+						await deleteView({ resource: "views", id });
+					}}
+				/>
 				<ColumnsMenu dataTable={dataTable} />
 			</FilterBar>
 

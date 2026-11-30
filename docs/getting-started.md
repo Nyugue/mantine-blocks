@@ -32,7 +32,7 @@ When rendering on a server, add Mantine's `ColorSchemeScript` as [Mantine's guid
 Some entry points need more packages:
 
 - `mantine-blocks/dates` (DateFilter, DateRangeInput, DateRangePicker): `pnpm add @mantine/dates dayjs` and import `@mantine/dates/styles.layer.css` before the blocks stylesheet.
-- `mantine-blocks/datatable` (`useFieldColumns` and `ColumnsMenu`, for tables): [mantine-datatable](https://icflorescu.github.io/mantine-datatable/getting-started/) and its `clsx`.
+- `mantine-blocks/datatable` (`useFieldColumns`, `ColumnsMenu` and `SavedViewsMenu`, for tables): [mantine-datatable](https://icflorescu.github.io/mantine-datatable/getting-started/) and its `clsx`.
 - `mantine-blocks/nuqs` (`useUrlFilterState`, which keeps [FilterScope](FilterScope) state in the URL, and `useUrlViewState`, which adds a list's sort and page): [nuqs and its adapter for your router](https://nuqs.dev/docs/adapters).
 
 ### Existing Mantine project
