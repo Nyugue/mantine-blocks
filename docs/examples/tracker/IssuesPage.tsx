@@ -11,13 +11,13 @@ import {
 	SelectionBar,
 	StatusBadge,
 	UserChip,
-	useFieldColumns,
 	useFilters,
 	useFormatSettings,
 	useRecordSelection,
 	type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
+import { ColumnsMenu, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
 import { useMemo } from "react";
@@ -91,53 +91,59 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 			{ onSuccess: selection.clear },
 		);
 
-	const dataTable = useFieldColumns<Issue>(table, [
-		{
-			accessor: "id",
-			title: "Key",
-			sortable: true,
-			width: 120,
-			render: ({ id }) => <CopyableId value={`TRK-${id}`} size="xs" classNames={{ button: classes.copy }} />,
-		},
-		{ accessor: "title", sortable: true, noWrap: false },
-		{
-			field: "status",
-			width: 130,
-			render: ({ status }) => (
-				<StatusBadge namespace="issue" value={status}>
-					{statuses[status]}
-				</StatusBadge>
-			),
-		},
-		"priority",
-		{
-			field: "assigneeId",
-			render: ({ assigneeId }) => {
-				const user = assigneeId ? users.get(assigneeId) : undefined;
-
-				return user ? (
-					<UserChip user={user} />
-				) : (
-					<Text size="sm" c="dimmed">
-						Unassigned
-					</Text>
-				);
+	const dataTable = useFieldColumns<Issue>(
+		table,
+		[
+			{
+				accessor: "id",
+				title: "Key",
+				sortable: true,
+				toggleable: false,
+				draggable: false,
+				width: 120,
+				render: ({ id }) => <CopyableId value={`TRK-${id}`} size="xs" classNames={{ button: classes.copy }} />,
 			},
-		},
-		{
-			field: "labels",
-			render: ({ labels }) => (
-				<Group gap={4} wrap="nowrap">
-					{labels.map((label) => (
-						<Badge key={label} variant="outline" color="gray" size="sm" miw="max-content">
-							{label}
-						</Badge>
-					))}
-				</Group>
-			),
-		},
-		{ field: "updatedAt", render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" /> },
-	]);
+			{ accessor: "title", sortable: true, noWrap: false },
+			{
+				field: "status",
+				width: 130,
+				render: ({ status }) => (
+					<StatusBadge namespace="issue" value={status}>
+						{statuses[status]}
+					</StatusBadge>
+				),
+			},
+			"priority",
+			{
+				field: "assigneeId",
+				render: ({ assigneeId }) => {
+					const user = assigneeId ? users.get(assigneeId) : undefined;
+
+					return user ? (
+						<UserChip user={user} />
+					) : (
+						<Text size="sm" c="dimmed">
+							Unassigned
+						</Text>
+					);
+				},
+			},
+			{
+				field: "labels",
+				render: ({ labels }) => (
+					<Group gap={4} wrap="nowrap">
+						{labels.map((label) => (
+							<Badge key={label} variant="outline" color="gray" size="sm" miw="max-content">
+								{label}
+							</Badge>
+						))}
+					</Group>
+				),
+			},
+			{ field: "updatedAt", render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" /> },
+		],
+		{ storeColumnsKey: "tracker-issues" },
+	);
 
 	return (
 		<Stack gap="md">
@@ -149,6 +155,7 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 						{result.total} {result.total === 1 ? "issue" : "issues"}
 					</Text>
 				)}
+				<ColumnsMenu dataTable={dataTable} />
 			</FilterBar>
 
 			<AsyncState error={query.error} errorTitle="Couldn't load issues" onRetry={() => void query.refetch()}>
@@ -164,7 +171,6 @@ function Issues({ users: userList, table }: { users: User[]; table: ViewControls
 					noRecordsText={search || where ? "No issues match these filters" : "No issues yet"}
 					{...dataTable}
 					totalRecords={result.total ?? 0}
-					recordsPerPageOptions={[10, 25, 50]}
 					{...selection.props}
 				/>
 			</AsyncState>

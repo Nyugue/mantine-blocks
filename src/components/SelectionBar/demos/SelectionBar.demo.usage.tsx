@@ -2,7 +2,7 @@ import { Button, Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { DataTable } from "mantine-datatable";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
-import { useFieldColumns } from "../../../hooks/useFieldColumns";
+import { useFieldColumns } from "../../../datatable/useFieldColumns";
 import { useRecordSelection } from "../../../hooks/useRecordSelection";
 import { useViewState } from "../../../hooks/useViewState";
 import { useFilters } from "../../../shared/filterScope";
@@ -17,13 +17,13 @@ import {
   FilterBar,
   FilterScope,
   SelectionBar,
-  useFieldColumns,
   useFilters,
   useRecordSelection,
   useViewState,
   type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
+import { useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
@@ -73,7 +73,6 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
         withTableBorder
         records={records}
         totalRecords={matching.length}
-        recordsPerPageOptions={[3, 5]}
         {...dataTable}
         {...selection.props}
       />
@@ -141,14 +140,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 	return (
 		<Stack>
 			<FilterBar />
-			<DataTable
-				withTableBorder
-				records={records}
-				totalRecords={matching.length}
-				recordsPerPageOptions={[3, 5]}
-				{...dataTable}
-				{...selection.props}
-			/>
+			<DataTable withTableBorder records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
 			<SelectionBar selection={selection} aria-label="Selected tasks">
 				<Button variant="subtle" size="xs" onClick={selection.clear}>
 					Archive

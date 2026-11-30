@@ -1,0 +1,129 @@
+import { Stack } from "@mantine/core";
+import type { MantineDemo } from "@mantinex/demo";
+import { DataTable } from "mantine-datatable";
+import type { FieldDefinition } from "../../../core/filters";
+import { useFieldColumns } from "../../../datatable/useFieldColumns";
+import { useViewState } from "../../../hooks/useViewState";
+import type { ViewControls } from "../../../shared/viewState";
+import { FilterScope } from "../../FilterScope/FilterScope";
+import { ColumnsMenu } from "../ColumnsMenu";
+
+const code = `
+import { Stack } from "@mantine/core";
+import { FilterScope, useViewState, type ViewControls } from "mantine-blocks";
+import type { FieldDefinition } from "mantine-blocks/core";
+import { ColumnsMenu, useFieldColumns } from "mantine-blocks/datatable";
+import { DataTable } from "mantine-datatable";
+
+const fields: FieldDefinition[] = [
+  { name: "title", label: "Title", type: "text" },
+  {
+    name: "status",
+    label: "Status",
+    type: "enum",
+    options: [
+      { value: "open", label: "Open" },
+      { value: "doing", label: "Doing" },
+      { value: "done", label: "Done" },
+    ],
+  },
+  { name: "estimate", label: "Estimate", type: "number" },
+  { name: "createdAt", label: "Created", type: "date" },
+];
+
+interface Task {
+  id: number;
+  title: string;
+  status: string;
+  estimate: number;
+  createdAt: string;
+}
+
+const tasks: Task[] = [
+  { id: 1, title: "Login fails on Safari", status: "open", estimate: 3, createdAt: "2026-11-27" },
+  { id: 2, title: "Export times out", status: "doing", estimate: 8, createdAt: "2026-11-12" },
+  { id: 3, title: "Typo on the pricing page", status: "done", estimate: 1, createdAt: "2026-10-03" },
+];
+
+function Tasks({ table }: { table: ViewControls["table"] }) {
+  const dataTable = useFieldColumns<Task>(
+    table,
+    [{ accessor: "id", title: "ID", toggleable: false, draggable: false }, "title", "status", "estimate", "createdAt"],
+    { storeColumnsKey: "columns-menu-demo" },
+  );
+
+  return (
+    <Stack align="flex-end">
+      <ColumnsMenu dataTable={dataTable} />
+      <DataTable withTableBorder w="100%" records={tasks} totalRecords={tasks.length} {...dataTable} />
+    </Stack>
+  );
+}
+
+function Demo() {
+  const view = useViewState();
+
+  return (
+    <FilterScope fields={fields} {...view.scope}>
+      <Tasks table={view.table} />
+    </FilterScope>
+  );
+}
+`;
+
+const fields: FieldDefinition[] = [
+	{ name: "title", label: "Title", type: "text" },
+	{
+		name: "status",
+		label: "Status",
+		type: "enum",
+		options: [
+			{ value: "open", label: "Open" },
+			{ value: "doing", label: "Doing" },
+			{ value: "done", label: "Done" },
+		],
+	},
+	{ name: "estimate", label: "Estimate", type: "number" },
+	{ name: "createdAt", label: "Created", type: "date" },
+];
+
+interface Task {
+	id: number;
+	title: string;
+	status: string;
+	estimate: number;
+	createdAt: string;
+}
+
+const tasks: Task[] = [
+	{ id: 1, title: "Login fails on Safari", status: "open", estimate: 3, createdAt: "2026-11-27" },
+	{ id: 2, title: "Export times out", status: "doing", estimate: 8, createdAt: "2026-11-12" },
+	{ id: 3, title: "Typo on the pricing page", status: "done", estimate: 1, createdAt: "2026-10-03" },
+];
+
+function Tasks({ table }: { table: ViewControls["table"] }) {
+	const dataTable = useFieldColumns<Task>(
+		table,
+		[{ accessor: "id", title: "ID", toggleable: false, draggable: false }, "title", "status", "estimate", "createdAt"],
+		{ storeColumnsKey: "columns-menu-demo" },
+	);
+
+	return (
+		<Stack align="flex-end">
+			<ColumnsMenu dataTable={dataTable} />
+			<DataTable withTableBorder w="100%" records={tasks} totalRecords={tasks.length} {...dataTable} />
+		</Stack>
+	);
+}
+
+function Demo() {
+	const view = useViewState();
+
+	return (
+		<FilterScope fields={fields} {...view.scope}>
+			<Tasks table={view.table} />
+		</FilterScope>
+	);
+}
+
+export const usage: MantineDemo = { type: "code", component: Demo, code };

@@ -53,6 +53,16 @@
 				"default": "./dist/cjs/nuqs/index.cjs"
 			}
 		},
+		"./datatable": {
+			"import": {
+				"types": "./dist/lib/datatable/index.d.mts",
+				"default": "./dist/esm/datatable/index.mjs"
+			},
+			"require": {
+				"types": "./dist/lib/datatable/index.d.ts",
+				"default": "./dist/cjs/datatable/index.cjs"
+			}
+		},
 		"./styles.css": "./dist/styles.css",
 		"./styles.layer.css": "./dist/styles.layer.css",
 		"./styles/*": "./dist/styles/*",

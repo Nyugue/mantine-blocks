@@ -21,7 +21,8 @@
 			"mantine-blocks": ["./src/index.ts"],
 			"mantine-blocks/core": ["./src/core/index.ts"],
 			"mantine-blocks/dates": ["./src/dates/index.ts"],
-			"mantine-blocks/nuqs": ["./src/nuqs/index.ts"]
+			"mantine-blocks/nuqs": ["./src/nuqs/index.ts"],
+			"mantine-blocks/datatable": ["./src/datatable/index.ts"]
 		}
 	},
 	"include": [

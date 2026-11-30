@@ -35,7 +35,7 @@ function App() {
 }
 ```
 
-Tables built with `useFieldColumns` need [mantine-datatable](https://icflorescu.github.io/mantine-datatable/getting-started/). Filters and lists kept in the URL (`useUrlFilterState`, `useUrlViewState`) live in `mantine-blocks/nuqs` and need [nuqs with the adapter for your router](https://nuqs.dev/docs/adapters). The rest of the library doesn't.
+Tables (`useFieldColumns`, `ColumnsMenu`) live in `mantine-blocks/datatable` and need [mantine-datatable](https://icflorescu.github.io/mantine-datatable/getting-started/). Filters and lists kept in the URL (`useUrlFilterState`, `useUrlViewState`) live in `mantine-blocks/nuqs` and need [nuqs with the adapter for your router](https://nuqs.dev/docs/adapters). The rest of the library doesn't.
 
 ## License
 

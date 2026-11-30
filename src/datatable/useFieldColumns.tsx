@@ -8,7 +8,16 @@ import type { ViewControls } from "../shared/viewState";
 
 export type FieldColumn<Row> = string | ({ field: string } & Partial<DataTableColumn<Row>>) | DataTableColumn<Row>;
 
-export function useFieldColumns<Row>(table: ViewControls["table"], entries: FieldColumn<Row>[]) {
+export function useFieldColumns<Row>(
+	table: ViewControls["table"],
+	entries: FieldColumn<Row>[],
+	{
+		storeColumnsKey,
+	}: {
+		/** Keeps the column layout in local storage under this key, where `ColumnsMenu` changes it */
+		storeColumnsKey?: string;
+	} = {},
+) {
 	const scope = useFilterScope();
 	const fieldType = useFieldTypes();
 
@@ -43,13 +52,14 @@ export function useFieldColumns<Row>(table: ViewControls["table"], entries: Fiel
 		} as DataTableColumn<Row>;
 	});
 
-	if (!("onSortStatusChange" in table.props)) return { ...table.props, columns };
+	if (!("onSortStatusChange" in table.props)) return { ...table.props, columns, storeColumnsKey };
 
 	const { onSortStatusChange } = table.props;
 
 	return {
 		...table.props,
 		columns,
+		storeColumnsKey,
 		onSortStatusChange: (status: DataTableSortStatus<Row>) => {
 			const accessor = String(status.columnAccessor);
 

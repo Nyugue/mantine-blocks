@@ -16,6 +16,7 @@ export function viewControls(state: ViewState, update: (change: Partial<ViewStat
 		page: state.page,
 		onPageChange: (page: number) => update({ page }),
 		recordsPerPage: state.pageSize,
+		recordsPerPageOptions: [...new Set([10, 25, 50, state.pageSize])].sort((a, b) => a - b),
 		onRecordsPerPageChange: (pageSize: number) => update({ pageSize, page: 1 }),
 	};
 
