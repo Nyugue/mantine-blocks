@@ -18,8 +18,11 @@ export interface Scope {
 	state: FilterState;
 	setState: (state: FilterState) => void;
 	parent: Scope | null;
-	/** What the scopes around it set, which this one adds to */
+	map?: Record<string, string>;
+	/** What the scopes around it set, in its own fields, which this one adds to */
 	outer: FilterState;
+	/** Fields of the scopes around it that its map leaves out */
+	ignored: string[];
 }
 
 interface ConditionSlot {
@@ -87,17 +90,24 @@ function rename(node: FilterNode, map: Record<string, string>, ignored: Set<stri
 	return kept.length > 0 ? { and: kept } : undefined;
 }
 
+export function renameFilters(where: FilterNode | undefined, map: Record<string, string>) {
+	const ignored = new Set<string>();
+	const renamed = where && rename(where, map, ignored);
+
+	return { where: renamed, ignored: [...ignored] };
+}
+
 export function useFilters({ map }: { map?: Record<string, string> } = {}) {
 	const scope = use(FilterScopeContext);
 
 	return useMemo(() => {
 		const { search, where } = scope ? combine(scope.outer, scope.state) : emptyState;
+		const inherited = scope?.ignored ?? [];
 
-		if (!map || !where) return { search, where, ignored: [] as string[] };
+		if (!map) return { search, where, ignored: inherited };
 
-		const ignored = new Set<string>();
-		const renamed = rename(where, map, ignored);
+		const renamed = renameFilters(where, map);
 
-		return { search, where: renamed, ignored: [...ignored] };
+		return { search, where: renamed.where, ignored: [...new Set([...inherited, ...renamed.ignored])] };
 	}, [scope, map]);
 }

@@ -1,4 +1,4 @@
-import { Button, type Factory, factory, Group, Stack, Text, useProps } from "@mantine/core";
+import { ActionIcon, Button, type Factory, factory, Group, Stack, Text, Tooltip, useProps } from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
 import { createContext, type ReactNode, use, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useAsyncAction } from "../../shared/asyncAction";
@@ -11,7 +11,7 @@ export interface DashboardProps extends FilterScopeProps {
 	defaultValue?: FilterState;
 	/** Refreshes every block that calls `useDashboardRefresh` this often, in milliseconds */
 	refreshInterval?: number;
-	/** @default "Refresh" */
+	/** Tooltip and accessible name of the refresh button @default "Refresh" */
 	refreshLabel?: string;
 	/** @default "Reset" */
 	resetLabel?: string;
@@ -59,6 +59,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 	const {
 		fields,
+		map,
 		value,
 		defaultValue,
 		onChange,
@@ -107,7 +108,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 	}, [refreshInterval]);
 
 	return (
-		<FilterScope fields={fields} value={value} defaultValue={defaultValue} onChange={onChange}>
+		<FilterScope fields={fields} map={map} value={value} defaultValue={defaultValue} onChange={onChange}>
 			<DashboardContext
 				value={{
 					register,
@@ -137,10 +138,18 @@ const DashboardToolbar = factory<DashboardToolbarFactory>((_props) => {
 	const { refresh, pending, failure, updatedAt, resetValue, labels } = dashboard;
 
 	return (
-		<Group justify="space-between" align="flex-end">
-			<Group align="flex-end">{children}</Group>
+		<Group align="flex-end">
+			<Group align="flex-end">
+				{children}
 
-			<Group gap="xs">
+				{!sameState(scope.state, resetValue) && (
+					<Button variant="subtle" onClick={() => scope.setState(resetValue)}>
+						{labels.resetLabel}
+					</Button>
+				)}
+			</Group>
+
+			<Group gap="xs" ml="auto" justify="flex-end">
 				{failure ? (
 					<Text size="sm" c="danger" role="alert">
 						{failure}
@@ -153,20 +162,17 @@ const DashboardToolbar = factory<DashboardToolbarFactory>((_props) => {
 					)
 				)}
 
-				{!sameState(scope.state, resetValue) && (
-					<Button variant="subtle" onClick={() => scope.setState(resetValue)}>
-						{labels.resetLabel}
-					</Button>
-				)}
-
-				<Button
-					variant="default"
-					leftSection={<IconRefresh size="1em" aria-hidden />}
-					loading={pending}
-					onClick={refresh}
-				>
-					{labels.refreshLabel}
-				</Button>
+				<Tooltip label={labels.refreshLabel} withArrow>
+					<ActionIcon
+						variant="subtle"
+						color="neutral"
+						aria-label={labels.refreshLabel}
+						loading={pending}
+						onClick={refresh}
+					>
+						<IconRefresh size="1em" aria-hidden />
+					</ActionIcon>
+				</Tooltip>
 			</Group>
 		</Group>
 	);

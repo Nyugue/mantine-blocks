@@ -132,6 +132,12 @@ export function formatPercent(
 	}).format(value);
 }
 
+export function percentChange(current: number | Empty, previous: number | Empty) {
+	if (!isNumber(current) || !isNumber(previous) || previous === 0) return null;
+
+	return (current - previous) / Math.abs(previous);
+}
+
 const fileSizeUnits = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
 
 export function formatFileSize(bytes: number | Empty, locale?: string) {

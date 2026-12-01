@@ -2,7 +2,7 @@ import { createParser } from "nuqs";
 import { decodeFilters, encodeFilters, type FilterNode, isEmptyGroup } from "../core/filters";
 import { type FilterState, sameWhere } from "../shared/filterScope";
 
-const cleared: FilterNode = { and: [] };
+export const cleared: FilterNode = { and: [] };
 
 export const filtersParser = createParser({ parse: (text) => decodeFilters(text) ?? null, serialize: encodeFilters });
 

@@ -52,7 +52,7 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	defaultFormats?: Partial<FormatSettings>;
 	/** Passed to `createTheme` as Mantine overrides */
 	override?: MantineThemeOverride;
-	/** Renders links, such as your router's `Link` @default "a" */
+	/** Renders links with an `href`, such as your router's `Link` @default "a" */
 	linkComponent?: ElementType;
 	statuses?: Statuses;
 	/** Field types of your own, or `dateFieldType` from `mantine-blocks/dates`, which filter hosts pick filters from */

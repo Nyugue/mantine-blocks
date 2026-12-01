@@ -37,12 +37,15 @@ function period(date: Dayjs, unit: DateRangeUnit, firstDayOfWeek: number) {
 	return { from: toDay(start), to: toDay(next.subtract(1, "day")) };
 }
 
+const todayOf = (now: Date | number, timeZone: string | undefined) =>
+	dayjs(toDay(timeZone ? dayjs(now).tz(timeZone) : dayjs(now)));
+
 /** The range's first and last days, both included, as YYYY-MM-DD. A missing end is open. */
 export function resolveDateRange(
 	range: DateRange,
 	{ now, timeZone, firstDayOfWeek = 1 }: ResolveDateRangeOptions,
 ): { from?: string; to?: string } {
-	const today = dayjs(toDay(timeZone ? dayjs(now).tz(timeZone) : dayjs(now)));
+	const today = todayOf(now, timeZone);
 
 	if ("current" in range) return period(today, range.current, firstDayOfWeek);
 
@@ -53,6 +56,41 @@ export function resolveDateRange(
 	if ("last" in range) return { from: toDay(today.subtract(range.last, range.unit).add(1, "day")), to: toDay(today) };
 
 	return range;
+}
+
+const back = (date: Dayjs, amount: number, unit: DateRangeUnit) =>
+	unit === "quarter" ? date.subtract(amount, "quarter") : date.subtract(amount, unit);
+
+export function previousDateRange(
+	range: DateRange,
+	{ now, timeZone, firstDayOfWeek = 1 }: ResolveDateRangeOptions,
+): { from: string; to: string } | undefined {
+	const today = todayOf(now, timeZone);
+
+	if ("current" in range) {
+		const start = startOf(today, range.current, firstDayOfWeek);
+
+		return { from: toDay(back(start, 1, range.current)), to: toDay(back(today, 1, range.current)) };
+	}
+
+	if ("previous" in range) {
+		const start = back(startOf(today, range.previous, firstDayOfWeek), 1, range.previous);
+
+		return period(start.subtract(1, "day"), range.previous, firstDayOfWeek);
+	}
+
+	if ("last" in range) {
+		const from = today.subtract(range.last, range.unit).add(1, "day");
+
+		return { from: toDay(from.subtract(range.last, range.unit)), to: toDay(from.subtract(1, "day")) };
+	}
+
+	if (!range.from || !range.to) return undefined;
+
+	const from = dayjs(range.from);
+	const days = dayjs(range.to).diff(from, "day") + 1;
+
+	return { from: toDay(from.subtract(days, "day")), to: toDay(from.subtract(1, "day")) };
 }
 
 export function isSameDateRange(first: DateRange, second: DateRange) {

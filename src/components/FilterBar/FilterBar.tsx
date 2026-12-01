@@ -37,17 +37,30 @@ const defaultProps = {
 	lockedLabel: "Locked",
 } satisfies Partial<FilterBarProps>;
 
-function LockedChips({ scope }: { scope: Scope | null }) {
+type Reaches = (field: string) => boolean;
+
+const through =
+	(map: Record<string, string> | undefined, reaches: Reaches): Reaches =>
+	(field) => {
+		const name = map ? map[field] : field;
+
+		return name !== undefined && reaches(name);
+	};
+
+function LockedChips({ scope, reaches }: { scope: Scope | null; reaches: Reaches }) {
 	const fieldType = useFieldTypes();
 
 	if (!scope) return null;
 
 	return (
 		<>
-			<LockedChips scope={scope.parent} />
+			<LockedChips scope={scope.parent} reaches={through(scope.map, reaches)} />
 			<FilterScopeContext value={scope}>
 				{scope.fields
-					.filter((field) => fieldType(field.type) && conditionOf(scope.state.where, field.name) !== undefined)
+					.filter(
+						(field) =>
+							fieldType(field.type) && reaches(field.name) && conditionOf(scope.state.where, field.name) !== undefined,
+					)
 					.map((field) => (
 						<FieldFilter key={field.name} field={field} variant="chip" />
 					))}
@@ -108,7 +121,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 			/>
 
 			<LockedChipContext value={lockedLabel}>
-				<LockedChips scope={scope?.parent ?? null} />
+				<LockedChips scope={scope?.parent ?? null} reaches={through(scope?.map, () => true)} />
 			</LockedChipContext>
 
 			{fields

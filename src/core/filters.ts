@@ -1,5 +1,11 @@
 import dayjs from "dayjs";
-import { type DateRange, type DateRangeUnit, type ResolveDateRangeOptions, resolveDateRange } from "./dateRange";
+import {
+	type DateRange,
+	type DateRangeUnit,
+	previousDateRange,
+	type ResolveDateRangeOptions,
+	resolveDateRange,
+} from "./dateRange";
 import { readPath } from "./path";
 
 export type FieldType = "text" | "number" | "money" | "date" | "enum" | "relation" | "boolean";
@@ -87,6 +93,40 @@ export function resolveFilters(
 	return where.operator === "within"
 		? { ...where, value: resolveDateRange(where.value as DateRange, { now, ...options }) }
 		: where;
+}
+
+const hasDateRange = (node: FilterNode): boolean =>
+	"and" in node
+		? node.and.some(hasDateRange)
+		: "or" in node
+			? node.or.some(hasDateRange)
+			: node.operator === "within" && !isEmptyCondition(node);
+
+function shiftBack(node: FilterNode, options: ResolveDateRangeOptions): FilterNode | undefined {
+	if ("and" in node || "or" in node) {
+		const children = ("and" in node ? node.and : node.or).map((child) => shiftBack(child, options));
+
+		if (children.includes(undefined)) return undefined;
+
+		return { ["and" in node ? "and" : "or"]: children } as FilterGroup;
+	}
+
+	if (node.operator !== "within" || isEmptyCondition(node)) return node;
+
+	const value = previousDateRange(node.value as DateRange, options);
+
+	return value && { ...node, value };
+}
+
+export function previousPeriod(
+	where: FilterNode | undefined,
+	{ now = Date.now(), ...options }: Partial<ResolveDateRangeOptions> = {},
+): FilterNode | undefined {
+	if (!where || !hasDateRange(where)) return undefined;
+
+	const shifted = shiftBack(where, { now, ...options });
+
+	return shifted && resolveFilters(shifted, { now, ...options });
 }
 
 const sameText = (actual: unknown, expected: unknown) =>

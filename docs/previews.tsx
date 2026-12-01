@@ -1,3 +1,4 @@
+import { BarChart } from "@mantine/charts";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import {
 	ActorChip,
@@ -5,11 +6,13 @@ import {
 	AdvancedFilterBuilder,
 	AsyncState,
 	BooleanFilter,
+	ChartCard,
 	ConfirmAction,
 	CopyableId,
 	CopyField,
 	CountrySelect,
 	CurrencySelect,
+	Dashboard,
 	DateText,
 	DiffView,
 	DurationInput,
@@ -36,6 +39,7 @@ import {
 	ShortcutHint,
 	SirenInput,
 	SiretInput,
+	StatCard,
 	StatusBadge,
 	TextFilter,
 	TimezoneSelect,
@@ -90,6 +94,14 @@ function Scope({ where, children }: { where?: FilterNode; children: ReactNode })
 function Zoom({ factor, children }: { factor: number; children: ReactNode }) {
 	return <div style={{ zoom: factor, width: `${100 / factor}%` }}>{children}</div>;
 }
+
+const weeklySignups = [
+	{ week: "Nov 2", count: 12 },
+	{ week: "Nov 9", count: 18 },
+	{ week: "Nov 16", count: 9 },
+	{ week: "Nov 23", count: 21 },
+	{ week: "Nov 30", count: 16 },
+];
 
 const minutes = (count: number) => new Date(Date.now() + count * 60_000);
 
@@ -306,6 +318,36 @@ export const previews: Record<string, ReactNode> = {
 		<Scope where={{ field: "title", operator: "contains", value: "safari" }}>
 			<TextFilter field="title" label="Title" variant="chip" />
 		</Scope>
+	),
+
+	ChartCard: (
+		<Zoom factor={0.65}>
+			<ChartCard title="Signups" chartHeight={80}>
+				<BarChart
+					h={80}
+					data={weeklySignups}
+					dataKey="week"
+					series={[{ name: "count", label: "Signups", color: "info" }]}
+				/>
+			</ChartCard>
+		</Zoom>
+	),
+	Dashboard: (
+		<Zoom factor={0.7}>
+			<Dashboard
+				fields={fields}
+				defaultValue={{ search: "", where: { field: "status", operator: "isAnyOf", value: ["open"] } }}
+			>
+				<Dashboard.Toolbar>
+					<EnumFilter field="status" label="Status" options={statuses} />
+				</Dashboard.Toolbar>
+			</Dashboard>
+		</Zoom>
+	),
+	StatCard: (
+		<Zoom factor={0.8}>
+			<StatCard label="Revenue" value={<MoneyText amount={1186500} />} delta={0.042} deltaLabel="vs last month" />
+		</Zoom>
 	),
 
 	ConfirmAction: (

@@ -91,6 +91,20 @@
 	color: var(--mantine-color-dimmed);
 }
 
+.chipInput {
+	font-weight: 500;
+}
+
+.chipInput:focus {
+	background-color: var(--mantine-color-default-hover);
+}
+
+.chipRange {
+	display: flex;
+	align-items: center;
+	color: var(--mantine-color-dimmed);
+}
+
 .chip:disabled .operator,
 .chip:disabled .chipInput,
 .chip:disabled .chipButton {
@@ -105,18 +119,4 @@
 
 .chip:disabled .chipInput {
 	color: var(--mantine-color-text);
-}
-
-.chipInput {
-	font-weight: 500;
-}
-
-.chipInput:focus {
-	background-color: var(--mantine-color-default-hover);
-}
-
-.chipRange {
-	display: flex;
-	align-items: center;
-	color: var(--mantine-color-dimmed);
 }

@@ -11,6 +11,7 @@ import {
 	operatorSection,
 	useOperatorMenu,
 } from "../../shared/filterShell";
+import classes from "./EnumFilter.module.css";
 
 type EnumOperator = "isAnyOf" | "isNoneOf";
 
@@ -98,6 +99,7 @@ export const EnumFilter = factory<EnumFilterFactory>((_props) => {
 				<MultiSelect
 					aria-label={label}
 					placeholder={value.length === 0 ? placeholder : undefined}
+					classNames={value.length === 0 && placeholder ? undefined : { inputField: classes.search }}
 					data={options}
 					value={value}
 					onChange={setValue}
