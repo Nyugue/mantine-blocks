@@ -25,6 +25,8 @@ export interface FieldDisplayProps {
 export interface FieldInputProps {
 	field: FieldDefinition;
 	label?: ReactNode;
+	/** Names the input where its label isn't shown, such as in `InlineEdit` */
+	"aria-label"?: string;
 	value: unknown;
 	onChange: (value: unknown) => void;
 }
@@ -38,6 +40,8 @@ export interface FieldTypeDefinition {
 	display?: ComponentType<FieldDisplayProps>;
 	/** Edits a value, such as in `BulkEditor` */
 	input?: ComponentType<FieldInputProps>;
+	/** Saves as soon as the input changes in `InlineEdit`, as for a pick from a list, rather than on Enter or when focus leaves */
+	saveOnChange?: boolean;
 	/** The direction of a first click on its column @default "asc" */
 	sortDirection?: "asc" | "desc";
 	textAlign?: "left" | "center" | "right";
@@ -84,30 +88,33 @@ export function DateDisplay({ value }: FieldDisplayProps) {
 	return <DateText value={blank(value) ? null : (value as DateLike)} size="sm" />;
 }
 
-function TextFieldInput({ label, value, onChange }: FieldInputProps) {
+function TextFieldInput({ label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
 	return (
 		<TextInput
 			label={label}
+			aria-label={ariaLabel}
 			value={typeof value === "string" ? value : ""}
 			onChange={(event) => onChange(event.currentTarget.value)}
 		/>
 	);
 }
 
-function NumberFieldInput({ label, value, onChange }: FieldInputProps) {
+function NumberFieldInput({ label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
 	return (
 		<NumberInput
 			label={label}
+			aria-label={ariaLabel}
 			value={typeof value === "number" ? value : ""}
 			onChange={(next) => onChange(typeof next === "number" ? next : null)}
 		/>
 	);
 }
 
-function MoneyFieldInput({ field, label, value, onChange }: FieldInputProps) {
+function MoneyFieldInput({ field, label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
 	return (
 		<MoneyInput
 			label={label}
+			aria-label={ariaLabel}
 			currency={field.currency}
 			value={typeof value === "number" ? value : null}
 			onChange={onChange}
@@ -115,18 +122,25 @@ function MoneyFieldInput({ field, label, value, onChange }: FieldInputProps) {
 	);
 }
 
-function OptionFieldInput({ field, label, value, onChange }: FieldInputProps) {
+function OptionFieldInput({ field, label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
 	return (
-		<Select label={label} data={field.options ?? []} value={blank(value) ? null : String(value)} onChange={onChange} />
+		<Select
+			label={label}
+			aria-label={ariaLabel}
+			data={field.options ?? []}
+			value={blank(value) ? null : String(value)}
+			onChange={onChange}
+		/>
 	);
 }
 
-function RelationFieldInput({ field, label, value, onChange }: FieldInputProps) {
+function RelationFieldInput({ field, label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
 	const options = entities(field.options) ?? [];
 
 	return (
 		<EntitySelect
 			label={label}
+			aria-label={ariaLabel}
 			recents={options}
 			search={async (query) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase()))}
 			value={options.find((option) => option.id === value) ?? null}
@@ -135,12 +149,13 @@ function RelationFieldInput({ field, label, value, onChange }: FieldInputProps) 
 	);
 }
 
-function BooleanFieldInput({ label, value, onChange }: FieldInputProps) {
+function BooleanFieldInput({ label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
 	const { yesLabel, noLabel } = useBooleanLabels();
 
 	return (
 		<Select
 			label={label}
+			aria-label={ariaLabel}
 			data={[
 				{ value: "true", label: yesLabel },
 				{ value: "false", label: noLabel },
@@ -176,18 +191,26 @@ const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		sortDirection: "desc",
 		textAlign: "right",
 	},
-	enum: { operators: fieldOperators.enum, filter: EnumFilter, display: OptionDisplay, input: OptionFieldInput },
+	enum: {
+		operators: fieldOperators.enum,
+		filter: EnumFilter,
+		display: OptionDisplay,
+		input: OptionFieldInput,
+		saveOnChange: true,
+	},
 	relation: {
 		operators: fieldOperators.relation,
 		filter: RelationFieldFilter,
 		display: OptionDisplay,
 		input: RelationFieldInput,
+		saveOnChange: true,
 	},
 	boolean: {
 		operators: fieldOperators.boolean,
 		filter: BooleanFilter,
 		display: BooleanDisplay,
 		input: BooleanFieldInput,
+		saveOnChange: true,
 	},
 };
 

@@ -1,0 +1,82 @@
+import { useDebouncedCallback } from "@mantine/hooks";
+import { useCallback, useRef, useState } from "react";
+import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
+
+export type AutosaveState = "idle" | "saving" | "saved" | "failed";
+
+export interface UseAutosaveOptions {
+	/** How long typing pauses before a save, in milliseconds @default 1000 */
+	delay?: number;
+}
+
+interface Queue<Values> {
+	waiting: boolean;
+	running: boolean;
+	next?: { values: Values };
+	failed?: { values: Values };
+}
+
+export function useAutosave<Values>(save: (values: Values) => unknown, { delay = 1000 }: UseAutosaveOptions = {}) {
+	const [status, setStatus] = useState<AutosaveState>("idle");
+	const [error, setError] = useState<string | null>(null);
+	const queue = useRef<Queue<Values>>({ waiting: false, running: false });
+
+	const run = async () => {
+		const current = queue.current;
+		current.waiting = false;
+
+		if (current.running || !current.next) return;
+
+		const { values } = current.next;
+		current.next = undefined;
+		current.running = true;
+
+		try {
+			await save(values);
+			current.failed = undefined;
+
+			if (!current.next) {
+				setStatus("saved");
+				setError(null);
+			}
+		} catch (failure) {
+			current.failed = { values };
+
+			if (!current.next) {
+				setStatus("failed");
+				setError(failure instanceof Error ? failure.message : null);
+			}
+		}
+
+		current.running = false;
+
+		if (current.next && !current.waiting) await run();
+	};
+
+	const debounced = useDebouncedCallback(run, { delay, flushOnUnmount: true });
+
+	const schedule = useCallback(
+		(values: Values) => {
+			queue.current.next = { values };
+			queue.current.waiting = true;
+			setStatus("saving");
+			debounced();
+		},
+		[debounced],
+	);
+
+	const retry = useCallback(() => {
+		const current = queue.current;
+
+		if (!current.next && current.failed) current.next = current.failed;
+		setStatus("saving");
+		debounced();
+		debounced.flush();
+	}, [debounced]);
+
+	const flush = useCallback(() => debounced.flush(), [debounced]);
+
+	useUnsavedChangesGuard(status === "saving" || status === "failed");
+
+	return { status, error, save: schedule, retry, flush };
+}

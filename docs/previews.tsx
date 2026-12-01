@@ -5,6 +5,7 @@ import {
 	AddressInput,
 	AdvancedFilterBuilder,
 	AsyncState,
+	AutosaveStatus,
 	BooleanFilter,
 	ChartCard,
 	ConfirmAction,
@@ -24,6 +25,7 @@ import {
 	FilterSidebar,
 	FormSection,
 	IbanInput,
+	InlineEdit,
 	LanguageSelect,
 	MoneyFilter,
 	MoneyInput,
@@ -353,6 +355,13 @@ export const previews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
+	AutosaveStatus: (
+		<Stack gap="xs">
+			<AutosaveStatus status="saving" />
+			<AutosaveStatus status="saved" />
+			<AutosaveStatus status="failed" onRetry={noop} />
+		</Stack>
+	),
 	FormSection: (
 		<Zoom factor={0.6}>
 			<FormSection title="Company" description="Shown on your invoices">
@@ -360,6 +369,16 @@ export const previews: Record<string, ReactNode> = {
 				<TextInput label="Billing email" defaultValue="billing@acme.com" />
 			</FormSection>
 		</Zoom>
+	),
+	InlineEdit: (
+		<Stack gap={4} w="100%">
+			<InlineEdit field={{ name: "title", label: "Title", type: "text" }} value="Login fails on Safari" onSave={noop} />
+			<InlineEdit
+				field={{ name: "status", label: "Status", type: "enum", options: statuses }}
+				value="doing"
+				onSave={noop}
+			/>
+		</Stack>
 	),
 	SaveBar: (
 		<div style={{ contain: "layout", width: "100%", height: "100%" }}>

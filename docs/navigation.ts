@@ -54,7 +54,7 @@ export const navigation = [
 	},
 	{ label: "Dashboards", components: ["ChartCard", "Dashboard", "StatCard"] },
 	{ label: "Tables", components: ["BulkEditor", "ColumnsMenu", "ExportDialog", "SavedViewsMenu", "SelectionBar"] },
-	{ label: "Forms", components: ["FormSection", "SaveBar", "SettingRow"] },
+	{ label: "Forms", components: ["AutosaveStatus", "FormSection", "InlineEdit", "SaveBar", "SettingRow"] },
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 ];
 
