@@ -1,9 +1,11 @@
-import { useProps } from "@mantine/core";
-import { type ComponentType, useCallback } from "react";
+import { NumberInput, Select, TextInput, useProps } from "@mantine/core";
+import { type ComponentType, type ReactNode, useCallback } from "react";
 import { BooleanFilter } from "../components/BooleanFilter/BooleanFilter";
 import { DateText } from "../components/DateText/DateText";
+import { EntitySelect } from "../components/EntitySelect/EntitySelect";
 import { EnumFilter } from "../components/EnumFilter/EnumFilter";
 import { MoneyFilter } from "../components/MoneyFilter/MoneyFilter";
+import { MoneyInput } from "../components/MoneyInput/MoneyInput";
 import { MoneyText } from "../components/MoneyText/MoneyText";
 import { NumberFilter } from "../components/NumberFilter/NumberFilter";
 import { NumberText } from "../components/NumberText/NumberText";
@@ -20,6 +22,13 @@ export interface FieldDisplayProps {
 	field: FieldDefinition;
 }
 
+export interface FieldInputProps {
+	field: FieldDefinition;
+	label?: ReactNode;
+	value: unknown;
+	onChange: (value: unknown) => void;
+}
+
 export interface FieldTypeDefinition {
 	operators: FilterOperator[];
 	/** Takes `field`, `label` and `variant`, plus the field's `options` and `currency` */
@@ -27,6 +36,8 @@ export interface FieldTypeDefinition {
 	filter: ComponentType<any>;
 	/** Shows a value, such as in a table cell @default the value as text */
 	display?: ComponentType<FieldDisplayProps>;
+	/** Edits a value, such as in `BulkEditor` */
+	input?: ComponentType<FieldInputProps>;
 	/** The direction of a first click on its column @default "asc" */
 	sortDirection?: "asc" | "desc";
 	textAlign?: "left" | "center" | "right";
@@ -67,6 +78,74 @@ export function DateDisplay({ value }: FieldDisplayProps) {
 	return <DateText value={blank(value) ? null : (value as DateLike)} size="sm" />;
 }
 
+function TextFieldInput({ label, value, onChange }: FieldInputProps) {
+	return (
+		<TextInput
+			label={label}
+			value={typeof value === "string" ? value : ""}
+			onChange={(event) => onChange(event.currentTarget.value)}
+		/>
+	);
+}
+
+function NumberFieldInput({ label, value, onChange }: FieldInputProps) {
+	return (
+		<NumberInput
+			label={label}
+			value={typeof value === "number" ? value : ""}
+			onChange={(next) => onChange(typeof next === "number" ? next : null)}
+		/>
+	);
+}
+
+function MoneyFieldInput({ field, label, value, onChange }: FieldInputProps) {
+	return (
+		<MoneyInput
+			label={label}
+			currency={field.currency}
+			value={typeof value === "number" ? value : null}
+			onChange={onChange}
+		/>
+	);
+}
+
+function OptionFieldInput({ field, label, value, onChange }: FieldInputProps) {
+	return (
+		<Select label={label} data={field.options ?? []} value={blank(value) ? null : String(value)} onChange={onChange} />
+	);
+}
+
+function RelationFieldInput({ field, label, value, onChange }: FieldInputProps) {
+	const options = field.options?.map((option) => ({ id: option.value, name: option.label })) ?? [];
+
+	return (
+		<EntitySelect
+			label={label}
+			recents={options}
+			search={async (query) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase()))}
+			value={options.find((option) => option.id === value) ?? null}
+			onChange={(option) => onChange(option?.id ?? null)}
+		/>
+	);
+}
+
+function BooleanFieldInput({ label, value, onChange }: FieldInputProps) {
+	const noProps: Partial<typeof booleanLabelDefaults> = {};
+	const { yesLabel, noLabel } = useProps("BooleanFilter", booleanLabelDefaults, noProps);
+
+	return (
+		<Select
+			label={label}
+			data={[
+				{ value: "true", label: yesLabel },
+				{ value: "false", label: noLabel },
+			]}
+			value={typeof value === "boolean" ? String(value) : null}
+			onChange={(next) => onChange(next === null ? null : next === "true")}
+		/>
+	);
+}
+
 function RelationFieldFilter({
 	options,
 	...props
@@ -75,11 +154,12 @@ function RelationFieldFilter({
 }
 
 const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
-	text: { operators: fieldOperators.text, filter: TextFilter, display: TextDisplay },
+	text: { operators: fieldOperators.text, filter: TextFilter, display: TextDisplay, input: TextFieldInput },
 	number: {
 		operators: fieldOperators.number,
 		filter: NumberFilter,
 		display: NumberDisplay,
+		input: NumberFieldInput,
 		sortDirection: "desc",
 		textAlign: "right",
 	},
@@ -87,12 +167,23 @@ const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		operators: fieldOperators.money,
 		filter: MoneyFilter,
 		display: MoneyDisplay,
+		input: MoneyFieldInput,
 		sortDirection: "desc",
 		textAlign: "right",
 	},
-	enum: { operators: fieldOperators.enum, filter: EnumFilter, display: OptionDisplay },
-	relation: { operators: fieldOperators.relation, filter: RelationFieldFilter, display: OptionDisplay },
-	boolean: { operators: fieldOperators.boolean, filter: BooleanFilter, display: BooleanDisplay },
+	enum: { operators: fieldOperators.enum, filter: EnumFilter, display: OptionDisplay, input: OptionFieldInput },
+	relation: {
+		operators: fieldOperators.relation,
+		filter: RelationFieldFilter,
+		display: OptionDisplay,
+		input: RelationFieldInput,
+	},
+	boolean: {
+		operators: fieldOperators.boolean,
+		filter: BooleanFilter,
+		display: BooleanDisplay,
+		input: BooleanFieldInput,
+	},
 };
 
 export function useFieldTypes() {

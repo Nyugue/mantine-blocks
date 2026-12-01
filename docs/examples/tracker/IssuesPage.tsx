@@ -1,14 +1,16 @@
 import { Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
 import { useCreate, useDelete, useDeleteMany, useList, useUpdate, useUpdateMany } from "@refinedev/core";
-import { IconCircleCheck, IconTrash } from "@tabler/icons-react";
+import { IconCircleCheck, IconPencil, IconTrash } from "@tabler/icons-react";
 import {
 	AsyncState,
+	BulkEditor,
 	ConfirmAction,
 	CopyableId,
 	FilterBar,
 	FilterScope,
 	RelativeTime,
 	SelectionBar,
+	type SelectionTarget,
 	StatusBadge,
 	UserChip,
 	useFilters,
@@ -77,7 +79,7 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 
 	const users = new Map(userList.map((user) => [user.id, user]));
 
-	const { mutate: updateMany, mutation: update } = useUpdateMany<Issue>();
+	const { mutate: updateMany, mutateAsync: updateManyAsync, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
 
 	const { result: views } = useList<SavedView>({ resource: "views", pagination: { mode: "off" } });
@@ -86,14 +88,16 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 	const { mutateAsync: deleteView } = useDelete<SavedView>();
 
 	const selection = useRecordSelection({ records: result.data, total: result.total });
-	const selected =
-		"records" in selection.target
-			? { ids: selection.target.records.map((issue) => issue.id) }
-			: { ids: [], meta: selection.target.matching };
+	const selected = (target: SelectionTarget<Issue>) =>
+		"records" in target ? { ids: target.records.map((issue) => issue.id) } : { ids: [], meta: target.matching };
 
 	const markAsDone = () =>
 		updateMany(
-			{ resource: "issues", ...selected, values: { status: "done", updatedAt: new Date().toISOString() } },
+			{
+				resource: "issues",
+				...selected(selection.target),
+				values: { status: "done", updatedAt: new Date().toISOString() },
+			},
 			{ onSuccess: selection.clear },
 		);
 
@@ -198,6 +202,22 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 			</AsyncState>
 
 			<SelectionBar selection={selection} aria-label="Selected issues">
+				<BulkEditor
+					selection={selection}
+					fields={["status", "priority", "assigneeId"]}
+					recordLabel={(issue) => issue.title}
+					onApply={({ field, value, target }) =>
+						updateManyAsync({
+							resource: "issues",
+							...selected(target),
+							values: { [field]: field === "priority" ? Number(value) : value, updatedAt: new Date().toISOString() },
+						})
+					}
+				>
+					<Button variant="subtle" size="xs" leftSection={<IconPencil size={16} />}>
+						Edit
+					</Button>
+				</BulkEditor>
 				<Button
 					variant="subtle"
 					size="xs"
@@ -212,7 +232,7 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 					consequence="This can't be undone."
 					tone="danger"
 					onConfirm={async () => {
-						await deleteMany({ resource: "issues", ...selected });
+						await deleteMany({ resource: "issues", ...selected(selection.target) });
 						selection.clear();
 					}}
 				>
