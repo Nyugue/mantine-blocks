@@ -13,6 +13,8 @@ export interface ViewState extends FilterState {
 	view?: string;
 }
 
+export const defaultViewState: ViewState = { search: "", page: 1, pageSize: 10 };
+
 export function viewControls(state: ViewState, update: (change: Partial<ViewState>) => void, reset: () => void) {
 	const pagination = {
 		page: state.page,

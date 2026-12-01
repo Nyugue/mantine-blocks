@@ -14,9 +14,10 @@ import {
 	VisuallyHidden,
 } from "@mantine/core";
 import { IconColumns3, IconGripVertical } from "@tabler/icons-react";
-import { type DataTableColumn, humanize, useDataTableColumns } from "mantine-datatable";
+import type { DataTableColumn } from "mantine-datatable";
 import { type ReactNode, useId, useState } from "react";
 import { flushSync } from "react-dom";
+import { columnTitle, useColumnLayout } from "../../datatable/columnLayout";
 
 export interface ColumnsMenuProps extends Omit<ButtonProps, "children"> {
 	/** From `useFieldColumns`, or any `DataTable` props with `columns` and the `storeColumnsKey` the layout is kept under */
@@ -56,8 +57,8 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 		_props,
 	);
 
-	const { columns, storeColumnsKey } = dataTable;
-	const layout = useDataTableColumns({ key: storeColumnsKey, columns });
+	const { columns } = dataTable;
+	const layout = useColumnLayout(dataTable);
 
 	const [dragged, setDragged] = useState<string | null>(null);
 	const [over, setOver] = useState<string | null>(null);
@@ -65,16 +66,14 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 	const hintId = useId();
 
 	const byAccessor = new Map(columns.map((column) => [String(column.accessor), column]));
-	const toggled = new Map(layout.columnsToggle.map((item) => [item.accessor, item.toggled]));
-	const visible = (accessor: string) => toggled.get(accessor) ?? true;
+	const visible = (accessor: string) => !layout.hidden.includes(accessor);
 
 	const items = layout.columnsOrder.flatMap((accessor) => {
 		const column = byAccessor.get(accessor);
 
-		return column && !column.hidden
-			? [{ accessor, column, title: typeof column.title === "string" ? column.title : humanize(accessor) }]
-			: [];
+		return column && !column.hidden ? [{ accessor, column, title: columnTitle(column) }] : [];
 	});
+
 	const movable = items.filter(({ column }) => column.draggable !== false).map(({ accessor }) => accessor);
 	const lastVisible = items.filter(({ accessor }) => visible(accessor)).length === 1;
 
@@ -101,11 +100,6 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 		setAnnouncement(movedLabel(title, listed.indexOf(accessor) + 1, listed.length));
 	};
 
-	const reset = () => {
-		layout.resetColumnsOrder();
-		layout.resetColumnsToggle();
-	};
-
 	return (
 		<Popover position="bottom-end" shadow="md" trapFocus>
 			<Popover.Target>
@@ -118,7 +112,7 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 				<VisuallyHidden id={hintId}>{moveHint}</VisuallyHidden>
 				<VisuallyHidden aria-live="polite">{announcement}</VisuallyHidden>
 
-				<Stack gap={2}>
+				<Stack gap={0}>
 					{items.map(({ accessor, column, title }) => {
 						const canMove = movable.includes(accessor);
 						const shown = visible(accessor);
@@ -128,7 +122,7 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 								key={accessor}
 								gap="xs"
 								wrap="nowrap"
-								p={4}
+								p="calc(var(--mantine-spacing-xs) / 2)"
 								bdrs="sm"
 								bg={over === accessor && dragged !== accessor ? "var(--mantine-color-default-hover)" : undefined}
 								opacity={dragged === accessor ? 0.5 : undefined}
@@ -176,10 +170,10 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 											handle.focus();
 										}}
 									>
-										<IconGripVertical size={16} aria-hidden />
+										<IconGripVertical size="1em" aria-hidden />
 									</UnstyledButton>
 								) : (
-									<Box w={16} />
+									<Box w="1em" />
 								)}
 
 								<Checkbox
@@ -196,7 +190,7 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 				{!isDefault && (
 					<>
 						<Divider my="xs" />
-						<Button variant="subtle" size="xs" onClick={reset}>
+						<Button variant="subtle" size="xs" onClick={layout.reset}>
 							{resetLabel}
 						</Button>
 					</>

@@ -1,11 +1,12 @@
 import { Alert, Button, type Factory, factory, Group, Input, Modal, Radio, Stack, Text, useProps } from "@mantine/core";
 import { IconDownload } from "@tabler/icons-react";
-import { type DataTableColumn, humanize, useDataTableColumns } from "mantine-datatable";
-import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useState, useTransition } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import type { DataTableColumn } from "mantine-datatable";
+import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
+import { columnTitle, useColumnLayout } from "../../datatable/columnLayout";
 import type { RecordSelection } from "../../hooks/useRecordSelection";
+import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
 import { type FilterState, useFilterScope, useFilters } from "../../shared/filterScope";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
@@ -20,7 +21,7 @@ export interface ExportDialogProps {
 	fetchMatching: (matching: FilterState) => unknown[] | Promise<unknown[]>;
 	/** Without the `.csv` extension @default "export" */
 	fileName?: string;
-	/** @default (count, formatted) => `Export ${formatted} rows` */
+	/** @default (count, formatted) => `Export ${formatted} ${count === 1 ? "row" : "rows"}` */
 	title?: (count: number, formatted: string) => ReactNode;
 	/** @default "Rows" */
 	rowsLabel?: ReactNode;
@@ -54,12 +55,12 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ExportDialogProps>;
 
-function textOf(value: unknown, field: FieldDefinition | undefined): string {
+function cell(value: unknown, labels: Map<string, string>): string {
 	if (value === null || value === undefined) return "";
-	if (Array.isArray(value)) return value.map((item) => textOf(item, field)).join(", ");
+	if (Array.isArray(value)) return value.map((item) => cell(item, labels)).join(", ");
 	if (value instanceof Date) return value.toISOString();
 
-	const label = field?.options?.find((option) => option.value === String(value))?.label;
+	const label = labels.get(String(value));
 	if (label === undefined && typeof value !== "string") return String(value);
 
 	const text = label ?? String(value);
@@ -67,11 +68,11 @@ function textOf(value: unknown, field: FieldDefinition | undefined): string {
 	return /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
 }
 
-const quote = (text: string) => (/[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text);
+const line = (cells: string[]) =>
+	`${cells.map((text) => (/[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text)).join(",")}\r\n`;
 
-function download(fileName: string, lines: string[][]) {
-	const csv = lines.map((line) => line.map(quote).join(",")).join("\r\n");
-	const url = URL.createObjectURL(new Blob([`﻿${csv}`], { type: "text/csv;charset=utf-8" }));
+function download(fileName: string, lines: string[]) {
+	const url = URL.createObjectURL(new Blob(["\uFEFF", ...lines], { type: "text/csv;charset=utf-8" }));
 	const link = document.createElement("a");
 
 	link.href = url;
@@ -104,38 +105,30 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 	const [{ locale }] = useFormatSettings();
 	const format = (count: number) => formatNumber(count, { locale });
 
-	const { columns, storeColumnsKey } = dataTable;
-	const layout = useDataTableColumns({ key: storeColumnsKey, columns });
+	const layout = useColumnLayout(dataTable);
 
 	const [opened, setOpened] = useState(false);
 	const [allRows, setAllRows] = useState(false);
-	const [failure, setFailure] = useState<ReactNode>(null);
-	const [pending, startTransition] = useTransition();
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
-	const byAccessor = new Map(columns.map((column) => [String(column.accessor), column]));
-	const toggled = new Map(layout.columnsToggle.map((item) => [item.accessor, item.toggled]));
-	const shown = layout.columnsOrder.flatMap((accessor) => {
-		const column = byAccessor.get(accessor);
+	const shown = layout.effectiveColumns
+		.filter((column) => !column.hidden)
+		.map((column) => {
+			const accessor = String(column.accessor);
+			const field = scope?.fields.find((candidate) => candidate.name === accessor);
 
-		return column && !column.hidden && (toggled.get(accessor) ?? true)
-			? [
-					{
-						accessor,
-						title: typeof column.title === "string" ? column.title : humanize(accessor),
-						field: scope?.fields.find((field) => field.name === accessor),
-					},
-				]
-			: [];
-	});
+			return {
+				accessor,
+				title: columnTitle(column),
+				labels: new Map(field?.options?.map(({ value, label }) => [value, label] as const)),
+			};
+		});
 
 	const { target } = selection;
 	const total = selection.total ?? 0;
-	const partial =
-		"records" in target && target.records.length > 0 && target.records.length < (selection.total ?? Infinity);
+	const partial = "records" in target && selection.count > 0 && selection.count < total;
 	const exportSelected = partial && !allRows;
 	const count = exportSelected ? selection.count : total;
-
-	const records = async () => ("records" in target && exportSelected ? target.records : fetchMatching(filters));
 
 	const close = () => {
 		if (!pending) setOpened(false);
@@ -143,33 +136,21 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 
 	const reset = () => {
 		setAllRows(false);
-		setFailure(null);
+		clearFailure();
 	};
 
 	const save = () =>
-		startTransition(async () => {
-			setFailure(null);
+		run(async () => {
+			const records = "records" in target && exportSelected ? target.records : await fetchMatching(filters);
 
-			try {
-				const rows = (await records()).map((record) =>
-					shown.map(({ accessor, field }) => textOf(readPath(record as object, accessor), field)),
-				);
-
-				download(fileName, [shown.map((column) => column.title), ...rows]);
-				setOpened(false);
-			} catch (error) {
-				setFailure(error instanceof Error ? error.message : errorMessage);
-			}
+			download(fileName, [
+				line(shown.map((column) => column.title)),
+				...records.map((record) => line(shown.map(({ accessor, labels }) => cell(readPath(record, accessor), labels)))),
+			]);
+			setOpened(false);
 		});
 
-	const trigger =
-		children &&
-		cloneElement(children, {
-			onClick: (event: MouseEvent) => {
-				children.props.onClick?.(event);
-				setOpened(true);
-			},
-		});
+	const trigger = withTrigger(children, () => setOpened(true));
 
 	return (
 		<>
@@ -190,7 +171,7 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 							value={exportSelected ? "selected" : "matching"}
 							onChange={(value) => setAllRows(value === "matching")}
 						>
-							<Stack gap="xs" mt={4}>
+							<Stack gap="xs" mt="xs">
 								<Radio value="selected" label={selectedLabel(selection.count, format(selection.count))} />
 								<Radio value="matching" label={matchingLabel(total, format(total))} />
 							</Stack>
@@ -214,7 +195,7 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 							{cancelLabel}
 						</Button>
 						<Button
-							leftSection={<IconDownload size={16} aria-hidden />}
+							leftSection={<IconDownload size="1em" aria-hidden />}
 							loading={pending}
 							disabled={count === 0 || shown.length === 0}
 							onClick={save}

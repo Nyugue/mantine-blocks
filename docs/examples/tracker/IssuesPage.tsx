@@ -26,7 +26,7 @@ import {
 	useRecordSelection,
 	type ViewControls,
 } from "mantine-blocks";
-import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
+import { type FieldDefinition, formatCount, formatNumber } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
@@ -37,6 +37,8 @@ import classes from "./IssuesPage.module.css";
 const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value, label }));
 const priorityOptions = priorities.map(({ value, label }) => ({ value: `${value}`, label }));
 const labelOptions = labels.map((label) => ({ value: label, label }));
+
+const issueForms = { one: "issue", other: "issues" };
 
 const viewDefaults = { sort: { field: "updatedAt", direction: "desc" as const }, pageSize: 25 };
 
@@ -172,7 +174,7 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 			<FilterBar searchPlaceholder="Search issues" withAdvanced>
 				{result.total !== undefined && (
 					<Text size="sm" c="dimmed">
-						{result.total} {result.total === 1 ? "issue" : "issues"}
+						{formatCount(result.total, issueForms, locale)}
 					</Text>
 				)}
 				<SavedViewsMenu
@@ -196,7 +198,7 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 					dataTable={dataTable}
 					selection={selection}
 					fileName="issues"
-					title={(count, formatted) => `Export ${formatted} ${count === 1 ? "issue" : "issues"}`}
+					title={(count) => `Export ${formatCount(count, issueForms, locale)}`}
 					fetchMatching={async (matching) => {
 						const { data } = await dataProvider().getList<Issue>({
 							resource: "issues",

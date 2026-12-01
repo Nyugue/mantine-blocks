@@ -43,7 +43,7 @@ export interface FieldTypeDefinition {
 	textAlign?: "left" | "center" | "right";
 }
 
-const blank = (value: unknown) => value === null || value === undefined || value === "";
+export const blank = (value: unknown) => value === null || value === undefined || value === "";
 
 export function TextDisplay({ value }: FieldDisplayProps) {
 	return blank(value) ? emptyValue : <TruncatedText value={String(value)} size="sm" />;
@@ -67,9 +67,15 @@ function OptionDisplay({ value, field }: FieldDisplayProps) {
 		.join(", ");
 }
 
+const noLabels: Partial<typeof booleanLabelDefaults> = {};
+
+const useBooleanLabels = () => useProps("BooleanFilter", booleanLabelDefaults, noLabels);
+
+const entities = (options: FieldDefinition["options"]) =>
+	options?.map(({ value, label }) => ({ id: value, name: label }));
+
 function BooleanDisplay({ value }: FieldDisplayProps) {
-	const noProps: Partial<typeof booleanLabelDefaults> = {};
-	const { yesLabel, noLabel } = useProps("BooleanFilter", booleanLabelDefaults, noProps);
+	const { yesLabel, noLabel } = useBooleanLabels();
 
 	return value === true ? yesLabel : value === false ? noLabel : emptyValue;
 }
@@ -116,7 +122,7 @@ function OptionFieldInput({ field, label, value, onChange }: FieldInputProps) {
 }
 
 function RelationFieldInput({ field, label, value, onChange }: FieldInputProps) {
-	const options = field.options?.map((option) => ({ id: option.value, name: option.label })) ?? [];
+	const options = entities(field.options) ?? [];
 
 	return (
 		<EntitySelect
@@ -130,8 +136,7 @@ function RelationFieldInput({ field, label, value, onChange }: FieldInputProps) 
 }
 
 function BooleanFieldInput({ label, value, onChange }: FieldInputProps) {
-	const noProps: Partial<typeof booleanLabelDefaults> = {};
-	const { yesLabel, noLabel } = useProps("BooleanFilter", booleanLabelDefaults, noProps);
+	const { yesLabel, noLabel } = useBooleanLabels();
 
 	return (
 		<Select
@@ -150,7 +155,7 @@ function RelationFieldFilter({
 	options,
 	...props
 }: Omit<RelationFilterProps, "options"> & Pick<FieldDefinition, "options">) {
-	return <RelationFilter {...props} options={options?.map(({ value, label }) => ({ id: value, name: label }))} />;
+	return <RelationFilter {...props} options={entities(options)} />;
 }
 
 const builtInFieldTypes: Record<string, FieldTypeDefinition> = {

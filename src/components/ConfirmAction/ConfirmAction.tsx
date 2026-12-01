@@ -14,7 +14,8 @@ import {
 	useProps,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useState, useTransition } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
 import type { Tone } from "../../theme/createTheme";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 
@@ -99,11 +100,10 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 		onChange: (next) => !next && onClose?.(),
 	});
 
-	const [pending, startTransition] = useTransition();
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const [typed, setTyped] = useState("");
 	const [reasonText, setReasonText] = useState("");
-	const [failure, setFailure] = useState<ReactNode>(null);
 
 	if (disabledReason)
 		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
@@ -118,31 +118,16 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 	const reset = () => {
 		setTyped("");
 		setReasonText("");
-		setFailure(null);
+		clearFailure();
 	};
 
 	const confirm = () =>
-		startTransition(async () => {
-			setFailure(null);
-
-			const details = { reason: reason ? reasonText.trim() : undefined };
-
-			try {
-				await onConfirm(details);
-				setOpened(false);
-			} catch (error) {
-				setFailure(error instanceof Error ? error.message : errorMessage);
-			}
+		run(async () => {
+			await onConfirm({ reason: reason ? reasonText.trim() : undefined });
+			setOpened(false);
 		});
 
-	const trigger =
-		children &&
-		cloneElement(children, {
-			onClick: (event: MouseEvent) => {
-				children.props.onClick?.(event);
-				setOpened(true);
-			},
-		});
+	const trigger = withTrigger(children, () => setOpened(true));
 
 	const content = (
 		<Stack gap={compact ? "sm" : "md"}>

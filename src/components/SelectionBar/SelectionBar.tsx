@@ -39,15 +39,16 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 
 	const [{ locale }] = useFormatSettings();
 	const format = (value: number) => formatNumber(value, { locale });
+	const total = selection.total ?? 0;
 
 	return (
 		<ActionBar opened={selection.count > 0} onClose={selection.clear} {...others}>
 			<Text size="sm" fw={500} px="xs">
 				{countLabel(selection.count, format(selection.count))}
 			</Text>
-			{selection.canSelectAll && selection.total !== undefined && (
+			{selection.canSelectAll && (
 				<Button variant="subtle" size="xs" onClick={selection.selectAll}>
-					{selectAllLabel(selection.total, format(selection.total))}
+					{selectAllLabel(total, format(total))}
 				</Button>
 			)}
 			<ActionBar.Divider />

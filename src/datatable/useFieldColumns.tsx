@@ -41,7 +41,7 @@ export function useFieldColumns<Row>(
 			title: field.label,
 			sortable: field.sortable,
 			textAlign: type?.textAlign,
-			render: (record) => <Display value={readPath(record as object, name)} field={field} />,
+			render: (record) => <Display value={readPath(record, name)} field={field} />,
 			filter: type && (
 				<ChecklistContext value>
 					<FieldFilter field={field} variant="field" />

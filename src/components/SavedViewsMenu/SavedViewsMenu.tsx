@@ -14,16 +14,15 @@ import {
 	useProps,
 } from "@mantine/core";
 import { IconBookmark, IconChevronDown, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
-import { type DataTableColumn, useDataTableColumns } from "mantine-datatable";
-import { type ReactNode, useRef, useState, useTransition } from "react";
+import type { DataTableColumn } from "mantine-datatable";
+import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import type { FilterNode } from "../../core/filters";
+import { type FilterNode, isEmptyGroup } from "../../core/filters";
+import { type ColumnLayout, useColumnLayout } from "../../datatable/columnLayout";
+import { useAsyncAction } from "../../shared/asyncAction";
 import type { ViewControls, ViewState } from "../../shared/viewState";
 
-export interface ColumnLayout {
-	order: string[];
-	hidden: string[];
-}
+export type { ColumnLayout };
 
 export interface SavedViewState extends Pick<ViewState, "search" | "where" | "sort" | "pageSize"> {
 	columns?: ColumnLayout;
@@ -41,7 +40,7 @@ export interface SavedViewsMenuProps extends Omit<ButtonProps, "children"> {
 	/** From `useFieldColumns`, so views also keep the column layout */
 	dataTable?: { columns: DataTableColumn<never>[]; storeColumnsKey?: string };
 	views: SavedView[];
-	/** Saves a new view, or the one with this `id`, and returns its id. The view stays open while it runs and shows the error if it throws. */
+	/** Saves a new view, or the one with this `id`, and returns its id. The menu stays open while it runs and shows the error if it throws. */
 	onSave: (view: {
 		id?: SavedView["id"];
 		name: string;
@@ -88,6 +87,8 @@ const defaultProps = {
 
 const noColumns: DataTableColumn<never>[] = [];
 
+const tight = "calc(var(--mantine-spacing-xs) / 2)";
+
 function same(first: unknown, second: unknown): boolean {
 	if (first === second) return true;
 	if (typeof first !== "object" || typeof second !== "object" || first === null || second === null) return false;
@@ -102,8 +103,7 @@ function same(first: unknown, second: unknown): boolean {
 	);
 }
 
-const filtersOf = (where: FilterNode | undefined) =>
-	where && (("and" in where && where.and.length === 0) || ("or" in where && where.or.length === 0)) ? undefined : where;
+const filtersOf = (where: FilterNode | undefined) => (where && isEmptyGroup(where) ? undefined : where);
 
 function sameLayout(saved: ColumnLayout, current: ColumnLayout) {
 	const common = (order: string[], other: string[]) => order.filter((accessor) => other.includes(accessor));
@@ -142,13 +142,15 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 		...others
 	} = useProps("SavedViewsMenu", defaultProps, _props);
 
-	const layout = useDataTableColumns({ key: dataTable?.storeColumnsKey, columns: dataTable?.columns ?? noColumns });
+	const layout = useColumnLayout({
+		columns: dataTable?.columns ?? noColumns,
+		storeColumnsKey: dataTable?.storeColumnsKey,
+	});
 
 	const [opened, setOpened] = useState(false);
 	const [naming, setNaming] = useState(false);
 	const [name, setName] = useState("");
-	const [failure, setFailure] = useState<ReactNode>(null);
-	const [pending, startTransition] = useTransition();
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const nameInput = useRef<HTMLInputElement>(null);
 
 	const current: SavedViewState = {
@@ -156,12 +158,7 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 		where: view.state.where,
 		sort: view.state.sort,
 		pageSize: view.state.pageSize,
-		columns: dataTable?.storeColumnsKey
-			? {
-					order: layout.columnsOrder,
-					hidden: layout.columnsToggle.filter((item) => !item.toggled).map((item) => item.accessor),
-				}
-			: undefined,
+		columns: dataTable?.storeColumnsKey ? { order: layout.columnsOrder, hidden: layout.hidden } : undefined,
 	};
 
 	const active = views.find((saved) => String(saved.id) === view.state.view);
@@ -171,7 +168,7 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 		setOpened(false);
 		setNaming(false);
 		setName("");
-		setFailure(null);
+		clearFailure();
 	};
 
 	const open = (saved: SavedView | undefined) => {
@@ -180,57 +177,32 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 
 			view.update({ search, where, sort, pageSize, page: 1, view: String(saved.id) });
 
-			if (columns) {
-				layout.setColumnsOrder(columns.order);
-				layout.setColumnsToggle(
-					layout.columnsToggle.map((item) => ({ ...item, toggled: !columns.hidden.includes(item.accessor) })),
-				);
-			}
+			if (columns) layout.apply(columns);
 		} else {
 			view.reset();
-			layout.resetColumnsOrder();
-			layout.resetColumnsToggle();
+			layout.reset();
 		}
 
 		close();
 	};
 
 	const save = (target: { id?: SavedView["id"]; name: string }) =>
-		startTransition(async () => {
-			setFailure(null);
+		run(async () => {
+			const id = await onSave({ ...target, state: current });
 
-			try {
-				const id = await onSave({ ...target, state: current });
-
-				view.update({ view: String(id) });
-				close();
-			} catch (error) {
-				setFailure(error instanceof Error ? error.message : errorMessage);
-			}
+			view.update({ view: String(id) });
+			close();
 		});
 
-	const remove = (saved: SavedView, deleteView: NonNullable<typeof onDelete>) =>
-		startTransition(async () => {
-			setFailure(null);
+	const remove = (saved: SavedView) =>
+		run(async () => {
+			await onDelete?.(saved.id);
 
-			try {
-				await deleteView(saved.id);
-
-				if (saved === active) view.update({ view: undefined });
-			} catch (error) {
-				setFailure(error instanceof Error ? error.message : errorMessage);
-			}
+			if (saved === active) view.update({ view: undefined });
 		});
 
 	return (
-		<Popover
-			opened={opened}
-			onChange={(next) => (next ? setOpened(true) : close())}
-			position="bottom-end"
-			shadow="md"
-			width={260}
-			trapFocus
-		>
+		<Popover opened={opened} onDismiss={close} position="bottom-end" shadow="md" width={260} trapFocus>
 			<Popover.Target>
 				<Button
 					variant="default"
@@ -242,33 +214,33 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 				>
 					{active?.name ?? defaultLabel}
 					{modified && (
-						<Text span inherit c="dimmed" fw={400} ml={6}>
+						<Text span inherit c="dimmed" fw={400} ml="xs">
 							{modifiedLabel}
 						</Text>
 					)}
 				</Button>
 			</Popover.Target>
 
-			<Popover.Dropdown p={4}>
+			<Popover.Dropdown p={tight}>
 				<NavLink component="button" label={defaultLabel} active={!active} onClick={() => open(undefined)} />
 				{views.map((saved) => (
-					<Group key={saved.id} gap={4} wrap="nowrap">
+					<Group key={saved.id} gap={tight} wrap="nowrap">
 						<NavLink component="button" label={saved.name} active={saved === active} onClick={() => open(saved)} />
 						{onDelete && (
 							<ActionIcon
 								variant="subtle"
-								color="gray"
+								color="neutral"
 								aria-label={deleteLabel(saved.name)}
 								disabled={pending}
-								onClick={() => remove(saved, onDelete)}
+								onClick={() => remove(saved)}
 							>
-								<IconTrash size={16} aria-hidden />
+								<IconTrash size="1em" aria-hidden />
 							</ActionIcon>
 						)}
 					</Group>
 				))}
 
-				<Divider my={4} />
+				<Divider my={tight} />
 
 				{naming ? (
 					<Stack
@@ -303,7 +275,7 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 							<NavLink
 								component="button"
 								label={updateLabel(active.name)}
-								leftSection={<IconDeviceFloppy size={16} aria-hidden />}
+								leftSection={<IconDeviceFloppy size="1em" aria-hidden />}
 								disabled={pending}
 								onClick={() => save({ id: active.id, name: active.name })}
 							/>
@@ -311,14 +283,14 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 						<NavLink
 							component="button"
 							label={saveLabel}
-							leftSection={<IconPlus size={16} aria-hidden />}
+							leftSection={<IconPlus size="1em" aria-hidden />}
 							onClick={() => {
 								flushSync(() => setNaming(true));
 								nameInput.current?.focus();
 							}}
 						/>
 						{failure && (
-							<Text size="xs" c="danger" px="sm" pb={4}>
+							<Text size="xs" c="danger" px="sm" pb={tight}>
 								{failure}
 							</Text>
 						)}

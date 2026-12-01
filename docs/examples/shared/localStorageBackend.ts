@@ -116,6 +116,7 @@ export function createLocalStorageBackend({
 				const records = read(resource)
 					.filter(matches(resource, meta))
 					.sort((a, b) => compare(sorters, a, b));
+
 				const { currentPage = 1, pageSize = 10, mode = "server" } = pagination ?? {};
 
 				return {

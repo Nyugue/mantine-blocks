@@ -24,8 +24,10 @@ export function useRecordSelection<Row>({
 	const { search, where } = useFilters();
 	const filters = JSON.stringify([search, where]);
 
-	const [stored, setStored] = useState<Selection<Row>>({ records: [], allSelected: false, filters });
-	const selection = stored.filters === filters ? stored : { records: [], allSelected: false, filters };
+	const none: Selection<Row> = { records: [], allSelected: false, filters };
+	const [selection, setSelection] = useState(none);
+
+	if (selection.filters !== filters) setSelection(none);
 
 	const idOf = (record: Row) => (record as Record<string, unknown>)[idAccessor];
 	const selected = new Set(selection.records.map(idOf));
@@ -34,17 +36,16 @@ export function useRecordSelection<Row>({
 	return {
 		props: {
 			selectedRecords: selection.allSelected ? records : selection.records,
-			onSelectedRecordsChange: (next: Row[]) => setStored({ records: next, allSelected: false, filters }),
+			onSelectedRecordsChange: (next: Row[]) => setSelection({ ...none, records: next }),
 		},
 		count: selection.allSelected ? (total ?? selection.records.length) : selection.records.length,
 		total,
-		allSelected: selection.allSelected,
 		canSelectAll: !selection.allSelected && pageSelected && (total ?? 0) > selection.records.length,
 		target: (selection.allSelected
 			? { matching: { search, where } }
 			: { records: selection.records }) as SelectionTarget<Row>,
-		selectAll: () => setStored({ ...selection, allSelected: true }),
-		clear: () => setStored({ records: [], allSelected: false, filters }),
+		selectAll: () => setSelection({ ...selection, allSelected: true }),
+		clear: () => setSelection(none),
 	};
 }
 

@@ -13,11 +13,12 @@ import {
 	useProps,
 } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
-import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useState, useTransition } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
 import type { RecordSelection, SelectionTarget } from "../../hooks/useRecordSelection";
-import { TextDisplay, useFieldTypes } from "../../shared/fieldTypes";
+import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import { blank, TextDisplay, useFieldTypes } from "../../shared/fieldTypes";
 import { useFilterScope } from "../../shared/filterScope";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
@@ -42,7 +43,7 @@ export interface BulkEditorProps<Row = unknown> {
 	valueLabel?: ReactNode;
 	/** @default "Cancel" */
 	cancelLabel?: ReactNode;
-	/** @default (count, formatted) => `${formatted} already have this value` */
+	/** @default (count, formatted) => `${formatted} already ${count === 1 ? "has" : "have"} this value` */
 	unchangedLabel?: (count: number, formatted: string) => ReactNode;
 	/** Follows the preview when more records change than it shows @default (count, formatted) => `And ${formatted} more` */
 	moreLabel?: (count: number, formatted: string) => ReactNode;
@@ -68,8 +69,6 @@ const defaultProps = {
 } satisfies Partial<BulkEditorProps>;
 
 const previewSize = 5;
-
-const blank = (value: unknown) => value === null || value === undefined || value === "";
 
 export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkEditorProps<Row>) => {
 	"use memo";
@@ -98,8 +97,7 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const [opened, setOpened] = useState(false);
 	const [picked, setPicked] = useState<string | null>(null);
 	const [value, setValue] = useState<unknown>(null);
-	const [failure, setFailure] = useState<ReactNode>(null);
-	const [pending, startTransition] = useTransition();
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const name = picked ?? fields[0] ?? "";
 	const choices = fields.flatMap((candidate) => scope?.fields.find((field) => field.name === candidate) ?? []);
@@ -108,14 +106,15 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const Input = type?.input;
 	const Display = type?.display ?? TextDisplay;
 
+	const ready = !blank(value);
 	const records = selection.props.selectedRecords;
-	const changing = blank(value)
-		? []
-		: records.filter((record) => String(readPath(record as object, name)) !== String(value));
-	const unchanged = blank(value) ? 0 : records.length - changing.length;
+	const changing = ready ? records.filter((record) => String(readPath(record, name)) !== String(value)) : [];
+
+	const unchanged = ready && "records" in selection.target ? records.length - changing.length : 0;
 	const count = selection.count - unchanged;
+
 	const preview = changing.slice(0, previewSize);
-	const more = count - preview.length;
+	const more = preview.length > 0 ? count - preview.length : 0;
 
 	const close = () => {
 		if (!pending) setOpened(false);
@@ -124,33 +123,21 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const reset = () => {
 		setPicked(null);
 		setValue(null);
-		setFailure(null);
+		clearFailure();
 	};
 
 	const apply = () =>
-		startTransition(async () => {
-			setFailure(null);
-
-			const target = "records" in selection.target ? { records: changing } : selection.target;
-			const change = { field: name, value, target };
-
-			try {
-				await onApply(change);
-				setOpened(false);
-				selection.clear();
-			} catch (error) {
-				setFailure(error instanceof Error ? error.message : errorMessage);
-			}
+		run(async () => {
+			await onApply({
+				field: name,
+				value,
+				target: "records" in selection.target ? { records: changing } : selection.target,
+			});
+			setOpened(false);
+			selection.clear();
 		});
 
-	const trigger =
-		children &&
-		cloneElement(children, {
-			onClick: (event: MouseEvent) => {
-				children.props.onClick?.(event);
-				setOpened(true);
-			},
-		});
+	const trigger = withTrigger(children, () => setOpened(true));
 
 	return (
 		<>
@@ -183,10 +170,10 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 					</Group>
 
 					{field && preview.length > 0 && (
-						<Table verticalSpacing={6} layout="fixed">
+						<Table layout="fixed">
 							<Table.Tbody>
 								{preview.map((record, index) => (
-									<Table.Tr key={String(readPath(record as object, "id") ?? index)}>
+									<Table.Tr key={String(readPath(record, "id") ?? index)}>
 										{recordLabel && (
 											<Table.Td w="50%">
 												<Text size="sm" truncate>
@@ -197,9 +184,9 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 										<Table.Td>
 											<Group gap="xs" wrap="nowrap">
 												<Box c="dimmed" td="line-through">
-													<Display value={readPath(record as object, field.name)} field={field} />
+													<Display value={readPath(record, field.name)} field={field} />
 												</Box>
-												<IconArrowRight size={14} aria-hidden />
+												<IconArrowRight size="1em" aria-hidden />
 												<Display value={value} field={field} />
 											</Group>
 										</Table.Td>
@@ -210,8 +197,8 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 					)}
 
 					{(more > 0 || unchanged > 0) && (
-						<Stack gap={2}>
-							{more > 0 && preview.length > 0 && (
+						<Stack gap={0}>
+							{more > 0 && (
 								<Text size="sm" c="dimmed">
 									{moreLabel(more, format(more))}
 								</Text>
@@ -234,7 +221,7 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 						<Button variant="default" onClick={close} disabled={pending}>
 							{cancelLabel}
 						</Button>
-						<Button loading={pending} disabled={blank(value) || count === 0} onClick={apply}>
+						<Button loading={pending} disabled={!ready || count === 0} onClick={apply}>
 							{applyLabel(count, format(count))}
 						</Button>
 					</Group>

@@ -52,6 +52,9 @@ export const fieldOperators: Record<FieldType, FilterOperator[]> = {
 	boolean: ["isTrue", "isFalse"],
 };
 
+export const isEmptyGroup = (node: FilterNode) =>
+	("and" in node && node.and.length === 0) || ("or" in node && node.or.length === 0);
+
 const isRelative = (range: object) => "last" in range || "current" in range || "previous" in range;
 
 export function isEmptyCondition({ operator, value }: FilterCondition) {
