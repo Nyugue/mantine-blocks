@@ -16,5 +16,5 @@ export function useUrlFilterState(urlKey: string, defaultValue: FilterState = em
 		[setParams, defaultValue],
 	);
 
-	return { value, onChange };
+	return { value, defaultValue, onChange };
 }

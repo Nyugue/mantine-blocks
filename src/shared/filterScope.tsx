@@ -1,6 +1,7 @@
 import { createContext, use, useCallback, useMemo } from "react";
 import {
 	conditionOf,
+	encodeFilters,
 	type FieldDefinition,
 	type FilterCondition,
 	type FilterNode,
@@ -39,6 +40,12 @@ export function combine(outer: FilterState, inner: FilterState): FilterState {
 		where: where.length > 1 ? { and: where } : where[0],
 	};
 }
+
+export const sameWhere = (first: FilterNode | undefined, second: FilterNode | undefined) =>
+	encodeFilters(first) === encodeFilters(second);
+
+export const sameState = (first: FilterState, second: FilterState) =>
+	first.search === second.search && sameWhere(first.where, second.where);
 
 export function useFilterScope() {
 	return use(FilterScopeContext);
@@ -88,7 +95,8 @@ export function useFilters({ map }: { map?: Record<string, string> } = {}) {
 		if (!map || !where) return { search, where, ignored: [] as string[] };
 
 		const ignored = new Set<string>();
+		const renamed = rename(where, map, ignored);
 
-		return { search, where: rename(where, map, ignored), ignored: [...ignored] };
+		return { search, where: renamed, ignored: [...ignored] };
 	}, [scope, map]);
 }

@@ -1,6 +1,6 @@
 import { createParser } from "nuqs";
 import { decodeFilters, encodeFilters, type FilterNode, isEmptyGroup } from "../core/filters";
-import type { FilterState } from "../shared/filterScope";
+import { type FilterState, sameWhere } from "../shared/filterScope";
 
 const cleared: FilterNode = { and: [] };
 
@@ -15,7 +15,7 @@ export function filtersFromUrl(where: FilterNode | null, search: string | null, 
 
 export function filtersToUrl(next: FilterState, defaultValue: Partial<FilterState>) {
 	return {
-		where: next.where ?? (defaultValue.where ? cleared : null),
-		search: next.search || (defaultValue.search ? "" : null),
+		where: sameWhere(next.where, defaultValue.where) ? null : (next.where ?? cleared),
+		search: next.search === (defaultValue.search ?? "") ? null : next.search,
 	};
 }

@@ -52,6 +52,7 @@ export const navigation = [
 			"TextFilter",
 		],
 	},
+	{ label: "Dashboards", components: ["Dashboard"] },
 	{ label: "Tables", components: ["BulkEditor", "ColumnsMenu", "ExportDialog", "SavedViewsMenu", "SelectionBar"] },
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 ];

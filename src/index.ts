@@ -9,6 +9,7 @@ export * from "./components/CopyableId/index.js";
 export * from "./components/CopyField/index.js";
 export * from "./components/CountrySelect/index.js";
 export * from "./components/CurrencySelect/index.js";
+export * from "./components/Dashboard/index.js";
 export * from "./components/DateText/index.js";
 export * from "./components/DiffView/index.js";
 export * from "./components/DurationInput/index.js";
