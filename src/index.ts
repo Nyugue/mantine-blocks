@@ -53,6 +53,7 @@ export * from "./components/TextFilter/index.js";
 export * from "./components/TimezoneSelect/index.js";
 export * from "./components/TruncatedText/index.js";
 export * from "./components/UserChip/index.js";
+export * from "./components/UserMenu/index.js";
 export * from "./components/UserStack/index.js";
 export * from "./components/VatNumberInput/index.js";
 export * from "./hooks/index.js";

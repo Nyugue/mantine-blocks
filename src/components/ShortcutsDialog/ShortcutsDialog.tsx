@@ -1,9 +1,9 @@
 import { type Factory, factory, Group, Modal, type ModalProps, Stack, Text, useProps } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import type { MouseEvent, ReactElement, ReactNode } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, use, useEffect } from "react";
 import { useShortcut } from "../../hooks/useShortcut";
 import { withTrigger } from "../../shared/asyncAction";
-import { type RegisteredShortcut, useRegisteredShortcuts } from "../../shared/shortcuts";
+import { type RegisteredShortcut, ShortcutStoreContext, useRegisteredShortcuts } from "../../shared/shortcuts";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
 
 export interface ShortcutsDialogProps
@@ -55,7 +55,17 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 	const [opened, setOpened] = useUncontrolled({ value: openedProp, finalValue: false, onChange });
 	const shortcuts = useRegisteredShortcuts();
 
+	const store = use(ShortcutStoreContext);
+
 	useShortcut(shortcut, () => setOpened(true), { description: shortcutLabel });
+
+	useEffect(() => {
+		store?.setDialog({ shortcut });
+
+		return () => store?.setDialog(null);
+	}, [store, shortcut]);
+
+	useEffect(() => store?.onOpenDialog(() => setOpened(true)), [store, setOpened]);
 
 	return (
 		<>

@@ -1,11 +1,11 @@
-import { ActionIcon, AppShell, Burger, Button, Center, Group, Loader, Text, Tooltip } from "@mantine/core";
-import { Refine, useInvalidate, useMenu } from "@refinedev/core";
+import { AppShell, Burger, Button, Center, Group, Loader, Menu, Text } from "@mantine/core";
+import { Refine, useInvalidate, useMenu, useOne } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
 import { IconArrowLeft, IconListDetails, IconRestore } from "@tabler/icons-react";
-import { ShortcutsDialog, SidebarNav, useAppFrame } from "mantine-blocks";
+import { ShortcutsDialog, SidebarNav, UserMenu, useAppFrame } from "mantine-blocks";
 import { Link, Outlet, useLocation } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
-import { seedTracker } from "./data";
+import { seedTracker, type User } from "./data";
 
 const embedded = typeof window !== "undefined" && window.self !== window.top;
 
@@ -22,6 +22,7 @@ function TrackerFrame() {
 	const { menuItems } = useMenu();
 	const { pathname } = useLocation();
 	const invalidate = useInvalidate();
+	const { result: me } = useOne<User>({ resource: "users", id: "usr_1" });
 
 	const resetData = () => {
 		backend.reset();
@@ -36,35 +37,27 @@ function TrackerFrame() {
 						<Burger {...frame.burger} />
 						<Text fw={700}>Mantine-blocks example issue tracker</Text>
 					</Group>
-					<Button component={Link} to="/" variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />}>
-						Docs
-					</Button>
+					<Group gap="sm" wrap="nowrap">
+						<Button component={Link} to="/" variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />}>
+							Docs
+						</Button>
+						{me && (
+							<UserMenu user={me}>
+								<Menu.Item leftSection={<IconRestore size="1em" />} onClick={resetData}>
+									Reset demo data
+								</Menu.Item>
+							</UserMenu>
+						)}
+					</Group>
 				</Group>
 			</AppShell.Header>
 
 			<AppShell.Navbar p="sm">
-				<AppShell.Section grow>
-					<SidebarNav
-						sections={[{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }]}
-						currentPath={pathname}
-						{...frame.nav}
-					/>
-				</AppShell.Section>
-				<AppShell.Section>
-					{frame.nav.collapsed ? (
-						<Center>
-							<Tooltip label="Reset demo data" position="right" withArrow>
-								<ActionIcon variant="default" aria-label="Reset demo data" onClick={resetData}>
-									<IconRestore size={16} />
-								</ActionIcon>
-							</Tooltip>
-						</Center>
-					) : (
-						<Button variant="default" size="xs" leftSection={<IconRestore size={16} />} onClick={resetData} fullWidth>
-							Reset demo data
-						</Button>
-					)}
-				</AppShell.Section>
+				<SidebarNav
+					sections={[{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }]}
+					currentPath={pathname}
+					{...frame.nav}
+				/>
 			</AppShell.Navbar>
 
 			<AppShell.Main>

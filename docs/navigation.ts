@@ -67,7 +67,7 @@ export const navigation = [
 		],
 	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
-	{ label: "App frame", components: ["ShortcutsDialog", "SidebarNav"] },
+	{ label: "App frame", components: ["ShortcutsDialog", "SidebarNav", "UserMenu"] },
 ];
 
 export const examples = [

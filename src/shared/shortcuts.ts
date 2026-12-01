@@ -7,14 +7,24 @@ export interface RegisteredShortcut {
 	group?: string;
 }
 
+export interface MountedShortcutsDialog {
+	shortcut: Shortcut | null;
+}
+
 export function createShortcutStore() {
 	const registered = new Map<string, RegisteredShortcut[]>();
 	const listeners = new Set<() => void>();
+	const openers = new Set<() => void>();
 	let snapshot: RegisteredShortcut[] = [];
+	let dialog: MountedShortcutsDialog | null = null;
+
+	const notify = () => {
+		for (const listener of listeners) listener();
+	};
 
 	const changed = () => {
 		snapshot = [...registered.values()].flat();
-		for (const listener of listeners) listener();
+		notify();
 	};
 
 	return {
@@ -33,6 +43,21 @@ export function createShortcutStore() {
 		remove: (id: string) => {
 			registered.delete(id);
 			changed();
+		},
+		getDialog: () => dialog,
+		setDialog: (next: MountedShortcutsDialog | null) => {
+			dialog = next;
+			notify();
+		},
+		onOpenDialog: (open: () => void) => {
+			openers.add(open);
+
+			return () => {
+				openers.delete(open);
+			};
+		},
+		openDialog: () => {
+			for (const open of openers) open();
 		},
 	};
 }
@@ -65,6 +90,19 @@ export function useRegisteredShortcuts() {
 		store?.getSnapshot ?? getNothing,
 		store?.getSnapshot ?? getNothing,
 	);
+}
+
+const getNoDialog = () => null;
+
+export function useShortcutsDialog() {
+	const store = use(ShortcutStoreContext);
+	const dialog = useSyncExternalStore(
+		store?.subscribe ?? subscribeToNothing,
+		store?.getDialog ?? getNoDialog,
+		store?.getDialog ?? getNoDialog,
+	);
+
+	return dialog && store ? { shortcut: dialog.shortcut, open: store.openDialog } : null;
 }
 
 export const hotkeysOf = (keys: Shortcut) =>

@@ -1,0 +1,34 @@
+# UserMenu
+
+<!-- description: The signed-in user's avatar, opening a menu with the app's items, the theme, keyboard shortcuts and sign out -->
+
+```tsx
+import { UserMenu } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from UserMenu.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop               | Type                             | Default                                         | Description                                                                               |
+| ------------------ | -------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `children`         | `React.ReactNode`                |                                                 | The app's own items, as Mantine's `Menu.Item`                                             |
+| `colorSchemeLabel` | `React.ReactNode`                | `"Theme"`                                       |                                                                                           |
+| `darkLabel`        | `string`                         | `"Dark"`                                        |                                                                                           |
+| `errorMessage`     | `React.ReactNode`                | `"That didn't work. Try again."`                | Shown when `onSignOut` throws something other than an Error                               |
+| `lightLabel`       | `string`                         | `"Light"`                                       |                                                                                           |
+| `onSignOut`        | `() => unknown`                  |                                                 | Adds a sign-out item. The menu stays open while it runs and shows the error if it throws. |
+| `shortcutsLabel`   | `React.ReactNode`                | `"Keyboard shortcuts"`                          | Opens the `ShortcutsDialog`, shown while one is mounted                                   |
+| `signOutLabel`     | `React.ReactNode`                | `"Sign out"`                                    |                                                                                           |
+| `systemLabel`      | `string`                         | `"System"`                                      |                                                                                           |
+| `targetLabel`      | `(user: UserChipUser) => string` | `` (user) => `Account menu for ${user.name}` `` | Accessible name of the avatar button                                                      |
+| `user`             | `UserChipUser`                   | required                                        | The signed-in user, shown as the menu's avatar and at its top                             |
+| `withColorScheme`  | `boolean`                        | `true`                                          | Shows a light, dark and system theme switch                                               |
+
+<!-- props:end -->
