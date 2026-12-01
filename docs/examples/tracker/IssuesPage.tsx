@@ -1,6 +1,14 @@
 import { Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
-import { useCreate, useDelete, useDeleteMany, useList, useUpdate, useUpdateMany } from "@refinedev/core";
-import { IconCircleCheck, IconPencil, IconTrash } from "@tabler/icons-react";
+import {
+	useCreate,
+	useDataProvider,
+	useDelete,
+	useDeleteMany,
+	useList,
+	useUpdate,
+	useUpdateMany,
+} from "@refinedev/core";
+import { IconCircleCheck, IconDownload, IconPencil, IconTrash } from "@tabler/icons-react";
 import {
 	AsyncState,
 	BulkEditor,
@@ -19,7 +27,7 @@ import {
 	type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, formatNumber } from "mantine-blocks/core";
-import { ColumnsMenu, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
+import { ColumnsMenu, ExportDialog, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
 import { useMemo } from "react";
@@ -69,13 +77,15 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 	const { table } = view;
 	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
+	const sorters = table.sort ? [{ field: table.sort.field, order: table.sort.direction }] : [];
 
 	const { query, result } = useList<Issue>({
 		resource: "issues",
 		pagination: { currentPage: table.page, pageSize: table.pageSize },
-		sorters: table.sort ? [{ field: table.sort.field, order: table.sort.direction }] : [],
+		sorters,
 		meta: { where, search },
 	});
+	const dataProvider = useDataProvider();
 
 	const users = new Map(userList.map((user) => [user.id, user]));
 
@@ -182,6 +192,26 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 					}}
 				/>
 				<ColumnsMenu dataTable={dataTable} />
+				<ExportDialog
+					dataTable={dataTable}
+					selection={selection}
+					fileName="issues"
+					title={(count, formatted) => `Export ${formatted} ${count === 1 ? "issue" : "issues"}`}
+					fetchMatching={async (matching) => {
+						const { data } = await dataProvider().getList<Issue>({
+							resource: "issues",
+							pagination: { mode: "off" },
+							sorters,
+							meta: matching,
+						});
+
+						return data;
+					}}
+				>
+					<Button variant="default" size="xs" leftSection={<IconDownload size="1em" aria-hidden />}>
+						Export
+					</Button>
+				</ExportDialog>
 			</FilterBar>
 
 			<AsyncState error={query.error} errorTitle="Couldn't load issues" onRetry={() => void query.refetch()}>
