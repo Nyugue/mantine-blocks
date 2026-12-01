@@ -3,6 +3,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { Refine, useInvalidate, useMenu } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
 import { IconArrowLeft, IconListDetails, IconRestore } from "@tabler/icons-react";
+import { ShortcutsDialog } from "mantine-blocks";
 import { Link, Outlet } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
 import { seedTracker } from "./data";
@@ -69,6 +70,8 @@ function TrackerFrame() {
 			<AppShell.Main>
 				<Outlet />
 			</AppShell.Main>
+
+			<ShortcutsDialog />
 		</AppShell>
 	);
 }

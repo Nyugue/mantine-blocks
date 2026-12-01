@@ -1,16 +1,20 @@
 import { Button, ComboboxPopover, type Factory, factory, Group, Popover, TextInput, useProps } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { IconAdjustmentsHorizontal, IconPlus, IconSearch } from "@tabler/icons-react";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useCallback, useRef, useState } from "react";
 import { conditionOf } from "../../core/filters";
+import { useShortcut } from "../../hooks/useShortcut";
 import { FieldFilter, useFieldTypes } from "../../shared/fieldTypes";
 import { FilterScopeContext, type Scope, useFilterScope } from "../../shared/filterScope";
 import { AddedChipContext, LockedChipContext } from "../../shared/filterShell";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder/AdvancedFilterBuilder";
+import type { Shortcut } from "../ShortcutHint/ShortcutHint";
 
 export interface FilterBarProps {
 	/** Placeholder and accessible name of the search box @default "Search" */
 	searchPlaceholder?: string;
+	/** Focuses the search, such as `"/"`. The shortcuts dialog describes it with `searchPlaceholder`. */
+	searchShortcut?: Shortcut;
 	/** @default "Add filter" */
 	addLabel?: string;
 	/** @default "Clear filters" */
@@ -72,11 +76,20 @@ function LockedChips({ scope, reaches }: { scope: Scope | null; reaches: Reaches
 export const FilterBar = factory<FilterBarFactory>((_props) => {
 	"use memo";
 
-	const { searchPlaceholder, addLabel, clearAllLabel, withAdvanced, advancedLabel, lockedLabel, children } = useProps(
-		"FilterBar",
-		defaultProps,
-		_props,
-	);
+	const {
+		searchPlaceholder,
+		searchShortcut,
+		addLabel,
+		clearAllLabel,
+		withAdvanced,
+		advancedLabel,
+		lockedLabel,
+		children,
+	} = useProps("FilterBar", defaultProps, _props);
+
+	const searchInput = useRef<HTMLInputElement>(null);
+
+	useShortcut(searchShortcut ?? null, () => searchInput.current?.focus(), { description: searchPlaceholder });
 
 	const scope = useFilterScope();
 	const fieldType = useFieldTypes();
@@ -109,6 +122,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 	return (
 		<Group gap="xs">
 			<TextInput
+				ref={searchInput}
 				aria-label={searchPlaceholder}
 				placeholder={searchPlaceholder}
 				leftSection={<IconSearch size="1em" aria-hidden />}

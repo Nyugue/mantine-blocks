@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { DateFormatOptions } from "../core/format";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
+import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions, type Tone } from "./createTheme";
 import type { MANTINE_HUES } from "./palettes/mantine";
 
@@ -80,6 +81,8 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 		...defaultFormats,
 	});
 
+	const [shortcuts] = useState(createShortcutStore);
+
 	const settings = useMemo(
 		() => ({ linkComponent, statuses, fieldTypes, formats: [formats, setFormats] as FormatState }),
 		[linkComponent, statuses, fieldTypes, formats],
@@ -88,7 +91,9 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	return (
 		<MantineProvider theme={mantineTheme} cssVariablesResolver={cssVariablesResolver} {...others}>
 			<BlocksThemeContext value={themeState as unknown as ThemeState<Record<string, string>>}>
-				<BlocksSettingsContext value={settings}>{children}</BlocksSettingsContext>
+				<BlocksSettingsContext value={settings}>
+					<ShortcutStoreContext value={shortcuts}>{children}</ShortcutStoreContext>
+				</BlocksSettingsContext>
 			</BlocksThemeContext>
 		</MantineProvider>
 	);

@@ -171,7 +171,7 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 		<Stack gap="md">
 			<Title order={2}>Issues</Title>
 
-			<FilterBar searchPlaceholder="Search issues" withAdvanced>
+			<FilterBar searchPlaceholder="Search issues" searchShortcut="/" withAdvanced>
 				{result.total !== undefined && (
 					<Text size="sm" c="dimmed">
 						{formatCount(result.total, issueForms, locale)}
