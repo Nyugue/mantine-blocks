@@ -67,7 +67,7 @@ export const navigation = [
 		],
 	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
-	{ label: "Records", components: ["RecordDrawer"] },
+	{ label: "Records", components: ["RecordDrawer", "StatusMenu"] },
 	{ label: "App frame", components: ["CommandPalette", "ShortcutsDialog", "SidebarNav", "UserMenu"] },
 ];
 

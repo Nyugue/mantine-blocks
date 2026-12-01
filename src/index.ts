@@ -49,6 +49,7 @@ export * from "./components/SirenInput/index.js";
 export * from "./components/SiretInput/index.js";
 export * from "./components/StatCard/index.js";
 export * from "./components/StatusBadge/index.js";
+export * from "./components/StatusMenu/index.js";
 export * from "./components/StepFlow/index.js";
 export * from "./components/TextFilter/index.js";
 export * from "./components/TimezoneSelect/index.js";

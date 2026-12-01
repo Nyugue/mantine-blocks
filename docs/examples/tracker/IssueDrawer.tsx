@@ -1,15 +1,22 @@
 import { DataList } from "@mantine/core";
 import { useOne, useUpdate } from "@refinedev/core";
-import { InlineEdit, RecordDrawer, StatusBadge } from "mantine-blocks";
+import { InlineEdit, RecordDrawer, StatusMenu, type StatusMenuOption } from "mantine-blocks";
 import type { FieldDefinition } from "mantine-blocks/core";
 import { useEffect } from "react";
-import { type Issue, statuses } from "./data";
+import { type Issue, type IssueStatus, statuses } from "./data";
 import { useRecentIssues } from "./recentIssues";
 
 const titleField: FieldDefinition = { name: "title", label: "Title", type: "text" };
 
+const statusOptions = (Object.entries(statuses) as [IssueStatus, string][]).map(
+	([value, label]): StatusMenuOption<IssueStatus> => ({
+		value,
+		label,
+		consequence: value === "canceled" ? "It leaves the open issues." : undefined,
+	}),
+);
+
 export interface IssueFields {
-	status: FieldDefinition;
 	priority: FieldDefinition;
 	assigneeId: FieldDefinition;
 	estimate: FieldDefinition;
@@ -55,9 +62,12 @@ export function IssueDrawer({
 			title={issue?.title}
 			status={
 				issue && (
-					<StatusBadge namespace="issue" value={issue.status}>
-						{statuses[issue.status]}
-					</StatusBadge>
+					<StatusMenu
+						namespace="issue"
+						value={issue.status}
+						options={statusOptions}
+						onChange={(status) => save({ status })}
+					/>
 				)
 			}
 			position={index >= 0 ? { index, total: page.length } : undefined}
@@ -70,12 +80,6 @@ export function IssueDrawer({
 						<DataList.ItemLabel>{titleField.label}</DataList.ItemLabel>
 						<DataList.ItemValue>
 							<InlineEdit field={titleField} value={issue.title} onSave={(title) => save({ title })} />
-						</DataList.ItemValue>
-					</DataList.Item>
-					<DataList.Item>
-						<DataList.ItemLabel>{fields.status.label}</DataList.ItemLabel>
-						<DataList.ItemValue>
-							<InlineEdit field={fields.status} value={issue.status} onSave={(status) => save({ status })} />
 						</DataList.ItemValue>
 					</DataList.Item>
 					<DataList.Item>
