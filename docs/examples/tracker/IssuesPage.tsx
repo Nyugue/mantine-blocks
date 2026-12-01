@@ -21,6 +21,7 @@ import {
 	type SelectionTarget,
 	StatusBadge,
 	UserChip,
+	useActions,
 	useFilters,
 	useFormatSettings,
 	useRecordSelection,
@@ -30,8 +31,10 @@ import { type FieldDefinition, formatCount, formatNumber } from "mantine-blocks/
 import { ColumnsMenu, ExportDialog, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
+import { parseAsInteger, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import { type Issue, labels, priorities, statuses, type User } from "./data";
+import { IssueDrawer, type IssueFields } from "./IssueDrawer";
 import classes from "./IssuesPage.module.css";
 
 const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value, label }));
@@ -51,31 +54,32 @@ export default function IssuesPage() {
 
 	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
 
-	const fields = useMemo<FieldDefinition[]>(
-		() => [
-			{ name: "status", label: "Status", type: "enum", options: statusOptions },
-			{ name: "priority", label: "Priority", type: "enum", options: priorityOptions, sortable: true },
-			{
-				name: "assigneeId",
-				label: "Assignee",
-				type: "relation",
-				options: usersResult.data.map(({ id, name }) => ({ value: id, label: name })),
-			},
-			{ name: "labels", label: "Labels", type: "enum", options: labelOptions },
-			{ name: "estimate", label: "Estimate", type: "number" },
-			{ name: "updatedAt", label: "Updated", type: "date", sortable: true },
-		],
+	const fields = useMemo(
+		() =>
+			({
+				status: { name: "status", label: "Status", type: "enum", options: statusOptions },
+				priority: { name: "priority", label: "Priority", type: "enum", options: priorityOptions, sortable: true },
+				assigneeId: {
+					name: "assigneeId",
+					label: "Assignee",
+					type: "relation",
+					options: usersResult.data.map(({ id, name }) => ({ value: id, label: name })),
+				},
+				labels: { name: "labels", label: "Labels", type: "enum", options: labelOptions },
+				estimate: { name: "estimate", label: "Estimate", type: "number" },
+				updatedAt: { name: "updatedAt", label: "Updated", type: "date", sortable: true },
+			}) satisfies Record<string, FieldDefinition> & IssueFields,
 		[usersResult.data],
 	);
 
 	return (
-		<FilterScope fields={fields} {...view.scope}>
-			<Issues users={usersResult.data} view={view} />
+		<FilterScope fields={Object.values(fields)} {...view.scope}>
+			<Issues users={usersResult.data} view={view} fields={fields} />
 		</FilterScope>
 	);
 }
 
-function Issues({ users: userList, view }: { users: User[]; view: ViewControls }) {
+function Issues({ users: userList, view, fields }: { users: User[]; view: ViewControls; fields: IssueFields }) {
 	const { table } = view;
 	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
@@ -88,10 +92,11 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 		meta: { where, search },
 	});
 	const dataProvider = useDataProvider();
+	const [issueId, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
 
 	const users = new Map(userList.map((user) => [user.id, user]));
 
-	const { mutate: updateMany, mutateAsync: updateManyAsync, mutation: update } = useUpdateMany<Issue>();
+	const { mutateAsync: updateManyAsync, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
 
 	const { result: views } = useList<SavedView>({ resource: "views", pagination: { mode: "off" } });
@@ -103,15 +108,26 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 	const selected = (target: SelectionTarget<Issue>) =>
 		"records" in target ? { ids: target.records.map((issue) => issue.id) } : { ids: [], meta: target.matching };
 
-	const markAsDone = () =>
-		updateMany(
-			{
-				resource: "issues",
-				...selected(selection.target),
-				values: { status: "done", updatedAt: new Date().toISOString() },
-			},
-			{ onSuccess: selection.clear },
-		);
+	const markAsDone = async () => {
+		await updateManyAsync({
+			resource: "issues",
+			...selected(selection.target),
+			values: { status: "done", updatedAt: new Date().toISOString() },
+		});
+		selection.clear();
+	};
+
+	useActions([
+		{
+			id: "mark-selected-done",
+			label: "Mark selected as done",
+			group: "Issues",
+			icon: <IconCircleCheck size="1em" />,
+			shortcut: "shift+D",
+			disabledReason: selection.count === 0 ? "Select issues first" : undefined,
+			run: markAsDone,
+		},
+	]);
 
 	const dataTable = useFieldColumns<Issue>(
 		table,
@@ -229,9 +245,18 @@ function Issues({ users: userList, view }: { users: User[]; view: ViewControls }
 					noRecordsText={search || where ? "No issues match these filters" : "No issues yet"}
 					{...dataTable}
 					totalRecords={result.total ?? 0}
+					onRowClick={({ record }) => setIssueId(record.id)}
 					{...selection.props}
 				/>
 			</AsyncState>
+
+			<IssueDrawer
+				issueId={issueId}
+				page={result.data}
+				fields={fields}
+				onOpen={(id) => setIssueId(id, { history: "replace" })}
+				onClose={() => setIssueId(null)}
+			/>
 
 			<SelectionBar selection={selection} aria-label="Selected issues">
 				<BulkEditor

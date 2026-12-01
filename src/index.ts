@@ -35,6 +35,7 @@ export * from "./components/NumberText/index.js";
 export * from "./components/Panel/index.js";
 export * from "./components/PercentDelta/index.js";
 export * from "./components/PermissionGate/index.js";
+export * from "./components/RecordDrawer/index.js";
 export * from "./components/RelationFilter/index.js";
 export * from "./components/RelativeTime/index.js";
 export * from "./components/SaveBar/index.js";

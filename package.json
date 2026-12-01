@@ -63,6 +63,16 @@
 				"default": "./dist/cjs/datatable/index.cjs"
 			}
 		},
+		"./spotlight": {
+			"import": {
+				"types": "./dist/lib/spotlight/index.d.mts",
+				"default": "./dist/esm/spotlight/index.mjs"
+			},
+			"require": {
+				"types": "./dist/lib/spotlight/index.d.ts",
+				"default": "./dist/cjs/spotlight/index.cjs"
+			}
+		},
 		"./styles.css": "./dist/styles.css",
 		"./styles.layer.css": "./dist/styles.layer.css",
 		"./styles/*": "./dist/styles/*",
@@ -85,6 +95,7 @@
 		"@mantine/core": "^9.0.0",
 		"@mantine/dates": "^9.0.0",
 		"@mantine/hooks": "^9.0.0",
+		"@mantine/spotlight": "^9.0.0",
 		"mantine-datatable": "^9.0.0",
 		"nuqs": "^2.10.0",
 		"react": "^19.0.0",
@@ -92,6 +103,9 @@
 	},
 	"peerDependenciesMeta": {
 		"@mantine/dates": {
+			"optional": true
+		},
+		"@mantine/spotlight": {
 			"optional": true
 		},
 		"mantine-datatable": {

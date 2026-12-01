@@ -1,5 +1,4 @@
 import "@mantine/code-highlight/styles.css";
-import "@mantine/spotlight/styles.css";
 import "@mantinex/demo/styles.css";
 
 import { CodeHighlightAdapterProvider, createShikiAdapter } from "@mantine/code-highlight";

@@ -1,0 +1,34 @@
+# RecordDrawer
+
+<!-- description: A record's details in a drawer, with its title, status and actions, and arrows and j and k to move to the next one -->
+
+```tsx
+import { RecordDrawer } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from RecordDrawer.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop             | Type                                                                                                | Default                                                                                                   | Description                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `actions`        | `React.ReactNode`                                                                                   |                                                                                                           | Buttons or a menu, before the record arrows                       |
+| `children`       | `React.ReactNode`                                                                                   |                                                                                                           | The record's details                                              |
+| `closeLabel`     | `string`                                                                                            | `"Close"`                                                                                                 |                                                                   |
+| `nextLabel`      | `string`                                                                                            | `"Next"`                                                                                                  |                                                                   |
+| `onNext`         | `() => void`                                                                                        |                                                                                                           | Adds an arrow and the `j` key                                     |
+| `onPrevious`     | `() => void`                                                                                        |                                                                                                           | Adds an arrow and the `k` key                                     |
+| `position`       | `{ index: number; total: number; }`                                                                 |                                                                                                           | The record, from 0, among the ones the arrows move through        |
+| `positionLabel`  | `(position: number, total: number, formattedPosition: string, formattedTotal: string) => ReactNode` | `` (position, total, formattedPosition, formattedTotal) => `${formattedPosition} of ${formattedTotal}` `` |                                                                   |
+| `previousLabel`  | `string`                                                                                            | `"Previous"`                                                                                              |                                                                   |
+| `shortcutsGroup` | `string`                                                                                            | `"Record"`                                                                                                | Groups `j` and `k` in the shortcuts dialog                        |
+| `status`         | `React.ReactNode`                                                                                   |                                                                                                           | Shown under the title, such as a status badge                     |
+| `title`          | `React.ReactNode`                                                                                   | required                                                                                                  | The record's name, which also names the drawer for screen readers |
+
+<!-- props:end -->

@@ -1,11 +1,14 @@
 import { AppShell, Burger, Button, Center, Group, Loader, Menu, Text } from "@mantine/core";
-import { Refine, useInvalidate, useMenu, useOne } from "@refinedev/core";
+import { Refine, useDataProvider, useInvalidate, useMenu, useOne } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
-import { IconArrowLeft, IconListDetails, IconRestore } from "@tabler/icons-react";
-import { ShortcutsDialog, SidebarNav, UserMenu, useAppFrame } from "mantine-blocks";
+import { IconArrowLeft, IconCircleDot, IconListDetails, IconRestore, IconSearch } from "@tabler/icons-react";
+import { ShortcutHint, ShortcutsDialog, SidebarNav, UserMenu, useActions, useAppFrame } from "mantine-blocks";
+import { CommandPalette } from "mantine-blocks/spotlight";
+import { parseAsInteger, useQueryState } from "nuqs";
 import { Link, Outlet, useLocation } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
-import { seedTracker, type User } from "./data";
+import { type Issue, seedTracker, statuses, type User } from "./data";
+import { useRecentIssues } from "./recentIssues";
 
 const embedded = typeof window !== "undefined" && window.self !== window.top;
 
@@ -24,10 +27,43 @@ function TrackerFrame() {
 	const invalidate = useInvalidate();
 	const { result: me } = useOne<User>({ resource: "users", id: "usr_1" });
 
+	const dataProvider = useDataProvider();
+	const [, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
+	const [recentIssues] = useRecentIssues();
+
+	const issueOption = ({ id, title, status }: Pick<Issue, "id" | "title" | "status">) => ({
+		id: String(id),
+		name: title,
+		description: statuses[status],
+		icon: <IconCircleDot size="1em" />,
+	});
+
+	const searchIssues = async (query: string) => {
+		const { data } = await dataProvider().getList<Issue>({
+			resource: "issues",
+			pagination: { currentPage: 1, pageSize: 8 },
+			meta: { search: query },
+		});
+
+		return data.map(issueOption);
+	};
+
+	const navigation = [{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }];
+
 	const resetData = () => {
 		backend.reset();
 		void invalidate({ invalidates: ["all"] });
 	};
+
+	useActions([
+		{
+			id: "reset-demo-data",
+			label: "Reset demo data",
+			group: "Demo",
+			icon: <IconRestore size="1em" />,
+			run: resetData,
+		},
+	]);
 
 	return (
 		<AppShell header={{ height: 56 }} navbar={frame.navbar} padding="md">
@@ -38,6 +74,22 @@ function TrackerFrame() {
 						<Text fw={700}>Mantine-blocks example issue tracker</Text>
 					</Group>
 					<Group gap="sm" wrap="nowrap">
+						<CommandPalette
+							navigation={navigation}
+							recordsLabel="Issues"
+							search={searchIssues}
+							recents={recentIssues.map(issueOption)}
+							onSelectRecord={(issue) => setIssueId(Number(issue.id))}
+						>
+							<Button
+								variant="default"
+								size="xs"
+								leftSection={<IconSearch size="1em" />}
+								rightSection={<ShortcutHint keys="mod+K" />}
+							>
+								Search
+							</Button>
+						</CommandPalette>
 						<Button component={Link} to="/" variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />}>
 							Docs
 						</Button>
@@ -53,11 +105,7 @@ function TrackerFrame() {
 			</AppShell.Header>
 
 			<AppShell.Navbar p="sm">
-				<SidebarNav
-					sections={[{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }]}
-					currentPath={pathname}
-					{...frame.nav}
-				/>
+				<SidebarNav sections={navigation} currentPath={pathname} {...frame.nav} />
 			</AppShell.Navbar>
 
 			<AppShell.Main>
