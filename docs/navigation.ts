@@ -14,7 +14,7 @@ export const navigation = [
 		],
 	},
 	{ label: "Format", components: ["DateText", "MoneyText", "NumberText", "PercentDelta", "RelativeTime"] },
-	{ label: "Containers", components: ["AsyncState", "Panel", "ScrollPane"] },
+	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "Panel", "ScrollPane"] },
 	{
 		label: "Inputs",
 		components: [
@@ -67,7 +67,7 @@ export const navigation = [
 		],
 	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
-	{ label: "Records", components: ["RecordDrawer", "StatusMenu"] },
+	{ label: "Records", components: ["ActivityTimeline", "RecordDrawer", "StatusMenu"] },
 	{ label: "App frame", components: ["CommandPalette", "ShortcutsDialog", "SidebarNav", "UserMenu"] },
 ];
 

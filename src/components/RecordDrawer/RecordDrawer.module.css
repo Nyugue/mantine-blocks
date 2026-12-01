@@ -1,0 +1,28 @@
+.handle {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	inset-inline-start: 0;
+	z-index: 1001;
+	width: calc(0.375rem * var(--mantine-scale));
+	cursor: col-resize;
+	touch-action: none;
+	outline: none;
+}
+
+.handle::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	inset-inline-start: 0;
+	width: calc(0.125rem * var(--mantine-scale));
+	background-color: transparent;
+	transition: background-color 100ms ease;
+}
+
+.handle:hover::after,
+.handle:focus-visible::after,
+.handle[data-active]::after {
+	background-color: var(--mantine-primary-color-filled);
+}

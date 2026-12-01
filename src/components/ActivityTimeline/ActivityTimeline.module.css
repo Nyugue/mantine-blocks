@@ -1,0 +1,20 @@
+.item:not(:first-of-type) {
+	margin-top: var(--mantine-spacing-sm);
+}
+
+.item::before {
+	bottom: calc(var(--mantine-spacing-sm) * -1);
+}
+
+.bullet {
+	border: 0;
+}
+
+.changes {
+	margin-inline: calc(var(--mantine-spacing-xs) / 2);
+	vertical-align: middle;
+}
+
+.body {
+	margin-top: calc(var(--mantine-spacing-xs) / 2);
+}

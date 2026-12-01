@@ -14,7 +14,7 @@ const embedded = typeof window !== "undefined" && window.self !== window.top;
 
 const backend = createLocalStorageBackend({
 	namespace: "mantine-blocks:tracker",
-	version: 4,
+	version: 5,
 	seed: seedTracker,
 	latency: embedded ? 0 : undefined,
 	search: { issues: ["title"] },
@@ -66,7 +66,7 @@ function TrackerFrame() {
 	]);
 
 	return (
-		<AppShell header={{ height: 56 }} navbar={frame.navbar} padding="md">
+		<AppShell header={{ height: 56 }} navbar={frame.navbar} resize={frame.resize} padding="md">
 			<AppShell.Header>
 				<Group h="100%" px="md" justify="space-between" wrap="nowrap">
 					<Group gap="sm" wrap="nowrap">
@@ -144,6 +144,7 @@ export default function TrackerLayout() {
 				{ name: "issues", list: "/examples/tracker/issues", meta: { icon: <IconListDetails size={18} /> } },
 				{ name: "users" },
 				{ name: "views" },
+				{ name: "events" },
 			]}
 			options={{ syncWithLocation: true, disableTelemetry: true }}
 		>

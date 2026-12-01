@@ -46,7 +46,7 @@ function Demo() {
 
   return (
     <Box h={480} bd="1px solid var(--mantine-color-default-border)" bdrs="md" style={{ overflow: "hidden" }}>
-      <AppShell mode="static" header={{ height: 52 }} navbar={frame.navbar} padding="md">
+      <AppShell mode="static" header={{ height: 52 }} navbar={frame.navbar} resize={frame.resize} padding="md">
         <AppShell.Header>
           <Group h="100%" px="md" gap="sm">
             <Burger {...frame.burger} />
@@ -111,7 +111,7 @@ function Demo() {
 
 	return (
 		<Box h={480} bd="1px solid var(--mantine-color-default-border)" bdrs="md" style={{ overflow: "hidden" }}>
-			<AppShell mode="static" header={{ height: 52 }} navbar={frame.navbar} padding="md">
+			<AppShell mode="static" header={{ height: 52 }} navbar={frame.navbar} resize={frame.resize} padding="md">
 				<AppShell.Header>
 					<Group h="100%" px="md" gap="sm">
 						<Burger {...frame.burger} />

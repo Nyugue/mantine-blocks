@@ -1,27 +1,35 @@
 import {
 	ActionIcon,
+	Box,
 	Drawer,
 	type DrawerRootProps,
 	type Factory,
 	factory,
 	Group,
-	Stack,
 	Text,
 	Tooltip,
 	useProps,
 } from "@mantine/core";
+import { useLocalStorage } from "@mantine/hooks";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import {
+	type CSSProperties,
+	createContext,
+	type KeyboardEvent,
+	type PointerEvent,
+	type ReactNode,
+	use,
+	useState,
+} from "react";
 import { formatNumber } from "../../core/format";
 import { useShortcut } from "../../hooks/useShortcut";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
+import classes from "./RecordDrawer.module.css";
 
 export interface RecordDrawerProps extends Omit<DrawerRootProps, "title" | "children" | "position"> {
 	/** The record's name, which also names the drawer for screen readers */
 	title: ReactNode;
-	/** Shown under the title, such as a status badge */
-	status?: ReactNode;
 	/** Buttons or a menu, before the record arrows */
 	actions?: ReactNode;
 	/** The record, from 0, among the ones the arrows move through */
@@ -42,6 +50,10 @@ export interface RecordDrawerProps extends Omit<DrawerRootProps, "title" | "chil
 	positionLabel?: (position: number, total: number, formattedPosition: string, formattedTotal: string) => ReactNode;
 	/** Groups `j` and `k` in the shortcuts dialog @default "Record" */
 	shortcutsGroup?: string;
+	/** Keeps the width the user drags it to in local storage under this key. Double-click the edge to go back to `size`. @default "mantine-blocks:record-drawer" */
+	storageKey?: string;
+	/** Accessible name of the edge that resizes it @default "Resize" */
+	resizeLabel?: string;
 }
 
 export type RecordDrawerFactory = Factory<{
@@ -56,14 +68,102 @@ const defaultProps = {
 	positionLabel: (_: number, __: number, formattedPosition: string, formattedTotal: string) =>
 		`${formattedPosition} of ${formattedTotal}`,
 	shortcutsGroup: "Record",
+	storageKey: "mantine-blocks:record-drawer",
+	resizeLabel: "Resize",
 } satisfies Partial<RecordDrawerProps>;
+
+const minWidth = 320;
+
+const clampWidth = (width: number) => Math.round(Math.min(Math.max(width, minWidth), window.innerWidth - 80));
+
+interface ResizeHandleProps {
+	width: number | undefined;
+	label: string;
+	onResize: (width: number) => void;
+	onReset: () => void;
+}
+
+const ResizeContext = createContext<ResizeHandleProps | null>(null);
+
+const drawerWidth = (handle: HTMLElement) => handle.parentElement?.getBoundingClientRect().width ?? minWidth;
+
+function ResizeHandle({ width, label, onResize, onReset }: ResizeHandleProps) {
+	const [active, setActive] = useState(false);
+
+	const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+		if (event.button !== 0) return;
+
+		event.preventDefault();
+
+		const handle = event.currentTarget;
+		const start = drawerWidth(handle);
+		const startX = event.clientX;
+
+		const move = (moved: globalThis.PointerEvent) => onResize(clampWidth(start + startX - moved.clientX));
+		const stop = () => {
+			handle.removeEventListener("pointermove", move);
+			handle.removeEventListener("pointerup", stop);
+			handle.removeEventListener("pointercancel", stop);
+			setActive(false);
+		};
+
+		handle.setPointerCapture(event.pointerId);
+		handle.addEventListener("pointermove", move);
+		handle.addEventListener("pointerup", stop);
+		handle.addEventListener("pointercancel", stop);
+		setActive(true);
+	};
+
+	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		const step = event.shiftKey ? 50 : 10;
+		const current = drawerWidth(event.currentTarget);
+		const sizes: Record<string, number> = {
+			ArrowLeft: current + step,
+			ArrowRight: current - step,
+			Home: minWidth,
+			End: window.innerWidth,
+		};
+		const next = sizes[event.key];
+
+		if (next === undefined) return;
+
+		event.preventDefault();
+		onResize(clampWidth(next));
+	};
+
+	return (
+		<Box
+			role="separator"
+			tabIndex={0}
+			aria-label={label}
+			aria-orientation="vertical"
+			aria-valuemin={minWidth}
+			aria-valuenow={width}
+			data-active={active || undefined}
+			className={classes.handle}
+			onPointerDown={onPointerDown}
+			onKeyDown={onKeyDown}
+			onDoubleClick={onReset}
+		/>
+	);
+}
+
+function DrawerScroll({ children, style }: { children?: ReactNode; style?: CSSProperties }) {
+	const handle = use(ResizeContext);
+
+	return (
+		<>
+			<div style={{ ...style, overflowY: "auto" }}>{children}</div>
+			{handle && <ResizeHandle {...handle} />}
+		</>
+	);
+}
 
 export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 	"use memo";
 
 	const {
 		title,
-		status,
 		actions,
 		position: record,
 		onPrevious,
@@ -74,9 +174,17 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		closeLabel,
 		positionLabel,
 		shortcutsGroup,
+		storageKey,
+		resizeLabel,
 		opened,
+		size,
 		...others
 	} = useProps("RecordDrawer", defaultProps, _props);
+
+	const [width, setWidth, resetWidth] = useLocalStorage<number | undefined>({
+		key: storageKey,
+		defaultValue: undefined,
+	});
 
 	const [{ locale }] = useFormatSettings();
 	const format = (value: number) => formatNumber(value, { locale });
@@ -121,33 +229,32 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		);
 
 	return (
-		<Drawer.Root position="right" opened={opened} {...others}>
-			<Drawer.Overlay />
-			<Drawer.Content>
-				<Drawer.Header>
-					<Stack gap={0} miw={0}>
-						<Drawer.Title fz="lg" fw={600}>
+		<ResizeContext value={{ width, label: resizeLabel, onResize: setWidth, onReset: resetWidth }}>
+			<Drawer.Root position="right" opened={opened} size={width ?? size} scrollAreaComponent={DrawerScroll} {...others}>
+				<Drawer.Overlay />
+				<Drawer.Content pos="relative">
+					<Drawer.Header>
+						<Drawer.Title fz="lg" fw={600} miw={0}>
 							{title}
 						</Drawer.Title>
-						{status}
-					</Stack>
 
-					<Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
-						{actions}
-						{record && (
-							<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
-								{positionLabel(record.index + 1, record.total, format(record.index + 1), format(record.total))}
-							</Text>
-						)}
-						{arrow(previousLabel, "k", hasPrevious, onPrevious && previous, <IconChevronUp size="1em" aria-hidden />)}
-						{arrow(nextLabel, "j", hasNext, onNext && next, <IconChevronDown size="1em" aria-hidden />)}
-						<Drawer.CloseButton aria-label={closeLabel} />
-					</Group>
-				</Drawer.Header>
+						<Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+							{actions}
+							{record && (
+								<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
+									{positionLabel(record.index + 1, record.total, format(record.index + 1), format(record.total))}
+								</Text>
+							)}
+							{arrow(previousLabel, "k", hasPrevious, onPrevious && previous, <IconChevronUp size="1em" aria-hidden />)}
+							{arrow(nextLabel, "j", hasNext, onNext && next, <IconChevronDown size="1em" aria-hidden />)}
+							<Drawer.CloseButton aria-label={closeLabel} />
+						</Group>
+					</Drawer.Header>
 
-				<Drawer.Body>{children}</Drawer.Body>
-			</Drawer.Content>
-		</Drawer.Root>
+					<Drawer.Body>{children}</Drawer.Body>
+				</Drawer.Content>
+			</Drawer.Root>
+		</ResizeContext>
 	);
 });
 

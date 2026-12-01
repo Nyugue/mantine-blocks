@@ -254,6 +254,7 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 				issueId={issueId}
 				page={result.data}
 				fields={fields}
+				users={userList}
 				onOpen={(id) => setIssueId(id, { history: "replace" })}
 				onClose={() => setIssueId(null)}
 			/>

@@ -1,3 +1,4 @@
+export * from "./components/ActivityTimeline/index.js";
 export * from "./components/ActorChip/index.js";
 export * from "./components/AddressInput/index.js";
 export * from "./components/AdvancedFilterBuilder/index.js";
@@ -24,6 +25,7 @@ export * from "./components/FilterSidebar/index.js";
 export * from "./components/FormErrorSummary/index.js";
 export * from "./components/FormSection/index.js";
 export * from "./components/IbanInput/index.js";
+export * from "./components/InfiniteFeed/index.js";
 export * from "./components/InlineEdit/index.js";
 export * from "./components/LanguageSelect/index.js";
 export * from "./components/MoneyFilter/index.js";

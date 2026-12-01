@@ -1,0 +1,33 @@
+# InfiniteFeed
+
+<!-- description: A list that loads more as its end scrolls into view, grouped by day if you like -->
+
+```tsx
+import { InfiniteFeed } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from InfiniteFeed.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop            | Type                               | Default                          | Description                                                                                                                             |
+| --------------- | ---------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `dayOf`         | `(item: Item) => DateLike`         |                                  | Groups the items by day, under "Today", "Yesterday" or the date                                                                         |
+| `endLabel`      | `React.ReactNode`                  |                                  | Shown at the end once nothing more comes                                                                                                |
+| `errorMessage`  | `React.ReactNode`                  | `"That didn't work. Try again."` | Shown when `onLoadMore` throws something other than an Error                                                                            |
+| `hasMore`       | `boolean`                          |                                  | More items come after these                                                                                                             |
+| `itemKey`       | `(item: Item) => string \| number` | `(item) => item.id`              |                                                                                                                                         |
+| `items`         | `Item[]`                           | required                         |                                                                                                                                         |
+| `loadingLabel`  | `React.ReactNode`                  | `"Loading"`                      |                                                                                                                                         |
+| `loadMoreLabel` | `React.ReactNode`                  | `"Load more"`                    |                                                                                                                                         |
+| `onLoadMore`    | `() => unknown`                    |                                  | Loads the next items when the end of the feed scrolls into view, or from its button. It may be async, and shows the error if it throws. |
+| `renderGroup`   | `(items: Item[]) => ReactNode`     |                                  | Shows a day's items at once, such as in a Timeline, instead of one by one                                                               |
+| `renderItem`    | `(item: Item) => ReactNode`        |                                  | Shows one item                                                                                                                          |
+
+<!-- props:end -->

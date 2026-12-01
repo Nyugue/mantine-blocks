@@ -29,6 +29,15 @@ export type User = {
 	email: string;
 };
 
+export type IssueEvent = {
+	id: number;
+	issueId: number;
+	at: string;
+	actorId: string;
+	kind: "created" | "changed";
+	changes?: { field: string; before: unknown; after: unknown }[];
+};
+
 export type Issue = {
 	id: number;
 	title: string;
@@ -127,6 +136,32 @@ export function seedTracker(now = Date.now()) {
 		};
 	});
 
+	const events: IssueEvent[] = issues.flatMap((issue) => {
+		const created: IssueEvent = {
+			id: 0,
+			issueId: issue.id,
+			at: issue.createdAt,
+			actorId: random.pick(users).id,
+			kind: "created",
+		};
+
+		if (issue.status === "backlog") return [created];
+
+		const before: IssueStatus = issue.status === "todo" ? "backlog" : "todo";
+		const moved: IssueEvent = {
+			id: 0,
+			issueId: issue.id,
+			at: issue.updatedAt,
+			actorId: issue.assigneeId ?? random.pick(users).id,
+			kind: "changed",
+			changes: [{ field: "status", before, after: issue.status }],
+		};
+
+		return [created, moved];
+	});
+
+	for (const [index, event] of events.entries()) event.id = index + 1;
+
 	const columns = ["id", "title", "status", "priority", "assigneeId", "labels", "updatedAt"];
 	const open: FilterCondition = { field: "status", operator: "isNoneOf", value: ["done", "canceled"] };
 
@@ -157,5 +192,5 @@ export function seedTracker(now = Date.now()) {
 		},
 	];
 
-	return { users, issues, views };
+	return { users, issues, views, events };
 }
