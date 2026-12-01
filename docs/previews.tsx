@@ -1,5 +1,5 @@
 import { BarChart } from "@mantine/charts";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Button, Group, Stack, Switch, Text, TextInput } from "@mantine/core";
 import {
 	ActorChip,
 	AddressInput,
@@ -22,6 +22,7 @@ import {
 	FilterBar,
 	FilterScope,
 	FilterSidebar,
+	FormSection,
 	IbanInput,
 	LanguageSelect,
 	MoneyFilter,
@@ -35,7 +36,9 @@ import {
 	PermissionGate,
 	RelationFilter,
 	RelativeTime,
+	SaveBar,
 	ScrollPane,
+	SettingRow,
 	ShortcutHint,
 	SirenInput,
 	SiretInput,
@@ -347,6 +350,29 @@ export const previews: Record<string, ReactNode> = {
 	StatCard: (
 		<Zoom factor={0.8}>
 			<StatCard label="Revenue" value={<MoneyText amount={1186500} />} delta={0.042} deltaLabel="vs last month" />
+		</Zoom>
+	),
+
+	FormSection: (
+		<Zoom factor={0.6}>
+			<FormSection title="Company" description="Shown on your invoices">
+				<TextInput label="Name" defaultValue="Acme" />
+				<TextInput label="Billing email" defaultValue="billing@acme.com" />
+			</FormSection>
+		</Zoom>
+	),
+	SaveBar: (
+		<div style={{ contain: "layout", width: "100%", height: "100%" }}>
+			<Zoom factor={0.65}>
+				<SaveBar dirty={false} saving onDiscard={noop} />
+			</Zoom>
+		</div>
+	),
+	SettingRow: (
+		<Zoom factor={0.7}>
+			<SettingRow title="Weekly summary" description="Every Monday at 9:00">
+				<Switch defaultChecked />
+			</SettingRow>
 		</Zoom>
 	),
 

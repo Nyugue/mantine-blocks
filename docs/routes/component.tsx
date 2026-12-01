@@ -72,7 +72,7 @@ export default function ComponentRoute({ params }: Route.ComponentProps) {
 									</Stack>
 								))}
 							</Stack>
-							{tab.withToc && <TableOfContents selector={`.${classes.main} :is(h2, h3)[id]`} />}
+							{tab.withToc && <TableOfContents selector={`.${classes.main} [data-toc]`} />}
 						</div>
 					</Tabs.Panel>
 				))}

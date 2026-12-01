@@ -38,7 +38,7 @@ const markdown = new Marked({
 		heading(token) {
 			const id = headingIds.get(token);
 
-			return `<h${token.depth}${id ? ` id="${id}"` : ""}>${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
+			return `<h${token.depth}${id ? ` id="${id}" data-toc` : ""}>${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
 		},
 		link({ href, title, tokens }) {
 			const page = !/^([a-z]+:|#|\/)/i.test(href);

@@ -61,7 +61,7 @@ export default function Home() {
 
 				{groups.map(({ label, pages }) => (
 					<Stack key={label} gap="md">
-						<Title order={2} id={label.toLowerCase()}>
+						<Title order={2} id={label.toLowerCase()} data-toc>
 							{label}
 						</Title>
 						<div className={classes.grid}>
@@ -95,7 +95,7 @@ export default function Home() {
 					</Stack>
 				))}
 			</Stack>
-			<TableOfContents selector={`.${classes.root} :is(h2, h3)[id]`} />
+			<TableOfContents selector={`.${classes.root} [data-toc]`} />
 		</div>
 	);
 }
