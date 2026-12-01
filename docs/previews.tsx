@@ -23,6 +23,7 @@ import {
 	FilterBar,
 	FilterScope,
 	FilterSidebar,
+	FormErrorSummary,
 	FormSection,
 	IbanInput,
 	InlineEdit,
@@ -46,6 +47,7 @@ import {
 	SiretInput,
 	StatCard,
 	StatusBadge,
+	StepFlow,
 	TextFilter,
 	TimezoneSelect,
 	TruncatedText,
@@ -362,6 +364,11 @@ export const previews: Record<string, ReactNode> = {
 			<AutosaveStatus status="failed" onRetry={noop} />
 		</Stack>
 	),
+	FormErrorSummary: (
+		<Zoom factor={0.75}>
+			<FormErrorSummary errors={{ name: "Enter the company name", siret: "Enter a SIRET of 14 digits" }} miw={300} />
+		</Zoom>
+	),
 	FormSection: (
 		<Zoom factor={0.6}>
 			<FormSection title="Company" description="Shown on your invoices">
@@ -392,6 +399,17 @@ export const previews: Record<string, ReactNode> = {
 			<SettingRow title="Weekly summary" description="Every Monday at 9:00">
 				<Switch defaultChecked />
 			</SettingRow>
+		</Zoom>
+	),
+	StepFlow: (
+		<Zoom factor={0.6}>
+			<StepFlow defaultActive={1} onFinish={noop} miw={420}>
+				<StepFlow.Step label="Company" />
+				<StepFlow.Step label="Billing">
+					<TextInput label="Billing email" defaultValue="billing@acme.com" />
+				</StepFlow.Step>
+				<StepFlow.Step label="Review" />
+			</StepFlow>
 		</Zoom>
 	),
 

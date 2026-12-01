@@ -35,6 +35,7 @@ export function IdentifierInput({
 			slotChar={null}
 			value={formatMask(raw, { mask, modify, transform: upperCase })}
 			onChangeRaw={(next) => {
+				if (next === raw) return;
 				setHeld((current) => ({ ...current, raw: next }));
 				setRaw(next);
 			}}
