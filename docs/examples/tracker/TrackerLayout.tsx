@@ -1,10 +1,10 @@
-import { AppShell, Burger, Button, Center, Group, Loader, NavLink, Text } from "@mantine/core";
+import { AppShell, Burger, Button, Center, Group, Loader, Text } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Refine, useInvalidate, useMenu } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
 import { IconArrowLeft, IconListDetails, IconRestore } from "@tabler/icons-react";
-import { ShortcutsDialog } from "mantine-blocks";
-import { Link, Outlet } from "react-router";
+import { ShortcutsDialog, SidebarNav } from "mantine-blocks";
+import { Link, Outlet, useLocation } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
 import { seedTracker } from "./data";
 
@@ -20,7 +20,8 @@ const backend = createLocalStorageBackend({
 
 function TrackerFrame() {
 	const [opened, { toggle, close }] = useDisclosure();
-	const { menuItems, selectedKey } = useMenu();
+	const { menuItems } = useMenu();
+	const { pathname } = useLocation();
 	const invalidate = useInvalidate();
 
 	const resetData = () => {
@@ -48,17 +49,11 @@ function TrackerFrame() {
 
 			<AppShell.Navbar p="sm">
 				<AppShell.Section grow>
-					{menuItems.map(({ key, route = "", label, icon }) => (
-						<NavLink
-							key={key}
-							component={Link}
-							to={route}
-							label={label}
-							leftSection={icon}
-							active={key === selectedKey}
-							onClick={close}
-						/>
-					))}
+					<SidebarNav
+						sections={[{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }]}
+						currentPath={pathname}
+						onNavigate={close}
+					/>
 				</AppShell.Section>
 				<AppShell.Section>
 					<Button variant="default" size="xs" leftSection={<IconRestore size={16} />} onClick={resetData} fullWidth>

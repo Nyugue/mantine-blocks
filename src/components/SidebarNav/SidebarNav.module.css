@@ -1,0 +1,14 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-md);
+}
+
+.sectionLabel {
+	padding-inline: var(--mantine-spacing-sm);
+	margin-bottom: calc(var(--mantine-spacing-xs) / 2);
+}
+
+.link {
+	border-radius: var(--mantine-radius-default);
+}

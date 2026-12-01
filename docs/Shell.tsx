@@ -12,20 +12,17 @@ import {
 	Drawer,
 	Group,
 	Input,
-	NavLink,
 	ScrollArea,
-	Stack,
-	Text,
 	useComputedColorScheme,
 	useMantineColorScheme,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { Spotlight, spotlight } from "@mantine/spotlight";
 import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
-import { ShortcutHint } from "mantine-blocks";
+import { ShortcutHint, SidebarNav } from "mantine-blocks";
 import { flushSync } from "react-dom";
-import { Link, Outlet, useMatch, useNavigate, useParams } from "react-router";
-import { findPage, sections } from "./pages";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
+import { sections } from "./pages";
 import classes from "./Shell.module.css";
 import { ThemeEditor } from "./ThemeEditor";
 
@@ -51,52 +48,26 @@ const shikiAdapter = createShikiAdapter(async () => {
 
 const containerSize = "90rem";
 
-const linkProps = {
-	p: 4,
-	pl: "xs",
-	styles: { root: { borderRadius: "var(--mantine-radius-md)", cursor: "pointer" } },
-} as const;
+const navigation = [
+	{ items: [{ label: "Getting started", href: "/" }] },
+	...sections.map(({ label, links }) => ({ label, items: links.map(({ name, to }) => ({ label: name, href: to })) })),
+];
 
-function Navigation({ activeName, onNavigate }: { activeName: string | undefined; onNavigate: () => void }) {
-	const home = useMatch("/") !== null;
+function Navigation({ onNavigate }: { onNavigate: () => void }) {
+	const { pathname } = useLocation();
 
 	return (
-		<Stack component="nav" aria-label="Documentation" gap="xl">
-			<NavLink
-				component={Link}
-				to="/"
-				label="Getting started"
-				active={home}
-				aria-current={home ? "page" : undefined}
-				onClick={onNavigate}
-				{...linkProps}
-			/>
-			{sections.map((section) => (
-				<div key={section.label}>
-					<Text size="sm" fw={600} c="bright" pl="sm" mb={5}>
-						{section.label}
-					</Text>
-					{section.links.map(({ name, to }) => (
-						<NavLink
-							key={to}
-							component={Link}
-							to={to}
-							label={name}
-							active={name === activeName}
-							aria-current={name === activeName ? "page" : undefined}
-							onClick={onNavigate}
-							{...linkProps}
-						/>
-					))}
-				</div>
-			))}
-		</Stack>
+		<SidebarNav
+			label="Documentation"
+			sections={navigation}
+			currentPath={pathname}
+			onNavigate={onNavigate}
+			classNames={{ link: classes.navLink }}
+		/>
 	);
 }
 
 export default function Shell() {
-	const page = findPage(useParams().name);
-
 	const navigate = useNavigate();
 
 	const { setColorScheme } = useMantineColorScheme();
@@ -164,7 +135,7 @@ export default function Shell() {
 						<Box className={classes.navbar} visibleFrom="sm">
 							<ScrollArea h="100%">
 								<Box pt="xl" pb={80} pr="md">
-									<Navigation activeName={page?.name} onNavigate={closeNavigation} />
+									<Navigation onNavigate={closeNavigation} />
 								</Box>
 							</ScrollArea>
 						</Box>
@@ -176,7 +147,7 @@ export default function Shell() {
 				</Container>
 
 				<Drawer opened={navigationOpened} onClose={closeNavigation} hiddenFrom="sm" size="xs" title="Mantine blocks">
-					<Navigation activeName={page?.name} onNavigate={closeNavigation} />
+					<Navigation onNavigate={closeNavigation} />
 				</Drawer>
 
 				<Spotlight

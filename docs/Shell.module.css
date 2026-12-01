@@ -34,3 +34,7 @@
 	flex: 1;
 	min-width: 0;
 }
+
+.navLink {
+	padding: calc(var(--mantine-spacing-xs) / 2) var(--mantine-spacing-xs);
+}
