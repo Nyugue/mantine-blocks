@@ -12,3 +12,21 @@
 .link {
 	border-radius: var(--mantine-radius-default);
 }
+
+.rail {
+	justify-content: center;
+	padding-inline: 0;
+}
+
+.railSection {
+	margin-inline-end: 0;
+}
+
+.hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

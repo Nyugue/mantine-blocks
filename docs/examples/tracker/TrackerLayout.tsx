@@ -1,9 +1,8 @@
-import { AppShell, Burger, Button, Center, Group, Loader, Text } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
+import { ActionIcon, AppShell, Burger, Button, Center, Group, Loader, Text, Tooltip } from "@mantine/core";
 import { Refine, useInvalidate, useMenu } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
 import { IconArrowLeft, IconListDetails, IconRestore } from "@tabler/icons-react";
-import { ShortcutsDialog, SidebarNav } from "mantine-blocks";
+import { ShortcutsDialog, SidebarNav, useAppFrame } from "mantine-blocks";
 import { Link, Outlet, useLocation } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
 import { seedTracker } from "./data";
@@ -19,7 +18,7 @@ const backend = createLocalStorageBackend({
 });
 
 function TrackerFrame() {
-	const [opened, { toggle, close }] = useDisclosure();
+	const frame = useAppFrame();
 	const { menuItems } = useMenu();
 	const { pathname } = useLocation();
 	const invalidate = useInvalidate();
@@ -30,15 +29,11 @@ function TrackerFrame() {
 	};
 
 	return (
-		<AppShell
-			header={{ height: 56 }}
-			navbar={{ width: 240, breakpoint: "sm", collapsed: { mobile: !opened } }}
-			padding="md"
-		>
+		<AppShell header={{ height: 56 }} navbar={frame.navbar} padding="md">
 			<AppShell.Header>
 				<Group h="100%" px="md" justify="space-between" wrap="nowrap">
 					<Group gap="sm" wrap="nowrap">
-						<Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Toggle navigation" />
+						<Burger {...frame.burger} />
 						<Text fw={700}>Mantine-blocks example issue tracker</Text>
 					</Group>
 					<Button component={Link} to="/" variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />}>
@@ -52,13 +47,23 @@ function TrackerFrame() {
 					<SidebarNav
 						sections={[{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }]}
 						currentPath={pathname}
-						onNavigate={close}
+						{...frame.nav}
 					/>
 				</AppShell.Section>
 				<AppShell.Section>
-					<Button variant="default" size="xs" leftSection={<IconRestore size={16} />} onClick={resetData} fullWidth>
-						Reset demo data
-					</Button>
+					{frame.nav.collapsed ? (
+						<Center>
+							<Tooltip label="Reset demo data" position="right" withArrow>
+								<ActionIcon variant="default" aria-label="Reset demo data" onClick={resetData}>
+									<IconRestore size={16} />
+								</ActionIcon>
+							</Tooltip>
+						</Center>
+					) : (
+						<Button variant="default" size="xs" leftSection={<IconRestore size={16} />} onClick={resetData} fullWidth>
+							Reset demo data
+						</Button>
+					)}
 				</AppShell.Section>
 			</AppShell.Navbar>
 
