@@ -4,8 +4,8 @@ import { IconAdjustmentsHorizontal, IconPlus, IconSearch } from "@tabler/icons-r
 import { type ReactNode, useCallback, useState } from "react";
 import { conditionOf } from "../../core/filters";
 import { FieldFilter, useFieldTypes } from "../../shared/fieldTypes";
-import { useFilterScope } from "../../shared/filterScope";
-import { AddedChipContext } from "../../shared/filterShell";
+import { FilterScopeContext, type Scope, useFilterScope } from "../../shared/filterScope";
+import { AddedChipContext, LockedChipContext } from "../../shared/filterShell";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder/AdvancedFilterBuilder";
 
 export interface FilterBarProps {
@@ -19,6 +19,8 @@ export interface FilterBarProps {
 	withAdvanced?: boolean;
 	/** @default "Advanced" */
 	advancedLabel?: string;
+	/** Accessible name of the lock on chips that the scopes around it set @default "Locked" */
+	lockedLabel?: string;
 	/** Shown at the end of the bar, such as the result count or a saved views menu */
 	children?: ReactNode;
 }
@@ -32,12 +34,32 @@ const defaultProps = {
 	addLabel: "Add filter",
 	clearAllLabel: "Clear filters",
 	advancedLabel: "Advanced",
+	lockedLabel: "Locked",
 } satisfies Partial<FilterBarProps>;
+
+function LockedChips({ scope }: { scope: Scope | null }) {
+	const fieldType = useFieldTypes();
+
+	if (!scope) return null;
+
+	return (
+		<>
+			<LockedChips scope={scope.parent} />
+			<FilterScopeContext value={scope}>
+				{scope.fields
+					.filter((field) => fieldType(field.type) && conditionOf(scope.state.where, field.name) !== undefined)
+					.map((field) => (
+						<FieldFilter key={field.name} field={field} variant="chip" />
+					))}
+			</FilterScopeContext>
+		</>
+	);
+}
 
 export const FilterBar = factory<FilterBarFactory>((_props) => {
 	"use memo";
 
-	const { searchPlaceholder, addLabel, clearAllLabel, withAdvanced, advancedLabel, children } = useProps(
+	const { searchPlaceholder, addLabel, clearAllLabel, withAdvanced, advancedLabel, lockedLabel, children } = useProps(
 		"FilterBar",
 		defaultProps,
 		_props,
@@ -84,6 +106,10 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 					applySearch(event.currentTarget.value);
 				}}
 			/>
+
+			<LockedChipContext value={lockedLabel}>
+				<LockedChips scope={scope?.parent ?? null} />
+			</LockedChipContext>
 
 			{fields
 				.filter((field) => shown(field.name))

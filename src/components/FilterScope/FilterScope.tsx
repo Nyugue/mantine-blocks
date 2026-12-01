@@ -21,7 +21,7 @@ export function FilterScope({ fields, value, defaultValue, onChange, children }:
 	const parent = use(FilterScopeContext);
 
 	const scope = useMemo(
-		() => ({ fields, state, setState, outer: parent ? combine(parent.outer, parent.state) : emptyState }),
+		() => ({ fields, state, setState, parent, outer: parent ? combine(parent.outer, parent.state) : emptyState }),
 		[fields, state, setState, parent],
 	);
 

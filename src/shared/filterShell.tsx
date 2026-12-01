@@ -1,5 +1,5 @@
 import { Group, Input, type NativeSelectProps, Popover, UnstyledButton } from "@mantine/core";
-import { IconX } from "@tabler/icons-react";
+import { IconLock, IconX } from "@tabler/icons-react";
 import { createContext, type ReactNode, use, useState } from "react";
 import type { FilterOperator, FilterValue } from "../core/filters";
 import { ConditionSlotContext, useFieldCondition } from "./filterScope";
@@ -9,6 +9,8 @@ import { SectionSelect } from "./SectionSelect";
 export const AddedChipContext = createContext<(() => void) | null>(null);
 
 export const ChecklistContext = createContext(false);
+
+export const LockedChipContext = createContext<string | null>(null);
 
 export const booleanLabelDefaults = { anyLabel: "Any", yesLabel: "Yes", noLabel: "No" };
 
@@ -52,6 +54,7 @@ export function FilterShell({
 	children,
 }: FilterShellProps) {
 	const onAddedDone = use(AddedChipContext);
+	const lockedLabel = use(LockedChipContext);
 
 	if (use(ConditionSlotContext)) return children;
 
@@ -80,6 +83,7 @@ export function FilterShell({
 		<fieldset
 			aria-label={label}
 			className={classes.chip}
+			disabled={lockedLabel !== null}
 			onBlur={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget)) onAddedDone?.();
 			}}
@@ -87,13 +91,19 @@ export function FilterShell({
 			<span className={classes.chipLabel}>{label}</span>
 			{chipOperator}
 			{chipValue}
-			<UnstyledButton
-				className={`${classes.chipButton} ${classes.chipClear}`}
-				aria-label={clearLabel}
-				onClick={onClear}
-			>
-				<IconX size="1em" aria-hidden />
-			</UnstyledButton>
+			{lockedLabel === null ? (
+				<UnstyledButton
+					className={`${classes.chipButton} ${classes.chipClear}`}
+					aria-label={clearLabel}
+					onClick={onClear}
+				>
+					<IconX size="1em" aria-hidden />
+				</UnstyledButton>
+			) : (
+				<span className={classes.chipLock}>
+					<IconLock size="1em" role="img" aria-label={lockedLabel} />
+				</span>
+			)}
 		</fieldset>
 	);
 }

@@ -10,6 +10,10 @@ import { Dashboard, useDashboardRefresh } from "mantine-blocks";
 
 <!-- demo:usage -->
 
+## With a table
+
+<!-- demo:table -->
+
 ## Props
 
 <!-- props:start -->

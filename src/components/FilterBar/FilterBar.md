@@ -1,6 +1,6 @@
 # FilterBar
 
-<!-- description: Search, a chip for each filter in use and a menu to add one, over the nearest FilterScope -->
+<!-- description: Search, a chip for each filter in use and a menu to add one, over the nearest FilterScope, with the conditions of the scopes around it as locked chips -->
 
 ```tsx
 import { FilterBar } from "mantine-blocks";
@@ -22,6 +22,7 @@ import { FilterBar } from "mantine-blocks";
 | `advancedLabel`     | `string`          | `"Advanced"`      |                                                                             |
 | `children`          | `React.ReactNode` |                   | Shown at the end of the bar, such as the result count or a saved views menu |
 | `clearAllLabel`     | `string`          | `"Clear filters"` |                                                                             |
+| `lockedLabel`       | `string`          | `"Locked"`        | Accessible name of the lock on chips that the scopes around it set          |
 | `searchPlaceholder` | `string`          | `"Search"`        | Placeholder and accessible name of the search box                           |
 | `withAdvanced`      | `boolean`         |                   | Adds a button that opens an AdvancedFilterBuilder over the same conditions  |
 

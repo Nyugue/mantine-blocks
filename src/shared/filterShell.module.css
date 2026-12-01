@@ -84,6 +84,29 @@
 	border-end-end-radius: inherit;
 }
 
+.chipLock {
+	display: flex;
+	align-items: center;
+	padding-inline: var(--mantine-spacing-xs);
+	color: var(--mantine-color-dimmed);
+}
+
+.chip:disabled .operator,
+.chip:disabled .chipInput,
+.chip:disabled .chipButton {
+	opacity: 1;
+	cursor: default;
+	background-color: transparent;
+}
+
+.chip:disabled .chipSelect {
+	color: var(--mantine-color-dimmed);
+}
+
+.chip:disabled .chipInput {
+	color: var(--mantine-color-text);
+}
+
 .chipInput {
 	font-weight: 500;
 }

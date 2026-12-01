@@ -17,6 +17,7 @@ export interface Scope {
 	fields: FieldDefinition[];
 	state: FilterState;
 	setState: (state: FilterState) => void;
+	parent: Scope | null;
 	/** What the scopes around it set, which this one adds to */
 	outer: FilterState;
 }
