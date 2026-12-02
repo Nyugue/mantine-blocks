@@ -1,0 +1,46 @@
+import { Center, Loader } from "@mantine/core";
+import { Refine } from "@refinedev/core";
+import routerProvider from "@refinedev/react-router";
+import { IconBuildingStore } from "@tabler/icons-react";
+import { Outlet } from "react-router";
+import { backend } from "./backend";
+
+export function meta() {
+	return [{ title: "Back office example | Mantine blocks" }];
+}
+
+export async function clientLoader() {
+	return null;
+}
+
+clientLoader.hydrate = true as const;
+
+export function HydrateFallback() {
+	return (
+		<Center h="100dvh">
+			<Loader />
+		</Center>
+	);
+}
+
+export default function BackofficeLayout() {
+	return (
+		<Refine
+			dataProvider={backend.dataProvider}
+			routerProvider={routerProvider}
+			resources={[
+				{
+					name: "customers",
+					list: "/examples/backoffice/customers",
+					show: "/examples/backoffice/customers/:id",
+					meta: { icon: <IconBuildingStore size={18} /> },
+				},
+				{ name: "invoices" },
+				{ name: "staff" },
+			]}
+			options={{ syncWithLocation: false, disableTelemetry: true }}
+		>
+			<Outlet />
+		</Refine>
+	);
+}

@@ -15,6 +15,7 @@ const statuses = {
 	invoice: { draft: "neutral", sent: "info", paid: "success", due: "warning", overdue: "danger" },
 	member: { active: "success", invited: "info", suspended: "neutral" },
 	order: { pending: "warning", paid: "success", canceled: "neutral" },
+	customer: { trialing: "info", active: "success", past_due: "warning", canceled: "neutral" },
 	issue: {
 		backlog: "neutral",
 		todo: "neutral",

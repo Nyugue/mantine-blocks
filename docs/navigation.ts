@@ -71,7 +71,15 @@ export const navigation = [
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDrawer", "StatusMenu"] },
 	{
 		label: "App frame",
-		components: ["CommandPalette", "SettingsLayout", "ShortcutsDialog", "SidebarNav", "UserMenu"],
+		components: [
+			"CommandPalette",
+			"PageHeader",
+			"SettingsLayout",
+			"ShortcutsDialog",
+			"SidebarNav",
+			"SystemBanner",
+			"UserMenu",
+		],
 	},
 	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
 	{ label: "Sign-in", components: ["SignInCard"] },
@@ -84,5 +92,10 @@ export const examples = [
 		name: "Tracker",
 		description: "An issue tracker demo",
 		to: "/examples/tracker",
+	},
+	{
+		name: "Back office",
+		description: "A subscription business's admin panel",
+		to: "/examples/backoffice",
 	},
 ];

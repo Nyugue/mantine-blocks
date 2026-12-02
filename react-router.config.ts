@@ -20,6 +20,8 @@ export default {
 		"/examples/tracker/settings/roles",
 		"/examples/tracker/settings/api-keys",
 		"/examples/tracker/settings/billing",
+		"/examples/backoffice",
+		"/examples/backoffice/customers",
 	],
 	future: { unstable_optimizeDeps: true },
 } satisfies Config;

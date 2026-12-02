@@ -1,0 +1,46 @@
+.root {
+	container-type: inline-size;
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-xs);
+}
+
+.row {
+	display: grid;
+	grid-template-columns: minmax(0, max-content) 1fr;
+	grid-template-areas:
+		"heading actions"
+		"description description";
+	align-items: center;
+	gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+}
+
+.heading {
+	grid-area: heading;
+	min-width: 0;
+}
+
+.actions {
+	grid-area: actions;
+	min-width: 0;
+}
+
+.description {
+	grid-area: description;
+}
+
+.overflow {
+	flex: 1;
+	min-width: 0;
+	justify-content: flex-end;
+}
+
+@container (max-width: 30em) {
+	.row {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			"heading"
+			"description"
+			"actions";
+	}
+}

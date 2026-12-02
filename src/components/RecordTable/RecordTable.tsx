@@ -1,5 +1,5 @@
 import { ActionIcon, type Factory, Group, genericFactory, Tooltip, useProps, VisuallyHidden } from "@mantine/core";
-import { DataTable, type DataTableColumn, type DataTableProps } from "mantine-datatable";
+import { DataTable, type DataTableColumn, type DataTableProps, useDataTableColumns } from "mantine-datatable";
 import { type ReactNode, type Ref, useState } from "react";
 import type { FieldDefinition } from "../../core/filters";
 import { displayColumn } from "../../datatable/fieldColumn";
@@ -119,7 +119,11 @@ const isAction = (action: RowAction | false | null | undefined): action is RowAc
 export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: RecordTableProps<Row>) => {
 	"use memo";
 
-	const { columns, rowActions, errorMessage, ...others } = useProps("RecordTable", defaultProps, _props);
+	const { columns, rowActions, errorMessage, storeColumnsKey, ...others } = useProps(
+		"RecordTable",
+		defaultProps,
+		_props,
+	);
 	const fieldType = useFieldTypes();
 
 	const actionsOf = (record: Row) => rowActions?.(record).filter(isAction) ?? [];
@@ -145,17 +149,19 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		} as DataTableColumn<Row>;
 	});
 
+	const layout = useDataTableColumns({ key: rowActions ? storeColumnsKey : undefined, columns: typed });
+
+	if (!rowActions) return <DataTable<Row> {...(others as object)} storeColumnsKey={storeColumnsKey} columns={typed} />;
+
 	return (
 		<DataTable<Row>
 			{...(others as object)}
 			columns={[
-				...typed,
+				...layout.effectiveColumns,
 				{
 					accessor: "rowActions",
 					title: "",
 					textAlign: "right",
-					toggleable: false,
-					draggable: false,
 					hidden: !withActions,
 					render: (record) => (
 						<Group gap={4} justify="flex-end" wrap="nowrap">

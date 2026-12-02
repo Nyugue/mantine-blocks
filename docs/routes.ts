@@ -16,4 +16,11 @@ export default [
 			]),
 		]),
 	]),
+	route("examples/backoffice", "examples/backoffice/BackofficeLayout.tsx", [
+		layout("examples/backoffice/BackofficeFrame.tsx", [
+			index("examples/backoffice/routes/home.tsx"),
+			route("customers", "examples/backoffice/CustomersPage.tsx"),
+			route("customers/:id", "examples/backoffice/CustomerPage.tsx"),
+		]),
+	]),
 ] satisfies RouteConfig;

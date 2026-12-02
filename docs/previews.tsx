@@ -10,6 +10,7 @@ import {
 	IconListDetails,
 	IconPencil,
 	IconPlus,
+	IconSend,
 	IconSettings,
 	IconUser,
 	IconUserPlus,
@@ -57,6 +58,7 @@ import {
 	NewPasswordInput,
 	NumberFilter,
 	NumberText,
+	PageHeader,
 	Panel,
 	PercentDelta,
 	PermissionGate,
@@ -80,6 +82,7 @@ import {
 	StatusBadge,
 	StatusMenu,
 	StepFlow,
+	SystemBanner,
 	TextFilter,
 	TimezoneSelect,
 	TruncatedText,
@@ -770,6 +773,29 @@ export const previews: Record<string, ReactNode> = {
 		<Frame scale={0.45}>
 			<ShortcutsPreview />
 		</Frame>
+	),
+	PageHeader: (
+		<Zoom factor={0.6}>
+			<PageHeader
+				w={560}
+				breadcrumbs={[{ label: "Customers", href: "#customers" }, { label: "Acme Logistics" }]}
+				title="Acme Logistics"
+				status={<StatusBadge namespace="customer" value="active" />}
+				description="Team plan · 12 seats"
+				actions={[
+					{ id: "preview-edit", label: "Edit", icon: <IconPencil size="1em" />, run: noop },
+					{ id: "preview-send", label: "Send statement", icon: <IconSend size="1em" />, run: noop },
+				]}
+			/>
+		</Zoom>
+	),
+	SystemBanner: (
+		<Zoom factor={0.6}>
+			<Stack gap="sm" w={520}>
+				<SystemBanner kind="impersonation">You're signed in as Ada Moreau from Acme Logistics.</SystemBanner>
+				<SystemBanner kind="environment">Staging: the data resets every night.</SystemBanner>
+			</Stack>
+		</Zoom>
 	),
 	SidebarNav: (
 		<Zoom factor={0.8}>
