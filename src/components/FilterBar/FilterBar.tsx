@@ -63,7 +63,9 @@ function LockedChips({ scope, reaches }: { scope: Scope | null; reaches: Reaches
 				{scope.fields
 					.filter(
 						(field) =>
-							fieldType(field.type) && reaches(field.name) && conditionOf(scope.state.where, field.name) !== undefined,
+							fieldType(field.type)?.filter &&
+							reaches(field.name) &&
+							conditionOf(scope.state.where, field.name) !== undefined,
 					)
 					.map((field) => (
 						<FieldFilter key={field.name} field={field} variant="chip" />
@@ -110,7 +112,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 	const [added, setAdded] = useState<string | null>(null);
 	const closeAdded = useCallback(() => setAdded(null), []);
 
-	const fields = (scope?.fields ?? []).filter((field) => fieldType(field.type));
+	const fields = (scope?.fields ?? []).filter((field) => fieldType(field.type)?.filter);
 	const shown = (name: string) => name === added || conditionOf(where, name) !== undefined;
 
 	const top = !where ? [] : "and" in where ? where.and : [where];

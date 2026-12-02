@@ -12,6 +12,7 @@ export default [
 				route("members", "examples/tracker/MembersPage.tsx"),
 				route("roles", "examples/tracker/RolesPage.tsx"),
 				route("api-keys", "examples/tracker/ApiKeysPage.tsx"),
+				route("billing", "examples/tracker/BillingPage.tsx"),
 			]),
 		]),
 	]),

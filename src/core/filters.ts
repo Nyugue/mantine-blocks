@@ -19,6 +19,8 @@ export interface FieldDefinition {
 	options?: { value: string; label: string }[];
 	/** The currency of a money field */
 	currency?: string;
+	/** Shows an enum's values as status badges, with tones from `BlocksProvider`'s `statuses` under this name */
+	statusNamespace?: string;
 	/** The app's backend can sort by it */
 	sortable?: boolean;
 }

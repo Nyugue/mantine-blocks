@@ -1,10 +1,10 @@
-import { ActionIcon, type Factory, factory, Text, useProps } from "@mantine/core";
+import { type Factory, factory, Text, useProps } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
-import { DataTable, type DataTableProps } from "mantine-datatable";
+import type { DataTableProps } from "mantine-datatable";
 import type { ReactNode } from "react";
 import type { ApiKey, ApiScope } from "../../shared/apiKeys";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
+import { RecordTable } from "../RecordTable/RecordTable";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
 import { TruncatedText } from "../TruncatedText/TruncatedText";
 
@@ -32,7 +32,7 @@ export interface ApiKeysTableProps
 	readLabel?: string;
 	/** @default "Read and write" */
 	writeLabel?: string;
-	/** Title of the confirmation, and accessible name of the button @default (name) => `Revoke ${name}` */
+	/** Names the button and its confirmation @default (name) => `Revoke ${name}` */
 	revokeLabel?: (name: string) => string;
 	/** @default "Requests that use this key start failing straight away." */
 	revokeConsequence?: ReactNode;
@@ -89,10 +89,9 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 		);
 
 	return (
-		<DataTable<ApiKey>
-			idAccessor="id"
+		<RecordTable<ApiKey>
 			records={keys}
-			defaultColumnProps={{ noWrap: true }}
+			errorMessage={errorMessage}
 			{...(others as object)}
 			columns={[
 				{
@@ -134,26 +133,14 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 							</Text>
 						),
 				},
-				{
-					accessor: "actions",
-					title: "",
-					textAlign: "right",
-					hidden: !onRevoke,
-					render: (key) => (
-						<ConfirmAction
-							label={revokeLabel(key.name)}
-							consequence={revokeConsequence}
-							tone="danger"
-							errorMessage={errorMessage}
-							onConfirm={async () => {
-								await onRevoke?.(key);
-							}}
-						>
-							<ActionIcon variant="subtle" color="danger" aria-label={revokeLabel(key.name)}>
-								<IconTrash size="1em" aria-hidden />
-							</ActionIcon>
-						</ConfirmAction>
-					),
+			]}
+			rowActions={(key) => [
+				onRevoke && {
+					label: revokeLabel(key.name),
+					icon: <IconTrash size="1em" aria-hidden />,
+					tone: "danger",
+					confirm: revokeConsequence,
+					run: () => onRevoke(key),
 				},
 			]}
 		/>

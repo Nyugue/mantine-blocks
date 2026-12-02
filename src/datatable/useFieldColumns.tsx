@@ -1,10 +1,10 @@
 import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import { conditionOf } from "../core/filters";
-import { readPath } from "../core/path";
-import { FieldFilter, TextDisplay, useFieldTypes } from "../shared/fieldTypes";
+import { FieldFilter, useFieldTypes } from "../shared/fieldTypes";
 import { useFilterScope } from "../shared/filterScope";
 import { ChecklistContext } from "../shared/filterShell";
 import type { ViewControls } from "../shared/viewState";
+import { displayColumn } from "./fieldColumn";
 
 export type FieldColumn<Row> = string | ({ field: string } & Partial<DataTableColumn<Row>>) | DataTableColumn<Row>;
 
@@ -32,7 +32,6 @@ export function useFieldColumns<Row>(
 		if (!field) return { accessor: name, ...own } as DataTableColumn<Row>;
 
 		const type = fieldType(field.type);
-		const Display = type?.display ?? TextDisplay;
 
 		directions.set(name, type?.sortDirection ?? "asc");
 
@@ -40,9 +39,8 @@ export function useFieldColumns<Row>(
 			accessor: name,
 			title: field.label,
 			sortable: field.sortable,
-			textAlign: type?.textAlign,
-			render: (record) => <Display value={readPath(record, name)} field={field} />,
-			filter: type && (
+			...displayColumn<Row>(field, type),
+			filter: type?.filter && (
 				<ChecklistContext value>
 					<FieldFilter field={field} variant="field" />
 				</ChecklistContext>

@@ -1,11 +1,11 @@
 import { Button, Group, Stack, Text, Title } from "@mantine/core";
-import { useCreate, useDelete, useGetIdentity, useList, useUpdate, useUpdateMany } from "@refinedev/core";
+import { useCreate, useDelete, useGetIdentity, useList, useOne, useUpdate, useUpdateMany } from "@refinedev/core";
 import { IconUserPlus } from "@tabler/icons-react";
 import { InviteMembers, type MemberRole, useFormatSettings, type WorkspaceMember } from "mantine-blocks";
 import { formatCount } from "mantine-blocks/core";
 import { MembersTable } from "mantine-blocks/datatable";
 import { useAccess } from "./access";
-import type { Invite, Role, User } from "./data";
+import type { Invite, Role, Subscription, User } from "./data";
 
 const memberForms = { one: "member", other: "members" };
 
@@ -25,6 +25,7 @@ export default function MembersPage() {
 		sorters: [{ field: "invitedAt", order: "desc" }],
 	});
 	const { result: roleList } = useList<Role>({ resource: "roles", pagination: { mode: "off" } });
+	const { result: subscription } = useOne<Subscription>({ resource: "subscriptions", id: "current" });
 	const invite = useAccess("members.invite");
 	const manage = useAccess("members.manage");
 	const { mutateAsync: update } = useUpdate();
@@ -112,6 +113,7 @@ export default function MembersPage() {
 				<InviteMembers
 					roles={roles}
 					defaultRole="member"
+					seats={subscription && { used: members.length, total: subscription.seats }}
 					disabledReason={invite.can ? undefined : invite.reason}
 					existingEmails={members.map((member) => member.user.email ?? "")}
 					onSubmit={async ({ emails, role }) => {

@@ -3,6 +3,7 @@ import { Button, DataList, Group, Menu, Stack, Switch, Text, TextInput } from "@
 import {
 	IconCircleDot,
 	IconDownload,
+	IconExternalLink,
 	IconFolder,
 	IconInbox,
 	IconKey,
@@ -82,6 +83,7 @@ import {
 	TextFilter,
 	TimezoneSelect,
 	TruncatedText,
+	UsageMeter,
 	UserChip,
 	UserMenu,
 	UserStack,
@@ -89,7 +91,15 @@ import {
 	VatNumberInput,
 } from "mantine-blocks";
 import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
-import { ApiKeysTable, ColumnsMenu, ExportDialog, MembersTable, SavedViewsMenu } from "mantine-blocks/datatable";
+import {
+	ApiKeysTable,
+	ColumnsMenu,
+	ExportDialog,
+	InvoicesTable,
+	MembersTable,
+	RecordTable,
+	SavedViewsMenu,
+} from "mantine-blocks/datatable";
 import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import type { ReactNode } from "react";
@@ -179,9 +189,14 @@ const weeklySignups = [
 const minutes = (count: number) => new Date(Date.now() + count * 60_000);
 
 const payouts = [
-	{ id: 1, at: minutes(-30), customer: "Acme Logistics", amount: 296625 },
-	{ id: 2, at: minutes(-2 * 60), customer: "Orbit Foods", amount: 118000 },
-	{ id: 3, at: minutes(-26 * 60), customer: "Kestrel Labs", amount: 54250 },
+	{ id: 1, at: minutes(-30), customer: "Acme Logistics", amount: 296625, status: "pending" },
+	{ id: 2, at: minutes(-2 * 60), customer: "Orbit Foods", amount: 118000, status: "paid" },
+	{ id: 3, at: minutes(-26 * 60), customer: "Kestrel Labs", amount: 54250, status: "paid" },
+];
+
+const orderStatuses = [
+	{ value: "pending", label: "Pending" },
+	{ value: "paid", label: "Paid" },
 ];
 
 const apiScopes = [
@@ -464,6 +479,14 @@ export const previews: Record<string, ReactNode> = {
 			</Dashboard>
 		</Zoom>
 	),
+	UsageMeter: (
+		<Zoom factor={0.8}>
+			<Stack gap="md" w={260}>
+				<UsageMeter label="Seats" used={7} limit={10} />
+				<UsageMeter label="API calls" used={9240} limit={10000} compact />
+			</Stack>
+		</Zoom>
+	),
 	StatCard: (
 		<Zoom factor={0.8}>
 			<StatCard label="Revenue" value={<MoneyText amount={1186500} />} delta={0.042} deltaLabel="vs last month" />
@@ -545,6 +568,22 @@ export const previews: Record<string, ReactNode> = {
 					</Text>
 				)}
 				styles={{ columns: { overflow: "hidden" } }}
+			/>
+		</Zoom>
+	),
+	RecordTable: (
+		<Zoom factor={0.55}>
+			<RecordTable
+				withTableBorder
+				records={payouts}
+				columns={[
+					{ accessor: "customer", title: "Customer", type: "text" },
+					{ accessor: "amount", title: "Amount", type: "money" },
+					{ accessor: "status", title: "Status", type: "enum", statusNamespace: "order", options: orderStatuses },
+				]}
+				rowActions={(payout) => [
+					{ label: `Open ${payout.customer}`, icon: <IconExternalLink size="1em" aria-hidden />, href: "#" },
+				]}
 			/>
 		</Zoom>
 	),
@@ -854,5 +893,18 @@ export const previews: Record<string, ReactNode> = {
 		<CreateApiKey scopes={apiScopes} onCreate={() => ({ secret: "" })}>
 			<Button leftSection={<IconKey size="1em" />}>Create key</Button>
 		</CreateApiKey>
+	),
+
+	InvoicesTable: (
+		<Zoom factor={0.55}>
+			<InvoicesTable
+				withTableBorder
+				statusLabels={{ paid: "Paid", due: "Due" }}
+				invoices={[
+					{ id: 2, number: "INV-0048", issuedAt: minutes(-3 * 1440), amount: 12000, currency: "EUR", status: "due" },
+					{ id: 1, number: "INV-0047", issuedAt: minutes(-33 * 1440), amount: 12000, currency: "EUR", status: "paid" },
+				]}
+			/>
+		</Zoom>
 	),
 };

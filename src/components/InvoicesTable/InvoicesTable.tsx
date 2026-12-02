@@ -1,0 +1,96 @@
+import { type Factory, factory, useProps } from "@mantine/core";
+import { IconDownload } from "@tabler/icons-react";
+import type { DataTableProps } from "mantine-datatable";
+import type { DateLike } from "../../core/format";
+import { RecordTable } from "../RecordTable/RecordTable";
+
+export interface Invoice {
+	id: string | number;
+	number: string;
+	issuedAt: DateLike;
+	/** In the currency's smallest unit, such as cents */
+	amount: number;
+	currency: string;
+	status: string;
+	/** Adds a download button, such as for the PDF */
+	href?: string;
+}
+
+export interface InvoicesTableProps
+	extends Pick<
+		DataTableProps<Invoice>,
+		"withTableBorder" | "borderRadius" | "striped" | "highlightOnHover" | "fetching" | "minHeight" | "noRecordsText"
+	> {
+	invoices: Invoice[];
+	/** Tones come from `BlocksProvider`'s `statuses` under this name @default "invoice" */
+	statusNamespace?: string;
+	/** Shown in the status badges, by status @default the status itself */
+	statusLabels?: Record<string, string>;
+	/** @default "Invoice" */
+	numberLabel?: string;
+	/** @default "Date" */
+	dateLabel?: string;
+	/** @default "Amount" */
+	amountLabel?: string;
+	/** @default "Status" */
+	statusLabel?: string;
+	/** Names a download button, in its tooltip and to screen readers @default (number) => `Download ${number}` */
+	downloadLabel?: (number: string) => string;
+}
+
+export type InvoicesTableFactory = Factory<{
+	props: InvoicesTableProps;
+	ref: HTMLTableElement;
+}>;
+
+const defaultProps = {
+	statusNamespace: "invoice",
+	numberLabel: "Invoice",
+	dateLabel: "Date",
+	amountLabel: "Amount",
+	statusLabel: "Status",
+	downloadLabel: (number: string) => `Download ${number}`,
+} satisfies Partial<InvoicesTableProps>;
+
+const noLabels: Record<string, string> = {};
+
+export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
+	"use memo";
+
+	const {
+		invoices,
+		statusNamespace,
+		statusLabels = noLabels,
+		numberLabel,
+		dateLabel,
+		amountLabel,
+		statusLabel,
+		downloadLabel,
+		...others
+	} = useProps("InvoicesTable", defaultProps, _props);
+
+	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
+
+	return (
+		<RecordTable<Invoice>
+			records={invoices}
+			{...(others as object)}
+			columns={[
+				{ accessor: "number", title: numberLabel, type: "text" },
+				{ accessor: "issuedAt", title: dateLabel, type: "date" },
+				{ accessor: "amount", title: amountLabel, type: "money", currency: (invoice) => invoice.currency },
+				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace },
+			]}
+			rowActions={(invoice) => [
+				invoice.href !== undefined && {
+					label: downloadLabel(invoice.number),
+					icon: <IconDownload size="1em" aria-hidden />,
+					href: invoice.href,
+					target: "_blank",
+				},
+			]}
+		/>
+	);
+});
+
+InvoicesTable.displayName = "mantine-blocks/InvoicesTable";

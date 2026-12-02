@@ -14,6 +14,7 @@ import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-rou
 const statuses = {
 	invoice: { draft: "neutral", sent: "info", paid: "success", due: "warning", overdue: "danger" },
 	member: { active: "success", invited: "info", suspended: "neutral" },
+	order: { pending: "warning", paid: "success", canceled: "neutral" },
 	issue: {
 		backlog: "neutral",
 		todo: "neutral",

@@ -11,7 +11,7 @@ export function useIssueFields(users: User[]) {
 	return useMemo(
 		() =>
 			({
-				status: { name: "status", label: "Status", type: "enum", options: statusOptions },
+				status: { name: "status", label: "Status", type: "enum", options: statusOptions, statusNamespace: "issue" },
 				priority: { name: "priority", label: "Priority", type: "enum", options: priorityOptions, sortable: true },
 				assigneeId: {
 					name: "assigneeId",

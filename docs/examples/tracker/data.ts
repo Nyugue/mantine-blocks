@@ -64,6 +64,27 @@ export type ApiKey = {
 	lastUsedAt: string | null;
 };
 
+export type Subscription = {
+	id: string;
+	plan: string;
+	seats: number;
+	/** Per seat and month, in cents */
+	seatPrice: number;
+	currency: string;
+	renewsAt: string;
+	apiCalls: number;
+	apiCallLimit: number;
+};
+
+export type Invoice = {
+	id: number;
+	number: string;
+	issuedAt: string;
+	amount: number;
+	currency: string;
+	status: "paid" | "due";
+};
+
 export type Invite = {
 	id: number;
 	email: string;
@@ -327,5 +348,40 @@ export function seedTracker(now = Date.now()) {
 		},
 	];
 
-	return { users, invites, roles, permissions, apiScopes, apiKeys, issues, views, events, comments };
+	const subscriptions: Subscription[] = [
+		{
+			id: "current",
+			plan: "Team",
+			seats: 12,
+			seatPrice: 1000,
+			currency: "EUR",
+			renewsAt: new Date(now + 9 * day).toISOString(),
+			apiCalls: 8420,
+			apiCallLimit: 10000,
+		},
+	];
+
+	const invoices: Invoice[] = Array.from({ length: 6 }, (_, index) => ({
+		id: 6 - index,
+		number: `TRK-2026-${String(48 - index).padStart(4, "0")}`,
+		issuedAt: new Date(now - (21 + index * 30) * day).toISOString(),
+		amount: (index < 3 ? 12 : 10) * 1000,
+		currency: "EUR",
+		status: index === 0 ? "due" : "paid",
+	}));
+
+	return {
+		users,
+		invites,
+		roles,
+		permissions,
+		apiScopes,
+		apiKeys,
+		subscriptions,
+		invoices,
+		issues,
+		views,
+		events,
+		comments,
+	};
 }

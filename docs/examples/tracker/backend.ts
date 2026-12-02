@@ -9,7 +9,7 @@ const embedded = typeof window !== "undefined" && window.self !== window.top;
 
 const store = createLocalStorageBackend({
 	namespace,
-	version: 10,
+	version: 11,
 	seed: seedTracker,
 	latency: embedded ? 0 : undefined,
 	search: { issues: ["title"] },

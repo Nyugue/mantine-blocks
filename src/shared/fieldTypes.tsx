@@ -1,4 +1,4 @@
-import { NumberInput, Select, TextInput, useProps } from "@mantine/core";
+import { Group, NumberInput, Select, TextInput, useProps } from "@mantine/core";
 import { type ComponentType, type ReactNode, useCallback } from "react";
 import { BooleanFilter } from "../components/BooleanFilter/BooleanFilter";
 import { DateText } from "../components/DateText/DateText";
@@ -10,6 +10,7 @@ import { MoneyText } from "../components/MoneyText/MoneyText";
 import { NumberFilter } from "../components/NumberFilter/NumberFilter";
 import { NumberText } from "../components/NumberText/NumberText";
 import { RelationFilter, type RelationFilterProps } from "../components/RelationFilter/RelationFilter";
+import { StatusBadge } from "../components/StatusBadge/StatusBadge";
 import { TextFilter } from "../components/TextFilter/TextFilter";
 import { TruncatedText } from "../components/TruncatedText/TruncatedText";
 import { type FieldDefinition, type FilterOperator, fieldOperators } from "../core/filters";
@@ -33,9 +34,9 @@ export interface FieldInputProps {
 
 export interface FieldTypeDefinition {
 	operators: FilterOperator[];
-	/** Takes `field`, `label` and `variant`, plus the field's `options` and `currency` */
+	/** Takes `field`, `label` and `variant`, plus the field's `options` and `currency`. Without it, fields of this type can't be filtered. */
 	// biome-ignore lint/suspicious/noExplicitAny: each type's filter has its own props
-	filter: ComponentType<any>;
+	filter?: ComponentType<any>;
 	/** Shows a value, such as in a table cell @default the value as text */
 	display?: ComponentType<FieldDisplayProps>;
 	/** Edits a value, such as in `BulkEditor` */
@@ -62,13 +63,22 @@ function MoneyDisplay({ value, field }: FieldDisplayProps) {
 }
 
 function OptionDisplay({ value, field }: FieldDisplayProps) {
-	const values = (Array.isArray(value) ? value : [value]).filter((item) => !blank(item));
+	const values = (Array.isArray(value) ? value : [value]).filter((item) => !blank(item)).map(String);
+	const labelOf = (item: string) => field.options?.find((option) => option.value === item)?.label ?? item;
+	const { statusNamespace } = field;
 
 	if (values.length === 0) return emptyValue;
+	if (statusNamespace === undefined) return values.map(labelOf).join(", ");
 
-	return values
-		.map((item) => field.options?.find((option) => option.value === String(item))?.label ?? String(item))
-		.join(", ");
+	return (
+		<Group gap={4} wrap="nowrap" miw="max-content">
+			{values.map((item) => (
+				<StatusBadge key={item} namespace={statusNamespace} value={item}>
+					{labelOf(item)}
+				</StatusBadge>
+			))}
+		</Group>
+	);
 }
 
 const noLabels: Partial<typeof booleanLabelDefaults> = {};
@@ -212,6 +222,7 @@ const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		input: BooleanFieldInput,
 		saveOnChange: true,
 	},
+	date: { operators: fieldOperators.date, display: DateDisplay, sortDirection: "desc" },
 };
 
 export function useFieldTypes() {

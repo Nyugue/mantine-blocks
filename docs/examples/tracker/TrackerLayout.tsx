@@ -47,6 +47,8 @@ export default function TrackerLayout() {
 				{ name: "permissions" },
 				{ name: "apiKeys" },
 				{ name: "apiScopes" },
+				{ name: "subscriptions" },
+				{ name: "invoices" },
 				{ name: "views" },
 				{ name: "events" },
 				{ name: "comments" },

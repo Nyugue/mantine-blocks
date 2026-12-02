@@ -213,7 +213,7 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 	const scope = useFilterScope();
 	const fieldType = useFieldTypes();
 
-	const fields = (scope?.fields ?? []).filter((field) => fieldType(field.type));
+	const fields = (scope?.fields ?? []).filter((field) => fieldType(field.type)?.filter);
 	const where = scope?.state.where;
 	const root: FilterGroup = !where ? { and: [] } : "field" in where ? { and: [where] } : where;
 

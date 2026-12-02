@@ -28,7 +28,7 @@ import { ApiKeysTable } from "mantine-blocks/datatable";
 | `onRevoke`          | `(key: ApiKey) => unknown` |                                                             | Adds a button to revoke a key, which asks first and may be async |
 | `readLabel`         | `string`                   | `"Read"`                                                    |                                                                  |
 | `revokeConsequence` | `React.ReactNode`          | `"Requests that use this key start failing straight away."` |                                                                  |
-| `revokeLabel`       | `(name: string) => string` | `` (name) => `Revoke ${name}` ``                            | Title of the confirmation, and accessible name of the button     |
+| `revokeLabel`       | `(name: string) => string` | `` (name) => `Revoke ${name}` ``                            | Names the button and its confirmation                            |
 | `scopes`            | `ApiScope[]`               | required                                                    | Names each scope a key has                                       |
 | `writeLabel`        | `string`                   | `"Read and write"`                                          |                                                                  |
 

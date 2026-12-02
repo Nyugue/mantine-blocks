@@ -52,9 +52,9 @@ export const navigation = [
 			"TextFilter",
 		],
 	},
-	{ label: "Dashboards", components: ["ChartCard", "Dashboard", "StatCard"] },
+	{ label: "Dashboards", components: ["ChartCard", "Dashboard", "StatCard", "UsageMeter"] },
 	{ label: "Tables", components: ["BulkEditor", "ColumnsMenu", "ExportDialog", "SavedViewsMenu", "SelectionBar"] },
-	{ label: "Data", components: ["KanbanBoard"] },
+	{ label: "Data", components: ["KanbanBoard", "RecordTable"] },
 	{
 		label: "Forms",
 		components: [
@@ -76,6 +76,7 @@ export const navigation = [
 	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
 	{ label: "Sign-in", components: ["SignInCard"] },
 	{ label: "Developers", components: ["ApiKeysTable", "ApiScopesPicker", "CreateApiKey"] },
+	{ label: "Billing", components: ["InvoicesTable"] },
 ];
 
 export const examples = [

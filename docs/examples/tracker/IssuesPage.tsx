@@ -19,7 +19,6 @@ import {
 	RelativeTime,
 	SelectionBar,
 	type SelectionTarget,
-	StatusBadge,
 	UserChip,
 	useActions,
 	useFilters,
@@ -33,7 +32,7 @@ import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useAccess } from "./access";
-import { type Issue, statuses, type User } from "./data";
+import type { Issue, User } from "./data";
 import { IssueDrawer, type IssueFields } from "./IssueDrawer";
 import classes from "./IssuesPage.module.css";
 import { useIssueFields } from "./issueFields";
@@ -124,15 +123,7 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 				render: ({ id }) => <CopyableId value={`TRK-${id}`} size="xs" classNames={{ button: classes.copy }} />,
 			},
 			{ accessor: "title", sortable: true, noWrap: false },
-			{
-				field: "status",
-				width: 130,
-				render: ({ status }) => (
-					<StatusBadge namespace="issue" value={status}>
-						{statuses[status]}
-					</StatusBadge>
-				),
-			},
+			{ field: "status", width: 130 },
 			"priority",
 			{
 				field: "assigneeId",
