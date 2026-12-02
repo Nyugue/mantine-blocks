@@ -41,6 +41,7 @@ export const permissions: Permission[] = [
 	{ id: "members.invite", group: "Members", label: "Invite people" },
 	{ id: "members.manage", group: "Members", label: "Change roles and remove people" },
 	{ id: "roles.edit", group: "Members", label: "Edit what each role can do" },
+	{ id: "apiKeys.manage", group: "Developers", label: "Create and revoke API keys" },
 ];
 
 export type Role = {
@@ -50,6 +51,17 @@ export type Role = {
 	permissions: string[];
 	/** Why the role and who has it can't change */
 	locked?: string;
+};
+
+export type ApiScope = { id: string; label: string; readOnly?: boolean };
+
+export type ApiKey = {
+	id: number;
+	name: string;
+	hint: string;
+	scopes: Record<string, "none" | "read" | "write">;
+	createdAt: string;
+	lastUsedAt: string | null;
 };
 
 export type Invite = {
@@ -290,5 +302,30 @@ export function seedTracker(now = Date.now()) {
 		{ id: "member", name: "Member", permissions: ["members.invite"] },
 	];
 
-	return { users, invites, roles, permissions, issues, views, events, comments };
+	const apiScopes: ApiScope[] = [
+		{ id: "issues", label: "Issues" },
+		{ id: "comments", label: "Comments" },
+		{ id: "members", label: "Members", readOnly: true },
+	];
+
+	const apiKeys: ApiKey[] = [
+		{
+			id: 1,
+			name: "Deploy bot",
+			hint: "trk_live_…7c2e",
+			scopes: { issues: "write", comments: "write" },
+			createdAt: new Date(now - 40 * day).toISOString(),
+			lastUsedAt: new Date(now - 3 * 60 * 60 * 1000).toISOString(),
+		},
+		{
+			id: 2,
+			name: "Weekly report",
+			hint: "trk_live_…41ad",
+			scopes: { issues: "read", members: "read" },
+			createdAt: new Date(now - 12 * day).toISOString(),
+			lastUsedAt: null,
+		},
+	];
+
+	return { users, invites, roles, permissions, apiScopes, apiKeys, issues, views, events, comments };
 }

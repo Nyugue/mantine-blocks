@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { Fragment, type ReactNode } from "react";
+import { byGroup } from "../../shared/byGroup";
 import { Locked } from "../../shared/Locked";
 import classes from "./PermissionMatrix.module.css";
 
@@ -59,15 +60,6 @@ const defaultProps = {
 } satisfies Partial<PermissionMatrixProps>;
 
 const noPermissions: PermissionMatrixValue = {};
-
-function byGroup(permissions: PermissionMatrixPermission[]) {
-	const groups = new Map<string | undefined, PermissionMatrixPermission[]>();
-
-	for (const permission of permissions)
-		groups.set(permission.group, [...(groups.get(permission.group) ?? []), permission]);
-
-	return [...groups];
-}
 
 export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 	"use memo";

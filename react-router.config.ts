@@ -18,6 +18,7 @@ export default {
 		"/examples/tracker/settings",
 		"/examples/tracker/settings/members",
 		"/examples/tracker/settings/roles",
+		"/examples/tracker/settings/api-keys",
 	],
 	future: { unstable_optimizeDeps: true },
 } satisfies Config;

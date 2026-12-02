@@ -4,8 +4,8 @@ import { IconKeyboard, IconSearch } from "@tabler/icons-react";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { useRegisteredActions } from "../../hooks/useActions";
 import { useShortcut } from "../../hooks/useShortcut";
-import type { Action } from "../../shared/actions";
 import { withTrigger } from "../../shared/asyncAction";
+import { byGroup } from "../../shared/byGroup";
 import { EntityAvatar, type EntityOption, entitySearchDefaults, useEntitySearch } from "../../shared/entitySearch";
 import { useShortcutsDialog } from "../../shared/shortcuts";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
@@ -80,14 +80,6 @@ const descriptionStyle = {
 };
 
 const nothingHidden = new Set<string>();
-
-function byGroup(actions: Action[]) {
-	const groups = new Map<string | undefined, Action[]>();
-
-	for (const action of actions) groups.set(action.group, [...(groups.get(action.group) ?? []), action]);
-
-	return [...groups];
-}
 
 export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 	"use memo";

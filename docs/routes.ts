@@ -11,6 +11,7 @@ export default [
 			route("settings", "examples/tracker/SettingsPage.tsx", [
 				route("members", "examples/tracker/MembersPage.tsx"),
 				route("roles", "examples/tracker/RolesPage.tsx"),
+				route("api-keys", "examples/tracker/ApiKeysPage.tsx"),
 			]),
 		]),
 	]),

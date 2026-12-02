@@ -1,0 +1,39 @@
+# CreateApiKey
+
+<!-- description: A dialog that names a new API key and picks its access, then shows its secret once -->
+
+```tsx
+import { CreateApiKey } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from CreateApiKey.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop               | Type                                                                                                                                 | Default                                  | Description                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cancelLabel`      | `React.ReactNode`                                                                                                                    | `"Cancel"`                               |                                                                                                                                                  |
+| `children`         | `ReactElement<{ onClick?: ((event: MouseEvent<Element, MouseEvent>) => void); }, string \| JSXElementConstructor<any>> \| undefined` |                                          | The trigger, usually a button, which opens the dialog on click                                                                                   |
+| `createdTitle`     | `React.ReactNode`                                                                                                                    | `"Copy your new key"`                    | Title once the key exists                                                                                                                        |
+| `createLabel`      | `React.ReactNode`                                                                                                                    | `"Create key"`                           |                                                                                                                                                  |
+| `disabledReason`   | `React.ReactNode`                                                                                                                    |                                          | Disables the trigger and shows why                                                                                                               |
+| `doneLabel`        | `React.ReactNode`                                                                                                                    | `"Done"`                                 |                                                                                                                                                  |
+| `errorMessage`     | `React.ReactNode`                                                                                                                    | `"That didn't work. Try again."`         | Shown when `onCreate` throws something other than an Error                                                                                       |
+| `existingNames`    | `string[]`                                                                                                                           |                                          | Names already taken, which a new key can't reuse                                                                                                 |
+| `nameDescription`  | `React.ReactNode`                                                                                                                    | `"So you can tell keys apart"`           |                                                                                                                                                  |
+| `nameLabel`        | `React.ReactNode`                                                                                                                    | `"Name"`                                 |                                                                                                                                                  |
+| `nameTakenMessage` | `React.ReactNode`                                                                                                                    | `"A key already has this name"`          |                                                                                                                                                  |
+| `onCreate`         | `(draft: { name: string; scopes: ApiScopesValue; }) => { secret: string; } \| Promise<{ secret: string; }>`                          | required                                 | Creates the key and returns its secret, which the dialog shows once. It may be async: the dialog stays pending and shows the error if it throws. |
+| `scopes`           | `ApiScope[]`                                                                                                                         | required                                 | What a key can be given access to                                                                                                                |
+| `scopesLabel`      | `React.ReactNode`                                                                                                                    | `"Access"`                               |                                                                                                                                                  |
+| `secretLabel`      | `React.ReactNode`                                                                                                                    | `"Secret key"`                           |                                                                                                                                                  |
+| `secretWarning`    | `React.ReactNode`                                                                                                                    | `"Copy it now. You won't see it again."` |                                                                                                                                                  |
+| `title`            | `React.ReactNode`                                                                                                                    | `"Create an API key"`                    |                                                                                                                                                  |
+
+<!-- props:end -->

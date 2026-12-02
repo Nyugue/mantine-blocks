@@ -75,6 +75,7 @@ export const navigation = [
 	},
 	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
 	{ label: "Sign-in", components: ["SignInCard"] },
+	{ label: "Developers", components: ["ApiKeysTable", "ApiScopesPicker", "CreateApiKey"] },
 ];
 
 export const examples = [

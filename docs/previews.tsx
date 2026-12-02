@@ -5,6 +5,7 @@ import {
 	IconDownload,
 	IconFolder,
 	IconInbox,
+	IconKey,
 	IconListDetails,
 	IconPencil,
 	IconPlus,
@@ -18,6 +19,7 @@ import {
 	ActorChip,
 	AddressInput,
 	AdvancedFilterBuilder,
+	ApiScopesPicker,
 	AsyncState,
 	AutosaveStatus,
 	BooleanFilter,
@@ -28,6 +30,7 @@ import {
 	CopyableId,
 	CopyField,
 	CountrySelect,
+	CreateApiKey,
 	CurrencySelect,
 	Dashboard,
 	DateText,
@@ -86,7 +89,7 @@ import {
 	VatNumberInput,
 } from "mantine-blocks";
 import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
-import { ColumnsMenu, ExportDialog, MembersTable, SavedViewsMenu } from "mantine-blocks/datatable";
+import { ApiKeysTable, ColumnsMenu, ExportDialog, MembersTable, SavedViewsMenu } from "mantine-blocks/datatable";
 import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import type { ReactNode } from "react";
@@ -179,6 +182,12 @@ const payouts = [
 	{ id: 1, at: minutes(-30), customer: "Acme Logistics", amount: 296625 },
 	{ id: 2, at: minutes(-2 * 60), customer: "Orbit Foods", amount: 118000 },
 	{ id: 3, at: minutes(-26 * 60), customer: "Kestrel Labs", amount: 54250 },
+];
+
+const apiScopes = [
+	{ key: "issues", label: "Issues" },
+	{ key: "comments", label: "Comments" },
+	{ key: "members", label: "Members", readOnly: true },
 ];
 
 const ada = { id: "usr_1", name: "Ada Moreau", email: "ada@example.com" };
@@ -816,5 +825,34 @@ export const previews: Record<string, ReactNode> = {
 				}}
 			/>
 		</Zoom>
+	),
+
+	ApiKeysTable: (
+		<Zoom factor={0.5}>
+			<ApiKeysTable
+				withTableBorder
+				scopes={apiScopes}
+				keys={[
+					{
+						id: 1,
+						name: "Deploy bot",
+						hint: "trk_live_…7c2e",
+						scopes: { issues: "write", comments: "write" },
+						lastUsedAt: minutes(-180),
+					},
+					{ id: 2, name: "Weekly report", hint: "trk_live_…41ad", scopes: { issues: "read" }, lastUsedAt: null },
+				]}
+			/>
+		</Zoom>
+	),
+	ApiScopesPicker: (
+		<Zoom factor={0.6}>
+			<ApiScopesPicker scopes={apiScopes} defaultValue={{ issues: "write", members: "read" }} />
+		</Zoom>
+	),
+	CreateApiKey: (
+		<CreateApiKey scopes={apiScopes} onCreate={() => ({ secret: "" })}>
+			<Button leftSection={<IconKey size="1em" />}>Create key</Button>
+		</CreateApiKey>
 	),
 };

@@ -1,5 +1,5 @@
 import { Stack, Title } from "@mantine/core";
-import { IconShieldLock, IconUsers } from "@tabler/icons-react";
+import { IconKey, IconShieldLock, IconUsers } from "@tabler/icons-react";
 import { SettingsLayout } from "mantine-blocks";
 import { Outlet, useLocation } from "react-router";
 
@@ -9,6 +9,7 @@ const sections = [
 		items: [
 			{ href: "/examples/tracker/settings/members", label: "Members", icon: <IconUsers size={18} /> },
 			{ href: "/examples/tracker/settings/roles", label: "Roles", icon: <IconShieldLock size={18} /> },
+			{ href: "/examples/tracker/settings/api-keys", label: "API keys", icon: <IconKey size={18} /> },
 		],
 	},
 ];
