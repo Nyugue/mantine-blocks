@@ -38,9 +38,7 @@ export interface RowAction {
 	disabledReason?: ReactNode;
 }
 
-type WithoutColumns<Props> = Props extends unknown ? Omit<Props, "columns" | "groups"> : never;
-
-export type RecordTableProps<Row = unknown> = WithoutColumns<DataTableProps<Row>> & {
+export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns" | "groups"> & {
 	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. */
 	columns: RecordTableColumn<Row>[];
 	/** A row's buttons, each `{ label, icon, tone, run, confirm, href, target, disabledReason }`. `run` may be async, and `confirm` asks first with that consequence. Their column shows while a row has one. */

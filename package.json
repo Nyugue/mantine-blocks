@@ -79,7 +79,7 @@
 		"./package.json": "./package.json"
 	},
 	"scripts": {
-		"dev": "node scripts/docgen.mjs && react-router dev",
+		"dev": "react-router dev",
 		"build": "node scripts/build.mjs",
 		"docs:build": "node scripts/docgen.mjs && react-router build",
 		"typecheck": "react-router typegen && tsc -p tsconfig.json",

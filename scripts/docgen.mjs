@@ -1,8 +1,10 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { generateDeclarations } from "mantine-docgen-script";
 
 const check = process.argv.includes("--check");
+const stage = process.argv.includes("--stage");
 const outputPath = "node_modules/.cache/docgen";
 const start = "<!-- props:start -->";
 const end = "<!-- props:end -->";
@@ -49,6 +51,7 @@ function propsTable(props) {
 }
 
 const stale = [];
+const written = [];
 for (const { name, directory } of components) {
 	const page = join(directory, `${name}.md`);
 	const declaration = declarations[name];
@@ -67,12 +70,15 @@ for (const { name, directory } of components) {
 	const updated = content.slice(0, from) + generated + content.slice(to + end.length);
 	if (updated === content) continue;
 	if (check) {
-		stale.push(`${page}: props table is out of date, run node scripts/docgen.mjs`);
+		stale.push(`${page}: props table is out of date, run pnpm docgen`);
 	} else {
 		writeFileSync(page, updated);
+		written.push(page);
 		console.log(`updated ${page}`);
 	}
 }
+
+if (stage && written.length) execFileSync("git", ["add", ...written]);
 
 if (stale.length) {
 	console.error(stale.join("\n"));
