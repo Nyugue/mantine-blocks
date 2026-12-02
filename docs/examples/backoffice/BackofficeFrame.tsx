@@ -75,7 +75,7 @@ export default function BackofficeFrame() {
 				kind="environment"
 				action={
 					<Button size="compact-sm" variant="subtle" color="info" onClick={resetData}>
-						Reset
+						Reset data
 					</Button>
 				}
 			>

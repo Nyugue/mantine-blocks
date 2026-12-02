@@ -30,6 +30,8 @@ export interface Customer {
 export interface Invoice {
 	id: string;
 	customerId: string;
+	/** The plan billed */
+	plan: Plan;
 	number: string;
 	issuedAt: string;
 	amount: number;
@@ -158,6 +160,7 @@ export function seedBackoffice(now = Date.now()) {
 				return {
 					id: `inv_${idOf(random)}`,
 					customerId: customer.id,
+					plan: customer.plan,
 					number: `INV-${number}`,
 					issuedAt: new Date(now - (index * 30 + random.int(1, 20)) * day).toISOString(),
 					amount: customer.mrr,

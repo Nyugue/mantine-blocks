@@ -40,7 +40,7 @@ export function formatMoney(
 	return new Intl.NumberFormat(locale, {
 		style: "currency",
 		currency,
-		...(compact && { notation: "compact", maximumFractionDigits: 1 }),
+		...(compact && { notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 1 }),
 		...fractionDigits(wholeUnits ? 0 : decimals),
 	}).format(amount / 10 ** currencyFractionDigits(currency, locale));
 }
