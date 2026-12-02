@@ -1,0 +1,10 @@
+.body {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.mention {
+	border-radius: var(--mantine-radius-sm);
+	color: var(--mentions-highlight-color, var(--mantine-primary-color-light-color));
+	background-color: var(--mentions-highlight-bg, var(--mantine-primary-color-light));
+}

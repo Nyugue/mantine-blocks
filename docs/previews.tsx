@@ -1,13 +1,26 @@
 import { BarChart } from "@mantine/charts";
-import { Button, Group, Stack, Switch, Text, TextInput } from "@mantine/core";
+import { Button, DataList, Group, Menu, Stack, Switch, Text, TextInput } from "@mantine/core";
 import {
+	IconCircleDot,
+	IconDownload,
+	IconFolder,
+	IconInbox,
+	IconListDetails,
+	IconPencil,
+	IconPlus,
+	IconSettings,
+} from "@tabler/icons-react";
+import {
+	ActivityTimeline,
 	ActorChip,
 	AddressInput,
 	AdvancedFilterBuilder,
 	AsyncState,
 	AutosaveStatus,
 	BooleanFilter,
+	BulkEditor,
 	ChartCard,
+	CommentsThread,
 	ConfirmAction,
 	CopyableId,
 	CopyField,
@@ -26,6 +39,7 @@ import {
 	FormErrorSummary,
 	FormSection,
 	IbanInput,
+	InfiniteFeed,
 	InlineEdit,
 	LanguageSelect,
 	MoneyFilter,
@@ -37,26 +51,36 @@ import {
 	Panel,
 	PercentDelta,
 	PermissionGate,
+	RecordDrawer,
 	RelationFilter,
 	RelativeTime,
 	SaveBar,
+	type ScopedShortcut,
 	ScrollPane,
+	SelectionBar,
 	SettingRow,
 	ShortcutHint,
+	ShortcutsDialog,
+	SidebarNav,
 	SirenInput,
 	SiretInput,
 	StatCard,
 	StatusBadge,
+	StatusMenu,
 	StepFlow,
 	TextFilter,
 	TimezoneSelect,
 	TruncatedText,
 	UserChip,
+	UserMenu,
 	UserStack,
+	useShortcutScope,
 	VatNumberInput,
 } from "mantine-blocks";
 import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
+import { ColumnsMenu, ExportDialog, SavedViewsMenu } from "mantine-blocks/datatable";
 import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
+import { CommandPalette } from "mantine-blocks/spotlight";
 import type { ReactNode } from "react";
 
 const people = [
@@ -102,6 +126,37 @@ function Zoom({ factor, children }: { factor: number; children: ReactNode }) {
 	return <div style={{ zoom: factor, width: `${100 / factor}%` }}>{children}</div>;
 }
 
+function Frame({ scale, children }: { scale: number; children: ReactNode }) {
+	return (
+		<div
+			style={{ position: "relative", alignSelf: "stretch", flex: 1, margin: "calc(var(--mantine-spacing-md) * -1)" }}
+		>
+			<div
+				style={{
+					position: "absolute",
+					top: 0,
+					left: 0,
+					width: `${100 / scale}%`,
+					height: `${100 / scale}%`,
+					transform: `scale(${scale})`,
+					transformOrigin: "0 0",
+				}}
+			>
+				{children}
+			</div>
+		</div>
+	);
+}
+
+// Keeps an opened overlay inside its Frame, and the page scrolling and focusable
+const inFrame = {
+	withinPortal: false,
+	trapFocus: false,
+	lockScroll: false,
+	returnFocus: false,
+	transitionProps: { duration: 0 },
+};
+
 const weeklySignups = [
 	{ week: "Nov 2", count: 12 },
 	{ week: "Nov 9", count: 18 },
@@ -111,6 +166,33 @@ const weeklySignups = [
 ];
 
 const minutes = (count: number) => new Date(Date.now() + count * 60_000);
+
+const payouts = [
+	{ id: 1, at: minutes(-30), customer: "Acme Logistics", amount: 296625 },
+	{ id: 2, at: minutes(-2 * 60), customer: "Orbit Foods", amount: 118000 },
+	{ id: 3, at: minutes(-26 * 60), customer: "Kestrel Labs", amount: 54250 },
+];
+
+const ada = { id: "usr_1", name: "Ada Moreau", email: "ada@example.com" };
+
+const places = [
+	{ href: "#inbox", label: "Inbox", icon: <IconInbox size={18} />, badge: 3 },
+	{ href: "#issues", label: "Issues", icon: <IconListDetails size={18} /> },
+	{ href: "#projects", label: "Projects", icon: <IconFolder size={18} /> },
+];
+
+const shortcuts: ScopedShortcut[] = [
+	{ keys: "mod+K", description: "Open the command palette", handler: noop },
+	{ keys: "/", description: "Search issues", handler: noop },
+	{ keys: "j", description: "Next issue", handler: noop },
+	{ keys: "k", description: "Previous issue", handler: noop },
+];
+
+function ShortcutsPreview() {
+	useShortcutScope(shortcuts);
+
+	return <ShortcutsDialog opened shortcut={null} centered {...inFrame} />;
+}
 
 export const previews: Record<string, ReactNode> = {
 	ActorChip: (
@@ -196,6 +278,20 @@ export const previews: Record<string, ReactNode> = {
 			<Panel title="Payment terms">
 				<Text size="sm">Due 30 days after the invoice date</Text>
 			</Panel>
+		</Zoom>
+	),
+	InfiniteFeed: (
+		<Zoom factor={0.65}>
+			<InfiniteFeed
+				items={payouts}
+				dayOf={(payout) => payout.at}
+				renderItem={(payout) => (
+					<Group justify="space-between">
+						<Text size="sm">{payout.customer}</Text>
+						<MoneyText amount={payout.amount} size="sm" />
+					</Group>
+				)}
+			/>
 		</Zoom>
 	),
 	ScrollPane: (
@@ -357,6 +453,58 @@ export const previews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
+	BulkEditor: (
+		<Scope>
+			<BulkEditor
+				fields={["status"]}
+				selection={{
+					count: 3,
+					props: { selectedRecords: [], onSelectedRecordsChange: noop },
+					target: { records: [] },
+					clear: noop,
+				}}
+				onApply={noop}
+			>
+				<Button leftSection={<IconPencil size="1em" />}>Edit 3 tasks</Button>
+			</BulkEditor>
+		</Scope>
+	),
+	ColumnsMenu: <ColumnsMenu dataTable={{ columns: [] }} size="sm" />,
+	ExportDialog: (
+		<Scope>
+			<ExportDialog
+				dataTable={{ columns: [] }}
+				selection={{ count: 0, total: 140, target: { records: [] } }}
+				fetchMatching={() => []}
+			>
+				<Button variant="default" leftSection={<IconDownload size="1em" />}>
+					Export
+				</Button>
+			</ExportDialog>
+		</Scope>
+	),
+	SavedViewsMenu: (
+		<SavedViewsMenu
+			view={{ state: { search: "", page: 1, pageSize: 25, view: "1" }, update: noop, reset: noop }}
+			views={[{ id: 1, name: "My open issues", state: { search: "", pageSize: 25 } }]}
+			onSave={() => 1}
+			size="sm"
+		/>
+	),
+	SelectionBar: (
+		<Frame scale={0.7}>
+			<SelectionBar
+				selection={{ count: 3, total: 140, canSelectAll: true, selectAll: noop, clear: noop }}
+				withinPortal={false}
+				transitionProps={{ duration: 0 }}
+			>
+				<Button variant="subtle" size="xs">
+					Edit
+				</Button>
+			</SelectionBar>
+		</Frame>
+	),
+
 	AutosaveStatus: (
 		<Stack gap="xs">
 			<AutosaveStatus status="saving" />
@@ -425,5 +573,140 @@ export const previews: Record<string, ReactNode> = {
 			</PermissionGate>
 			<Button variant="default">Duplicate</Button>
 		</Group>
+	),
+
+	ActivityTimeline: (
+		<Zoom factor={0.65}>
+			<ActivityTimeline
+				items={[
+					{
+						id: 1,
+						at: minutes(-20),
+						actor: { type: "user", name: "Ada Moreau" },
+						icon: <IconCircleDot size="1em" />,
+						tone: "info",
+						title: "moved it from Todo to In progress",
+					},
+					{
+						id: 2,
+						at: minutes(-3 * 60),
+						actor: { type: "user", name: "Bilal Haddad" },
+						icon: <IconPencil size="1em" />,
+						title: "changed the priority from Low to High",
+					},
+					{
+						id: 3,
+						at: minutes(-26 * 60),
+						actor: { type: "user", name: "Chen Wei" },
+						icon: <IconPlus size="1em" />,
+						title: "created the issue",
+					},
+				]}
+			/>
+		</Zoom>
+	),
+	CommentsThread: (
+		<Zoom factor={0.55}>
+			<CommentsThread
+				comments={[
+					{
+						id: 1,
+						author: { id: "usr_2", name: "Bilal Haddad" },
+						body: "The export times out on large accounts. @[Ada Moreau](usr_1) can you take a look?",
+						createdAt: minutes(-26 * 60),
+					},
+					{ id: 2, author: ada, body: "On it, moving it to a background job.", createdAt: minutes(-3 * 60) },
+				]}
+				currentUser={ada}
+				onSubmit={noop}
+			/>
+		</Zoom>
+	),
+	RecordDrawer: (
+		<Frame scale={0.55}>
+			<RecordDrawer
+				opened
+				onClose={noop}
+				title="Fix the invoice export"
+				size={360}
+				storageKey="mantine-blocks:preview-record-drawer"
+				{...inFrame}
+			>
+				<DataList>
+					<DataList.Item>
+						<DataList.ItemLabel>Status</DataList.ItemLabel>
+						<DataList.ItemValue>
+							<StatusBadge namespace="issue" value="in_progress">
+								In progress
+							</StatusBadge>
+						</DataList.ItemValue>
+					</DataList.Item>
+					<DataList.Item>
+						<DataList.ItemLabel>Assignee</DataList.ItemLabel>
+						<DataList.ItemValue>
+							<UserChip user={ada} />
+						</DataList.ItemValue>
+					</DataList.Item>
+					<DataList.Item>
+						<DataList.ItemLabel>Estimate</DataList.ItemLabel>
+						<DataList.ItemValue>3 points</DataList.ItemValue>
+					</DataList.Item>
+				</DataList>
+			</RecordDrawer>
+		</Frame>
+	),
+	StatusMenu: (
+		<StatusMenu
+			namespace="invoice"
+			value="sent"
+			options={[
+				{ value: "draft", label: "Draft" },
+				{ value: "sent", label: "Sent" },
+				{ value: "paid", label: "Paid" },
+			]}
+			onChange={noop}
+		/>
+	),
+
+	CommandPalette: (
+		<Frame scale={0.45}>
+			<CommandPalette
+				shortcut={null}
+				forceOpened
+				yOffset="var(--mantine-spacing-md)"
+				navigation={[{ items: places }]}
+				recents={[
+					{ id: "12", name: "Fix the invoice export", description: "In progress", icon: <IconCircleDot size="1em" /> },
+					{ id: "7", name: "Add tests for webhook retries", description: "Todo", icon: <IconCircleDot size="1em" /> },
+				]}
+				{...inFrame}
+			/>
+		</Frame>
+	),
+	ShortcutsDialog: (
+		<Frame scale={0.45}>
+			<ShortcutsPreview />
+		</Frame>
+	),
+	SidebarNav: (
+		<Zoom factor={0.8}>
+			<SidebarNav w={220} currentPath="#issues" sections={[{ items: places }]} />
+		</Zoom>
+	),
+	UserMenu: (
+		<Frame scale={0.42}>
+			<Group justify="flex-end" p="sm">
+				<UserMenu
+					user={ada}
+					opened
+					withinPortal={false}
+					trapFocus={false}
+					transitionProps={{ duration: 0 }}
+					onSignOut={noop}
+				>
+					<Menu.Item leftSection={<IconSettings size="1em" />}>Settings</Menu.Item>
+				</UserMenu>
+			</Group>
+		</Frame>
 	),
 };

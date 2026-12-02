@@ -38,6 +38,15 @@ export type IssueEvent = {
 	changes?: { field: string; before: unknown; after: unknown }[];
 };
 
+export type Comment = {
+	id: number;
+	issueId: number;
+	authorId: string;
+	body: string;
+	createdAt: string;
+	editedAt?: string;
+};
+
 export type Issue = {
 	id: number;
 	title: string;
@@ -84,6 +93,22 @@ const subjects = [
 	"session timeouts",
 	"the status page",
 	"comment mentions",
+];
+
+const remarks = [
+	"I can reproduce it on the latest build.",
+	"Is this still needed after the last release?",
+	"I started on this, a draft should be up tomorrow.",
+	"Let's split this into two smaller pieces.",
+	"Customers asked about this twice this week.",
+	"Blocked until the API change ships.",
+];
+
+const replies = [
+	"thoughts on this?",
+	"can you review the approach before I go further?",
+	"this overlaps with your change, worth a look.",
+	"happy to pair on it if that helps.",
 ];
 
 const day = 24 * 60 * 60 * 1000;
@@ -162,6 +187,33 @@ export function seedTracker(now = Date.now()) {
 
 	for (const [index, event] of events.entries()) event.id = index + 1;
 
+	const comments: Comment[] = issues.flatMap((issue) => {
+		if (!random.chance(0.5)) return [];
+
+		const created = Date.parse(issue.createdAt);
+		const at = (share: number) => new Date(created + share * (now - created)).toISOString();
+		const author = random.pick(users);
+		const replier = random.pick(users.filter((user) => user !== author));
+		const first = { id: 0, issueId: issue.id, authorId: author.id, body: random.pick(remarks), createdAt: at(0.3) };
+
+		if (!random.chance(0.6)) return [first];
+
+		const reply = random.pick(replies);
+
+		return [
+			first,
+			{
+				id: 0,
+				issueId: issue.id,
+				authorId: replier.id,
+				body: `@[${author.name}](${author.id}) ${reply}`,
+				createdAt: at(0.6),
+			},
+		];
+	});
+
+	for (const [index, comment] of comments.entries()) comment.id = index + 1;
+
 	const columns = ["id", "title", "status", "priority", "assigneeId", "labels", "updatedAt"];
 	const open: FilterCondition = { field: "status", operator: "isNoneOf", value: ["done", "canceled"] };
 
@@ -192,5 +244,5 @@ export function seedTracker(now = Date.now()) {
 		},
 	];
 
-	return { users, issues, views, events };
+	return { users, issues, views, events, comments };
 }

@@ -14,7 +14,7 @@ const embedded = typeof window !== "undefined" && window.self !== window.top;
 
 const backend = createLocalStorageBackend({
 	namespace: "mantine-blocks:tracker",
-	version: 5,
+	version: 6,
 	seed: seedTracker,
 	latency: embedded ? 0 : undefined,
 	search: { issues: ["title"] },
@@ -145,6 +145,7 @@ export default function TrackerLayout() {
 				{ name: "users" },
 				{ name: "views" },
 				{ name: "events" },
+				{ name: "comments" },
 			]}
 			options={{ syncWithLocation: true, disableTelemetry: true }}
 		>

@@ -1,19 +1,23 @@
 import { DataList, Stack, Title } from "@mantine/core";
-import { useCreate, useInfiniteList, useOne, useUpdate } from "@refinedev/core";
+import { useCreate, useDelete, useInfiniteList, useList, useOne, useUpdate } from "@refinedev/core";
 import { IconCircleDot, IconPencil, IconPlus } from "@tabler/icons-react";
 import {
 	type ActivityItem,
 	ActivityTimeline,
+	CommentsThread,
 	InlineEdit,
 	RecordDrawer,
 	StatusMenu,
 	type StatusMenuOption,
+	type ThreadComment,
 	useBlocksSettings,
 } from "mantine-blocks";
 import { emptyValue, type FieldDefinition } from "mantine-blocks/core";
 import { useEffect } from "react";
-import { type Issue, type IssueEvent, type IssueStatus, priorities, statuses, type User } from "./data";
+import { type Comment, type Issue, type IssueEvent, type IssueStatus, priorities, statuses, type User } from "./data";
 import { useRecentIssues } from "./recentIssues";
+
+const currentUserId = "usr_1";
 
 const titleField: FieldDefinition = { name: "title", label: "Title", type: "text" };
 
@@ -61,11 +65,19 @@ export function IssueDrawer({
 	});
 	const { mutateAsync: update } = useUpdate<Issue>();
 	const { mutateAsync: create } = useCreate<IssueEvent>();
+	const { mutateAsync: remove } = useDelete();
 	const { statuses: tones } = useBlocksSettings();
 	const { result: events, query: eventsQuery } = useInfiniteList<IssueEvent>({
 		resource: "events",
 		pagination: { pageSize: 5 },
 		sorters: [{ field: "at", order: "desc" }],
+		meta: { where: { field: "issueId", operator: "is", value: issueId ?? 0 } },
+		queryOptions: { enabled: issueId !== null },
+	});
+	const { result: comments, query: commentsQuery } = useList<Comment>({
+		resource: "comments",
+		pagination: { mode: "off" },
+		sorters: [{ field: "createdAt", order: "asc" }],
 		meta: { where: { field: "issueId", operator: "is", value: issueId ?? 0 } },
 		queryOptions: { enabled: issueId !== null },
 	});
@@ -138,9 +150,26 @@ export function IssueDrawer({
 		await update({ resource: "issues", id: issueId ?? 0, values: { ...values, updatedAt: at } });
 		await create({
 			resource: "events",
-			values: { issueId: issueId ?? 0, at, actorId: "usr_1", kind: "changed", changes },
+			values: { issueId: issueId ?? 0, at, actorId: currentUserId, kind: "changed", changes },
 		});
 		await eventsQuery.refetch();
+	};
+
+	const userOf = (id: string) => users.find((user) => user.id === id) ?? { id, name: id };
+
+	const thread = comments.data.map(
+		(comment): ThreadComment => ({
+			id: comment.id,
+			author: userOf(comment.authorId),
+			body: comment.body,
+			createdAt: comment.createdAt,
+			editedAt: comment.editedAt,
+		}),
+	);
+
+	const thenRefetchComments = async (mutation: Promise<unknown>) => {
+		await mutation;
+		await commentsQuery.refetch();
 	};
 
 	const open = (candidate: Issue | undefined) => candidate && onOpen(candidate.id);
@@ -201,6 +230,31 @@ export function IssueDrawer({
 							</DataList.ItemValue>
 						</DataList.Item>
 					</DataList>
+
+					<Stack gap="sm">
+						<Title order={3} size="h5">
+							Comments
+						</Title>
+						<CommentsThread
+							comments={thread}
+							currentUser={userOf(currentUserId)}
+							mentionSearch={(query) => users.filter((user) => user.name.toLowerCase().includes(query.toLowerCase()))}
+							onSubmit={({ body }) =>
+								thenRefetchComments(
+									create({
+										resource: "comments",
+										values: { issueId, authorId: currentUserId, body, createdAt: new Date().toISOString() },
+									}),
+								)
+							}
+							onEdit={(id, { body }) =>
+								thenRefetchComments(
+									update({ resource: "comments", id, values: { body, editedAt: new Date().toISOString() } }),
+								)
+							}
+							onDelete={(id) => thenRefetchComments(remove({ resource: "comments", id }))}
+						/>
+					</Stack>
 
 					<Stack gap="sm">
 						<Title order={3} size="h5">

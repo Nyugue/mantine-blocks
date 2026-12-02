@@ -7,6 +7,7 @@ export * from "./components/AutosaveStatus/index.js";
 export * from "./components/BooleanFilter/index.js";
 export * from "./components/BulkEditor/index.js";
 export * from "./components/ChartCard/index.js";
+export * from "./components/CommentsThread/index.js";
 export * from "./components/ConfirmAction/index.js";
 export * from "./components/CopyableId/index.js";
 export * from "./components/CopyField/index.js";
