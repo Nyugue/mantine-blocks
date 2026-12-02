@@ -54,6 +54,7 @@ export const navigation = [
 	},
 	{ label: "Dashboards", components: ["ChartCard", "Dashboard", "StatCard"] },
 	{ label: "Tables", components: ["BulkEditor", "ColumnsMenu", "ExportDialog", "SavedViewsMenu", "SelectionBar"] },
+	{ label: "Data", components: ["KanbanBoard"] },
 	{
 		label: "Forms",
 		components: [

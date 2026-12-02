@@ -41,6 +41,7 @@ import {
 	IbanInput,
 	InfiniteFeed,
 	InlineEdit,
+	KanbanBoard,
 	LanguageSelect,
 	MoneyFilter,
 	MoneyInput,
@@ -503,6 +504,33 @@ export const previews: Record<string, ReactNode> = {
 				</Button>
 			</SelectionBar>
 		</Frame>
+	),
+
+	KanbanBoard: (
+		<Zoom factor={0.5}>
+			<KanbanBoard
+				columns={[
+					{ id: "todo", title: "Todo" },
+					{ id: "doing", title: "In progress", wipLimit: 1 },
+					{ id: "done", title: "Done" },
+				]}
+				items={[
+					{ id: 1, title: "Fix the invoice export", status: "todo" },
+					{ id: 2, title: "Add tests for webhook retries", status: "todo" },
+					{ id: 3, title: "Redesign the settings layout", status: "doing" },
+					{ id: 4, title: "Audit API key rotation", status: "doing" },
+					{ id: 5, title: "Document date range presets", status: "done" },
+				]}
+				columnOf={(task) => task.status}
+				onMove={noop}
+				renderCard={(task) => (
+					<Text size="sm" fw={500}>
+						{task.title}
+					</Text>
+				)}
+				styles={{ columns: { overflow: "hidden" } }}
+			/>
+		</Zoom>
 	),
 
 	AutosaveStatus: (

@@ -5,5 +5,6 @@ export default [
 	route("examples/tracker", "examples/tracker/TrackerLayout.tsx", [
 		index("examples/tracker/routes/home.tsx"),
 		route("issues", "examples/tracker/IssuesPage.tsx"),
+		route("board", "examples/tracker/BoardPage.tsx"),
 	]),
 ] satisfies RouteConfig;

@@ -1,0 +1,28 @@
+import type { FieldDefinition } from "mantine-blocks/core";
+import { useMemo } from "react";
+import { labels, priorities, statuses, type User } from "./data";
+import type { IssueFields } from "./IssueDrawer";
+
+const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value, label }));
+const priorityOptions = priorities.map(({ value, label }) => ({ value: `${value}`, label }));
+const labelOptions = labels.map((label) => ({ value: label, label }));
+
+export function useIssueFields(users: User[]) {
+	return useMemo(
+		() =>
+			({
+				status: { name: "status", label: "Status", type: "enum", options: statusOptions },
+				priority: { name: "priority", label: "Priority", type: "enum", options: priorityOptions, sortable: true },
+				assigneeId: {
+					name: "assigneeId",
+					label: "Assignee",
+					type: "relation",
+					options: users.map(({ id, name }) => ({ value: id, label: name })),
+				},
+				labels: { name: "labels", label: "Labels", type: "enum", options: labelOptions },
+				estimate: { name: "estimate", label: "Estimate", type: "number" },
+				updatedAt: { name: "updatedAt", label: "Updated", type: "date", sortable: true },
+			}) satisfies Record<string, FieldDefinition> & IssueFields,
+		[users],
+	);
+}

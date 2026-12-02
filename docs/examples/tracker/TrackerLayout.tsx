@@ -1,13 +1,20 @@
 import { AppShell, Burger, Button, Center, Group, Loader, Menu, Text } from "@mantine/core";
 import { Refine, useDataProvider, useInvalidate, useMenu, useOne } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
-import { IconArrowLeft, IconCircleDot, IconListDetails, IconRestore, IconSearch } from "@tabler/icons-react";
+import {
+	IconArrowLeft,
+	IconCircleDot,
+	IconLayoutKanban,
+	IconListDetails,
+	IconRestore,
+	IconSearch,
+} from "@tabler/icons-react";
 import { ShortcutHint, ShortcutsDialog, SidebarNav, UserMenu, useActions, useAppFrame } from "mantine-blocks";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { Link, Outlet, useLocation } from "react-router";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
-import { type Issue, seedTracker, statuses, type User } from "./data";
+import { currentUserId, type Issue, seedTracker, statuses, type User } from "./data";
 import { useRecentIssues } from "./recentIssues";
 
 const embedded = typeof window !== "undefined" && window.self !== window.top;
@@ -25,7 +32,7 @@ function TrackerFrame() {
 	const { menuItems } = useMenu();
 	const { pathname } = useLocation();
 	const invalidate = useInvalidate();
-	const { result: me } = useOne<User>({ resource: "users", id: "usr_1" });
+	const { result: me } = useOne<User>({ resource: "users", id: currentUserId });
 
 	const dataProvider = useDataProvider();
 	const [, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
@@ -142,6 +149,11 @@ export default function TrackerLayout() {
 			routerProvider={routerProvider}
 			resources={[
 				{ name: "issues", list: "/examples/tracker/issues", meta: { icon: <IconListDetails size={18} /> } },
+				{
+					name: "board",
+					list: "/examples/tracker/board",
+					meta: { label: "Board", icon: <IconLayoutKanban size={18} /> },
+				},
 				{ name: "users" },
 				{ name: "views" },
 				{ name: "events" },

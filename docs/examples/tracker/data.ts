@@ -23,6 +23,8 @@ export const priorities = [
 
 export const labels = ["bug", "feature", "design", "performance", "docs", "infra"] as const;
 
+export const currentUserId = "usr_1";
+
 export type User = {
 	id: string;
 	name: string;

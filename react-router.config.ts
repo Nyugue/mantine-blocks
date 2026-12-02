@@ -8,6 +8,12 @@ export default {
 	appDirectory: "docs",
 	basename: process.env.BASE_PATH ?? "/",
 	ssr: false,
-	prerender: ["/", ...pageNames.map((name) => `/${name}`), "/examples/tracker", "/examples/tracker/issues"],
+	prerender: [
+		"/",
+		...pageNames.map((name) => `/${name}`),
+		"/examples/tracker",
+		"/examples/tracker/issues",
+		"/examples/tracker/board",
+	],
 	future: { unstable_optimizeDeps: true },
 } satisfies Config;

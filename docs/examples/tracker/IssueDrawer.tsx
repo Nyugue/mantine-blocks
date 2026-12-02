@@ -14,10 +14,18 @@ import {
 } from "mantine-blocks";
 import { emptyValue, type FieldDefinition } from "mantine-blocks/core";
 import { useEffect } from "react";
-import { type Comment, type Issue, type IssueEvent, type IssueStatus, priorities, statuses, type User } from "./data";
+import {
+	type Comment,
+	currentUserId,
+	type Issue,
+	type IssueEvent,
+	type IssueStatus,
+	priorities,
+	statuses,
+	type User,
+} from "./data";
 import { useRecentIssues } from "./recentIssues";
-
-const currentUserId = "usr_1";
+import { useSaveIssue } from "./saveIssue";
 
 const titleField: FieldDefinition = { name: "title", label: "Title", type: "text" };
 
@@ -63,10 +71,14 @@ export function IssueDrawer({
 		id: issueId ?? 0,
 		queryOptions: { enabled: issueId !== null },
 	});
-	const { mutateAsync: update } = useUpdate<Issue>();
-	const { mutateAsync: create } = useCreate<IssueEvent>();
+	const { mutateAsync: update } = useUpdate<Comment>();
+	const { mutateAsync: create } = useCreate<Comment>();
+
 	const { mutateAsync: remove } = useDelete();
 	const { statuses: tones } = useBlocksSettings();
+
+	const saveIssue = useSaveIssue();
+
 	const { result: events, query: eventsQuery } = useInfiniteList<IssueEvent>({
 		resource: "events",
 		pagination: { pageSize: 5 },
@@ -74,6 +86,7 @@ export function IssueDrawer({
 		meta: { where: { field: "issueId", operator: "is", value: issueId ?? 0 } },
 		queryOptions: { enabled: issueId !== null },
 	});
+
 	const { result: comments, query: commentsQuery } = useList<Comment>({
 		resource: "comments",
 		pagination: { mode: "off" },
@@ -81,6 +94,7 @@ export function IssueDrawer({
 		meta: { where: { field: "issueId", operator: "is", value: issueId ?? 0 } },
 		queryOptions: { enabled: issueId !== null },
 	});
+
 	const [, remember] = useRecentIssues();
 
 	useEffect(() => {
@@ -140,18 +154,7 @@ export function IssueDrawer({
 		);
 
 	const save = async (values: Partial<Issue>) => {
-		const at = new Date().toISOString();
-		const changes = Object.entries(values).map(([field, after]) => ({
-			field,
-			before: issue?.[field as keyof Issue] ?? null,
-			after,
-		}));
-
-		await update({ resource: "issues", id: issueId ?? 0, values: { ...values, updatedAt: at } });
-		await create({
-			resource: "events",
-			values: { issueId: issueId ?? 0, at, actorId: currentUserId, kind: "changed", changes },
-		});
+		if (issue) await saveIssue(issue, values);
 		await eventsQuery.refetch();
 	};
 

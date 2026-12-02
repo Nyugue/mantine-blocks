@@ -27,19 +27,15 @@ import {
 	useRecordSelection,
 	type ViewControls,
 } from "mantine-blocks";
-import { type FieldDefinition, formatCount, formatNumber } from "mantine-blocks/core";
+import { formatCount, formatNumber } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
-import { useMemo } from "react";
-import { type Issue, labels, priorities, statuses, type User } from "./data";
+import { type Issue, statuses, type User } from "./data";
 import { IssueDrawer, type IssueFields } from "./IssueDrawer";
 import classes from "./IssuesPage.module.css";
-
-const statusOptions = Object.entries(statuses).map(([value, label]) => ({ value, label }));
-const priorityOptions = priorities.map(({ value, label }) => ({ value: `${value}`, label }));
-const labelOptions = labels.map((label) => ({ value: label, label }));
+import { useIssueFields } from "./issueFields";
 
 const issueForms = { one: "issue", other: "issues" };
 
@@ -54,23 +50,7 @@ export default function IssuesPage() {
 
 	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
 
-	const fields = useMemo(
-		() =>
-			({
-				status: { name: "status", label: "Status", type: "enum", options: statusOptions },
-				priority: { name: "priority", label: "Priority", type: "enum", options: priorityOptions, sortable: true },
-				assigneeId: {
-					name: "assigneeId",
-					label: "Assignee",
-					type: "relation",
-					options: usersResult.data.map(({ id, name }) => ({ value: id, label: name })),
-				},
-				labels: { name: "labels", label: "Labels", type: "enum", options: labelOptions },
-				estimate: { name: "estimate", label: "Estimate", type: "number" },
-				updatedAt: { name: "updatedAt", label: "Updated", type: "date", sortable: true },
-			}) satisfies Record<string, FieldDefinition> & IssueFields,
-		[usersResult.data],
-	);
+	const fields = useIssueFields(usersResult.data);
 
 	return (
 		<FilterScope fields={Object.values(fields)} {...view.scope}>
