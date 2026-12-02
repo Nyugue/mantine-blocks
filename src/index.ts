@@ -10,7 +10,7 @@ export * from "./components/BulkEditor/index.js";
 export * from "./components/ChartCard/index.js";
 export * from "./components/CommentsThread/index.js";
 export * from "./components/ConfirmAction/index.js";
-export * from "./components/CopyableId/index.js";
+export * from "./components/CopyableText/index.js";
 export * from "./components/CopyField/index.js";
 export * from "./components/CountrySelect/index.js";
 export * from "./components/CreateApiKey/index.js";

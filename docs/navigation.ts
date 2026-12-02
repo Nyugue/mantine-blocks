@@ -3,7 +3,7 @@ export const navigation = [
 		label: "Elements",
 		components: [
 			"ActorChip",
-			"CopyableId",
+			"CopyableText",
 			"CopyField",
 			"DiffView",
 			"ShortcutHint",

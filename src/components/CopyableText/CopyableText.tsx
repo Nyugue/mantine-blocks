@@ -13,19 +13,21 @@ import {
 } from "@mantine/core";
 import { CopyActionIcon, type CopyProps, copyDefaults } from "../../shared/CopyActionIcon";
 import { TruncatedText } from "../TruncatedText/TruncatedText";
-import classes from "./CopyableId.module.css";
+import classes from "./CopyableText.module.css";
 
-export type CopyableIdStylesNames = "root" | "value" | "button";
+export type CopyableTextStylesNames = "root" | "value" | "button";
 
-export interface CopyableIdProps
+export interface CopyableTextProps
 	extends BoxProps,
-		StylesApiProps<CopyableIdFactory>,
+		StylesApiProps<CopyableTextFactory>,
 		ElementProps<"div", "onCopy">,
 		CopyProps {
-	/** The identifier to show and copy */
+	/** The text to show and copy, cut in the middle when it doesn't fit */
 	value: string;
 	/** Font size of the value and size of the button @default "sm" */
 	size?: MantineSize;
+	/** Shows the value in the monospace font, such as for an identifier @default false */
+	monospace?: boolean;
 	/** Shows the button's label in a tooltip @default true */
 	withTooltip?: boolean;
 	/** Props passed to the copy button, a Mantine ActionIcon */
@@ -34,25 +36,27 @@ export interface CopyableIdProps
 	tooltipProps?: Omit<TooltipProps, "label" | "children">;
 }
 
-export type CopyableIdFactory = Factory<{
-	props: CopyableIdProps;
+export type CopyableTextFactory = Factory<{
+	props: CopyableTextProps;
 	ref: HTMLDivElement;
-	stylesNames: CopyableIdStylesNames;
+	stylesNames: CopyableTextStylesNames;
 }>;
 
 const defaultProps = {
 	...copyDefaults,
 	size: "sm",
+	monospace: false,
 	withTooltip: true,
-} satisfies Partial<CopyableIdProps>;
+} satisfies Partial<CopyableTextProps>;
 
-export const CopyableId = factory<CopyableIdFactory>((_props) => {
+export const CopyableText = factory<CopyableTextFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("CopyableId", defaultProps, _props);
+	const props = useProps("CopyableText", defaultProps, _props);
 	const {
 		value,
 		size,
+		monospace,
 		copyLabel,
 		copiedLabel,
 		failedLabel,
@@ -72,8 +76,8 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 		...others
 	} = props;
 
-	const getStyles = useStyles<CopyableIdFactory>({
-		name: "CopyableId",
+	const getStyles = useStyles<CopyableTextFactory>({
+		name: "CopyableText",
 		classes,
 		props,
 		className,
@@ -94,7 +98,7 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 				onClick?.(event);
 			}}
 		>
-			<TruncatedText value={value} mode="middle" size={size} {...getStyles("value")} />
+			<TruncatedText value={value} mode="middle" size={size} monospace={monospace} {...getStyles("value")} />
 			<CopyActionIcon
 				size={size}
 				{...buttonProps}
@@ -112,5 +116,5 @@ export const CopyableId = factory<CopyableIdFactory>((_props) => {
 	);
 });
 
-CopyableId.classes = classes;
-CopyableId.displayName = "mantine-blocks/CopyableId";
+CopyableText.classes = classes;
+CopyableText.displayName = "mantine-blocks/CopyableText";

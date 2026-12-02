@@ -28,7 +28,7 @@ import {
 	ChartCard,
 	CommentsThread,
 	ConfirmAction,
-	CopyableId,
+	CopyableText,
 	CopyField,
 	CountrySelect,
 	CreateApiKey,
@@ -234,7 +234,7 @@ export const previews: Record<string, ReactNode> = {
 			<ActorChip actor={{ type: "api_key", name: "Production backend" }} />
 		</Stack>
 	),
-	CopyableId: <CopyableId value="cus_8f2KqL" />,
+	CopyableText: <CopyableText value="cus_8f2KqL" />,
 	CopyField: <CopyField value="sk_live_51Hx8f2KqLmN0pQrStUv" w="100%" />,
 	DiffView: (
 		<Zoom factor={0.8}>
