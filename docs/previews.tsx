@@ -530,9 +530,12 @@ export const previews: Record<string, ReactNode> = {
 	SavedViewsMenu: (
 		<SavedViewsMenu
 			view={{ state: { search: "", page: 1, pageSize: 25, view: "1" }, update: noop, reset: noop }}
-			views={[{ id: 1, name: "My open issues", state: { search: "", pageSize: 25 } }]}
+			views={[
+				{ id: 1, name: "My open issues", state: { search: "", pageSize: 25 } },
+				{ id: 2, name: "Bugs", state: { search: "", pageSize: 25 } },
+			]}
 			onSave={() => 1}
-			size="sm"
+			w="100%"
 		/>
 	),
 	SelectionBar: (

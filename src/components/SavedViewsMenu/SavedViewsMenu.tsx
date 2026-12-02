@@ -1,26 +1,33 @@
 import {
 	ActionIcon,
+	Box,
+	type BoxProps,
 	Button,
-	type ButtonProps,
-	Divider,
+	type ElementProps,
 	type Factory,
 	factory,
 	Group,
-	NavLink,
+	Loader,
+	Menu,
+	OverflowList,
 	Popover,
 	Stack,
+	type StylesApiProps,
+	Tabs,
 	Text,
 	TextInput,
+	Tooltip,
 	useProps,
+	useStyles,
 } from "@mantine/core";
-import { IconBookmark, IconChevronDown, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
 import type { DataTableColumn } from "mantine-datatable";
-import { type ReactNode, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { type ReactNode, useState } from "react";
 import { type FilterNode, isEmptyGroup } from "../../core/filters";
 import { type ColumnLayout, useColumnLayout } from "../../datatable/columnLayout";
 import { useAsyncAction } from "../../shared/asyncAction";
 import type { ViewControls, ViewState } from "../../shared/viewState";
+import classes from "./SavedViewsMenu.module.css";
 
 export type { ColumnLayout };
 
@@ -34,26 +41,32 @@ export interface SavedView {
 	state: SavedViewState;
 }
 
-export interface SavedViewsMenuProps extends Omit<ButtonProps, "children"> {
+export type SavedViewsMenuStylesNames = "root" | "list" | "overflow";
+
+export interface SavedViewsMenuProps extends BoxProps, StylesApiProps<SavedViewsMenuFactory>, ElementProps<"div"> {
 	/** From `useViewState` or `useUrlViewState` */
 	view: Pick<ViewControls, "state" | "update" | "reset">;
 	/** From `useFieldColumns`, so views also keep the column layout */
 	dataTable?: { columns: DataTableColumn<never>[]; storeColumnsKey?: string };
 	views: SavedView[];
-	/** Saves a new view, or the one with this `id`, and returns its id. The menu stays open while it runs and shows the error if it throws. */
+	/** Saves a new view, or the one with this `id`, and returns its id. The form stays open while it runs and shows the error if it throws. */
 	onSave: (view: {
 		id?: SavedView["id"];
 		name: string;
 		state: SavedViewState;
 	}) => SavedView["id"] | Promise<SavedView["id"]>;
-	/** Shows a delete button on each view */
+	/** Adds Delete to the menu of the open view */
 	onDelete?: (id: SavedView["id"]) => void | Promise<void>;
-	/** The view without filters, which resets the list to its defaults @default "All" */
+	/** The first tab, which resets the list to its defaults @default "All" */
 	defaultLabel?: ReactNode;
 	/** Follows the name of a view that was changed since it was opened @default "Modified" */
 	modifiedLabel?: ReactNode;
-	/** @default "Save as new view" */
-	saveLabel?: ReactNode;
+	/** Accessible name of the tabs @default "Views" */
+	viewsLabel?: string;
+	/** The tab that opens the views that don't fit @default "More views" */
+	moreLabel?: ReactNode;
+	/** Tooltip and accessible name of the button that saves a new view @default "Save as new view" */
+	saveLabel?: string;
 	/** @default (name) => `Update ${name}` */
 	updateLabel?: (name: string) => ReactNode;
 	/** @default "Name" */
@@ -62,7 +75,7 @@ export interface SavedViewsMenuProps extends Omit<ButtonProps, "children"> {
 	cancelLabel?: ReactNode;
 	/** @default "Save" */
 	submitLabel?: ReactNode;
-	/** Accessible name of a view's delete button @default (name) => `Delete ${name}` */
+	/** @default (name) => `Delete ${name}` */
 	deleteLabel?: (name: string) => string;
 	/** Shown when `onSave` or `onDelete` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
@@ -70,12 +83,15 @@ export interface SavedViewsMenuProps extends Omit<ButtonProps, "children"> {
 
 export type SavedViewsMenuFactory = Factory<{
 	props: SavedViewsMenuProps;
-	ref: HTMLButtonElement;
+	ref: HTMLDivElement;
+	stylesNames: SavedViewsMenuStylesNames;
 }>;
 
 const defaultProps = {
 	defaultLabel: "All",
 	modifiedLabel: "Modified",
+	viewsLabel: "Views",
+	moreLabel: "More views",
 	saveLabel: "Save as new view",
 	updateLabel: (name: string) => `Update ${name}`,
 	nameLabel: "Name",
@@ -87,7 +103,8 @@ const defaultProps = {
 
 const noColumns: DataTableColumn<never>[] = [];
 
-const tight = "calc(var(--mantine-spacing-xs) / 2)";
+const allTab = "mantine-blocks-all";
+const moreTab = "mantine-blocks-more";
 
 function same(first: unknown, second: unknown): boolean {
 	if (first === second) return true;
@@ -124,6 +141,7 @@ const isSame = (saved: SavedViewState, current: SavedViewState) =>
 export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 	"use memo";
 
+	const props = useProps("SavedViewsMenu", defaultProps, _props);
 	const {
 		view,
 		dataTable,
@@ -132,6 +150,8 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 		onDelete,
 		defaultLabel,
 		modifiedLabel,
+		viewsLabel,
+		moreLabel,
 		saveLabel,
 		updateLabel,
 		nameLabel,
@@ -139,19 +159,37 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 		submitLabel,
 		deleteLabel,
 		errorMessage,
+		classNames,
+		className,
+		style,
+		styles,
+		unstyled,
+		vars,
+		attributes,
 		...others
-	} = useProps("SavedViewsMenu", defaultProps, _props);
+	} = props;
+
+	const getStyles = useStyles<SavedViewsMenuFactory>({
+		name: "SavedViewsMenu",
+		classes,
+		props,
+		className,
+		style,
+		classNames,
+		styles,
+		unstyled,
+		attributes,
+		vars,
+	});
 
 	const layout = useColumnLayout({
 		columns: dataTable?.columns ?? noColumns,
 		storeColumnsKey: dataTable?.storeColumnsKey,
 	});
 
-	const [opened, setOpened] = useState(false);
 	const [naming, setNaming] = useState(false);
 	const [name, setName] = useState("");
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
-	const nameInput = useRef<HTMLInputElement>(null);
 
 	const current: SavedViewState = {
 		search: view.state.search,
@@ -163,9 +201,9 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 
 	const active = views.find((saved) => String(saved.id) === view.state.view);
 	const modified = active !== undefined && !isSame(active.state, current);
+	const withActions = modified || onDelete !== undefined;
 
 	const close = () => {
-		setOpened(false);
 		setNaming(false);
 		setName("");
 		clearFailure();
@@ -201,59 +239,135 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 			if (saved === active) view.update({ view: undefined });
 		});
 
-	return (
-		<Popover opened={opened} onDismiss={close} position="bottom-end" shadow="md" width={260} trapFocus>
-			<Popover.Target>
-				<Button
-					variant="default"
-					size="xs"
-					leftSection={<IconBookmark size="1em" aria-hidden />}
-					rightSection={<IconChevronDown size="1em" aria-hidden />}
-					onClick={() => (opened ? close() : setOpened(true))}
-					{...others}
+	const label = (saved: SavedView) => (
+		<>
+			{saved.name}
+			{saved === active && modified && (
+				<Text span inherit c="dimmed" ml="xs">
+					{modifiedLabel}
+				</Text>
+			)}
+		</>
+	);
+
+	const actions = (saved: SavedView) => (
+		<>
+			{modified && (
+				<Menu.Item
+					leftSection={<IconDeviceFloppy size="1em" aria-hidden />}
+					onClick={() => save({ id: saved.id, name: saved.name })}
 				>
-					{active?.name ?? defaultLabel}
-					{modified && (
-						<Text span inherit c="dimmed" fw={400} ml="xs">
-							{modifiedLabel}
-						</Text>
-					)}
-				</Button>
-			</Popover.Target>
+					{updateLabel(saved.name)}
+				</Menu.Item>
+			)}
+			{onDelete && (
+				<Menu.Item color="danger" leftSection={<IconTrash size="1em" aria-hidden />} onClick={() => remove(saved)}>
+					{deleteLabel(saved.name)}
+				</Menu.Item>
+			)}
+		</>
+	);
 
-			<Popover.Dropdown p={tight}>
-				<NavLink component="button" label={defaultLabel} active={!active} onClick={() => open(undefined)} />
-				{views.map((saved) => (
-					<Group key={saved.id} gap={tight} wrap="nowrap">
-						<NavLink component="button" label={saved.name} active={saved === active} onClick={() => open(saved)} />
-						{onDelete && (
-							<ActionIcon
-								variant="subtle"
-								color="neutral"
-								aria-label={deleteLabel(saved.name)}
-								disabled={pending}
-								onClick={() => remove(saved)}
+	const chevron = pending ? <Loader size="xs" /> : <IconChevronDown size="1em" aria-hidden />;
+
+	const tab = (saved: SavedView) =>
+		saved === active && withActions ? (
+			<Menu position="bottom-start">
+				<Menu.Target>
+					<Tabs.Tab value={String(saved.id)} rightSection={chevron}>
+						{label(saved)}
+					</Tabs.Tab>
+				</Menu.Target>
+				<Menu.Dropdown>{actions(saved)}</Menu.Dropdown>
+			</Menu>
+		) : (
+			<Tabs.Tab value={String(saved.id)}>{label(saved)}</Tabs.Tab>
+		);
+
+	const overflow = (hidden: SavedView[]) => {
+		const hiddenActive = hidden.find((saved) => saved === active);
+
+		return (
+			<Box>
+				<Menu position="bottom-end">
+					<Menu.Target>
+						<Tabs.Tab value={hiddenActive ? String(hiddenActive.id) : moreTab} rightSection={chevron}>
+							{hiddenActive ? label(hiddenActive) : moreLabel}
+						</Tabs.Tab>
+					</Menu.Target>
+					<Menu.Dropdown>
+						{hidden.map((saved) => (
+							<Menu.Item
+								key={saved.id}
+								rightSection={saved === active && <IconCheck size="1em" aria-hidden />}
+								onClick={() => saved !== active && open(saved)}
 							>
-								<IconTrash size="1em" aria-hidden />
-							</ActionIcon>
+								{saved.name}
+							</Menu.Item>
+						))}
+						{hiddenActive && withActions && (
+							<>
+								<Menu.Divider />
+								{actions(hiddenActive)}
+							</>
 						)}
-					</Group>
-				))}
+					</Menu.Dropdown>
+				</Menu>
+			</Box>
+		);
+	};
 
-				<Divider my={tight} />
+	return (
+		<Group gap="xs" wrap="nowrap" {...getStyles("root")} {...others}>
+			<Tabs
+				value={active ? String(active.id) : allTab}
+				onChange={(value) => {
+					const saved = views.find((other) => String(other.id) === value);
 
-				{naming ? (
+					if (saved ? saved !== active : value === allTab && active) open(saved);
+				}}
+				activateTabWithKeyboard={false}
+				flex={1}
+				miw={0}
+			>
+				<Tabs.List aria-label={viewsLabel} {...getStyles("list")}>
+					<Tabs.Tab value={allTab}>{defaultLabel}</Tabs.Tab>
+					<OverflowList<SavedView>
+						data={views}
+						gap={0}
+						getItemKey={(saved) => saved.id}
+						renderItem={tab}
+						renderOverflow={overflow}
+						{...getStyles("overflow")}
+					/>
+				</Tabs.List>
+			</Tabs>
+
+			<Popover opened={naming} onDismiss={close} position="bottom-end" shadow="md" width={260} trapFocus>
+				<Popover.Target>
+					<Tooltip label={saveLabel} disabled={naming}>
+						<ActionIcon
+							variant="subtle"
+							color="neutral"
+							aria-label={saveLabel}
+							onClick={() => (naming ? close() : setNaming(true))}
+						>
+							<IconPlus size="1em" aria-hidden />
+						</ActionIcon>
+					</Tooltip>
+				</Popover.Target>
+
+				<Popover.Dropdown>
 					<Stack
 						component="form"
 						gap="xs"
-						p="xs"
 						onSubmit={(event) => {
 							event.preventDefault();
 							save({ name: name.trim() });
 						}}
 					>
 						<TextInput
-							ref={nameInput}
+							data-autofocus
 							size="xs"
 							label={nameLabel}
 							value={name}
@@ -261,7 +375,7 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 							onChange={(event) => setName(event.currentTarget.value)}
 						/>
 						<Group justify="flex-end" gap="xs">
-							<Button variant="default" size="xs" onClick={() => setNaming(false)}>
+							<Button variant="default" size="xs" onClick={close}>
 								{cancelLabel}
 							</Button>
 							<Button type="submit" size="xs" loading={pending} disabled={name.trim() === ""}>
@@ -269,36 +383,17 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 							</Button>
 						</Group>
 					</Stack>
-				) : (
-					<>
-						{active && modified && (
-							<NavLink
-								component="button"
-								label={updateLabel(active.name)}
-								leftSection={<IconDeviceFloppy size="1em" aria-hidden />}
-								disabled={pending}
-								onClick={() => save({ id: active.id, name: active.name })}
-							/>
-						)}
-						<NavLink
-							component="button"
-							label={saveLabel}
-							leftSection={<IconPlus size="1em" aria-hidden />}
-							onClick={() => {
-								flushSync(() => setNaming(true));
-								nameInput.current?.focus();
-							}}
-						/>
-						{failure && (
-							<Text size="xs" c="danger" px="sm" pb={tight}>
-								{failure}
-							</Text>
-						)}
-					</>
-				)}
-			</Popover.Dropdown>
-		</Popover>
+				</Popover.Dropdown>
+			</Popover>
+
+			{failure && !naming && (
+				<Text size="xs" c="danger" role="alert">
+					{failure}
+				</Text>
+			)}
+		</Group>
 	);
 });
 
+SavedViewsMenu.classes = classes;
 SavedViewsMenu.displayName = "mantine-blocks/SavedViewsMenu";

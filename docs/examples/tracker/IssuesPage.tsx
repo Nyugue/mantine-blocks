@@ -160,28 +160,29 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 		<Stack gap="md">
 			<Title order={2}>Issues</Title>
 
+			<SavedViewsMenu
+				view={view}
+				dataTable={dataTable}
+				views={views.data}
+				onSave={async ({ id, name, state }) => {
+					const { data } =
+						id === undefined
+							? await createView({ resource: "views", values: { name, state } })
+							: await updateView({ resource: "views", id, values: { state } });
+
+					return data.id;
+				}}
+				onDelete={async (id) => {
+					await deleteView({ resource: "views", id });
+				}}
+			/>
+
 			<FilterBar searchPlaceholder="Search issues" searchShortcut="/" withAdvanced>
 				{result.total !== undefined && (
 					<Text size="sm" c="dimmed">
 						{formatCount(result.total, issueForms, locale)}
 					</Text>
 				)}
-				<SavedViewsMenu
-					view={view}
-					dataTable={dataTable}
-					views={views.data}
-					onSave={async ({ id, name, state }) => {
-						const { data } =
-							id === undefined
-								? await createView({ resource: "views", values: { name, state } })
-								: await updateView({ resource: "views", id, values: { state } });
-
-						return data.id;
-					}}
-					onDelete={async (id) => {
-						await deleteView({ resource: "views", id });
-					}}
-				/>
 				<ColumnsMenu dataTable={dataTable} />
 				<ExportDialog
 					dataTable={dataTable}

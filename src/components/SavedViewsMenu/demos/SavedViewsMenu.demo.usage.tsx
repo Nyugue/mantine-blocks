@@ -54,6 +54,11 @@ const initialViews: SavedView[] = [
     name: "Still open",
     state: { search: "", where: { field: "status", operator: "isNoneOf", value: ["done"] }, pageSize: 10 },
   },
+  {
+    id: "big",
+    name: "Big ones",
+    state: { search: "", where: { field: "estimate", operator: "greaterThan", value: 4 }, pageSize: 10 },
+  },
 ];
 
 function Tasks({ view }: { view: ViewControls }) {
@@ -69,17 +74,17 @@ function Tasks({ view }: { view: ViewControls }) {
 
   return (
     <Stack>
+      <SavedViewsMenu
+        view={view}
+        dataTable={dataTable}
+        views={views}
+        onSave={({ id = crypto.randomUUID(), name, state }) => {
+          setViews((current) => [...current.filter((saved) => saved.id !== id), { id, name, state }]);
+          return id;
+        }}
+        onDelete={(id) => setViews((current) => current.filter((saved) => saved.id !== id))}
+      />
       <FilterBar>
-        <SavedViewsMenu
-          view={view}
-          dataTable={dataTable}
-          views={views}
-          onSave={({ id = crypto.randomUUID(), name, state }) => {
-            setViews((current) => [...current.filter((saved) => saved.id !== id), { id, name, state }]);
-            return id;
-          }}
-          onDelete={(id) => setViews((current) => current.filter((saved) => saved.id !== id))}
-        />
         <ColumnsMenu dataTable={dataTable} />
       </FilterBar>
       <DataTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
@@ -132,6 +137,11 @@ const initialViews: SavedView[] = [
 		name: "Still open",
 		state: { search: "", where: { field: "status", operator: "isNoneOf", value: ["done"] }, pageSize: 10 },
 	},
+	{
+		id: "big",
+		name: "Big ones",
+		state: { search: "", where: { field: "estimate", operator: "greaterThan", value: 4 }, pageSize: 10 },
+	},
 ];
 
 function Tasks({ view }: { view: ViewControls }) {
@@ -147,17 +157,17 @@ function Tasks({ view }: { view: ViewControls }) {
 
 	return (
 		<Stack>
+			<SavedViewsMenu
+				view={view}
+				dataTable={dataTable}
+				views={views}
+				onSave={({ id = crypto.randomUUID(), name, state }) => {
+					setViews((current) => [...current.filter((saved) => saved.id !== id), { id, name, state }]);
+					return id;
+				}}
+				onDelete={(id) => setViews((current) => current.filter((saved) => saved.id !== id))}
+			/>
 			<FilterBar>
-				<SavedViewsMenu
-					view={view}
-					dataTable={dataTable}
-					views={views}
-					onSave={({ id = crypto.randomUUID(), name, state }) => {
-						setViews((current) => [...current.filter((saved) => saved.id !== id), { id, name, state }]);
-						return id;
-					}}
-					onDelete={(id) => setViews((current) => current.filter((saved) => saved.id !== id))}
-				/>
 				<ColumnsMenu dataTable={dataTable} />
 			</FilterBar>
 			<DataTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
