@@ -9,6 +9,9 @@ import {
 	IconPencil,
 	IconPlus,
 	IconSettings,
+	IconUser,
+	IconUserPlus,
+	IconUsers,
 } from "@tabler/icons-react";
 import {
 	ActivityTimeline,
@@ -41,6 +44,7 @@ import {
 	IbanInput,
 	InfiniteFeed,
 	InlineEdit,
+	InviteMembers,
 	KanbanBoard,
 	LanguageSelect,
 	MoneyFilter,
@@ -52,6 +56,7 @@ import {
 	Panel,
 	PercentDelta,
 	PermissionGate,
+	PermissionMatrix,
 	RecordDrawer,
 	RelationFilter,
 	RelativeTime,
@@ -60,6 +65,7 @@ import {
 	ScrollPane,
 	SelectionBar,
 	SettingRow,
+	SettingsLayout,
 	ShortcutHint,
 	ShortcutsDialog,
 	SidebarNav,
@@ -80,7 +86,7 @@ import {
 	VatNumberInput,
 } from "mantine-blocks";
 import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
-import { ColumnsMenu, ExportDialog, SavedViewsMenu } from "mantine-blocks/datatable";
+import { ColumnsMenu, ExportDialog, MembersTable, SavedViewsMenu } from "mantine-blocks/datatable";
 import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import type { ReactNode } from "react";
@@ -722,6 +728,23 @@ export const previews: Record<string, ReactNode> = {
 			<SidebarNav w={220} currentPath="#issues" sections={[{ items: places }]} />
 		</Zoom>
 	),
+	SettingsLayout: (
+		<Zoom factor={0.45}>
+			<SettingsLayout
+				currentPath="#members"
+				backHref="#settings"
+				sections={[
+					{ label: "Account", items: [{ href: "#profile", label: "Profile", icon: <IconUser size={18} /> }] },
+					{ label: "Workspace", items: [{ href: "#members", label: "Members", icon: <IconUsers size={18} /> }] },
+				]}
+			>
+				<Text fw={600} size="lg">
+					Members
+				</Text>
+				<Text c="dimmed">Who's in the workspace and what they can do.</Text>
+			</SettingsLayout>
+		</Zoom>
+	),
 	UserMenu: (
 		<Frame scale={0.42}>
 			<Group justify="flex-end" p="sm">
@@ -742,6 +765,56 @@ export const previews: Record<string, ReactNode> = {
 	SignInCard: (
 		<Zoom factor={0.4}>
 			<SignInCard defaultEmail="ada@example.com" onSso={noop} onSubmit={noop} maw={380} mx="auto" />
+		</Zoom>
+	),
+
+	InviteMembers: (
+		<InviteMembers roles={[{ value: "member", label: "Member" }]} defaultRole="member" onSubmit={noop}>
+			<Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
+		</InviteMembers>
+	),
+	MembersTable: (
+		<Zoom factor={0.5}>
+			<MembersTable
+				withTableBorder
+				members={[
+					{ id: 1, user: ada, role: "owner", status: "active", twoStep: true },
+					{
+						id: 2,
+						user: { name: "Bilal Haddad", email: "bilal@example.com" },
+						role: "admin",
+						status: "active",
+						twoStep: true,
+					},
+					{ id: 3, user: { name: "chen@example.com", email: "chen@example.com" }, role: "member", status: "invited" },
+				]}
+				roles={[
+					{ value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer" },
+					{ value: "admin", label: "Admin" },
+					{ value: "member", label: "Member" },
+				]}
+				currentUserId={1}
+			/>
+		</Zoom>
+	),
+	PermissionMatrix: (
+		<Zoom factor={0.55}>
+			<PermissionMatrix
+				roles={[
+					{ id: "owner", name: "Owner", disabledReason: "The owner can do everything" },
+					{ id: "admin", name: "Admin" },
+					{ id: "member", name: "Member" },
+				]}
+				permissions={[
+					{ key: "issues.delete", group: "Issues", label: "Delete issues" },
+					{ key: "members.invite", group: "Members", label: "Invite people" },
+				]}
+				defaultValue={{
+					owner: ["issues.delete", "members.invite"],
+					admin: ["issues.delete", "members.invite"],
+					member: ["members.invite"],
+				}}
+			/>
 		</Zoom>
 	),
 };

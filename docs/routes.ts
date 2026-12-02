@@ -8,6 +8,10 @@ export default [
 			index("examples/tracker/routes/home.tsx"),
 			route("issues", "examples/tracker/IssuesPage.tsx"),
 			route("board", "examples/tracker/BoardPage.tsx"),
+			route("settings", "examples/tracker/SettingsPage.tsx", [
+				route("members", "examples/tracker/MembersPage.tsx"),
+				route("roles", "examples/tracker/RolesPage.tsx"),
+			]),
 		]),
 	]),
 ] satisfies RouteConfig;

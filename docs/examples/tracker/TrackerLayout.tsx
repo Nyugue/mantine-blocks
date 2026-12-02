@@ -1,7 +1,7 @@
 import { Center, Loader } from "@mantine/core";
 import { Refine } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
-import { IconLayoutKanban, IconListDetails } from "@tabler/icons-react";
+import { IconLayoutKanban, IconListDetails, IconSettings } from "@tabler/icons-react";
 import { Outlet } from "react-router";
 import { authProvider, backend } from "./backend";
 
@@ -36,7 +36,15 @@ export default function TrackerLayout() {
 					list: "/examples/tracker/board",
 					meta: { label: "Board", icon: <IconLayoutKanban size={18} /> },
 				},
+				{
+					name: "settings",
+					list: "/examples/tracker/settings/members",
+					meta: { label: "Settings", icon: <IconSettings size={18} /> },
+				},
 				{ name: "users" },
+				{ name: "invites" },
+				{ name: "roles" },
+				{ name: "permissions" },
 				{ name: "views" },
 				{ name: "events" },
 				{ name: "comments" },

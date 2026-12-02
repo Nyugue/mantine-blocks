@@ -1,0 +1,30 @@
+# PermissionMatrix
+
+<!-- description: What each role can do, as a checkbox per role and permission, grouped by area -->
+
+```tsx
+import { PermissionMatrix } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from PermissionMatrix.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop              | Type                                           | Default                                              | Description                                                       |
+| ----------------- | ---------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
+| `checkboxLabel`   | `(role: string, permission: string) => string` | `` (role, permission) => `${permission}, ${role}` `` | Accessible name of a checkbox                                     |
+| `defaultValue`    | `PermissionMatrixValue`                        |                                                      |                                                                   |
+| `onChange`        | `(value: PermissionMatrixValue) => void`       |                                                      |                                                                   |
+| `permissionLabel` | `React.ReactNode`                              | `"Permission"`                                       | Heads the permissions' column                                     |
+| `permissions`     | `PermissionMatrixPermission[]`                 | required                                             | The rows, grouped by `group` in the order the groups first appear |
+| `readOnly`        | `boolean`                                      |                                                      |                                                                   |
+| `roles`           | `PermissionMatrixRole[]`                       | required                                             | The columns                                                       |
+| `value`           | `PermissionMatrixValue`                        |                                                      |                                                                   |
+
+<!-- props:end -->

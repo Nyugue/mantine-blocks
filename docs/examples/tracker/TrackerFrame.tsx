@@ -1,27 +1,44 @@
 import { AppShell, Burger, Button, Center, Group, Loader, Menu, Text } from "@mantine/core";
-import { Authenticated, useDataProvider, useGetIdentity, useInvalidate, useLogout, useMenu } from "@refinedev/core";
+import {
+	Authenticated,
+	useDataProvider,
+	useGetIdentity,
+	useInvalidate,
+	useLogout,
+	useMenu,
+	usePermissions,
+} from "@refinedev/core";
 import { IconArrowLeft, IconCircleDot, IconRestore, IconSearch } from "@tabler/icons-react";
 import { ShortcutHint, ShortcutsDialog, SidebarNav, UserMenu, useActions, useAppFrame } from "mantine-blocks";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import { parseAsInteger, useQueryState } from "nuqs";
+import type { ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 import { backend } from "./backend";
 import { type Issue, statuses, type User } from "./data";
 import { useRecentIssues } from "./recentIssues";
 
+const loading = (
+	<Center h="100dvh">
+		<Loader />
+	</Center>
+);
+
 export default function TrackerFrame() {
 	return (
-		<Authenticated
-			key="tracker"
-			loading={
-				<Center h="100dvh">
-					<Loader />
-				</Center>
-			}
-		>
-			<Frame />
+		<Authenticated key="tracker" loading={loading}>
+			<SignedIn>
+				<Frame />
+			</SignedIn>
 		</Authenticated>
 	);
+}
+
+function SignedIn({ children }: { children: ReactNode }) {
+	const identity = useGetIdentity<User>();
+	const permissions = usePermissions({});
+
+	return identity.isPending || permissions.isPending ? loading : children;
 }
 
 function Frame() {
@@ -74,9 +91,11 @@ function Frame() {
 		<AppShell header={{ height: 56 }} navbar={frame.navbar} resize={frame.resize} padding="md">
 			<AppShell.Header>
 				<Group h="100%" px="md" justify="space-between" wrap="nowrap">
-					<Group gap="sm" wrap="nowrap">
+					<Group gap="sm" wrap="nowrap" miw={0}>
 						<Burger {...frame.burger} />
-						<Text fw={700}>Mantine-blocks example issue tracker</Text>
+						<Text fw={700} truncate>
+							Mantine-blocks example issue tracker
+						</Text>
 					</Group>
 					<Group gap="sm" wrap="nowrap">
 						<CommandPalette

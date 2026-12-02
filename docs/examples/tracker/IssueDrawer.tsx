@@ -233,7 +233,9 @@ export function IssueDrawer({
 						<CommentsThread
 							comments={thread}
 							currentUser={me}
-							mentionSearch={(query) => users.filter((user) => user.name.toLowerCase().includes(query.toLowerCase()))}
+							mentionSearch={(query) =>
+								users.filter((user) => !user.removedAt && user.name.toLowerCase().includes(query.toLowerCase()))
+							}
 							onSubmit={({ body }) =>
 								thenRefetchComments(
 									create({

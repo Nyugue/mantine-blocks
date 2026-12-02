@@ -19,6 +19,7 @@ import {
 import { IconMail } from "@tabler/icons-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useAsyncAction } from "../../shared/asyncAction";
+import { isEmail } from "../../shared/email";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 
 export type SignInMethod = "password" | "link";
@@ -98,8 +99,6 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SignInCardProps>;
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export const SignInCard = factory<SignInCardFactory>((_props) => {
 	"use memo";
 
@@ -145,7 +144,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const pending = submission.pending || sso.pending;
 
 	const submit = () => {
-		if (!emailPattern.test(email.trim())) {
+		if (!isEmail(email)) {
 			setInvalidEmail(true);
 			emailInput.current?.focus();
 			return;

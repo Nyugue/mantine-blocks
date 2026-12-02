@@ -27,6 +27,36 @@ export type User = {
 	id: string;
 	name: string;
 	email: string;
+	role: "owner" | "admin" | "member";
+	twoStep: boolean;
+	lastActiveAt: string;
+	/** Former members keep their name in the issues' history */
+	removedAt?: string;
+};
+
+export type Permission = { id: string; group: string; label: string };
+
+export const permissions: Permission[] = [
+	{ id: "issues.delete", group: "Issues", label: "Delete issues" },
+	{ id: "members.invite", group: "Members", label: "Invite people" },
+	{ id: "members.manage", group: "Members", label: "Change roles and remove people" },
+	{ id: "roles.edit", group: "Members", label: "Edit what each role can do" },
+];
+
+export type Role = {
+	id: User["role"];
+	name: string;
+	/** Ids of `permissions` */
+	permissions: string[];
+	/** Why the role and who has it can't change */
+	locked?: string;
+};
+
+export type Invite = {
+	id: number;
+	email: string;
+	role: User["role"];
+	invitedAt: string;
 };
 
 export type IssueEvent = {
@@ -120,7 +150,15 @@ export function seedTracker(now = Date.now()) {
 		id: `usr_${index + 1}`,
 		name: `${first} ${last}`,
 		email: `${first.toLowerCase()}@example.com`,
+		role: index === 0 ? "owner" : index < 3 ? "admin" : "member",
+		twoStep: index % 3 !== 2,
+		lastActiveAt: new Date(now - (index * 9 + 1) * 60 * 60 * 1000).toISOString(),
 	}));
+
+	const invites: Invite[] = [
+		{ id: 1, email: "ines@example.com", role: "member", invitedAt: new Date(now - 2 * day).toISOString() },
+		{ id: 2, email: "jonas@example.com", role: "admin", invitedAt: new Date(now - 6 * day).toISOString() },
+	];
 
 	const titles = verbs.flatMap((verb) => subjects.map((subject) => `${verb} ${subject}`));
 
@@ -244,5 +282,13 @@ export function seedTracker(now = Date.now()) {
 		},
 	];
 
-	return { users, issues, views, events, comments };
+	const everything = permissions.map(({ id }) => id);
+
+	const roles: Role[] = [
+		{ id: "owner", name: "Owner", permissions: everything, locked: "The owner role can't be changed" },
+		{ id: "admin", name: "Admin", permissions: everything },
+		{ id: "member", name: "Member", permissions: ["members.invite"] },
+	];
+
+	return { users, invites, roles, permissions, issues, views, events, comments };
 }

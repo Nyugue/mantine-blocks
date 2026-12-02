@@ -17,7 +17,7 @@ export function useIssueFields(users: User[]) {
 					name: "assigneeId",
 					label: "Assignee",
 					type: "relation",
-					options: users.map(({ id, name }) => ({ value: id, label: name })),
+					options: users.filter((user) => !user.removedAt).map(({ id, name }) => ({ value: id, label: name })),
 				},
 				labels: { name: "labels", label: "Labels", type: "enum", options: labelOptions },
 				estimate: { name: "estimate", label: "Estimate", type: "number" },

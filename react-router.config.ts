@@ -15,6 +15,9 @@ export default {
 		"/examples/tracker/issues",
 		"/examples/tracker/board",
 		"/examples/tracker/sign-in",
+		"/examples/tracker/settings",
+		"/examples/tracker/settings/members",
+		"/examples/tracker/settings/roles",
 	],
 	future: { unstable_optimizeDeps: true },
 } satisfies Config;

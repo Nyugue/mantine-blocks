@@ -26,7 +26,9 @@ export function createLocalStorageAuth({
 	return {
 		login: async ({ email, password: typed }: { email: string; password?: string }) => {
 			const { data: users } = await dataProvider.getList({ resource: "users", pagination: { mode: "off" } });
-			const user = users.find((candidate) => String(candidate.email).toLowerCase() === email.toLowerCase());
+			const user = users.find(
+				(candidate) => !candidate.removedAt && String(candidate.email).toLowerCase() === email.toLowerCase(),
+			);
 
 			if (!user || typed !== password) return { success: false, error: new Error("Wrong email or password") };
 

@@ -1,0 +1,186 @@
+import type { MantineDemo } from "@mantinex/demo";
+import { useState } from "react";
+import type { MemberRole, WorkspaceMember } from "../../../shared/members";
+import { MembersTable } from "../MembersTable";
+
+const roles: MemberRole[] = [
+	{ value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer, in the workspace settings" },
+	{ value: "admin", label: "Admin" },
+	{ value: "member", label: "Member" },
+];
+
+const hour = 3_600_000;
+const now = Date.now();
+
+const initialMembers: WorkspaceMember[] = [
+	{
+		id: "usr_1",
+		user: { name: "Ada Moreau", email: "ada@example.com" },
+		role: "owner",
+		status: "active",
+		twoStep: true,
+		lastActiveAt: new Date(now - hour / 4),
+	},
+	{
+		id: "usr_2",
+		user: { name: "Bilal Haddad", email: "bilal@example.com" },
+		role: "admin",
+		status: "active",
+		twoStep: true,
+		lastActiveAt: new Date(now - 3 * hour),
+	},
+	{
+		id: "usr_3",
+		user: { name: "Chen Wei", email: "chen@example.com" },
+		role: "member",
+		status: "active",
+		twoStep: false,
+		lastActiveAt: new Date(now - 50 * hour),
+	},
+	{
+		id: "usr_4",
+		user: { name: "Dana Okafor", email: "dana@example.com" },
+		role: "member",
+		status: "suspended",
+		twoStep: true,
+		lastActiveAt: new Date(now - 400 * hour),
+	},
+	{
+		id: "inv_1",
+		user: { name: "emil@example.com", email: "emil@example.com" },
+		role: "member",
+		status: "invited",
+		lastActiveAt: null,
+	},
+];
+
+const wait = () => new Promise((resolve) => setTimeout(resolve, 600));
+
+function Demo() {
+	const [members, setMembers] = useState(initialMembers);
+
+	const change = (id: WorkspaceMember["id"], values: Partial<WorkspaceMember>) =>
+		setMembers((current) => current.map((member) => (member.id === id ? { ...member, ...values } : member)));
+
+	return (
+		<MembersTable
+			withTableBorder
+			borderRadius="md"
+			members={members}
+			roles={roles}
+			currentUserId="usr_1"
+			onRoleChange={async (member, role) => {
+				await wait();
+				change(member.id, { role });
+			}}
+			onResetTwoStep={async (member) => {
+				await wait();
+				change(member.id, { twoStep: false });
+			}}
+			onResendInvite={wait}
+			onRemove={async (member) => {
+				await wait();
+				setMembers((current) => current.filter((candidate) => candidate.id !== member.id));
+			}}
+			onRevokeInvite={async (member) => {
+				await wait();
+				setMembers((current) => current.filter((candidate) => candidate.id !== member.id));
+			}}
+		/>
+	);
+}
+
+const code = `
+import type { MemberRole, WorkspaceMember } from "mantine-blocks";
+import { MembersTable } from "mantine-blocks/datatable";
+import { useState } from "react";
+
+const roles: MemberRole[] = [
+  { value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer, in the workspace settings" },
+  { value: "admin", label: "Admin" },
+  { value: "member", label: "Member" },
+];
+
+const hour = 3_600_000;
+const now = Date.now();
+
+const initialMembers: WorkspaceMember[] = [
+  {
+    id: "usr_1",
+    user: { name: "Ada Moreau", email: "ada@example.com" },
+    role: "owner",
+    status: "active",
+    twoStep: true,
+    lastActiveAt: new Date(now - hour / 4),
+  },
+  {
+    id: "usr_2",
+    user: { name: "Bilal Haddad", email: "bilal@example.com" },
+    role: "admin",
+    status: "active",
+    twoStep: true,
+    lastActiveAt: new Date(now - 3 * hour),
+  },
+  {
+    id: "usr_3",
+    user: { name: "Chen Wei", email: "chen@example.com" },
+    role: "member",
+    status: "active",
+    twoStep: false,
+    lastActiveAt: new Date(now - 50 * hour),
+  },
+  {
+    id: "usr_4",
+    user: { name: "Dana Okafor", email: "dana@example.com" },
+    role: "member",
+    status: "suspended",
+    twoStep: true,
+    lastActiveAt: new Date(now - 400 * hour),
+  },
+  {
+    id: "inv_1",
+    user: { name: "emil@example.com", email: "emil@example.com" },
+    role: "member",
+    status: "invited",
+    lastActiveAt: null,
+  },
+];
+
+const wait = () => new Promise((resolve) => setTimeout(resolve, 600));
+
+function Demo() {
+  const [members, setMembers] = useState(initialMembers);
+
+  const change = (id: WorkspaceMember["id"], values: Partial<WorkspaceMember>) =>
+    setMembers((current) => current.map((member) => (member.id === id ? { ...member, ...values } : member)));
+
+  return (
+    <MembersTable
+      withTableBorder
+      borderRadius="md"
+      members={members}
+      roles={roles}
+      currentUserId="usr_1"
+      onRoleChange={async (member, role) => {
+        await wait();
+        change(member.id, { role });
+      }}
+      onResetTwoStep={async (member) => {
+        await wait();
+        change(member.id, { twoStep: false });
+      }}
+      onResendInvite={wait}
+      onRemove={async (member) => {
+        await wait();
+        setMembers((current) => current.filter((candidate) => candidate.id !== member.id));
+      }}
+      onRevokeInvite={async (member) => {
+        await wait();
+        setMembers((current) => current.filter((candidate) => candidate.id !== member.id));
+      }}
+    />
+  );
+}
+`;
+
+export const usage: MantineDemo = { type: "code", component: Demo, code };

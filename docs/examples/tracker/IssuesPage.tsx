@@ -32,6 +32,7 @@ import { ColumnsMenu, ExportDialog, type SavedView, SavedViewsMenu, useFieldColu
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
+import { useAccess } from "./access";
 import { type Issue, statuses, type User } from "./data";
 import { IssueDrawer, type IssueFields } from "./IssueDrawer";
 import classes from "./IssuesPage.module.css";
@@ -78,6 +79,7 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 
 	const { mutateAsync: updateManyAsync, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
+	const deleting = useAccess("issues.delete");
 
 	const { result: views } = useList<SavedView>({ resource: "views", pagination: { mode: "off" } });
 	const { mutateAsync: createView } = useCreate<SavedView>();
@@ -267,6 +269,7 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 				</Button>
 				<ConfirmAction
 					label={`Delete issues (${formatNumber(selection.count, { locale })})`}
+					disabledReason={deleting.can ? undefined : deleting.reason}
 					consequence="This can't be undone."
 					tone="danger"
 					onConfirm={async () => {

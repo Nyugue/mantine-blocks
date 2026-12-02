@@ -1,0 +1,46 @@
+.root {
+	container-type: inline-size;
+}
+
+.body {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--mantine-spacing-xl);
+}
+
+.nav {
+	flex: 0 0 calc(13.75rem * var(--mantine-scale));
+}
+
+.content {
+	flex: 1;
+	min-width: 0;
+	max-width: calc(45rem * var(--mantine-scale));
+}
+
+.back {
+	display: none;
+	align-items: center;
+	gap: calc(var(--mantine-spacing-xs) / 2);
+	margin-bottom: var(--mantine-spacing-lg);
+}
+
+@container (max-width: 40em) {
+	.body {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.nav {
+		flex-basis: auto;
+	}
+
+	.root[data-selected] .nav,
+	.root:not([data-selected]) .content {
+		display: none;
+	}
+
+	.back {
+		display: inline-flex;
+	}
+}

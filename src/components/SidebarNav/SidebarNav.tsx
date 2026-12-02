@@ -67,6 +67,16 @@ const defaultProps = {
 const links = (items: SidebarNavItem[]): SidebarNavItem[] =>
 	items.flatMap((item) => (item.items ? links(item.items) : [item]));
 
+export function currentItem(sections: SidebarNavSection[], currentPath: string | undefined) {
+	const matches = (href: string | undefined) =>
+		href !== undefined && currentPath !== undefined && (currentPath === href || currentPath.startsWith(`${href}/`));
+
+	return sections
+		.flatMap((section) => links(section.items))
+		.filter((item) => matches(item.href))
+		.sort((first, second) => (second.href ?? "").length - (first.href ?? "").length)[0];
+}
+
 const contains = (item: SidebarNavItem, target: SidebarNavItem | undefined): boolean =>
 	item === target || (item.items?.some((child) => contains(child, target)) ?? false);
 
@@ -236,13 +246,7 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 		vars,
 	});
 
-	const matches = (href: string | undefined) =>
-		href !== undefined && currentPath !== undefined && (currentPath === href || currentPath.startsWith(`${href}/`));
-
-	const current = sections
-		.flatMap((section) => links(section.items))
-		.filter((item) => matches(item.href))
-		.sort((first, second) => (second.href ?? "").length - (first.href ?? "").length)[0];
+	const current = currentItem(sections, currentPath);
 
 	return (
 		<Box component="nav" aria-label={label} {...getStyles("root")} {...others}>

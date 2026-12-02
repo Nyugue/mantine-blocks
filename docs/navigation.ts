@@ -69,7 +69,11 @@ export const navigation = [
 	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDrawer", "StatusMenu"] },
-	{ label: "App frame", components: ["CommandPalette", "ShortcutsDialog", "SidebarNav", "UserMenu"] },
+	{
+		label: "App frame",
+		components: ["CommandPalette", "SettingsLayout", "ShortcutsDialog", "SidebarNav", "UserMenu"],
+	},
+	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
 	{ label: "Sign-in", components: ["SignInCard"] },
 ];
 

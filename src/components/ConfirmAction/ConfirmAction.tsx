@@ -131,7 +131,11 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 
 	const content = (
 		<Stack gap={compact ? "sm" : "md"}>
-			{consequence && <Text size="sm">{consequence}</Text>}
+			{consequence && (
+				<Text size="sm" component="div">
+					{consequence}
+				</Text>
+			)}
 			{phrase !== undefined && (
 				<TextInput
 					label={phraseLabel(phrase)}
