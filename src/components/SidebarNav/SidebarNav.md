@@ -3,16 +3,12 @@
 <!-- description: An app's navigation in sections, with counts and groups, that marks the current page from its path -->
 
 ```tsx
-import { SidebarNav, useAppFrame } from "mantine-blocks";
+import { SidebarNav } from "mantine-blocks";
 ```
 
 ## Usage
 
 <!-- demo:usage -->
-
-## With useAppFrame
-
-<!-- demo:frame -->
 
 ## Props
 

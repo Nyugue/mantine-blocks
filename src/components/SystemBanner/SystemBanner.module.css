@@ -4,6 +4,8 @@
 	z-index: 1;
 	margin: calc(var(--app-shell-padding) * -1);
 	margin-bottom: var(--app-shell-padding);
+	border-start-start-radius: inherit;
+	border-start-end-radius: inherit;
 }
 
 .action {

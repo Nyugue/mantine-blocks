@@ -22,6 +22,7 @@ import {
 	AddressInput,
 	AdvancedFilterBuilder,
 	ApiScopesPicker,
+	AppFrame,
 	AsyncState,
 	AutosaveStatus,
 	BooleanFilter,
@@ -796,6 +797,23 @@ export const previews: Record<string, ReactNode> = {
 				<SystemBanner kind="environment">Staging: the data resets every night.</SystemBanner>
 			</Stack>
 		</Zoom>
+	),
+	AppFrame: (
+		<Frame scale={0.42}>
+			<AppFrame
+				mode="static"
+				h="100%"
+				title="Acme"
+				sections={[{ items: places }]}
+				currentPath="#issues"
+				storageKey="preview-app-frame"
+				userMenu={{ user: ada }}
+			>
+				<Text fw={600} size="lg">
+					Issues
+				</Text>
+			</AppFrame>
+		</Frame>
 	),
 	SidebarNav: (
 		<Zoom factor={0.8}>

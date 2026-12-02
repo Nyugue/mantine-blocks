@@ -114,6 +114,8 @@ Everything else Mantine's theme can do goes in `override` : fonts, headings, bre
 </BlocksProvider>;
 ```
 
+The theme also gives Mantine's `AppShell` an `inset` variant, which `AppFrame` and the example apps use: from the `sm` breakpoint, the page sits in a rounded panel beside the sidebar, on a tinted surface that follows the colour scheme. </br> For a frame of your own, pair it with `layout="alt"`, so the sidebar runs the full height, and with `useAppFrame`, whose `phone` tells when to show a header with the burger.
+
 `useBlocksTheme` returns the current options and a setter, so your app can change them while it runs, like the theme editor in this site's header:
 
 ```tsx

@@ -3,6 +3,7 @@ import {
 	Accordion,
 	ActionIcon,
 	Anchor,
+	AppShell,
 	Badge,
 	Button,
 	Card,
@@ -32,6 +33,7 @@ import {
 } from "@mantine/core";
 import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
+import appShellClasses from "./AppShell.module.css";
 import { MANTINE_HUES } from "./palettes/mantine";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -250,6 +252,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 			components: {
 				// Little trick to force autoContrast
 				Badge: Badge.extend({ defaultProps: { color: "primary" } }),
+				AppShell: AppShell.extend({ classNames: appShellClasses }),
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
 				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),

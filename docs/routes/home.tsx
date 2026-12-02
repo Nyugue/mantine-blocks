@@ -2,6 +2,7 @@ import { Anchor, Box, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import { Link, useHref } from "react-router";
 import guideSource from "../getting-started.md?raw";
+import { examples } from "../navigation";
 import { groups, markdownBlocks } from "../pages";
 import { previews } from "../previews";
 import { renderBlock } from "../renderBlock";
@@ -12,35 +13,43 @@ const description = "Ready-made React 19 and Mantine 9 components to quickly boo
 
 const guide = markdownBlocks(guideSource);
 
-const tracker = "/examples/tracker";
-
 const frame = { width: 1280, height: 800 };
 
 export function meta() {
 	return [{ title: "Mantine blocks" }, { name: "description", content: description }];
 }
 
-function TrackerShowcase() {
+function ExampleShowcase({ name, description, to }: (typeof examples)[number]) {
 	const { ref, width } = useElementSize({ box: "content-box" });
 
-	const src = useHref(`${tracker}/issues`);
+	const src = useHref(to);
 
 	return (
-		<Box ref={ref} className={classes.frame}>
-			<iframe
-				src={src}
-				title="Tracker example"
-				inert
-				scrolling="no"
-				className={classes.iframe}
-				style={{
-					width: frame.width,
-					height: frame.height,
-					...(width > 0 && { transform: `scale(${width / frame.width})`, visibility: "visible" }),
-				}}
-			/>
-			<Link to={tracker} className={classes.overlay} aria-hidden tabIndex={-1} />
-		</Box>
+		<div className={classes.example}>
+			<Box ref={ref} className={classes.frame}>
+				<iframe
+					src={src}
+					title={`${name} example`}
+					inert
+					scrolling="no"
+					className={classes.iframe}
+					style={{
+						width: frame.width,
+						height: frame.height,
+						...(width > 0 && { transform: `scale(${width / frame.width})`, visibility: "visible" }),
+					}}
+				/>
+				<Link to={to} className={classes.overlay} aria-hidden tabIndex={-1} />
+			</Box>
+			<div>
+				<Anchor component={Link} to={to} fw={600} c="bright">
+					{name}
+				</Anchor>
+				<Text size="sm" c="dimmed">
+					{description}
+				</Text>
+			</div>
+		</div>
 	);
 }
 
@@ -55,7 +64,13 @@ export default function Home() {
 					</Text>
 				</div>
 
-				<TrackerShowcase />
+				<div className={classes.grid}>
+					<SimpleGrid type="container" cols={{ base: 1, "640px": 2 }} spacing="lg">
+						{examples.map((example) => (
+							<ExampleShowcase key={example.to} {...example} />
+						))}
+					</SimpleGrid>
+				</div>
 
 				<Stack gap="lg">{guide.map(renderBlock)}</Stack>
 

@@ -1,4 +1,4 @@
-import { AppShell, Burger, Button, Center, Group, Loader, Menu, Text } from "@mantine/core";
+import { Center, Loader, Menu } from "@mantine/core";
 import {
 	Authenticated,
 	useDataProvider,
@@ -8,15 +8,17 @@ import {
 	useMenu,
 	usePermissions,
 } from "@refinedev/core";
-import { IconArrowLeft, IconCircleDot, IconRestore, IconSearch } from "@tabler/icons-react";
-import { ShortcutHint, ShortcutsDialog, SidebarNav, UserMenu, useActions, useAppFrame } from "mantine-blocks";
+import { IconArrowLeft, IconCircleDot, IconRestore } from "@tabler/icons-react";
+import { AppFrame, ShortcutsDialog, useActions } from "mantine-blocks";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import { parseAsInteger, useQueryState } from "nuqs";
 import type { ReactNode } from "react";
-import { Link, Outlet, useLocation } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { backend } from "./backend";
 import { type Issue, statuses, type User } from "./data";
 import { useRecentIssues } from "./recentIssues";
+
+const docs = [{ items: [{ href: "/", label: "Docs", icon: <IconArrowLeft size="1.2em" /> }] }];
 
 const loading = (
 	<Center h="100dvh">
@@ -42,7 +44,6 @@ function SignedIn({ children }: { children: ReactNode }) {
 }
 
 function Frame() {
-	const frame = useAppFrame();
 	const { menuItems } = useMenu();
 	const { pathname } = useLocation();
 	const invalidate = useInvalidate();
@@ -88,55 +89,33 @@ function Frame() {
 	]);
 
 	return (
-		<AppShell header={{ height: 56 }} navbar={frame.navbar} resize={frame.resize} padding="md">
-			<AppShell.Header>
-				<Group h="100%" px="md" justify="space-between" wrap="nowrap">
-					<Group gap="sm" wrap="nowrap" miw={0}>
-						<Burger {...frame.burger} />
-						<Text fw={700} truncate>
-							Mantine-blocks example issue tracker
-						</Text>
-					</Group>
-					<Group gap="sm" wrap="nowrap">
-						<CommandPalette
-							navigation={navigation}
-							recordsLabel="Issues"
-							search={searchIssues}
-							recents={recentIssues.map(issueOption)}
-							onSelectRecord={(issue) => setIssueId(Number(issue.id))}
-						>
-							<Button
-								variant="default"
-								size="xs"
-								leftSection={<IconSearch size="1em" />}
-								rightSection={<ShortcutHint keys="mod+K" />}
-							>
-								Search
-							</Button>
-						</CommandPalette>
-						<Button component={Link} to="/" variant="subtle" size="xs" leftSection={<IconArrowLeft size={16} />}>
-							Docs
-						</Button>
-						{me && (
-							<UserMenu user={me} onSignOut={() => logout()}>
-								<Menu.Item leftSection={<IconRestore size="1em" />} onClick={resetData}>
-									Reset demo data
-								</Menu.Item>
-							</UserMenu>
-						)}
-					</Group>
-				</Group>
-			</AppShell.Header>
-
-			<AppShell.Navbar p="sm">
-				<SidebarNav sections={navigation} currentPath={pathname} {...frame.nav} />
-			</AppShell.Navbar>
-
-			<AppShell.Main>
-				<Outlet />
-			</AppShell.Main>
-
+		<AppFrame
+			title="Tracker"
+			sections={navigation}
+			bottomSections={docs}
+			currentPath={pathname}
+			search={
+				<CommandPalette
+					recordsLabel="Issues"
+					search={searchIssues}
+					recents={recentIssues.map(issueOption)}
+					onSelectRecord={(issue) => setIssueId(Number(issue.id))}
+				/>
+			}
+			userMenu={
+				me && {
+					user: me,
+					onSignOut: () => logout(),
+					children: (
+						<Menu.Item leftSection={<IconRestore size="1em" />} onClick={resetData}>
+							Reset demo data
+						</Menu.Item>
+					),
+				}
+			}
+		>
+			<Outlet />
 			<ShortcutsDialog />
-		</AppShell>
+		</AppFrame>
 	);
 }

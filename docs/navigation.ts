@@ -72,6 +72,7 @@ export const navigation = [
 	{
 		label: "App frame",
 		components: [
+			"AppFrame",
 			"CommandPalette",
 			"PageHeader",
 			"SettingsLayout",

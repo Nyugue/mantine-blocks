@@ -3,6 +3,7 @@ export * from "./components/ActorChip/index.js";
 export * from "./components/AddressInput/index.js";
 export * from "./components/AdvancedFilterBuilder/index.js";
 export * from "./components/ApiScopesPicker/index.js";
+export * from "./components/AppFrame/index.js";
 export * from "./components/AsyncState/index.js";
 export * from "./components/AutosaveStatus/index.js";
 export * from "./components/BooleanFilter/index.js";

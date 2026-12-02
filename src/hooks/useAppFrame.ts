@@ -91,6 +91,7 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 	});
 
 	return {
+		phone,
 		navbar: { width: railed ? railWidth : width, breakpoint, collapsed: { mobile: !opened } },
 		burger: {
 			size: "sm",
