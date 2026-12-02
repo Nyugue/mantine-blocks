@@ -63,6 +63,7 @@ import {
 	ShortcutHint,
 	ShortcutsDialog,
 	SidebarNav,
+	SignInCard,
 	SirenInput,
 	SiretInput,
 	StatCard,
@@ -736,5 +737,11 @@ export const previews: Record<string, ReactNode> = {
 				</UserMenu>
 			</Group>
 		</Frame>
+	),
+
+	SignInCard: (
+		<Zoom factor={0.4}>
+			<SignInCard defaultEmail="ada@example.com" onSso={noop} onSubmit={noop} maw={380} mx="auto" />
+		</Zoom>
 	),
 };

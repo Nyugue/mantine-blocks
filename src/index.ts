@@ -49,6 +49,7 @@ export * from "./components/SettingRow/index.js";
 export * from "./components/ShortcutHint/index.js";
 export * from "./components/ShortcutsDialog/index.js";
 export * from "./components/SidebarNav/index.js";
+export * from "./components/SignInCard/index.js";
 export * from "./components/SirenInput/index.js";
 export * from "./components/SiretInput/index.js";
 export * from "./components/StatCard/index.js";

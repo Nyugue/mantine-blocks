@@ -70,6 +70,7 @@ export const navigation = [
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDrawer", "StatusMenu"] },
 	{ label: "App frame", components: ["CommandPalette", "ShortcutsDialog", "SidebarNav", "UserMenu"] },
+	{ label: "Sign-in", components: ["SignInCard"] },
 ];
 
 export const examples = [

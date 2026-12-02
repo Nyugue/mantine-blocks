@@ -1,9 +1,10 @@
-import { useCreate, useUpdate } from "@refinedev/core";
-import { currentUserId, type Issue, type IssueEvent } from "./data";
+import { useCreate, useGetIdentity, useUpdate } from "@refinedev/core";
+import type { Issue, IssueEvent, User } from "./data";
 
 export function useSaveIssue() {
 	const { mutateAsync: update } = useUpdate<Issue>();
 	const { mutateAsync: create } = useCreate<IssueEvent>();
+	const { data: me } = useGetIdentity<User>();
 
 	return async (issue: Issue, values: Partial<Issue>) => {
 		const at = new Date().toISOString();
@@ -16,7 +17,7 @@ export function useSaveIssue() {
 		await update({ resource: "issues", id: issue.id, values: { ...values, updatedAt: at } });
 		await create({
 			resource: "events",
-			values: { issueId: issue.id, at, actorId: currentUserId, kind: "changed", changes },
+			values: { issueId: issue.id, at, actorId: me?.id, kind: "changed", changes },
 		});
 	};
 }

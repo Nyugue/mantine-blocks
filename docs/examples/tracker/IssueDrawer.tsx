@@ -1,5 +1,5 @@
 import { DataList, Stack, Title } from "@mantine/core";
-import { useCreate, useDelete, useInfiniteList, useList, useOne, useUpdate } from "@refinedev/core";
+import { useCreate, useDelete, useGetIdentity, useInfiniteList, useList, useOne, useUpdate } from "@refinedev/core";
 import { IconCircleDot, IconPencil, IconPlus } from "@tabler/icons-react";
 import {
 	type ActivityItem,
@@ -14,16 +14,7 @@ import {
 } from "mantine-blocks";
 import { emptyValue, type FieldDefinition } from "mantine-blocks/core";
 import { useEffect } from "react";
-import {
-	type Comment,
-	currentUserId,
-	type Issue,
-	type IssueEvent,
-	type IssueStatus,
-	priorities,
-	statuses,
-	type User,
-} from "./data";
+import { type Comment, type Issue, type IssueEvent, type IssueStatus, priorities, statuses, type User } from "./data";
 import { useRecentIssues } from "./recentIssues";
 import { useSaveIssue } from "./saveIssue";
 
@@ -78,6 +69,7 @@ export function IssueDrawer({
 	const { statuses: tones } = useBlocksSettings();
 
 	const saveIssue = useSaveIssue();
+	const { data: me } = useGetIdentity<User>();
 
 	const { result: events, query: eventsQuery } = useInfiniteList<IssueEvent>({
 		resource: "events",
@@ -240,13 +232,13 @@ export function IssueDrawer({
 						</Title>
 						<CommentsThread
 							comments={thread}
-							currentUser={userOf(currentUserId)}
+							currentUser={me}
 							mentionSearch={(query) => users.filter((user) => user.name.toLowerCase().includes(query.toLowerCase()))}
 							onSubmit={({ body }) =>
 								thenRefetchComments(
 									create({
 										resource: "comments",
-										values: { issueId, authorId: currentUserId, body, createdAt: new Date().toISOString() },
+										values: { issueId, authorId: me?.id, body, createdAt: new Date().toISOString() },
 									}),
 								)
 							}
