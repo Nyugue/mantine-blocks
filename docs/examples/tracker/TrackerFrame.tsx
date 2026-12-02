@@ -71,7 +71,16 @@ function Frame() {
 		return data.map(issueOption);
 	};
 
-	const navigation = [{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }];
+	const navigation = [
+		{
+			items: menuItems.map(({ route = "", label = "", icon, meta }) => ({
+				href: route,
+				matchPath: meta?.matchPath,
+				label,
+				icon,
+			})),
+		},
+	];
 
 	const resetData = () => {
 		backend.reset();

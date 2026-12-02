@@ -1,13 +1,13 @@
-import { Center, DataList, Grid, Loader, Stack, Text } from "@mantine/core";
-import { useList, useOne, useUpdate } from "@refinedev/core";
+import { Center, DataList, Grid, Loader, Stack, Text, Title } from "@mantine/core";
+import { useInvalidate, useList, useOne, useUpdate } from "@refinedev/core";
 import { IconCalendarPlus, IconSend, IconX } from "@tabler/icons-react";
 import {
+	ActivityTimeline,
 	AsyncState,
 	CopyableText,
 	DateText,
 	MoneyText,
 	PageHeader,
-	Panel,
 	RelativeTime,
 	StatusBadge,
 	UserChip,
@@ -15,8 +15,18 @@ import {
 import { InvoicesTable } from "mantine-blocks/datatable";
 import type { ReactNode } from "react";
 import { useParams } from "react-router";
+import { activityItem } from "./auditEvents";
 import { countryOptions } from "./customerFields";
-import { type Customer, customerStatuses, type Invoice, invoiceStatuses, plans, type Staff } from "./data";
+import {
+	type AuditAction,
+	type AuditEntry,
+	type Customer,
+	customerStatuses,
+	type Invoice,
+	invoiceStatuses,
+	plans,
+	type Staff,
+} from "./data";
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -49,6 +59,17 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 	);
 }
 
+function Section({ title, children }: { title: string; children: ReactNode }) {
+	return (
+		<Stack component="section" gap="sm">
+			<Title order={2} size="h5">
+				{title}
+			</Title>
+			{children}
+		</Stack>
+	);
+}
+
 function CustomerDetails({ customer }: { customer: Customer }) {
 	const { result: invoices, query: invoicesQuery } = useList<Invoice>({
 		resource: "invoices",
@@ -56,17 +77,27 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 		sorters: [{ field: "issuedAt", order: "desc" }],
 		meta: { where: { field: "customerId", operator: "is", value: customer.id } },
 	});
+	const { result: history, query: historyQuery } = useList<AuditEntry>({
+		resource: "auditEvents",
+		pagination: { mode: "off" },
+		sorters: [{ field: "at", order: "desc" }],
+		meta: { where: { field: "customerId", operator: "is", value: customer.id } },
+	});
 	const { result: staff } = useList<Staff>({ resource: "staff", pagination: { mode: "off" } });
 	const { mutateAsync: update } = useUpdate<Customer>();
+	const invalidate = useInvalidate();
 
 	const owner = staff.data.find((member) => member.id === customer.ownerId);
 	const plan = plans[customer.plan];
-	const save = (values: Partial<Customer>) => update({ resource: "customers", id: customer.id, values });
+
+	const save = async (action: AuditAction, values: Partial<Customer>) => {
+		await update({ resource: "customers", id: customer.id, values, meta: { action } });
+		void invalidate({ resource: "auditEvents", invalidates: ["list"] });
+	};
 
 	return (
 		<Stack gap="lg">
 			<PageHeader
-				breadcrumbs={[{ label: "Customers", href: "/examples/backoffice/customers" }, { label: customer.name }]}
 				title={customer.name}
 				status={
 					<StatusBadge namespace="customer" value={customer.status}>
@@ -87,39 +118,73 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 						tone: "danger",
 						confirm: `${customer.name} keeps access until the end of the period, then loses it.`,
 						disabledReason: customer.status === "canceled" ? "It's already canceled" : undefined,
-						run: () => save({ status: "canceled", mrr: 0, trialEndsAt: null }),
+						run: () => save("subscription.canceled", { status: "canceled", mrr: 0, trialEndsAt: null }),
 					},
 					{
 						id: "extend-trial",
 						label: "Extend trial",
 						icon: <IconCalendarPlus size="1em" />,
 						disabledReason: customer.status === "trialing" ? undefined : "Only trials can be extended",
-						run: () => save({ trialEndsAt: new Date(Date.parse(customer.trialEndsAt ?? "") + 14 * day).toISOString() }),
+						run: () =>
+							save("trial.extended", {
+								trialEndsAt: new Date(Date.parse(customer.trialEndsAt ?? "") + 14 * day).toISOString(),
+							}),
 					},
 					{
 						id: "send-statement",
 						label: "Send statement",
 						icon: <IconSend size="1em" />,
-						run: () => save({ lastStatementAt: new Date().toISOString() }),
+						run: () => save("statement.sent", { lastStatementAt: new Date().toISOString() }),
 					},
 				]}
 			/>
 
-			<Grid type="container" breakpoints={{ xs: "30em", sm: "40em", md: "56em", lg: "70em", xl: "90em" }}>
+			<Grid type="container" gap="xl" breakpoints={{ xs: "30em", sm: "40em", md: "56em", lg: "70em", xl: "90em" }}>
 				<Grid.Col span={{ base: 12, md: 8 }}>
-					<Panel title="Invoices" bodyPadding={0}>
-						<InvoicesTable
-							invoices={invoices.data}
-							statusLabels={invoiceStatuses}
-							fetching={invoicesQuery.isFetching}
-							noRecordsText="No invoices yet"
-							minHeight={invoices.data.length === 0 ? 160 : undefined}
-						/>
-					</Panel>
+					<Stack gap="xl">
+						<Section title="Invoices">
+							<AsyncState
+								loading={invoicesQuery.isPending}
+								error={invoicesQuery.error}
+								onRetry={() => void invoicesQuery.refetch()}
+							>
+								{invoices.data.length === 0 ? (
+									<Text size="sm" c="dimmed">
+										No invoices yet
+									</Text>
+								) : (
+									<InvoicesTable
+										invoices={invoices.data}
+										statusLabels={invoiceStatuses}
+										fetching={invoicesQuery.isFetching}
+									/>
+								)}
+							</AsyncState>
+						</Section>
+
+						<Section title="History">
+							<AsyncState
+								loading={historyQuery.isPending}
+								error={historyQuery.error}
+								onRetry={() => void historyQuery.refetch()}
+							>
+								{history.data.length === 0 ? (
+									<Text size="sm" c="dimmed">
+										Nothing changed yet
+									</Text>
+								) : (
+									<ActivityTimeline items={history.data.map((entry) => activityItem(entry, staff.data))} />
+								)}
+							</AsyncState>
+						</Section>
+					</Stack>
 				</Grid.Col>
 
 				<Grid.Col span={{ base: 12, md: 4 }}>
-					<Panel title="Details">
+					<Stack component="section" gap="sm">
+						<Title order={2} fz="sm" fw={500} c="dimmed">
+							Details
+						</Title>
 						<DataList>
 							<Detail label="Billing email">
 								<CopyableText value={customer.email} />
@@ -152,7 +217,7 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 								)}
 							</Detail>
 						</DataList>
-					</Panel>
+					</Stack>
 				</Grid.Col>
 			</Grid>
 		</Stack>

@@ -7,6 +7,7 @@ import {
 	useContext,
 	useMemo,
 	useState,
+	useSyncExternalStore,
 } from "react";
 import type { DateFormatOptions } from "../core/format";
 import { ActionStoreContext, createActionStore } from "../shared/actions";
@@ -25,8 +26,8 @@ const noFieldTypes: Record<string, FieldTypeDefinition> = {};
 export interface FormatSettings extends DateFormatOptions {
 	/** The browser's language without it. Set it when rendering on a server, so server and browser agree. */
 	locale?: string;
-	/** @default the browser's time zone */
-	timeZone: string;
+	/** @default the browser's time zone, after UTC while a page rendered on a server hydrates */
+	timeZone?: string;
 	/** ISO 4217 code for amounts that come without one @default "EUR" */
 	currency: string;
 }
@@ -35,11 +36,13 @@ type FormatState = [FormatSettings, Dispatch<SetStateAction<FormatSettings>>];
 
 const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+const noSubscription = () => () => {};
+
 const BlocksSettingsContext = createContext({
 	linkComponent: "a" as ElementType,
 	statuses: noStatuses,
 	fieldTypes: noFieldTypes,
-	formats: [{ timeZone: browserTimeZone, currency: "EUR" }, () => {}] as FormatState,
+	formats: [{ currency: "EUR" }, () => {}] as FormatState,
 });
 
 type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<ThemeOptions<H>>>];
@@ -76,11 +79,7 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const themeState = useMemo(() => [theme, setTheme], [theme]);
 	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
 
-	const [formats, setFormats] = useState<FormatSettings>({
-		timeZone: browserTimeZone,
-		currency: "EUR",
-		...defaultFormats,
-	});
+	const [formats, setFormats] = useState<FormatSettings>({ currency: "EUR", ...defaultFormats });
 
 	const [shortcuts] = useState(createShortcutStore);
 	const [actions] = useState(createActionStore);
@@ -108,7 +107,17 @@ export function useBlocksSettings() {
 }
 
 export function useFormatSettings() {
-	return useContext(BlocksSettingsContext).formats;
+	const [formats, setFormats] = useContext(BlocksSettingsContext).formats;
+	const timeZone = useSyncExternalStore(
+		noSubscription,
+		() => browserTimeZone,
+		() => "UTC",
+	);
+
+	return useMemo(
+		() => [{ ...formats, timeZone: formats.timeZone ?? timeZone }, setFormats] as const,
+		[formats, setFormats, timeZone],
+	);
 }
 
 export function useBlocksTheme<H extends Hues<H> = typeof MANTINE_HUES>() {

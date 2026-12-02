@@ -27,7 +27,7 @@ import { type FilterNode, isEmptyGroup } from "../../core/filters";
 import { type ColumnLayout, useColumnLayout } from "../../datatable/columnLayout";
 import { useAsyncAction } from "../../shared/asyncAction";
 import type { ViewControls, ViewState } from "../../shared/viewState";
-import classes from "./SavedViewsMenu.module.css";
+import classes from "./SavedViews.module.css";
 
 export type { ColumnLayout };
 
@@ -41,9 +41,9 @@ export interface SavedView {
 	state: SavedViewState;
 }
 
-export type SavedViewsMenuStylesNames = "root" | "list" | "overflow";
+export type SavedViewsStylesNames = "root" | "list" | "overflow";
 
-export interface SavedViewsMenuProps extends BoxProps, StylesApiProps<SavedViewsMenuFactory>, ElementProps<"div"> {
+export interface SavedViewsProps extends BoxProps, StylesApiProps<SavedViewsFactory>, ElementProps<"div"> {
 	/** From `useViewState` or `useUrlViewState` */
 	view: Pick<ViewControls, "state" | "update" | "reset">;
 	/** From `useFieldColumns`, so views also keep the column layout */
@@ -81,10 +81,10 @@ export interface SavedViewsMenuProps extends BoxProps, StylesApiProps<SavedViews
 	errorMessage?: ReactNode;
 }
 
-export type SavedViewsMenuFactory = Factory<{
-	props: SavedViewsMenuProps;
+export type SavedViewsFactory = Factory<{
+	props: SavedViewsProps;
 	ref: HTMLDivElement;
-	stylesNames: SavedViewsMenuStylesNames;
+	stylesNames: SavedViewsStylesNames;
 }>;
 
 const defaultProps = {
@@ -99,7 +99,7 @@ const defaultProps = {
 	submitLabel: "Save",
 	deleteLabel: (name: string) => `Delete ${name}`,
 	errorMessage: "That didn't work. Try again.",
-} satisfies Partial<SavedViewsMenuProps>;
+} satisfies Partial<SavedViewsProps>;
 
 const noColumns: DataTableColumn<never>[] = [];
 
@@ -138,10 +138,10 @@ const isSame = (saved: SavedViewState, current: SavedViewState) =>
 	saved.pageSize === current.pageSize &&
 	(!saved.columns || !current.columns || sameLayout(saved.columns, current.columns));
 
-export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
+export const SavedViews = factory<SavedViewsFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("SavedViewsMenu", defaultProps, _props);
+	const props = useProps("SavedViews", defaultProps, _props);
 	const {
 		view,
 		dataTable,
@@ -169,8 +169,8 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 		...others
 	} = props;
 
-	const getStyles = useStyles<SavedViewsMenuFactory>({
-		name: "SavedViewsMenu",
+	const getStyles = useStyles<SavedViewsFactory>({
+		name: "SavedViews",
 		classes,
 		props,
 		className,
@@ -395,5 +395,5 @@ export const SavedViewsMenu = factory<SavedViewsMenuFactory>((_props) => {
 	);
 });
 
-SavedViewsMenu.classes = classes;
-SavedViewsMenu.displayName = "mantine-blocks/SavedViewsMenu";
+SavedViews.classes = classes;
+SavedViews.displayName = "mantine-blocks/SavedViews";

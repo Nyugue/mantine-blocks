@@ -27,6 +27,8 @@ export interface SidebarNavItem {
 	label: string;
 	/** Rendered through the provider's `linkComponent`. A group with `items` has none. */
 	href?: string;
+	/** Keeps the item current on every page under this path, such as a section that links to its first page @default its `href` */
+	matchPath?: string;
 	icon?: ReactNode;
 	/** A count shown after the label, such as unread messages */
 	badge?: number;
@@ -44,7 +46,7 @@ export type SidebarNavStylesNames = "root" | "section" | "sectionLabel" | "link"
 
 export interface SidebarNavProps extends BoxProps, StylesApiProps<SidebarNavFactory>, ElementProps<"nav"> {
 	sections: SidebarNavSection[];
-	/** The current page's path, from your router. The item whose `href` is its longest prefix is the current page. */
+	/** The current page's path, from your router. The item whose `matchPath` or `href` is its longest prefix is the current page. */
 	currentPath?: string;
 	/** Runs when a link is clicked, such as to close the navigation on a phone */
 	onNavigate?: (item: SidebarNavItem, event: MouseEvent<HTMLElement>) => void;
@@ -67,14 +69,16 @@ const defaultProps = {
 const links = (items: SidebarNavItem[]): SidebarNavItem[] =>
 	items.flatMap((item) => (item.items ? links(item.items) : [item]));
 
+const pathOf = (item: SidebarNavItem) => item.matchPath ?? item.href ?? "";
+
 export function currentItem(sections: SidebarNavSection[], currentPath: string | undefined) {
-	const matches = (href: string | undefined) =>
-		href !== undefined && currentPath !== undefined && (currentPath === href || currentPath.startsWith(`${href}/`));
+	const matches = (path: string) =>
+		path !== "" && currentPath !== undefined && (currentPath === path || currentPath.startsWith(`${path}/`));
 
 	return sections
 		.flatMap((section) => links(section.items))
-		.filter((item) => matches(item.href))
-		.sort((first, second) => (second.href ?? "").length - (first.href ?? "").length)[0];
+		.filter((item) => matches(pathOf(item)))
+		.sort((first, second) => pathOf(second).length - pathOf(first).length)[0];
 }
 
 const contains = (item: SidebarNavItem, target: SidebarNavItem | undefined): boolean =>

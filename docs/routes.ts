@@ -21,6 +21,7 @@ export default [
 			index("examples/backoffice/OverviewPage.tsx"),
 			route("customers", "examples/backoffice/CustomersPage.tsx"),
 			route("customers/:id", "examples/backoffice/CustomerPage.tsx"),
+			route("audit-log", "examples/backoffice/AuditLogPage.tsx"),
 		]),
 	]),
 ] satisfies RouteConfig;

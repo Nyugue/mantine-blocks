@@ -190,9 +190,6 @@ importers:
 
   .:
     dependencies:
-      '@mantine/colors-generator':
-        specifier: ^9.8.3
-        version: 9.8.3(chroma-js@3.3.0)
       '@tabler/icons-react':
         specifier: ^3.53.0
         version: 3.53.0(react@19.3.1)
@@ -564,11 +561,6 @@ packages:
       '@mantine/hooks': 9.8.2
       react: ^19.2.0
       react-dom: ^19.2.0
-
-  '@mantine/colors-generator@9.8.3':
-    resolution: {integrity: sha512-pOZ27O7+/6N+ZAYJxb0dccGoNLaL0Lr0eaV2c+ucws1vlfpFFvA5AGQdwM5KkhHVqlq4/x04BSXG+moqDFvLoQ==}
-    peerDependencies:
-      chroma-js: '>=2.4.2'
 
   '@mantine/core@9.8.2':
     resolution: {integrity: sha512-PEBlIr5A80Indc8mIp+JcMzmmtv2YioubzXsLossk4cDhgm3YX2DBFQi/hQknmOaU6wt9h8l4T8s4gh6WPM21Q==}
@@ -2999,10 +2991,6 @@ snapshots:
       diff: 9.0.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-
-  '@mantine/colors-generator@9.8.3(chroma-js@3.3.0)':
-    dependencies:
-      chroma-js: 3.3.0
 
   '@mantine/core@9.8.2(@mantine/hooks@9.8.2(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

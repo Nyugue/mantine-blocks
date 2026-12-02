@@ -1,7 +1,7 @@
 import { Center, Loader } from "@mantine/core";
 import { Refine } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
-import { IconBuildingStore, IconLayoutDashboard } from "@tabler/icons-react";
+import { IconBuildingStore, IconHistory, IconLayoutDashboard } from "@tabler/icons-react";
 import { Outlet } from "react-router";
 import { backend } from "./backend";
 
@@ -39,6 +39,11 @@ export default function BackofficeLayout() {
 					list: "/examples/backoffice/customers",
 					show: "/examples/backoffice/customers/:id",
 					meta: { icon: <IconBuildingStore size={18} /> },
+				},
+				{
+					name: "auditEvents",
+					list: "/examples/backoffice/audit-log",
+					meta: { label: "Audit log", icon: <IconHistory size={18} /> },
 				},
 				{ name: "invoices" },
 				{ name: "staff" },

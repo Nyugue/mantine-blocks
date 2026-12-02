@@ -53,7 +53,7 @@ export const navigation = [
 		],
 	},
 	{ label: "Dashboards", components: ["ChartCard", "Dashboard", "StatCard", "UsageMeter"] },
-	{ label: "Tables", components: ["BulkEditor", "ColumnsMenu", "ExportDialog", "SavedViewsMenu", "SelectionBar"] },
+	{ label: "Tables", components: ["BulkEditor", "ColumnsMenu", "ExportDialog", "SavedViews", "SelectionBar"] },
 	{ label: "Data", components: ["KanbanBoard", "RecordTable"] },
 	{
 		label: "Forms",
@@ -69,6 +69,7 @@ export const navigation = [
 	},
 	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDrawer", "StatusMenu"] },
+	{ label: "Operations", components: ["AuditLog"] },
 	{
 		label: "App frame",
 		components: [

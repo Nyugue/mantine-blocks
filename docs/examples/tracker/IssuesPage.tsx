@@ -27,7 +27,7 @@ import {
 	type ViewControls,
 } from "mantine-blocks";
 import { formatCount, formatNumber } from "mantine-blocks/core";
-import { ColumnsMenu, ExportDialog, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
+import { ColumnsMenu, ExportDialog, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
@@ -160,7 +160,7 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 		<Stack gap="md">
 			<Title order={2}>Issues</Title>
 
-			<SavedViewsMenu
+			<SavedViews
 				view={view}
 				dataTable={dataTable}
 				views={views.data}

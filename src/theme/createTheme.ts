@@ -1,4 +1,3 @@
-import { generateColors } from "@mantine/colors-generator";
 import {
 	Accordion,
 	ActionIcon,
@@ -62,7 +61,7 @@ export interface ThemeOptions<H extends Hues<H> = typeof MANTINE_HUES> {
 	hues?: H;
 	/** @default "blue" */
 	primaryColor?: NoInfer<keyof H & string>;
-	/** Generates the gray palette and tints the dark one @default "gray" */
+	/** Tints the gray and dark palettes with its hue, never more strongly than a slate gray @default "gray" */
 	neutralColor?: NoInfer<keyof H & string>;
 	/** Colour of links */
 	accentColor?: NoInfer<keyof H & string>;
@@ -79,7 +78,7 @@ export interface ThemeOptions<H extends Hues<H> = typeof MANTINE_HUES> {
 
 const filledShade = 7;
 
-const { blue, dark } = DEFAULT_THEME.colors;
+const { blue, gray, dark } = DEFAULT_THEME.colors;
 
 const lightness = (color: string) => chroma(color).get("oklch.l");
 
@@ -99,6 +98,24 @@ function palette(color: string) {
 	const darker = chroma.scale([color, chroma.oklch(Math.min(l * 0.65, 0.42), c * 0.75, hue)]).mode("oklch");
 
 	return colorsTuple(positions.map((position, index) => (index <= filledShade ? lighter : darker)(position).hex()));
+}
+
+const maxNeutralChroma = 0.04;
+
+const grayChroma = Math.max(...gray.map((shade) => chroma(shade).get("oklch.c")));
+
+function neutrals(color: string) {
+	const [, c, h] = chroma(color).oklch();
+	const hue = Number.isNaN(h) ? 0 : h;
+	const strength = Math.min(c, maxNeutralChroma);
+
+	const tinted = (shades: readonly string[], chromaOf: (shade: string) => number) =>
+		colorsTuple(shades.map((shade) => chroma.oklch(lightness(shade), chromaOf(shade), hue).hex()));
+
+	return {
+		gray: tinted(gray, (shade) => (chroma(shade).get("oklch.c") / grayChroma) * strength),
+		dark: tinted(dark, () => strength),
+	};
 }
 
 const defaultTones: Record<Tone, MantineHue> = {
@@ -239,8 +256,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 			colors: {
 				...Object.fromEntries(Object.entries(hues).map(([name, hue]) => [name, palette(hue)])),
 				primary: palette(hues[primaryColor]),
-				gray: generateColors(hues[neutralColor]),
-				dark: colorsTuple(dark.map((shade) => withLightnessOf(hues[neutralColor], shade))),
+				...neutrals(hues[neutralColor]),
 				accent: palette(hues[accentColor ?? primaryColor]),
 				...Object.fromEntries(
 					Object.entries({ ...defaultTones, ...tones }).map(([name, color]) => [

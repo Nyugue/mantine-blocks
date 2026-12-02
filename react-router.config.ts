@@ -22,6 +22,7 @@ export default {
 		"/examples/tracker/settings/billing",
 		"/examples/backoffice",
 		"/examples/backoffice/customers",
+		"/examples/backoffice/audit-log",
 	],
 	future: { unstable_optimizeDeps: true },
 } satisfies Config;

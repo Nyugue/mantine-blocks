@@ -40,6 +40,28 @@ export interface Invoice {
 	href: string;
 }
 
+export type AuditAction =
+	| "subscription.canceled"
+	| "trial.extended"
+	| "statement.sent"
+	| "plan.changed"
+	| "owner.changed"
+	| "payment.failed";
+
+export interface AuditEntry {
+	id: number;
+	at: string;
+	/** A staff member, or "billing" for the billing job */
+	actorId: string;
+	action: AuditAction;
+	customerId: string;
+	/** The customer's name at the time */
+	customerName: string;
+	changes: { field: string; before: unknown; after: unknown }[];
+	/** Null for the billing job */
+	ip: string | null;
+}
+
 export const plans: Record<Plan, { label: string; seatPrice: number }> = {
 	starter: { label: "Starter", seatPrice: 500 },
 	team: { label: "Team", seatPrice: 1000 },
@@ -55,6 +77,15 @@ export const customerStatuses: Record<CustomerStatus, string> = {
 
 export const invoiceStatuses = { paid: "Paid", due: "Due", overdue: "Overdue" };
 
+export const auditActions: Record<AuditAction, string> = {
+	"subscription.canceled": "Canceled the subscription",
+	"trial.extended": "Extended the trial",
+	"statement.sent": "Sent a statement",
+	"plan.changed": "Changed the plan",
+	"owner.changed": "Changed the owner",
+	"payment.failed": "Marked the account past due",
+};
+
 export const countries = ["FR", "DE", "GB", "US", "ES", "NL", "SE"];
 
 const staff: Staff[] = [
@@ -64,6 +95,10 @@ const staff: Staff[] = [
 ];
 
 export const me = staff[0] as Staff;
+
+export const staffIps: Record<string, string> = { stf_1: "203.0.113.24", stf_2: "203.0.113.81", stf_3: "198.51.100.7" };
+
+const lowerPlan: Partial<Record<Plan, Plan>> = { team: "starter", business: "team" };
 
 const firstWords = [
 	"Acme",
@@ -99,7 +134,8 @@ const lastWords = [
 	"Freight",
 ];
 
-const day = 24 * 60 * 60 * 1000;
+const hour = 60 * 60 * 1000;
+const day = 24 * hour;
 
 const idOf = (random: ReturnType<typeof createRandom>) =>
 	Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"[random.int(0, 54)]).join(
@@ -171,5 +207,66 @@ export function seedBackoffice(now = Date.now()) {
 			});
 		});
 
-	return { staff, customers, invoices };
+	const audit: Omit<AuditEntry, "id">[] = [];
+
+	for (const customer of customers) {
+		const since = Date.parse(customer.createdAt);
+		const later = () => since + random.int(1, Math.max(1, Math.floor((now - since) / hour) - 1)) * hour;
+		const log = (action: AuditAction, changes: AuditEntry["changes"], at = later(), actorId = random.pick(staff).id) =>
+			audit.push({
+				at: new Date(at).toISOString(),
+				actorId,
+				action,
+				customerId: customer.id,
+				customerName: customer.name,
+				changes,
+				ip: staffIps[actorId] ?? null,
+			});
+
+		if (customer.status === "canceled")
+			log("subscription.canceled", [
+				{ field: "status", before: "active", after: "canceled" },
+				{ field: "mrr", before: customer.seats * plans[customer.plan].seatPrice, after: 0 },
+			]);
+
+		if (customer.status === "past_due")
+			log("payment.failed", [{ field: "status", before: "active", after: "past_due" }], later(), "billing");
+
+		if (customer.trialEndsAt && random.chance(0.4)) {
+			const before = customer.trialEndsAt;
+
+			customer.trialEndsAt = new Date(Date.parse(before) + 14 * day).toISOString();
+			log("trial.extended", [{ field: "trialEndsAt", before, after: customer.trialEndsAt }]);
+		}
+
+		const previous = lowerPlan[customer.plan];
+
+		if (customer.mrr > 0 && previous && random.chance(0.4))
+			log("plan.changed", [
+				{ field: "plan", before: previous, after: customer.plan },
+				{ field: "mrr", before: customer.seats * plans[previous].seatPrice, after: customer.mrr },
+			]);
+
+		if (random.chance(0.3))
+			log("owner.changed", [
+				{
+					field: "ownerId",
+					before: random.pick(staff.filter((member) => member.id !== customer.ownerId)).id,
+					after: customer.ownerId,
+				},
+			]);
+
+		if (customer.mrr > 0 && random.chance(0.4)) {
+			const at = later();
+
+			customer.lastStatementAt = new Date(at).toISOString();
+			log("statement.sent", [{ field: "lastStatementAt", before: null, after: customer.lastStatementAt }], at);
+		}
+	}
+
+	const auditEvents: AuditEntry[] = audit
+		.sort((first, second) => first.at.localeCompare(second.at))
+		.map((entry, index) => ({ id: index + 1, ...entry }));
+
+	return { staff, customers, invoices, auditEvents };
 }

@@ -1,9 +1,9 @@
-# SavedViewsMenu
+# SavedViews
 
 <!-- description: Tabs of named views above a list, each keeping its search, filters, sort, page size and column layout; the views that don't fit move into a menu -->
 
 ```tsx
-import { SavedViewsMenu } from "mantine-blocks/datatable";
+import { SavedViews } from "mantine-blocks/datatable";
 ```
 
 ## Usage
@@ -14,7 +14,7 @@ import { SavedViewsMenu } from "mantine-blocks/datatable";
 
 <!-- props:start -->
 
-<!-- Generated from SavedViewsMenu.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+<!-- Generated from SavedViews.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
 | Prop            | Type                                                                                                                                                                                                                                                        | Default                          | Description                                                                                                                          |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |

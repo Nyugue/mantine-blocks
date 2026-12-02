@@ -39,7 +39,7 @@ export default function TrackerLayout() {
 				{
 					name: "settings",
 					list: "/examples/tracker/settings/members",
-					meta: { label: "Settings", icon: <IconSettings size={18} /> },
+					meta: { label: "Settings", icon: <IconSettings size={18} />, matchPath: "/examples/tracker/settings" },
 				},
 				{ name: "users" },
 				{ name: "invites" },

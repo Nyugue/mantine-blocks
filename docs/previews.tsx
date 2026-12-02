@@ -97,12 +97,13 @@ import {
 import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
 import {
 	ApiKeysTable,
+	AuditLog,
 	ColumnsMenu,
 	ExportDialog,
 	InvoicesTable,
 	MembersTable,
 	RecordTable,
-	SavedViewsMenu,
+	SavedViews,
 } from "mantine-blocks/datatable";
 import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
 import { CommandPalette } from "mantine-blocks/spotlight";
@@ -527,8 +528,8 @@ export const previews: Record<string, ReactNode> = {
 			</ExportDialog>
 		</Scope>
 	),
-	SavedViewsMenu: (
-		<SavedViewsMenu
+	SavedViews: (
+		<SavedViews
 			view={{ state: { search: "", page: 1, pageSize: 25, view: "1" }, update: noop, reset: noop }}
 			views={[
 				{ id: 1, name: "My open issues", state: { search: "", pageSize: 25 } },
@@ -756,6 +757,30 @@ export const previews: Record<string, ReactNode> = {
 			]}
 			onChange={noop}
 		/>
+	),
+
+	AuditLog: (
+		<Zoom factor={0.55}>
+			<AuditLog
+				withTableBorder
+				events={[
+					{
+						id: 2,
+						at: "2026-11-30T16:42:00Z",
+						actor: { type: "user", name: "Hana Kobayashi" },
+						action: "Canceled the subscription",
+						source: "203.0.113.24",
+						changes: [{ field: "status", label: "Status", before: "Active", after: "Canceled" }],
+					},
+					{
+						id: 1,
+						at: "2026-11-29T14:31:00Z",
+						actor: { type: "system", name: "billing" },
+						action: "Marked the account past due",
+					},
+				]}
+			/>
+		</Zoom>
 	),
 
 	CommandPalette: (

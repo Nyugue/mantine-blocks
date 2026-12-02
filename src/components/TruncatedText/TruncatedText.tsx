@@ -18,9 +18,9 @@ export interface TruncatedTextProps extends BoxProps, ElementProps<"div", "color
 	value: string;
 	/** Where the text is cut when it doesn't fit. `middle` keeps both ends, for IDs and hashes. @default "end" */
 	mode?: "end" | "middle";
-	/** Characters kept before the cut, in middle mode @default 8 */
+	/** In middle mode, the characters kept before the cut for every `tail` after it, as many as fit @default 8 */
 	head?: number;
-	/** Characters kept after the cut, in middle mode @default 4 */
+	/** In middle mode, the characters kept after the cut for every `head` before it @default 4 */
 	tail?: number;
 	/** @default "sm" */
 	size?: MantineSize;
@@ -56,9 +56,9 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 
 	const [{ overflowing, fits }, setMeasure] = useState({ overflowing: false, fits: Number.POSITIVE_INFINITY });
 
-	const shortened = mode === "middle" && overflowing && value.length > head + tail + 1;
+	const shortened = mode === "middle" && overflowing && value.length > 3;
 
-	const visible = Math.max(3, Math.min(head + tail + 1, fits));
+	const visible = Math.max(3, fits - 1);
 	const tailCount = Math.max(1, Math.round(((visible - 1) * tail) / (head + tail)));
 	const headCount = Math.max(1, visible - 1 - tailCount);
 

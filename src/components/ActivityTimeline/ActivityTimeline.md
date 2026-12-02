@@ -1,6 +1,6 @@
 # ActivityTimeline
 
-<!-- description: Who did what and when, newest first and grouped by day, with each change behind a button -->
+<!-- description: One record's story for the people working on it: who did what and how long ago, newest first, with each change behind a button. For an investigation across records, see AuditLog -->
 
 ```tsx
 import { ActivityTimeline } from "mantine-blocks";

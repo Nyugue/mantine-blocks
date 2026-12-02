@@ -10,13 +10,13 @@ import type { ViewControls } from "../../../shared/viewState";
 import { ColumnsMenu } from "../../ColumnsMenu/ColumnsMenu";
 import { FilterBar } from "../../FilterBar/FilterBar";
 import { FilterScope } from "../../FilterScope/FilterScope";
-import { type SavedView, SavedViewsMenu } from "../SavedViewsMenu";
+import { type SavedView, SavedViews } from "../SavedViews";
 
 const code = `
 import { Stack } from "@mantine/core";
 import { FilterBar, FilterScope, useFilters, useViewState, type ViewControls } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { ColumnsMenu, type SavedView, SavedViewsMenu, useFieldColumns } from "mantine-blocks/datatable";
+import { ColumnsMenu, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 import { useState } from "react";
 
@@ -74,7 +74,7 @@ function Tasks({ view }: { view: ViewControls }) {
 
   return (
     <Stack>
-      <SavedViewsMenu
+      <SavedViews
         view={view}
         dataTable={dataTable}
         views={views}
@@ -157,7 +157,7 @@ function Tasks({ view }: { view: ViewControls }) {
 
 	return (
 		<Stack>
-			<SavedViewsMenu
+			<SavedViews
 				view={view}
 				dataTable={dataTable}
 				views={views}
