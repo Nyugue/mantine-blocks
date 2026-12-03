@@ -1,6 +1,6 @@
 import { Button, Stack, Text } from "@mantine/core";
 import { useDataProvider, useList } from "@refinedev/core";
-import { IconDownload } from "@tabler/icons-react";
+import { IconDownload, IconPlus } from "@tabler/icons-react";
 import {
 	AsyncState,
 	FilterBar,
@@ -15,7 +15,7 @@ import {
 import { formatCount } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, RecordTable, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useCustomerFields } from "./customerFields";
 import type { Customer, Staff } from "./data";
 
@@ -108,6 +108,9 @@ function Customers({ view }: { view: ViewControls }) {
 						Export
 					</Button>
 				</ExportDialog>
+				<Button component={Link} to="new" leftSection={<IconPlus size="1em" aria-hidden />}>
+					New customer
+				</Button>
 			</PageHeader>
 
 			<FilterBar searchPlaceholder="Search customers" searchShortcut="/" withAdvanced>

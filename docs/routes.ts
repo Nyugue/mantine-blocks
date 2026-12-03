@@ -20,7 +20,9 @@ export default [
 		layout("examples/backoffice/BackofficeFrame.tsx", [
 			index("examples/backoffice/OverviewPage.tsx"),
 			route("customers", "examples/backoffice/CustomersPage.tsx"),
+			route("customers/new", "examples/backoffice/CustomerFormPage.tsx", { id: "backoffice-new-customer" }),
 			route("customers/:id", "examples/backoffice/CustomerPage.tsx"),
+			route("customers/:id/edit", "examples/backoffice/CustomerFormPage.tsx", { id: "backoffice-edit-customer" }),
 			route("audit-log", "examples/backoffice/AuditLogPage.tsx"),
 		]),
 	]),

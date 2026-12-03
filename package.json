@@ -73,6 +73,16 @@
 				"default": "./dist/cjs/spotlight/index.cjs"
 			}
 		},
+		"./form": {
+			"import": {
+				"types": "./dist/lib/form/index.d.mts",
+				"default": "./dist/esm/form/index.mjs"
+			},
+			"require": {
+				"types": "./dist/lib/form/index.d.ts",
+				"default": "./dist/cjs/form/index.cjs"
+			}
+		},
 		"./refine": {
 			"import": {
 				"types": "./dist/lib/refine/index.d.mts",
@@ -104,6 +114,7 @@
 	"peerDependencies": {
 		"@mantine/core": "^9.0.0",
 		"@mantine/dates": "^9.0.0",
+		"@mantine/form": "^9.0.0",
 		"@mantine/hooks": "^9.0.0",
 		"@mantine/spotlight": "^9.0.0",
 		"@refinedev/core": "^5.0.0",
@@ -114,6 +125,9 @@
 	},
 	"peerDependenciesMeta": {
 		"@mantine/dates": {
+			"optional": true
+		},
+		"@mantine/form": {
 			"optional": true
 		},
 		"@mantine/spotlight": {
@@ -178,7 +192,8 @@
 		"shiki": "^4.6.0",
 		"typescript": "~7.0.2",
 		"vite": "^8.3.6",
-		"vitest": "^5.1.2"
+		"vitest": "^5.1.2",
+		"zod": "^4.6.7"
 	},
 	"dependencies": {
 		"@tabler/icons-react": "^3.53.0",

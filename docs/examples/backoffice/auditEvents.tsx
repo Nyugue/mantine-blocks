@@ -2,6 +2,7 @@ import { type ActivityItem, type Actor, DateText, type DiffChange, MoneyText } f
 import type { AuditEvent } from "mantine-blocks/datatable";
 import { ResourceLink } from "mantine-blocks/refine";
 import type { ReactNode } from "react";
+import { countryOptions } from "./customerFields";
 import {
 	type AuditEntry,
 	auditActions,
@@ -13,6 +14,10 @@ import {
 } from "./data";
 
 const changedFields: Record<string, { label: string; render?: (value: unknown, staff: Staff[]) => ReactNode }> = {
+	name: { label: "Name" },
+	email: { label: "Billing email" },
+	country: { label: "Country", render: (value) => countryOptions.find((option) => option.value === value)?.label },
+	seats: { label: "Seats" },
 	status: { label: "Status", render: (value) => customerStatuses[value as CustomerStatus] },
 	plan: { label: "Plan", render: (value) => plans[value as Plan].label },
 	mrr: { label: "MRR", render: (value) => <MoneyText amount={Number(value)} currency="EUR" /> },

@@ -30,6 +30,8 @@ export interface FieldInputProps {
 	"aria-label"?: string;
 	value: unknown;
 	onChange: (value: unknown) => void;
+	/** Shown under the input, as in Mantine's inputs */
+	error?: ReactNode;
 }
 
 export interface FieldTypeDefinition {
@@ -98,33 +100,36 @@ export function DateDisplay({ value }: FieldDisplayProps) {
 	return <DateText value={blank(value) ? null : (value as DateLike)} size="sm" />;
 }
 
-function TextFieldInput({ label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
+function TextFieldInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
 	return (
 		<TextInput
 			label={label}
 			aria-label={ariaLabel}
+			error={error}
 			value={typeof value === "string" ? value : ""}
 			onChange={(event) => onChange(event.currentTarget.value)}
 		/>
 	);
 }
 
-function NumberFieldInput({ label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
+function NumberFieldInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
 	return (
 		<NumberInput
 			label={label}
 			aria-label={ariaLabel}
+			error={error}
 			value={typeof value === "number" ? value : ""}
 			onChange={(next) => onChange(typeof next === "number" ? next : null)}
 		/>
 	);
 }
 
-function MoneyFieldInput({ field, label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
+function MoneyFieldInput({ field, label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
 	return (
 		<MoneyInput
 			label={label}
 			aria-label={ariaLabel}
+			error={error}
 			currency={field.currency}
 			value={typeof value === "number" ? value : null}
 			onChange={onChange}
@@ -132,11 +137,12 @@ function MoneyFieldInput({ field, label, "aria-label": ariaLabel, value, onChang
 	);
 }
 
-function OptionFieldInput({ field, label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
+function OptionFieldInput({ field, label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
 	return (
 		<Select
 			label={label}
 			aria-label={ariaLabel}
+			error={error}
 			data={field.options ?? []}
 			value={blank(value) ? null : String(value)}
 			onChange={onChange}
@@ -144,13 +150,14 @@ function OptionFieldInput({ field, label, "aria-label": ariaLabel, value, onChan
 	);
 }
 
-function RelationFieldInput({ field, label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
+function RelationFieldInput({ field, label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
 	const options = entities(field.options) ?? [];
 
 	return (
 		<EntitySelect
 			label={label}
 			aria-label={ariaLabel}
+			error={error}
 			recents={options}
 			search={async (query) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase()))}
 			value={options.find((option) => option.id === value) ?? null}
@@ -159,13 +166,14 @@ function RelationFieldInput({ field, label, "aria-label": ariaLabel, value, onCh
 	);
 }
 
-function BooleanFieldInput({ label, "aria-label": ariaLabel, value, onChange }: FieldInputProps) {
+function BooleanFieldInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
 	const { yesLabel, noLabel } = useBooleanLabels();
 
 	return (
 		<Select
 			label={label}
 			aria-label={ariaLabel}
+			error={error}
 			data={[
 				{ value: "true", label: yesLabel },
 				{ value: "false", label: noLabel },

@@ -46,7 +46,9 @@ export type AuditAction =
 	| "statement.sent"
 	| "plan.changed"
 	| "owner.changed"
-	| "payment.failed";
+	| "payment.failed"
+	| "customer.created"
+	| "details.changed";
 
 export interface AuditEntry {
 	id: number;
@@ -84,6 +86,8 @@ export const auditActions: Record<AuditAction, string> = {
 	"plan.changed": "Changed the plan",
 	"owner.changed": "Changed the owner",
 	"payment.failed": "Marked the account past due",
+	"customer.created": "Created the customer",
+	"details.changed": "Edited the details",
 };
 
 export const countries = ["FR", "DE", "GB", "US", "ES", "NL", "SE"];

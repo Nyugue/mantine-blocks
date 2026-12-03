@@ -1,6 +1,6 @@
 import { Center, DataList, Grid, Loader, Stack, Text, Title } from "@mantine/core";
 import { useInvalidate, useList, useOne, useUpdate } from "@refinedev/core";
-import { IconCalendarPlus, IconSend, IconX } from "@tabler/icons-react";
+import { IconCalendarPlus, IconPencil, IconSend, IconX } from "@tabler/icons-react";
 import {
 	ActivityTimeline,
 	AsyncState,
@@ -14,7 +14,7 @@ import {
 } from "mantine-blocks";
 import { InvoicesTable } from "mantine-blocks/datatable";
 import type { ReactNode } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { activityItem } from "./auditEvents";
 import { countryOptions } from "./customerFields";
 import {
@@ -86,6 +86,7 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 	const { result: staff } = useList<Staff>({ resource: "staff", pagination: { mode: "off" } });
 	const { mutateAsync: update } = useUpdate<Customer>();
 	const invalidate = useInvalidate();
+	const navigate = useNavigate();
 
 	const owner = staff.data.find((member) => member.id === customer.ownerId);
 	const plan = plans[customer.plan];
@@ -111,6 +112,7 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 					</>
 				}
 				actions={[
+					{ id: "edit-customer", label: "Edit", icon: <IconPencil size="1em" />, run: () => navigate("edit") },
 					{
 						id: "cancel-subscription",
 						label: "Cancel subscription",

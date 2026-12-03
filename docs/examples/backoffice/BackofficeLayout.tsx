@@ -38,6 +38,8 @@ export default function BackofficeLayout() {
 					name: "customers",
 					list: "/examples/backoffice/customers",
 					show: "/examples/backoffice/customers/:id",
+					create: "/examples/backoffice/customers/new",
+					edit: "/examples/backoffice/customers/:id/edit",
 					meta: { icon: <IconBuildingStore size={18} />, idPrefix: "cus_", title: "name" },
 				},
 				{
@@ -48,7 +50,11 @@ export default function BackofficeLayout() {
 				{ name: "invoices" },
 				{ name: "staff" },
 			]}
-			options={{ syncWithLocation: false, disableTelemetry: true }}
+			options={{
+				syncWithLocation: false,
+				disableTelemetry: true,
+				redirect: { afterCreate: "show", afterEdit: "show" },
+			}}
 		>
 			<Outlet />
 		</Refine>
