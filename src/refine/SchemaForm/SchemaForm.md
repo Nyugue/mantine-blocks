@@ -1,9 +1,9 @@
-# RefineForm
+# SchemaForm
 
-<!-- description: SchemaForm bound to a Refine resource: it loads the record, saves it with Refine's useForm, and puts the data provider's validation errors on their fields -->
+<!-- description: The SchemaForm of mantine-blocks/form, bound to a Refine resource: it loads the record, saves it with Refine's useForm, and puts the data provider's validation errors on their fields -->
 
 ```tsx
-import { RefineForm } from "mantine-blocks/refine";
+import { SchemaForm } from "mantine-blocks/refine";
 ```
 
 ## Usage
@@ -14,7 +14,7 @@ import { RefineForm } from "mantine-blocks/refine";
 
 <!-- props:start -->
 
-<!-- Generated from RefineForm.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+<!-- Generated from SchemaForm.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
 | Prop            | Type                                 | Default                       | Description                                                                                |
 | --------------- | ------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------ |

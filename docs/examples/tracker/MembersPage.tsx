@@ -4,7 +4,7 @@ import { IconUserPlus } from "@tabler/icons-react";
 import { InviteMembers, type MemberRole, useFormatSettings, type WorkspaceMember } from "mantine-blocks";
 import { formatCount } from "mantine-blocks/core";
 import { MembersTable } from "mantine-blocks/datatable";
-import { useAccess } from "./access";
+import { PermissionGate, useAccess } from "mantine-blocks/refine";
 import type { Invite, Role, Subscription, User } from "./data";
 
 const memberForms = { one: "member", other: "members" };
@@ -26,8 +26,8 @@ export default function MembersPage() {
 	});
 	const { result: roleList } = useList<Role>({ resource: "roles", pagination: { mode: "off" } });
 	const { result: subscription } = useOne<Subscription>({ resource: "subscriptions", id: "current" });
-	const invite = useAccess("members.invite");
-	const manage = useAccess("members.manage");
+	const invite = useAccess({ resource: "members", action: "invite" });
+	const manage = useAccess({ resource: "members", action: "manage" });
 	const { mutateAsync: update } = useUpdate();
 	const { mutateAsync: updateMany } = useUpdateMany();
 	const { mutateAsync: create } = useCreate();
@@ -114,7 +114,6 @@ export default function MembersPage() {
 					roles={roles}
 					defaultRole="member"
 					seats={subscription && { used: members.length, total: subscription.seats }}
-					disabledReason={invite.can ? undefined : invite.reason}
 					existingEmails={members.map((member) => member.user.email ?? "")}
 					onSubmit={async ({ emails, role }) => {
 						for (const email of emails)
@@ -122,9 +121,11 @@ export default function MembersPage() {
 						await invitesQuery.refetch();
 					}}
 				>
-					<Button size="xs" leftSection={<IconUserPlus size="1em" />}>
-						Invite
-					</Button>
+					<PermissionGate resource="members" action="invite">
+						<Button size="xs" leftSection={<IconUserPlus size="1em" />}>
+							Invite
+						</Button>
+					</PermissionGate>
 				</InviteMembers>
 			</Group>
 

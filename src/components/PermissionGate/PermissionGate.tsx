@@ -10,13 +10,29 @@ export interface PermissionGateProps {
 	disabledReason?: ReactNode;
 	/** Props passed to the Tooltip */
 	tooltipProps?: Omit<TooltipProps, "label" | "children">;
+	/** Runs after the action's own `onClick` unless it's disabled, so the gate can sit on the trigger of a block such as `ConfirmAction` */
+	onClick?: (event: MouseEvent) => void;
 }
 
-export function PermissionGate({ children, allowed = true, disabledReason, tooltipProps }: PermissionGateProps) {
+export function PermissionGate({
+	children,
+	allowed = true,
+	disabledReason,
+	tooltipProps,
+	onClick,
+}: PermissionGateProps) {
 	const id = useId();
 
 	if (!allowed) return null;
-	if (!disabledReason) return children;
+	if (!disabledReason)
+		return onClick
+			? cloneElement(children, {
+					onClick: (event: MouseEvent) => {
+						children.props.onClick?.(event);
+						onClick(event);
+					},
+				})
+			: children;
 
 	return (
 		<>

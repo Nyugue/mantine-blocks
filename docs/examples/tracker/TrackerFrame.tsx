@@ -1,13 +1,5 @@
 import { Center, Loader, Menu } from "@mantine/core";
-import {
-	Authenticated,
-	useDataProvider,
-	useGetIdentity,
-	useInvalidate,
-	useLogout,
-	useMenu,
-	usePermissions,
-} from "@refinedev/core";
+import { Authenticated, useDataProvider, useGetIdentity, useInvalidate, useLogout, useMenu } from "@refinedev/core";
 import { IconArrowLeft, IconCircleDot, IconRestore } from "@tabler/icons-react";
 import { AppFrame, ShortcutsDialog, useActions } from "mantine-blocks";
 import { useResourceFilters } from "mantine-blocks/refine";
@@ -39,9 +31,8 @@ export default function TrackerFrame() {
 
 function SignedIn({ children }: { children: ReactNode }) {
 	const identity = useGetIdentity<User>();
-	const permissions = usePermissions({});
 
-	return identity.isPending || permissions.isPending ? loading : children;
+	return identity.isPending ? loading : children;
 }
 
 function Frame() {

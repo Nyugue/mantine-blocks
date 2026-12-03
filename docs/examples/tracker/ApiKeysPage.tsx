@@ -3,7 +3,7 @@ import { useCreate, useDelete, useList } from "@refinedev/core";
 import { IconPlus } from "@tabler/icons-react";
 import { CreateApiKey } from "mantine-blocks";
 import { ApiKeysTable } from "mantine-blocks/datatable";
-import { useAccess } from "./access";
+import { PermissionGate, useAccess } from "mantine-blocks/refine";
 import type { ApiKey, ApiScope } from "./data";
 
 export function meta() {
@@ -19,7 +19,7 @@ export default function ApiKeysPage() {
 	const { result: apiScopes } = useList<ApiScope>({ resource: "apiScopes", pagination: { mode: "off" } });
 	const { mutateAsync: create } = useCreate<ApiKey & { secret: string }>();
 	const { mutateAsync: remove } = useDelete();
-	const manage = useAccess("apiKeys.manage");
+	const manage = useAccess({ resource: "apiKeys", action: "manage" });
 
 	const scopes = apiScopes.data.map(({ id, label, readOnly }) => ({ key: id, label, readOnly }));
 
@@ -35,7 +35,6 @@ export default function ApiKeysPage() {
 				<CreateApiKey
 					scopes={scopes}
 					existingNames={keys.data.map((key) => key.name)}
-					disabledReason={manage.can ? undefined : manage.reason}
 					onCreate={async (draft) => {
 						const { data } = await create({ resource: "apiKeys", values: draft });
 						await query.refetch();
@@ -43,9 +42,11 @@ export default function ApiKeysPage() {
 						return { secret: data.secret };
 					}}
 				>
-					<Button size="xs" leftSection={<IconPlus size="1em" />}>
-						Create key
-					</Button>
+					<PermissionGate resource="apiKeys" action="manage">
+						<Button size="xs" leftSection={<IconPlus size="1em" />}>
+							Create key
+						</Button>
+					</PermissionGate>
 				</CreateApiKey>
 			</Group>
 

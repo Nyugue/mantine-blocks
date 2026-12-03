@@ -1,7 +1,7 @@
 import { Anchor, type AnchorProps, type ElementProps, type Factory, factory, Text, useProps } from "@mantine/core";
 import { useGetToPath } from "@refinedev/core";
-import { useResourceRecord } from "../../refine/resourceRecord";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
+import { useResourceRecord } from "../resourceRecord";
 
 export interface ResourceLinkProps
 	extends Omit<AnchorProps, "children">,

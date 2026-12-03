@@ -1,11 +1,15 @@
 import { type Factory, genericFactory, useProps } from "@mantine/core";
 import { type BaseKey, type HttpError, useForm, useResourceParams } from "@refinedev/core";
 import type { ReactNode, Ref } from "react";
-import { AsyncState } from "../AsyncState/AsyncState";
-import { SchemaForm, type SchemaFormProps, type StandardSchema } from "../SchemaForm/SchemaForm";
+import { AsyncState } from "../../components/AsyncState/AsyncState";
+import {
+	SchemaForm as BaseSchemaForm,
+	type SchemaFormProps as BaseSchemaFormProps,
+	type StandardSchema,
+} from "../../components/SchemaForm/SchemaForm";
 
-export interface RefineFormProps<S extends StandardSchema = StandardSchema>
-	extends Omit<SchemaFormProps<S>, "defaultValues" | "onSubmit" | "action" | "id"> {
+export interface SchemaFormProps<S extends StandardSchema = StandardSchema>
+	extends Omit<BaseSchemaFormProps<S>, "defaultValues" | "onSubmit" | "action" | "id"> {
 	/** The Refine resource @default the route's */
 	resource?: string;
 	/** The record to edit. Without it, the route's record on an edit route, or else a new record. */
@@ -14,21 +18,21 @@ export interface RefineFormProps<S extends StandardSchema = StandardSchema>
 	defaultValues?: Record<string, unknown>;
 }
 
-export type RefineFormFactory = Factory<{
-	props: RefineFormProps;
+export type SchemaFormFactory = Factory<{
+	props: SchemaFormProps;
 	ref: HTMLFormElement;
 	signature: <S extends StandardSchema>(
-		props: RefineFormProps<S> & { ref?: Ref<HTMLFormElement> },
+		props: SchemaFormProps<S> & { ref?: Ref<HTMLFormElement> },
 	) => React.JSX.Element;
 }>;
 
 const messageOf = (error: NonNullable<HttpError["errors"]>[string]): ReactNode =>
 	Array.isArray(error) ? error.join(" ") : typeof error === "object" ? error.message : error;
 
-export const RefineForm = genericFactory<RefineFormFactory>(<S extends StandardSchema>(_props: RefineFormProps<S>) => {
+export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardSchema>(_props: SchemaFormProps<S>) => {
 	"use memo";
 
-	const { resource, id, defaultValues, ...others } = useProps("RefineForm", null, _props);
+	const { resource, id, defaultValues, ...others } = useProps("SchemaForm", null, _props);
 	const action = id === undefined ? undefined : "edit";
 	const { formAction } = useResourceParams({ resource, id, action });
 	const { query, onFinish } = useForm({ resource, id, action });
@@ -52,7 +56,7 @@ export const RefineForm = genericFactory<RefineFormFactory>(<S extends StandardS
 		return <AsyncState loading={!query?.error} error={query?.error} onRetry={() => void query?.refetch()} />;
 
 	return (
-		<SchemaForm
+		<BaseSchemaForm
 			{...others}
 			action={editing ? "edit" : "create"}
 			defaultValues={editing ? record : defaultValues}
@@ -61,4 +65,4 @@ export const RefineForm = genericFactory<RefineFormFactory>(<S extends StandardS
 	);
 });
 
-RefineForm.displayName = "mantine-blocks/RefineForm";
+SchemaForm.displayName = "mantine-blocks/refine/SchemaForm";

@@ -2,7 +2,7 @@ import type { MantineDemo } from "@mantinex/demo";
 import { type BaseRecord, type DataProvider, Refine } from "@refinedev/core";
 import { z } from "zod";
 import type { FieldDefinition } from "../../../core/filters";
-import { RefineForm } from "../RefineForm";
+import { SchemaForm } from "../SchemaForm";
 
 const fields: FieldDefinition[] = [
 	{ name: "name", label: "Name", type: "text" },
@@ -39,7 +39,7 @@ function Demo() {
 			resources={[{ name: "customers" }]}
 			options={{ disableTelemetry: true, redirect: { afterEdit: false } }}
 		>
-			<RefineForm
+			<SchemaForm
 				resource="customers"
 				id="cus_8f2KqL"
 				schema={schema}
@@ -54,7 +54,7 @@ function Demo() {
 }
 
 const code = `
-import { RefineForm } from "mantine-blocks/refine";
+import { SchemaForm } from "mantine-blocks/refine";
 import { z } from "zod";
 
 const fields = [
@@ -72,7 +72,7 @@ const schema = z.object({
 // Inside <Refine>. Without an id, it creates a record, or edits the route's record on an edit route.
 function EditCustomer({ id }: { id: string }) {
   return (
-    <RefineForm
+    <SchemaForm
       resource="customers"
       id={id}
       schema={schema}

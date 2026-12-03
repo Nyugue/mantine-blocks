@@ -7,6 +7,7 @@ import {
 	Anchor,
 	Box,
 	Burger,
+	Button,
 	Container,
 	Drawer,
 	Group,
@@ -21,7 +22,7 @@ import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
 import { ShortcutHint, SidebarNav } from "mantine-blocks";
 import { flushSync } from "react-dom";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import { sections } from "./pages";
+import { tabOf, tabs } from "./pages";
 import classes from "./Shell.module.css";
 import { ThemeEditor } from "./ThemeEditor";
 
@@ -47,18 +48,42 @@ const shikiAdapter = createShikiAdapter(async () => {
 
 const containerSize = "90rem";
 
-const navigation = [
-	{ items: [{ label: "Getting started", href: "/" }] },
-	...sections.map(({ label, links }) => ({ label, items: links.map(({ name, to }) => ({ label: name, href: to })) })),
-];
+const gettingStarted = { items: [{ label: "Getting started", href: "/" }] };
+
+function SectionTabs() {
+	const { pathname } = useLocation();
+	const active = tabOf(pathname);
+
+	return (
+		<Group component="nav" aria-label="Sections" gap={4} wrap="nowrap">
+			{tabs.map((tab) => (
+				<Button
+					key={tab.label}
+					component={Link}
+					to={tab.to}
+					variant={tab === active ? "light" : "subtle"}
+					size="compact-sm"
+					aria-current={tab === active ? "true" : undefined}
+				>
+					{tab.label}
+				</Button>
+			))}
+		</Group>
+	);
+}
 
 function Navigation({ onNavigate }: { onNavigate: () => void }) {
 	const { pathname } = useLocation();
+	const tab = tabOf(pathname);
+	const sections = tab.sections.map(({ label, links }) => ({
+		label,
+		items: links.map(({ name, to }) => ({ label: name, href: to })),
+	}));
 
 	return (
 		<SidebarNav
 			label="Documentation"
-			sections={navigation}
+			sections={tab === tabs[0] ? [gettingStarted, ...sections] : sections}
 			currentPath={pathname}
 			onNavigate={onNavigate}
 			classNames={{ link: classes.navLink }}
@@ -102,6 +127,9 @@ export default function Shell() {
 								<Anchor component={Link} to="/" fw={700} c="bright" underline="never">
 									Mantine blocks
 								</Anchor>
+								<Box visibleFrom="sm" ml="md">
+									<SectionTabs />
+								</Box>
 							</Group>
 							<Group gap="xs" wrap="nowrap">
 								<Input
@@ -146,19 +174,24 @@ export default function Shell() {
 				</Container>
 
 				<Drawer opened={navigationOpened} onClose={closeNavigation} hiddenFrom="sm" size="xs" title="Mantine blocks">
+					<Box mb="md">
+						<SectionTabs />
+					</Box>
 					<Navigation onNavigate={closeNavigation} />
 				</Drawer>
 
 				<Spotlight
-					actions={sections.map(({ label, links }) => ({
-						group: label,
-						actions: links.map(({ name, description, to }) => ({
-							id: to,
-							label: name,
-							description,
-							onClick: () => navigate(to),
+					actions={tabs.flatMap((tab) =>
+						tab.sections.map(({ label, links }) => ({
+							group: tab === tabs[0] ? label : `${tab.label} ${label.toLowerCase()}`,
+							actions: links.map(({ name, description, to }) => ({
+								id: to,
+								label: name,
+								description,
+								onClick: () => navigate(to),
+							})),
 						})),
-					}))}
+					)}
 					nothingFound="Nothing found..."
 					highlightQuery
 					searchProps={{

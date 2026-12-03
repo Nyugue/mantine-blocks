@@ -55,7 +55,7 @@ for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("s
 	}
 }
 
-for (const file of globSync("dist/esm/components/*/*.mjs")) {
+for (const file of [...globSync("dist/esm/components/*/*.mjs"), ...globSync("dist/esm/refine/*/*.mjs")]) {
 	const name = basename(file, ".mjs");
 	if (file.endsWith(`/${name}/${name}.mjs`) && !readFileSync(file, "utf8").includes("react/compiler-runtime")) {
 		problems.push(`${name} isn't compiled by the React Compiler: start its render function with "use memo"`);

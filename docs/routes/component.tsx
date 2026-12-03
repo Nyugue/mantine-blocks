@@ -7,26 +7,28 @@ import { TableOfContents } from "../TableOfContents";
 import type { Route } from "./+types/component";
 import classes from "./component.module.css";
 
+const pathOf = ({ entry, name }: Route.ComponentProps["params"]) => (entry ? `${entry}/${name}` : name);
+
 export function meta({ params }: Route.MetaArgs) {
-	const page = findPage(params.name);
+	const page = findPage(pathOf(params));
 
 	if (!page) return [{ title: "Not found | Mantine blocks" }];
 
 	return [
-		{ title: `${page.name} | Mantine blocks` },
+		{ title: `${page.path} | Mantine blocks` },
 		...(page.description ? [{ name: "description", content: page.description }] : []),
 	];
 }
 
 export default function ComponentRoute({ params }: Route.ComponentProps) {
-	const page = findPage(params.name);
+	const page = findPage(pathOf(params));
 
 	if (!page) {
 		return (
 			<Center h="100%">
 				<EmptyState
 					icon={<IconSearch />}
-					title={`No component named ${params.name}.`}
+					title={`No component named ${pathOf(params)}.`}
 					description="Looks like you found a dead link."
 				>
 					<EmptyState.Actions>
@@ -42,7 +44,7 @@ export default function ComponentRoute({ params }: Route.ComponentProps) {
 	const { intro, tabs } = pageContent(page);
 
 	return (
-		<div key={page.name} className={classes.root}>
+		<div key={page.path} className={classes.root}>
 			<Stack className={classes.header} gap="lg">
 				<div>
 					<Title>{page.name}</Title>

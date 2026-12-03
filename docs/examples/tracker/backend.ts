@@ -1,4 +1,4 @@
-import type { AuthProvider, CanResponse, CreateParams, DataProvider } from "@refinedev/core";
+import type { AccessControlProvider, CreateParams, DataProvider } from "@refinedev/core";
 import { createLocalStorageAuth } from "../shared/localStorageAuth";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
 import { permissions, type Role, seedTracker, type User } from "./data";
@@ -42,7 +42,7 @@ export const backend = {
 
 export const demoPassword = "demo";
 
-const auth = createLocalStorageAuth({
+export const authProvider = createLocalStorageAuth({
 	namespace,
 	dataProvider: backend.dataProvider,
 	defaultUserId: "usr_1",
@@ -51,24 +51,18 @@ const auth = createLocalStorageAuth({
 	homePath: "/examples/tracker/issues",
 });
 
-export type Access = Record<string, CanResponse>;
+export const accessControlProvider: AccessControlProvider = {
+	can: async ({ resource, action }) => {
+		const user = (await authProvider.getIdentity?.()) as User | null;
+		const permission = permissions.find(({ id }) => id === `${resource}.${action}`);
 
-export const authProvider: AuthProvider = {
-	...auth,
-	getPermissions: async (): Promise<Access> => {
-		const user = (await auth.getIdentity?.()) as User | null;
-
-		if (!user) return {};
+		if (!user || !permission) return { can: false };
 
 		const { data: role } = await backend.dataProvider.getOne<Role>({ resource: "roles", id: user.role });
+		const { id, label } = permission;
 
-		return Object.fromEntries(
-			permissions.map(({ id, label }) => [
-				id,
-				role.permissions.includes(id)
-					? { can: true }
-					: { can: false, reason: `The ${role.name} role can't ${label.charAt(0).toLowerCase()}${label.slice(1)}` },
-			]),
-		);
+		return role.permissions.includes(id)
+			? { can: true }
+			: { can: false, reason: `The ${role.name} role can't ${label.charAt(0).toLowerCase()}${label.slice(1)}` };
 	},
 };

@@ -21,10 +21,9 @@ import {
 import { formatCount, formatNumber } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
-import { useResourceTable } from "mantine-blocks/refine";
+import { PermissionGate, useResourceTable } from "mantine-blocks/refine";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
-import { useAccess } from "./access";
 import type { Issue, User } from "./data";
 import { IssueDrawer, type IssueFields } from "./IssueDrawer";
 import classes from "./IssuesPage.module.css";
@@ -63,7 +62,6 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 
 	const { mutateAsync: updateManyAsync, mutation: update } = useUpdateMany<Issue>();
 	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
-	const deleting = useAccess("issues.delete");
 
 	const { result: views } = useList<SavedView>({ resource: "views", pagination: { mode: "off" } });
 	const { mutateAsync: createView } = useCreate<SavedView>();
@@ -241,7 +239,6 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 				</Button>
 				<ConfirmAction
 					label={`Delete issues (${formatNumber(selection.count, { locale })})`}
-					disabledReason={deleting.can ? undefined : deleting.reason}
 					consequence="This can't be undone."
 					tone="danger"
 					onConfirm={async () => {
@@ -249,9 +246,11 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 						selection.clear();
 					}}
 				>
-					<Button variant="subtle" color="danger" size="xs" leftSection={<IconTrash size={16} />}>
-						Delete
-					</Button>
+					<PermissionGate resource="issues" action="delete">
+						<Button variant="subtle" color="danger" size="xs" leftSection={<IconTrash size={16} />}>
+							Delete
+						</Button>
+					</PermissionGate>
 				</ConfirmAction>
 			</SelectionBar>
 		</Stack>

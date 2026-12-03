@@ -3,7 +3,7 @@ import { Refine } from "@refinedev/core";
 import routerProvider from "@refinedev/react-router";
 import { IconLayoutKanban, IconListDetails, IconSettings } from "@tabler/icons-react";
 import { Outlet } from "react-router";
-import { authProvider, backend } from "./backend";
+import { accessControlProvider, authProvider, backend } from "./backend";
 
 export function meta() {
 	return [{ title: "Tracker example | Mantine blocks" }];
@@ -28,6 +28,7 @@ export default function TrackerLayout() {
 		<Refine
 			dataProvider={backend.dataProvider}
 			authProvider={authProvider}
+			accessControlProvider={accessControlProvider}
 			routerProvider={routerProvider}
 			resources={[
 				{

@@ -9,23 +9,31 @@ const outputPath = "node_modules/.cache/docgen";
 const start = "<!-- props:start -->";
 const end = "<!-- props:end -->";
 
-const components = readdirSync("src/components", { withFileTypes: true })
-	.filter((entry) => entry.isDirectory())
-	.map((entry) => ({ name: entry.name, directory: join("src/components", entry.name) }))
-	.filter(({ name, directory }) => existsSync(join(directory, `${name}.tsx`)));
+const roots = [
+	{ root: "src/components", prefix: "" },
+	{ root: "src/refine", prefix: "refine/" },
+].map(({ root, prefix }) => ({
+	root,
+	prefix,
+	components: readdirSync(root, { withFileTypes: true })
+		.filter((entry) => entry.isDirectory())
+		.map((entry) => ({ name: entry.name, key: prefix + entry.name, directory: join(root, entry.name) }))
+		.filter(({ name, directory }) => existsSync(join(directory, `${name}.tsx`))),
+}));
 
-await generateDeclarations({
-	tsConfigPath: "tsconfig.json",
-	outputPath,
-	componentsPaths: components.map(({ name, directory }) => join(directory, `${name}.tsx`)),
-});
+const components = roots.flatMap((entry) => entry.components);
 
-const declarations = Object.fromEntries(
-	Object.entries(JSON.parse(readFileSync(join(outputPath, "docgen.json"), "utf8"))).map(([name, declaration]) => [
-		name.split("/").at(-1),
-		declaration,
-	]),
-);
+const declarations = {};
+for (const { root, prefix, components } of roots) {
+	const output = join(outputPath, root);
+	await generateDeclarations({
+		tsConfigPath: "tsconfig.json",
+		outputPath: output,
+		componentsPaths: components.map(({ name, directory }) => join(directory, `${name}.tsx`)),
+	});
+	for (const [name, declaration] of Object.entries(JSON.parse(readFileSync(join(output, "docgen.json"), "utf8"))))
+		declarations[prefix + name.split("/").at(-1)] = declaration;
+}
 
 const cell = (text) => text.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
 const code = (text) => (!text ? "" : text.includes("`") ? `\`\` ${cell(text)} \`\`` : `\`${cell(text)}\``);
@@ -52,9 +60,9 @@ function propsTable(props) {
 
 const stale = [];
 const written = [];
-for (const { name, directory } of components) {
+for (const { name, key, directory } of components) {
 	const page = join(directory, `${name}.md`);
-	const declaration = declarations[name];
+	const declaration = declarations[key];
 	if (!existsSync(page) || !declaration) {
 		stale.push(`${name}: ${existsSync(page) ? "no docgen output" : `${page} is missing`}`);
 		continue;

@@ -2,7 +2,6 @@ import { type BaseKey, useMany } from "@refinedev/core";
 import { type ComponentType, Fragment } from "react";
 import { EntitySelect } from "../components/EntitySelect/EntitySelect.js";
 import { RelationFilter, type RelationFilterProps } from "../components/RelationFilter/RelationFilter.js";
-import { ResourceLink } from "../components/ResourceLink/ResourceLink.js";
 import type { FieldDefinition } from "../core/filters.js";
 import { emptyValue } from "../core/format.js";
 import {
@@ -13,6 +12,7 @@ import {
 	type FieldTypeDefinition,
 } from "../shared/fieldTypes.js";
 import { useFieldCondition } from "../shared/filterScope.js";
+import { ResourceLink } from "./ResourceLink/ResourceLink.js";
 import { useResourceOptions } from "./resourceOptions.js";
 import { useResourceSelect } from "./useResourceSelect.js";
 

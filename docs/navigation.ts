@@ -6,7 +6,6 @@ export const navigation = [
 			"CopyableText",
 			"CopyField",
 			"DiffView",
-			"ResourceLink",
 			"ShortcutHint",
 			"StatusBadge",
 			"TruncatedText",
@@ -63,7 +62,6 @@ export const navigation = [
 			"FormErrorSummary",
 			"FormSection",
 			"InlineEdit",
-			"RefineForm",
 			"SaveBar",
 			"SchemaForm",
 			"SettingRow",
@@ -90,6 +88,10 @@ export const navigation = [
 	{ label: "Sign-in", components: ["SignInCard"] },
 	{ label: "Developers", components: ["ApiKeysTable", "ApiScopesPicker", "CreateApiKey"] },
 	{ label: "Billing", components: ["InvoicesTable"] },
+];
+
+export const refineNavigation = [
+	{ label: "Components", components: ["refine/PermissionGate", "refine/ResourceLink", "refine/SchemaForm"] },
 ];
 
 export const examples = [

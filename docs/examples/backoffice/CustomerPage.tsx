@@ -10,9 +10,9 @@ import {
 	PageHeader,
 	RelativeTime,
 	StatusBadge,
-	UserChip,
 } from "mantine-blocks";
 import { InvoicesTable } from "mantine-blocks/datatable";
+import { ResourceLink } from "mantine-blocks/refine";
 import type { ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
 import { activityItem } from "./auditEvents";
@@ -88,7 +88,6 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 	const invalidate = useInvalidate();
 	const navigate = useNavigate();
 
-	const owner = staff.data.find((member) => member.id === customer.ownerId);
 	const plan = plans[customer.plan];
 
 	const save = async (action: AuditAction, values: Partial<Customer>) => {
@@ -205,7 +204,9 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 									<DateText value={customer.trialEndsAt} />
 								</Detail>
 							)}
-							<Detail label="Owner">{owner ? <UserChip user={owner} /> : "—"}</Detail>
+							<Detail label="Owner">
+								<ResourceLink resource="staff" id={customer.ownerId} />
+							</Detail>
 							<Detail label="Last seen">
 								<RelativeTime value={customer.lastSeenAt} />
 							</Detail>

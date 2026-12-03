@@ -41,14 +41,10 @@ function ExampleShowcase({ name, description, to }: (typeof examples)[number]) {
 				/>
 				<Link to={to} className={classes.overlay} aria-hidden tabIndex={-1} />
 			</Box>
-			<div>
-				<Anchor component={Link} to={to} fw={600} c="bright">
-					{name}
-				</Anchor>
-				<Text size="sm" c="dimmed">
-					{description}
-				</Text>
-			</div>
+
+			<Text size="sm" c="dimmed">
+				{description}
+			</Text>
 		</div>
 	);
 }
@@ -81,17 +77,17 @@ export default function Home() {
 						</Title>
 						<div className={classes.grid}>
 							<SimpleGrid type="container" cols={{ base: 1, "500px": 2, "760px": 3 }} spacing="md">
-								{pages.map(({ name, description }) => (
-									<div key={name} className={classes.card}>
-										{previews[name] && (
+								{pages.map(({ name, path, description }) => (
+									<div key={path} className={classes.card}>
+										{previews[path] && (
 											<div className={classes.preview} inert>
-												{previews[name]}
+												{previews[path]}
 											</div>
 										)}
 										<div className={classes.body}>
 											<Anchor
 												component={Link}
-												to={`/${name}`}
+												to={`/${path}`}
 												className={classes.link}
 												fw={600}
 												c="bright"
