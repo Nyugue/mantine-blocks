@@ -1,13 +1,13 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, globSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { basename, dirname, join } from "node:path";
 import { generateDeclarations } from "mantine-docgen-script";
+import { entries } from "./use-client.mjs";
 
 const check = process.argv.includes("--check");
 const stage = process.argv.includes("--stage");
 const outputPath = "node_modules/.cache/docgen";
-const start = "<!-- props:start -->";
-const end = "<!-- props:end -->";
 
 const roots = [
 	{ root: "src/components", prefix: "" },
@@ -60,6 +60,28 @@ function propsTable(props) {
 
 const stale = [];
 const written = [];
+
+function writeBetween(page, marker, source, generated) {
+	const start = `<!-- ${marker}:start -->`;
+	const end = `<!-- ${marker}:end -->`;
+	const content = readFileSync(page, "utf8");
+	const from = content.indexOf(start);
+	const to = content.indexOf(end);
+	if (from === -1 || to === -1) {
+		stale.push(`${page}: add ${start} and ${end} where the generated tables go`);
+		return;
+	}
+	const updated = `${content.slice(0, from)}${start}\n\n<!-- Generated from ${source} by scripts/docgen.mjs: edit the JSDoc, not this table -->\n\n${generated}\n\n${end}${content.slice(to + end.length)}`;
+	if (updated === content) return;
+	if (check) {
+		stale.push(`${page}: ${marker} table is out of date, run pnpm docgen`);
+	} else {
+		writeFileSync(page, updated);
+		written.push(page);
+		console.log(`updated ${page}`);
+	}
+}
+
 for (const { name, key, directory } of components) {
 	const page = join(directory, `${name}.md`);
 	const declaration = declarations[key];
@@ -67,22 +89,110 @@ for (const { name, key, directory } of components) {
 		stale.push(`${name}: ${existsSync(page) ? "no docgen output" : `${page} is missing`}`);
 		continue;
 	}
-	const content = readFileSync(page, "utf8");
-	const from = content.indexOf(start);
-	const to = content.indexOf(end);
-	if (from === -1 || to === -1) {
-		stale.push(`${page}: add ${start} and ${end} where the props table goes`);
-		continue;
+	writeBetween(page, "props", `${name}.tsx`, propsTable(declaration.props));
+}
+
+const hookPages = globSync("docs/hooks/*/*.md").filter((page) => basename(page, ".md") === basename(dirname(page)));
+
+if (hookPages.length > 0) {
+	const fromDocgen = createRequire(createRequire(import.meta.url).resolve("mantine-docgen-script"));
+	const ts = createRequire(fromDocgen.resolve("react-docgen-typescript"))("typescript");
+	const { config } = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
+	const { options } = ts.parseJsonConfigFileContent(config, ts.sys, ".");
+	const entryFiles = entries.map((entry) => `src/${entry}.ts`);
+	const program = ts.createProgram(entryFiles, options);
+	const checker = program.getTypeChecker();
+	const exported = new Map();
+	for (const file of entryFiles) {
+		const module = checker.getSymbolAtLocation(program.getSourceFile(file));
+		for (const symbol of module ? checker.getExportsOfModule(module) : []) {
+			const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+			if (!exported.has(symbol.name)) exported.set(symbol.name, target);
+		}
 	}
-	const generated = `${start}\n\n<!-- Generated from ${name}.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->\n\n${propsTable(declaration.props)}\n\n${end}`;
-	const updated = content.slice(0, from) + generated + content.slice(to + end.length);
-	if (updated === content) continue;
-	if (check) {
-		stale.push(`${page}: props table is out of date, run pnpm docgen`);
-	} else {
-		writeFileSync(page, updated);
-		written.push(page);
-		console.log(`updated ${page}`);
+
+	const typeText = (type, at) =>
+		checker.typeToString(type, at, ts.TypeFormatFlags.NoTruncation).replace(/import\("[^"]*"\)\./g, "");
+	const declaredType = (symbol, at) => {
+		const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
+		return declaration?.type ? declaration.type.getText() : typeText(checker.getTypeOfSymbolAtLocation(symbol, at), at);
+	};
+	const docs = (symbol) => cell(markdown(ts.displayPartsToString(symbol.getDocumentationComment(checker))));
+	const defaultTag = (symbol) =>
+		ts.displayPartsToString(symbol.getJsDocTags(checker).find((tag) => tag.name === "default")?.text ?? []);
+	const optionsLike = (parameter, type) =>
+		ts.isObjectBindingPattern(parameter.name) ||
+		(parameter.name.getText() === "options" && type.getCallSignatures().length === 0);
+
+	function parameterRows(declaration) {
+		return declaration.parameters.flatMap((parameter) => {
+			const name = ts.isIdentifier(parameter.name) ? parameter.name.text : "options";
+			const optional = Boolean(parameter.questionToken || parameter.initializer);
+			const type = checker.getNonNullableType(checker.getTypeAtLocation(parameter));
+			const element = checker.isArrayType(type) ? checker.getTypeArguments(type)[0] : undefined;
+			const expanded = optionsLike(parameter, type) ? type : element?.isClassOrInterface() ? element : undefined;
+			if (!expanded) {
+				const own = parameter.initializer?.getText();
+				const symbol = checker.getSymbolAtLocation(parameter.name);
+				return [
+					[
+						code(name),
+						code(parameter.type?.getText() ?? typeText(type, parameter)),
+						optional ? code(own ?? "") : "required",
+						symbol ? docs(symbol) : "",
+					],
+				];
+			}
+			const prefix = expanded === element ? `${name}[].` : `${name}.`;
+			return checker.getPropertiesOfType(expanded).map((property) => {
+				const binding = ts.isObjectBindingPattern(parameter.name)
+					? parameter.name.elements.find((item) => (item.propertyName ?? item.name).getText() === property.name)
+					: undefined;
+				const fallback = binding?.initializer?.getText() ?? defaultTag(property);
+				return [
+					code(prefix + property.name),
+					code(declaredType(property, parameter)),
+					property.flags & ts.SymbolFlags.Optional ? code(fallback) : "required",
+					docs(property),
+				];
+			});
+		});
+	}
+
+	function returns(declaration, signature) {
+		const type = checker.getReturnTypeOfSignature(signature);
+		if (type.flags & ts.TypeFlags.Void) return "It returns nothing.";
+		if (checker.isTupleType(type))
+			return table(
+				["Item", "Type"],
+				checker.getTypeArguments(type).map((item, index) => [code(`[${index}]`), code(typeText(item, declaration))]),
+			);
+		const properties = checker.getPropertiesOfType(type);
+		if (type.getCallSignatures().length > 0 || properties.length === 0)
+			return `It returns ${code(declaration.type?.getText() ?? typeText(type, declaration))}.`;
+		return table(
+			["Field", "Type", "Description"],
+			properties.map((property) => [code(property.name), code(declaredType(property, declaration)), docs(property)]),
+		);
+	}
+
+	for (const page of hookPages) {
+		const name = basename(page, ".md");
+		const declaration = exported.get(name)?.declarations?.find(ts.isFunctionDeclaration);
+		if (!declaration) {
+			stale.push(`${page}: no entry point exports a function named ${name}`);
+			continue;
+		}
+		const signature = checker.getSignatureFromDeclaration(declaration);
+		const rows = parameterRows(declaration);
+		const parameters =
+			rows.length === 0 ? "It takes no parameters." : table(["Parameter", "Type", "Default", "Description"], rows);
+		writeBetween(
+			page,
+			"api",
+			basename(declaration.getSourceFile().fileName),
+			`### Parameters\n\n${parameters}\n\n### Returns\n\n${returns(declaration, signature)}`,
+		);
 	}
 }
 

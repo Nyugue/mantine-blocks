@@ -1,10 +1,15 @@
 .root {
-	--docs-header-height: 56px;
+	--docs-header-main-height: 56px;
+	--docs-header-height: var(--docs-header-main-height);
 	--docs-scroll-offset: calc(var(--docs-header-height) + var(--mantine-spacing-md));
 	--docs-border: light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-5));
 
 	& pre {
 		tab-size: 2;
+	}
+
+	@mixin larger-than $mantine-breakpoint-sm {
+		--docs-header-height: calc(var(--docs-header-main-height) + 40px);
 	}
 }
 
@@ -16,6 +21,40 @@
 	border-bottom: 1px solid var(--docs-border);
 	background-color: color-mix(in srgb, var(--mantine-color-body), transparent 15%);
 	backdrop-filter: blur(5px);
+}
+
+.headerMain {
+	height: var(--docs-header-main-height);
+}
+
+.tabsList {
+	height: 40px;
+	gap: var(--mantine-spacing-lg);
+
+	&::before {
+		display: none;
+	}
+
+	& .tab {
+		height: 100%;
+		padding: 0;
+		font-size: var(--mantine-font-size-sm);
+		font-weight: 600;
+		color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-0));
+
+		&:hover {
+			background-color: transparent;
+			color: var(--mantine-color-bright);
+		}
+
+		&:hover:not([data-active]) {
+			border-color: transparent;
+		}
+
+		&[data-active] {
+			color: var(--mantine-color-bright);
+		}
+	}
 }
 
 .inner {

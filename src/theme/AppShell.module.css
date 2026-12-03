@@ -29,5 +29,10 @@
 			margin-inline-start: 0;
 			min-height: auto;
 		}
+
+		& .resizeHandle {
+			top: calc(var(--mantine-spacing-xs) + var(--mantine-radius-default));
+			bottom: calc(var(--mantine-spacing-xs) + var(--mantine-radius-default));
+		}
 	}
 }

@@ -8,5 +8,5 @@
 		"declarationDir": "dist/lib"
 	},
 	"include": ["src"],
-	"exclude": ["src/**/*.test.tsx", "src/components/*/demos", "src/test"]
+	"exclude": ["src/**/*.test.tsx", "src/**/demos", "src/test"]
 }

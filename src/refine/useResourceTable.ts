@@ -21,6 +21,7 @@ export interface UseResourceTableOptions {
 }
 
 export interface UseResourceTableResult<Row extends BaseRecord> {
+	/** The page's records */
 	records: Row[];
 	/** How many records match, once loaded */
 	total: number | undefined;

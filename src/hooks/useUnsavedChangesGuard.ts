@@ -1,6 +1,11 @@
 import { useCallback, useEffect } from "react";
 
-export function useUnsavedChangesGuard(dirty: boolean, message = "You have unsaved changes. Leave without saving?") {
+export function useUnsavedChangesGuard(
+	/** Whether there are changes to lose: the browser warns before the page closes or reloads */
+	dirty: boolean,
+	/** The question `confirmLeave` asks */
+	message = "You have unsaved changes. Leave without saving?",
+) {
 	useEffect(() => {
 		if (!dirty) return;
 
@@ -13,5 +18,8 @@ export function useUnsavedChangesGuard(dirty: boolean, message = "You have unsav
 
 	const confirmLeave = useCallback(() => !dirty || window.confirm(message), [dirty, message]);
 
-	return { confirmLeave };
+	return {
+		/** Asks before your app leaves the form, such as on a cancel button or in your router's blocker: true when there's nothing to lose or the user agrees */
+		confirmLeave,
+	};
 }

@@ -90,6 +90,14 @@ export const navigation = [
 	{ label: "Billing", components: ["InvoicesTable"] },
 ];
 
+export const hookNavigation = [
+	{ label: "Forms", components: ["hooks/useAutosave", "hooks/useUnsavedChangesGuard"] },
+	{
+		label: "Refine",
+		components: ["hooks/useAccess", "hooks/useResourceFilters", "hooks/useResourceSelect", "hooks/useResourceTable"],
+	},
+];
+
 export const refineNavigation = [
 	{ label: "Components", components: ["refine/PermissionGate", "refine/ResourceLink", "refine/SchemaForm"] },
 ];

@@ -1,5 +1,6 @@
 import { BarChart } from "@mantine/charts";
 import { Button, DataList, Group, Menu, Stack, Switch, Text, TextInput } from "@mantine/core";
+import { type BaseRecord, type DataProvider, Refine } from "@refinedev/core";
 import {
 	IconCircleDot,
 	IconDownload,
@@ -106,8 +107,11 @@ import {
 	SavedViews,
 } from "mantine-blocks/datatable";
 import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
+import { SchemaForm } from "mantine-blocks/form";
+import { ResourceLink } from "mantine-blocks/refine";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import type { ReactNode } from "react";
+import { z } from "zod";
 
 const people = [
 	{ id: "usr_1", name: "Ada Moreau" },
@@ -224,6 +228,47 @@ const shortcuts: ScopedShortcut[] = [
 	{ keys: "j", description: "Next issue", handler: noop },
 	{ keys: "k", description: "Previous issue", handler: noop },
 ];
+
+const linkedRecords: Record<string, BaseRecord[]> = {
+	customers: [{ id: "cus_8f2KqL", name: "Acme Logistics" }],
+	invoices: [{ id: "inv_Q4xP9z", number: "INV-1042" }],
+};
+
+const linkedResources = [
+	{ name: "customers", show: "#customers/:id", meta: { idPrefix: "cus_", title: "name" } },
+	{ name: "invoices", show: "#invoices/:id", meta: { idPrefix: "inv_", title: "number" } },
+];
+
+const recordsProvider = {
+	getOne: async ({ resource, id }) => ({ data: linkedRecords[resource]?.find((record) => record.id === id) ?? { id } }),
+	getMany: async ({ resource, ids }) => ({
+		data: (linkedRecords[resource] ?? []).filter((record) => ids.includes(record.id ?? "")),
+	}),
+} as Partial<DataProvider> as DataProvider;
+
+const permissionGate = (
+	<Group gap="xs">
+		<PermissionGate disabledReason="Paid invoices can't be edited">
+			<Button>Edit</Button>
+		</PermissionGate>
+		<Button variant="default">Duplicate</Button>
+	</Group>
+);
+
+const schemaForm = (
+	<Zoom factor={0.6}>
+		<SchemaForm
+			schema={z.object({ name: z.string(), email: z.string() })}
+			fields={[
+				{ name: "name", label: "Name", type: "text" },
+				{ name: "email", label: "Billing email", type: "text" },
+			]}
+			sections={[{ title: "Company", description: "Shown on invoices", fields: ["name", "email"] }]}
+			defaultValues={{ name: "Acme", email: "billing@acme.com" }}
+			onSubmit={noop}
+		/>
+	</Zoom>
+);
 
 function ShortcutsPreview() {
 	useShortcutScope(shortcuts);
@@ -640,6 +685,7 @@ export const previews: Record<string, ReactNode> = {
 			</SettingRow>
 		</Zoom>
 	),
+	SchemaForm: schemaForm,
 	StepFlow: (
 		<Zoom factor={0.6}>
 			<StepFlow defaultActive={1} onFinish={noop} miw={420}>
@@ -657,14 +703,7 @@ export const previews: Record<string, ReactNode> = {
 			<Button color="danger">Delete customer</Button>
 		</ConfirmAction>
 	),
-	PermissionGate: (
-		<Group gap="xs">
-			<PermissionGate disabledReason="Paid invoices can't be edited">
-				<Button>Edit</Button>
-			</PermissionGate>
-			<Button variant="default">Duplicate</Button>
-		</Group>
-	),
+	PermissionGate: permissionGate,
 
 	ActivityTimeline: (
 		<Zoom factor={0.65}>
@@ -979,4 +1018,14 @@ export const previews: Record<string, ReactNode> = {
 			/>
 		</Zoom>
 	),
+
+	"refine/PermissionGate": permissionGate,
+	"refine/ResourceLink": (
+		<Refine dataProvider={recordsProvider} resources={linkedResources} options={{ disableTelemetry: true }}>
+			<Text size="sm">
+				<ResourceLink id="cus_8f2KqL" /> paid <ResourceLink id="inv_Q4xP9z" />
+			</Text>
+		</Refine>
+	),
+	"refine/SchemaForm": schemaForm,
 };

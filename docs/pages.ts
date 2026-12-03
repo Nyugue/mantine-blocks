@@ -1,15 +1,15 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { Marked, type Token, type Tokens } from "marked";
-import { examples, navigation, refineNavigation } from "./navigation";
+import { examples, hookNavigation, navigation, refineNavigation } from "./navigation";
 
-const markdownFiles = import.meta.glob<string>(["../src/components/*/*.md", "../src/refine/*/*.md"], {
+const markdownFiles = import.meta.glob<string>(["../src/components/*/*.md", "../src/refine/*/*.md", "./hooks/*/*.md"], {
 	query: "?raw",
 	import: "default",
 	eager: true,
 });
 
 const demoModules = import.meta.glob<Record<string, MantineDemo>>(
-	["../src/components/*/demos/index.ts", "../src/refine/*/demos/index.ts"],
+	["../src/components/*/demos/index.ts", "../src/refine/*/demos/index.ts", "./hooks/*/demos/index.ts"],
 	{ eager: true },
 );
 
@@ -30,7 +30,7 @@ const descriptionPattern = /^<!--\s*description:\s*(.*?)\s*-->$/m;
 
 const demoPattern = /^<!--\s*demo:([\w-]+)\s*-->$/;
 
-const ownTabs = ["Props", "Styles API"];
+const ownTabs = ["Props", "API", "Styles API"];
 
 const headingIds = new WeakMap<Token, string>();
 
@@ -160,7 +160,7 @@ const allPages = Object.entries(markdownFiles)
 
 		return {
 			name,
-			path: entry === "refine" ? `refine/${name}` : name,
+			path: entry === "components" ? name : `${entry}/${name}`,
 			description: source.match(descriptionPattern)?.[1] ?? "",
 			markdown: source,
 			demos: demoModules[file.replace(/[^/]+\.md$/, "demos/index.ts")] ?? {},
@@ -168,7 +168,7 @@ const allPages = Object.entries(markdownFiles)
 	})
 	.sort((first, second) => first.path.localeCompare(second.path));
 
-const listed = new Set([...navigation, ...refineNavigation].flatMap((group) => group.components));
+const listed = new Set([...navigation, ...hookNavigation, ...refineNavigation].flatMap((group) => group.components));
 
 const groupsOf = (groups: { label: string; components: string[] }[]) =>
 	groups.map(({ label, components }) => ({
@@ -184,20 +184,43 @@ const sectionsOf = (groups: { label: string; pages: DocsPage[] }[]) =>
 
 export const groups = [
 	...groupsOf(navigation),
-	{ label: "Other", pages: allPages.filter((page) => !listed.has(page.path)) },
+	{ label: "Other", pages: allPages.filter((page) => !page.path.includes("/") && !listed.has(page.path)) },
 ].filter((group) => group.pages.length > 0);
 
-const refineGroups = groupsOf(refineNavigation);
+const hookGroups = groupsOf(hookNavigation);
 
-const componentsTab = {
+export const refineGroups = groupsOf(refineNavigation);
+
+export interface DocsTab {
+	label: string;
+	to: string;
+	sections: { label?: string; links: { name: string; description: string; to: string }[] }[];
+}
+
+const gettingStarted = (to: string, description: string) => ({
+	links: [{ name: "Getting started", description, to }],
+});
+
+export const componentsTab: DocsTab = {
 	label: "Components",
 	to: "/",
-	sections: [...sectionsOf(groups), { label: "Examples", links: examples }],
+	sections: [gettingStarted("/", "Install, set up and theme the blocks"), ...sectionsOf(groups)],
 };
 
-export const tabs = [
+const hookSections = sectionsOf(hookGroups);
+
+export const tabs: DocsTab[] = [
+	{ label: "Hooks", to: hookSections[0]?.links[0]?.to ?? "/", sections: hookSections },
 	componentsTab,
-	{ label: "Refine", to: "/refine/PermissionGate", sections: sectionsOf(refineGroups) },
+	{
+		label: "Refine",
+		to: "/refine",
+		sections: [
+			gettingStarted("/refine", "Bind the blocks to a Refine app"),
+			...sectionsOf(refineGroups),
+			{ label: "Examples", links: examples },
+		],
+	},
 ];
 
 export function tabOf(pathname: string) {
@@ -208,7 +231,7 @@ export function tabOf(pathname: string) {
 	);
 }
 
-const pages = [...groups, ...refineGroups].flatMap((group) => group.pages);
+const pages = [...groups, ...hookGroups, ...refineGroups].flatMap((group) => group.pages);
 
 export function findPage(path: string) {
 	return pages.find((page) => page.path === path);

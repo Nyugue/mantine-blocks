@@ -1,7 +1,11 @@
 import { index, layout, type RouteConfig, route } from "@react-router/dev/routes";
 
 export default [
-	layout("Shell.tsx", [index("routes/home.tsx"), route(":entry?/:name", "routes/component.tsx")]),
+	layout("Shell.tsx", [
+		index("routes/home.tsx"),
+		route("refine", "routes/refine.tsx"),
+		route(":entry?/:name", "routes/component.tsx"),
+	]),
 	route("examples/tracker", "examples/tracker/TrackerLayout.tsx", [
 		route("sign-in", "examples/tracker/SignInPage.tsx"),
 		layout("examples/tracker/TrackerFrame.tsx", [

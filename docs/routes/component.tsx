@@ -28,7 +28,7 @@ export default function ComponentRoute({ params }: Route.ComponentProps) {
 			<Center h="100%">
 				<EmptyState
 					icon={<IconSearch />}
-					title={`No component named ${pathOf(params)}.`}
+					title={`No page named ${pathOf(params)}.`}
 					description="Looks like you found a dead link."
 				>
 					<EmptyState.Actions>

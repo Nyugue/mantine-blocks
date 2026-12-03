@@ -16,7 +16,11 @@ interface Queue<Values> {
 	failed?: { values: Values };
 }
 
-export function useAutosave<Values>(save: (values: Values) => unknown, { delay = 1000 }: UseAutosaveOptions = {}) {
+export function useAutosave<Values>(
+	/** Saves the values, and may be async: the status waits for it, and shows its error if it throws */
+	save: (values: Values) => unknown,
+	{ delay = 1000 }: UseAutosaveOptions = {},
+) {
 	const [status, setStatus] = useState<AutosaveState>("idle");
 	const [error, setError] = useState<string | null>(null);
 	const queue = useRef<Queue<Values>>({ waiting: false, running: false });
@@ -78,5 +82,16 @@ export function useAutosave<Values>(save: (values: Values) => unknown, { delay =
 
 	useUnsavedChangesGuard(status === "saving" || status === "failed");
 
-	return { status, error, save: schedule, retry, flush };
+	return {
+		/** `saving` from a change until it's saved, then `saved`, or `failed` when the save throws, for `AutosaveStatus` */
+		status,
+		/** The failed save's error message */
+		error,
+		/** Saves these values after the pause, such as the form's values after each change */
+		save: schedule,
+		/** Saves the failed values again, at once */
+		retry,
+		/** Saves the waiting change at once, such as before leaving */
+		flush,
+	};
 }

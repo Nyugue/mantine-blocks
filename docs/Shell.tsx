@@ -7,12 +7,12 @@ import {
 	Anchor,
 	Box,
 	Burger,
-	Button,
 	Container,
 	Drawer,
 	Group,
 	Input,
 	ScrollArea,
+	Tabs,
 	useComputedColorScheme,
 	useMantineColorScheme,
 } from "@mantine/core";
@@ -22,7 +22,7 @@ import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
 import { ShortcutHint, SidebarNav } from "mantine-blocks";
 import { flushSync } from "react-dom";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import { tabOf, tabs } from "./pages";
+import { componentsTab, tabOf, tabs } from "./pages";
 import classes from "./Shell.module.css";
 import { ThemeEditor } from "./ThemeEditor";
 
@@ -48,34 +48,25 @@ const shikiAdapter = createShikiAdapter(async () => {
 
 const containerSize = "90rem";
 
-const gettingStarted = { items: [{ label: "Getting started", href: "/" }] };
-
 function SectionTabs() {
 	const { pathname } = useLocation();
-	const active = tabOf(pathname);
 
 	return (
-		<Group component="nav" aria-label="Sections" gap={4} wrap="nowrap">
-			{tabs.map((tab) => (
-				<Button
-					key={tab.label}
-					component={Link}
-					to={tab.to}
-					variant={tab === active ? "light" : "subtle"}
-					size="compact-sm"
-					aria-current={tab === active ? "true" : undefined}
-				>
-					{tab.label}
-				</Button>
-			))}
-		</Group>
+		<Tabs value={tabOf(pathname).label} classNames={{ list: classes.tabsList, tab: classes.tab }}>
+			<Tabs.List>
+				{tabs.map((tab) => (
+					<Tabs.Tab key={tab.label} value={tab.label} renderRoot={(props) => <Link to={tab.to} {...props} />}>
+						{tab.label}
+					</Tabs.Tab>
+				))}
+			</Tabs.List>
+		</Tabs>
 	);
 }
 
 function Navigation({ onNavigate }: { onNavigate: () => void }) {
 	const { pathname } = useLocation();
-	const tab = tabOf(pathname);
-	const sections = tab.sections.map(({ label, links }) => ({
+	const sections = tabOf(pathname).sections.map(({ label, links }) => ({
 		label,
 		items: links.map(({ name, to }) => ({ label: name, href: to })),
 	}));
@@ -83,7 +74,7 @@ function Navigation({ onNavigate }: { onNavigate: () => void }) {
 	return (
 		<SidebarNav
 			label="Documentation"
-			sections={tab === tabs[0] ? [gettingStarted, ...sections] : sections}
+			sections={sections}
 			currentPath={pathname}
 			onNavigate={onNavigate}
 			classNames={{ link: classes.navLink }}
@@ -114,8 +105,8 @@ export default function Shell() {
 		<CodeHighlightAdapterProvider adapter={shikiAdapter}>
 			<div className={classes.root}>
 				<header className={classes.header}>
-					<Container size={containerSize} h="100%">
-						<Group h="100%" justify="space-between" wrap="nowrap">
+					<Container size={containerSize}>
+						<Group className={classes.headerMain} justify="space-between" wrap="nowrap">
 							<Group gap="sm" wrap="nowrap">
 								<Burger
 									opened={navigationOpened}
@@ -127,9 +118,6 @@ export default function Shell() {
 								<Anchor component={Link} to="/" fw={700} c="bright" underline="never">
 									Mantine blocks
 								</Anchor>
-								<Box visibleFrom="sm" ml="md">
-									<SectionTabs />
-								</Box>
 							</Group>
 							<Group gap="xs" wrap="nowrap">
 								<Input
@@ -154,6 +142,9 @@ export default function Shell() {
 								</ActionIcon>
 							</Group>
 						</Group>
+						<Box visibleFrom="sm">
+							<SectionTabs />
+						</Box>
 					</Container>
 				</header>
 
@@ -183,7 +174,7 @@ export default function Shell() {
 				<Spotlight
 					actions={tabs.flatMap((tab) =>
 						tab.sections.map(({ label, links }) => ({
-							group: tab === tabs[0] ? label : `${tab.label} ${label.toLowerCase()}`,
+							group: !label ? tab.label : tab === componentsTab ? label : `${tab.label} · ${label}`,
 							actions: links.map(({ name, description, to }) => ({
 								id: to,
 								label: name,

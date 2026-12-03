@@ -5,6 +5,7 @@ import type { Config } from "@react-router/dev/config";
 const pagePaths = [
 	...globSync("src/components/*/*.md").map((path) => `/${basename(dirname(path))}`),
 	...globSync("src/refine/*/*.md").map((path) => `/refine/${basename(dirname(path))}`),
+	...globSync("docs/hooks/*/*.md").map((path) => `/hooks/${basename(dirname(path))}`),
 ];
 
 export default {
@@ -13,6 +14,7 @@ export default {
 	ssr: false,
 	prerender: [
 		"/",
+		"/refine",
 		...pagePaths,
 		"/examples/tracker",
 		"/examples/tracker/issues",
