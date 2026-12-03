@@ -12,7 +12,7 @@ import {
 import { type FieldDefinition, formatCount } from "mantine-blocks/core";
 import { AuditLog } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
-import { toCrudFilters } from "mantine-blocks/refine";
+import { useResourceTable } from "mantine-blocks/refine";
 import { useMemo } from "react";
 import { auditEvent } from "./auditEvents";
 import { type AuditEntry, auditActions, type Staff } from "./data";
@@ -22,6 +22,8 @@ const eventForms = { one: "event", other: "events" };
 const actionOptions = Object.entries(auditActions).map(([value, label]) => ({ value, label }));
 
 const viewDefaults = { pageSize: 25 };
+
+const newestFirst = { field: "at", direction: "desc" } as const;
 
 export function meta() {
 	return [{ title: "Audit log | Back office example | Mantine blocks" }];
@@ -56,38 +58,35 @@ export default function AuditLogPage() {
 }
 
 function Events({ table, staff }: { table: ViewControls["table"]; staff: Staff[] }) {
-	const [{ locale, timeZone }] = useFormatSettings();
+	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
-
-	const { query, result } = useList<AuditEntry>({
-		resource: "auditEvents",
-		pagination: { currentPage: table.page, pageSize: table.pageSize },
-		sorters: [{ field: "at", order: "desc" }],
-		filters: toCrudFilters(where, { timeZone }),
-		meta: { search },
-	});
+	const events = useResourceTable<AuditEntry>({ resource: "auditEvents", table: { ...table, sort: newestFirst } });
 
 	return (
 		<Stack gap="md">
 			<PageHeader title="Audit log" description="What staff and the billing job changed on customer accounts" />
 
 			<FilterBar searchPlaceholder="Search customers" searchShortcut="/">
-				{result.total !== undefined && (
+				{events.total !== undefined && (
 					<Text size="sm" c="dimmed">
-						{formatCount(result.total, eventForms, locale)}
+						{formatCount(events.total, eventForms, locale)}
 					</Text>
 				)}
 			</FilterBar>
 
-			<AsyncState error={query.error} errorTitle="Couldn't load the audit log" onRetry={() => void query.refetch()}>
+			<AsyncState
+				error={events.query.error}
+				errorTitle="Couldn't load the audit log"
+				onRetry={() => void events.query.refetch()}
+			>
 				<AuditLog
 					withTableBorder
 					borderRadius="md"
-					minHeight={result.data.length === 0 ? 240 : undefined}
-					events={result.data.map((entry) => auditEvent(entry, staff))}
-					fetching={query.isFetching}
+					minHeight={events.records.length === 0 ? 240 : undefined}
+					events={events.records.map((entry) => auditEvent(entry, staff))}
+					fetching={events.query.isFetching}
 					noRecordsText={search || where ? "No events match these filters" : "No events yet"}
-					totalRecords={result.total ?? 0}
+					totalRecords={events.total ?? 0}
 					{...table.props}
 				/>
 			</AsyncState>

@@ -30,7 +30,11 @@ export default function TrackerLayout() {
 			authProvider={authProvider}
 			routerProvider={routerProvider}
 			resources={[
-				{ name: "issues", list: "/examples/tracker/issues", meta: { icon: <IconListDetails size={18} /> } },
+				{
+					name: "issues",
+					list: "/examples/tracker/issues",
+					meta: { icon: <IconListDetails size={18} />, search: ["title"] },
+				},
 				{
 					name: "board",
 					list: "/examples/tracker/board",

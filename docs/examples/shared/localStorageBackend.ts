@@ -125,7 +125,7 @@ export function createLocalStorageBackend({
 	};
 
 	const matches = (resource: string, filters: CrudFilters = [], meta: MetaQuery | undefined = {}) => {
-		const query = String(meta.search ?? "").toLowerCase();
+		const query = typeof meta.search === "string" ? meta.search.toLowerCase() : "";
 		const found = (record: BaseRecord) =>
 			(search[resource] ?? []).some((field) =>
 				String(record[field] ?? "")

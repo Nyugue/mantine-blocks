@@ -35,7 +35,7 @@ Some entry points need more packages:
 - `mantine-blocks/datatable` (`useFieldColumns`, `ColumnsMenu`, `SavedViews` and `ExportDialog`, for tables): [mantine-datatable](https://icflorescu.github.io/mantine-datatable/getting-started/) and its `clsx`.
 - `mantine-blocks/spotlight` (`CommandPalette`): `pnpm add @mantine/spotlight` and import `@mantine/spotlight/styles.layer.css` before the blocks stylesheet.
 - `mantine-blocks/form` (`SchemaForm`): `pnpm add @mantine/form`, and a [Standard Schema](https://standardschema.dev) library such as Zod or Valibot for your schemas.
-- `mantine-blocks/refine` (`RefineForm`, `ResourceLink`, and `toCrudFilters`, which turns a filter tree into Refine's `filters`): [Refine's core](https://refine.dev/docs/), `pnpm add @refinedev/core @tanstack/react-query @mantine/form`.
+- `mantine-blocks/refine` (`RefineForm`, `ResourceLink`, `useResourceTable`, which loads a page of a resource through the nearest filter scope, and `toCrudFilters`, which turns a filter tree into Refine's `filters`): [Refine's core](https://refine.dev/docs/), `pnpm add @refinedev/core @tanstack/react-query @mantine/form`.
 - `mantine-blocks/nuqs` (`useUrlFilterState`, which keeps [FilterScope](FilterScope) state in the URL, and `useUrlViewState`, which adds a list's sort and page): [nuqs and its adapter for your router](https://nuqs.dev/docs/adapters).
 
 ### Existing Mantine project

@@ -1,13 +1,5 @@
 import { Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
-import {
-	useCreate,
-	useDataProvider,
-	useDelete,
-	useDeleteMany,
-	useList,
-	useUpdate,
-	useUpdateMany,
-} from "@refinedev/core";
+import { useCreate, useDelete, useDeleteMany, useList, useUpdate, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconDownload, IconPencil, IconTrash } from "@tabler/icons-react";
 import {
 	AsyncState,
@@ -29,7 +21,7 @@ import {
 import { formatCount, formatNumber } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
-import { toCrudFilters } from "mantine-blocks/refine";
+import { useResourceTable } from "mantine-blocks/refine";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useAccess } from "./access";
@@ -62,18 +54,9 @@ export default function IssuesPage() {
 
 function Issues({ users: userList, view, fields }: { users: User[]; view: ViewControls; fields: IssueFields }) {
 	const { table } = view;
-	const [{ locale, timeZone }] = useFormatSettings();
+	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
-	const sorters = table.sort ? [{ field: table.sort.field, order: table.sort.direction }] : [];
-
-	const { query, result } = useList<Issue>({
-		resource: "issues",
-		pagination: { currentPage: table.page, pageSize: table.pageSize },
-		sorters,
-		filters: toCrudFilters(where, { timeZone }),
-		meta: { search },
-	});
-	const dataProvider = useDataProvider();
+	const issues = useResourceTable<Issue>({ resource: "issues", table });
 	const [issueId, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
 
 	const users = new Map(userList.map((user) => [user.id, user]));
@@ -87,14 +70,11 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 	const { mutateAsync: updateView } = useUpdate<SavedView>();
 	const { mutateAsync: deleteView } = useDelete<SavedView>();
 
-	const selection = useRecordSelection({ records: result.data, total: result.total });
+	const selection = useRecordSelection({ records: issues.records, total: issues.total });
 	const selected = (target: SelectionTarget<Issue>) =>
 		"records" in target
 			? { ids: target.records.map((issue) => issue.id) }
-			: {
-					ids: [],
-					meta: { filters: toCrudFilters(target.matching.where, { timeZone }), search: target.matching.search },
-				};
+			: { ids: [], meta: { filters: issues.filtersOf(target.matching) } };
 
 	const markAsDone = async () => {
 		await updateManyAsync({
@@ -185,9 +165,9 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 			/>
 
 			<FilterBar searchPlaceholder="Search issues" searchShortcut="/" withAdvanced>
-				{result.total !== undefined && (
+				{issues.total !== undefined && (
 					<Text size="sm" c="dimmed">
-						{formatCount(result.total, issueForms, locale)}
+						{formatCount(issues.total, issueForms, locale)}
 					</Text>
 				)}
 				<ColumnsMenu dataTable={dataTable} />
@@ -196,17 +176,7 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 					selection={selection}
 					fileName="issues"
 					title={(count) => `Export ${formatCount(count, issueForms, locale)}`}
-					fetchMatching={async (matching) => {
-						const { data } = await dataProvider().getList<Issue>({
-							resource: "issues",
-							pagination: { mode: "off" },
-							sorters,
-							filters: toCrudFilters(matching.where, { timeZone }),
-							meta: { search: matching.search },
-						});
-
-						return data;
-					}}
+					fetchMatching={issues.fetchMatching}
 				>
 					<Button variant="default" size="xs" leftSection={<IconDownload size="1em" aria-hidden />}>
 						Export
@@ -214,19 +184,21 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 				</ExportDialog>
 			</FilterBar>
 
-			<AsyncState error={query.error} errorTitle="Couldn't load issues" onRetry={() => void query.refetch()}>
+			<AsyncState
+				error={issues.query.error}
+				errorTitle="Couldn't load issues"
+				onRetry={() => void issues.query.refetch()}
+			>
 				<DataTable<Issue>
 					defaultColumnProps={{ noWrap: true }}
 					withTableBorder
 					borderRadius="md"
 					highlightOnHover
-					minHeight={result.data.length === 0 ? 240 : undefined}
+					minHeight={issues.records.length === 0 ? 240 : undefined}
 					idAccessor="id"
-					records={result.data}
-					fetching={query.isFetching}
 					noRecordsText={search || where ? "No issues match these filters" : "No issues yet"}
+					{...issues.props}
 					{...dataTable}
-					totalRecords={result.total ?? 0}
 					onRowClick={({ record }) => setIssueId(record.id)}
 					{...selection.props}
 				/>
@@ -234,7 +206,7 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 
 			<IssueDrawer
 				issueId={issueId}
-				page={result.data}
+				page={issues.records}
 				fields={fields}
 				users={userList}
 				onOpen={(id) => setIssueId(id, { history: "replace" })}
