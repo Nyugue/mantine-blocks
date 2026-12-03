@@ -1,16 +1,8 @@
 import { Avatar, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
 import { useList } from "@refinedev/core";
-import {
-	AsyncState,
-	FilterBar,
-	FilterScope,
-	KanbanBoard,
-	type KanbanColumn,
-	useFilters,
-	useFormatSettings,
-} from "mantine-blocks";
+import { AsyncState, FilterBar, FilterScope, KanbanBoard, type KanbanColumn, useFilters } from "mantine-blocks";
 import { useUrlFilterState } from "mantine-blocks/nuqs";
-import { toCrudFilters } from "mantine-blocks/refine";
+import { useResourceFilters } from "mantine-blocks/refine";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { type Issue, type IssueStatus, priorities, statuses, type User } from "./data";
 import { IssueDrawer, type IssueFields } from "./IssueDrawer";
@@ -43,14 +35,13 @@ export default function BoardPage() {
 }
 
 function Board({ users, fields }: { users: User[]; fields: IssueFields }) {
-	const { search, where } = useFilters();
-	const [{ timeZone }] = useFormatSettings();
+	const state = useFilters();
+	const issueFilters = useResourceFilters({ resource: "issues" });
 	const { result, query } = useList<Issue>({
 		resource: "issues",
 		pagination: { mode: "off" },
 		sorters,
-		filters: toCrudFilters(where, { timeZone }),
-		meta: { search },
+		filters: issueFilters(state),
 	});
 	const [issueId, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
 	const saveIssue = useSaveIssue();

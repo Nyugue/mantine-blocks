@@ -36,7 +36,7 @@ export interface FieldInputProps {
 
 export interface FieldTypeDefinition {
 	operators: FilterOperator[];
-	/** Takes `field`, `label` and `variant`, plus the field's `options` and `currency`. Without it, fields of this type can't be filtered. */
+	/** Takes `field`, `label` and `variant`, plus the field's `options`, `currency` and `resource`. Without it, fields of this type can't be filtered. */
 	// biome-ignore lint/suspicious/noExplicitAny: each type's filter has its own props
 	filter?: ComponentType<any>;
 	/** Shows a value, such as in a table cell @default the value as text */
@@ -195,7 +195,7 @@ function RelationFieldFilter({
 	return <RelationFilter {...props} options={entities(options)} />;
 }
 
-const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
+export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 	text: { operators: fieldOperators.text, filter: TextFilter, display: TextDisplay, input: TextFieldInput },
 	number: {
 		operators: fieldOperators.number,
@@ -259,6 +259,7 @@ export function FieldFilter({ field, variant }: { field: FieldDefinition; varian
 			variant={variant}
 			options={field.options}
 			currency={field.currency}
+			resource={field.resource}
 		/>
 	);
 }

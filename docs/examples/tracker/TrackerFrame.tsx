@@ -10,6 +10,7 @@ import {
 } from "@refinedev/core";
 import { IconArrowLeft, IconCircleDot, IconRestore } from "@tabler/icons-react";
 import { AppFrame, ShortcutsDialog, useActions } from "mantine-blocks";
+import { useResourceFilters } from "mantine-blocks/refine";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import { parseAsInteger, useQueryState } from "nuqs";
 import type { ReactNode } from "react";
@@ -51,6 +52,7 @@ function Frame() {
 	const { mutateAsync: logout } = useLogout();
 
 	const dataProvider = useDataProvider();
+	const issueFilters = useResourceFilters({ resource: "issues" });
 	const [, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
 	const [recentIssues] = useRecentIssues();
 
@@ -65,7 +67,7 @@ function Frame() {
 		const { data } = await dataProvider().getList<Issue>({
 			resource: "issues",
 			pagination: { currentPage: 1, pageSize: 8 },
-			meta: { search: query },
+			filters: issueFilters({ search: query }),
 		});
 
 		return data.map(issueOption);

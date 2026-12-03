@@ -12,7 +12,6 @@ const store = createLocalStorageBackend({
 	version: 11,
 	seed: seedTracker,
 	latency: embedded ? 0 : undefined,
-	search: { issues: ["title"] },
 });
 
 const randomSecret = () =>

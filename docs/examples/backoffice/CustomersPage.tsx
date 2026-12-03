@@ -1,5 +1,4 @@
 import { Button, Stack, Text } from "@mantine/core";
-import { useList } from "@refinedev/core";
 import { IconDownload, IconPlus } from "@tabler/icons-react";
 import {
 	AsyncState,
@@ -17,8 +16,8 @@ import { ColumnsMenu, ExportDialog, RecordTable, useFieldColumns } from "mantine
 import { useUrlViewState } from "mantine-blocks/nuqs";
 import { useResourceTable } from "mantine-blocks/refine";
 import { Link, useNavigate } from "react-router";
-import { useCustomerFields } from "./customerFields";
-import type { Customer, Staff } from "./data";
+import { customerFields } from "./customerFields";
+import type { Customer } from "./data";
 
 const customerForms = { one: "customer", other: "customers" };
 
@@ -30,11 +29,9 @@ export function meta() {
 
 export default function CustomersPage() {
 	const view = useUrlViewState("customers", viewDefaults);
-	const { result: staff } = useList<Staff>({ resource: "staff", pagination: { mode: "off" } });
-	const fields = useCustomerFields(staff.data);
 
 	return (
-		<FilterScope fields={fields} {...view.scope}>
+		<FilterScope fields={customerFields} {...view.scope}>
 			<Customers view={view} />
 		</FilterScope>
 	);

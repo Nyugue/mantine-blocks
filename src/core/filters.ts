@@ -17,6 +17,8 @@ export interface FieldDefinition {
 	type: FieldType | (string & {});
 	/** The choices of an enum or a relation */
 	options?: { value: string; label: string }[];
+	/** The resource a relation points to, for a field type that loads its records, such as `resourceRelationFieldType` from `mantine-blocks/refine` */
+	resource?: string;
 	/** The currency of a money field */
 	currency?: string;
 	/** Shows an enum's values as status badges, with tones from `BlocksProvider`'s `statuses` under this name */

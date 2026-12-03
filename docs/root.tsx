@@ -7,6 +7,7 @@ import "mantine-datatable/styles.css";
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { BlocksProvider, type Statuses } from "mantine-blocks";
 import { dateFieldType, dateTimeFieldType } from "mantine-blocks/dates";
+import { resourceRelationFieldType } from "mantine-blocks/refine";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps, ReactNode } from "react";
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
@@ -26,7 +27,7 @@ const statuses = {
 	},
 } satisfies Statuses;
 
-const fieldTypes = { date: dateFieldType, datetime: dateTimeFieldType };
+const fieldTypes = { date: dateFieldType, datetime: dateTimeFieldType, relation: resourceRelationFieldType };
 
 const defaultFormats = { locale: "en-US" };
 

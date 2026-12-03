@@ -1,7 +1,6 @@
 import type { FieldDefinition } from "mantine-blocks/core";
-import { useMemo } from "react";
 import { z } from "zod";
-import { countries, customerStatuses, plans, type Staff } from "./data";
+import { countries, customerStatuses, plans } from "./data";
 
 const regions = new Intl.DisplayNames("en", { type: "region" });
 
@@ -11,28 +10,18 @@ const statusOptions = options(customerStatuses);
 const planOptions = Object.entries(plans).map(([value, { label }]) => ({ value, label }));
 const countryOptions = countries.map((code) => ({ value: code, label: regions.of(code) ?? code }));
 
-export function useCustomerFields(staff: Staff[]) {
-	return useMemo(
-		(): FieldDefinition[] => [
-			{ name: "name", label: "Customer", type: "text", sortable: true },
-			{ name: "email", label: "Billing email", type: "text" },
-			{ name: "status", label: "Status", type: "enum", options: statusOptions, statusNamespace: "customer" },
-			{ name: "plan", label: "Plan", type: "enum", options: planOptions },
-			{ name: "mrr", label: "MRR", type: "money", currency: "EUR", sortable: true },
-			{ name: "seats", label: "Seats", type: "number", sortable: true },
-			{ name: "country", label: "Country", type: "enum", options: countryOptions },
-			{
-				name: "ownerId",
-				label: "Owner",
-				type: "relation",
-				options: staff.map(({ id, name }) => ({ value: id, label: name })),
-			},
-			{ name: "lastSeenAt", label: "Last seen", type: "datetime", sortable: true },
-			{ name: "createdAt", label: "Customer since", type: "datetime", sortable: true },
-		],
-		[staff],
-	);
-}
+export const customerFields: FieldDefinition[] = [
+	{ name: "name", label: "Customer", type: "text", sortable: true },
+	{ name: "email", label: "Billing email", type: "text" },
+	{ name: "status", label: "Status", type: "enum", options: statusOptions, statusNamespace: "customer" },
+	{ name: "plan", label: "Plan", type: "enum", options: planOptions },
+	{ name: "mrr", label: "MRR", type: "money", currency: "EUR", sortable: true },
+	{ name: "seats", label: "Seats", type: "number", sortable: true },
+	{ name: "country", label: "Country", type: "enum", options: countryOptions },
+	{ name: "ownerId", label: "Owner", type: "relation", resource: "staff" },
+	{ name: "lastSeenAt", label: "Last seen", type: "datetime", sortable: true },
+	{ name: "createdAt", label: "Customer since", type: "datetime", sortable: true },
+];
 
 export const customerSchema = z.object({
 	name: z.string().trim().min(1, "Enter the company name"),

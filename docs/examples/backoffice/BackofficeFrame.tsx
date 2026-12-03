@@ -2,6 +2,7 @@ import { Button, Menu } from "@mantine/core";
 import { useDataProvider, useInvalidate, useMenu } from "@refinedev/core";
 import { IconArrowLeft, IconBuildingStore, IconRestore } from "@tabler/icons-react";
 import { AppFrame, ShortcutsDialog, SystemBanner, useActions } from "mantine-blocks";
+import { useResourceFilters } from "mantine-blocks/refine";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { backend } from "./backend";
@@ -15,6 +16,7 @@ export default function BackofficeFrame() {
 	const navigate = useNavigate();
 	const invalidate = useInvalidate();
 	const dataProvider = useDataProvider();
+	const customerFilters = useResourceFilters({ resource: "customers" });
 
 	const navigation = [{ items: menuItems.map(({ route = "", label = "", icon }) => ({ href: route, label, icon })) }];
 
@@ -22,7 +24,7 @@ export default function BackofficeFrame() {
 		const { data } = await dataProvider().getList<Customer>({
 			resource: "customers",
 			pagination: { currentPage: 1, pageSize: 8 },
-			meta: { search: query },
+			filters: customerFilters({ search: query }),
 		});
 
 		return data.map(({ id, name, status }) => ({

@@ -90,14 +90,12 @@ export function createLocalStorageBackend({
 	seed,
 	latency = [150, 450],
 	failureRate = 0,
-	search = {},
 }: {
 	namespace: string;
 	version: number;
 	seed: () => Record<string, BaseRecord[]>;
 	latency?: number | [number, number];
 	failureRate?: number;
-	search?: Record<string, string[]>;
 }) {
 	const versionKey = `${namespace}:version`;
 
@@ -124,24 +122,17 @@ export function createLocalStorageBackend({
 		return index;
 	};
 
-	const matches = (resource: string, filters: CrudFilters = [], meta: MetaQuery | undefined = {}) => {
-		const query = typeof meta.search === "string" ? meta.search.toLowerCase() : "";
-		const found = (record: BaseRecord) =>
-			(search[resource] ?? []).some((field) =>
-				String(record[field] ?? "")
-					.toLowerCase()
-					.includes(query),
-			);
+	const matches =
+		(filters: CrudFilters = []) =>
+		(record: BaseRecord) =>
+			filters.every((filter) => matchFilter(record, filter));
 
-		return (record: BaseRecord) => (!query || found(record)) && filters.every((filter) => matchFilter(record, filter));
-	};
-
-	const targets = (resource: string, ids: BaseKey[], meta: MetaQuery | undefined) => {
+	const targets = (ids: BaseKey[], meta: MetaQuery | undefined) => {
 		const wanted = new Set(ids.map(String));
 
 		return ids.length > 0
 			? (record: BaseRecord) => wanted.has(String(record.id))
-			: matches(resource, meta?.filters as CrudFilters | undefined, meta);
+			: matches(meta?.filters as CrudFilters | undefined);
 	};
 
 	const respond = async <T>(run: () => T) => {
@@ -157,10 +148,10 @@ export function createLocalStorageBackend({
 	const dataProvider = {
 		getApiUrl: () => `localstorage://${namespace}`,
 
-		getList: ({ resource, pagination, filters = [], sorters = [], meta }: GetListParams) =>
+		getList: ({ resource, pagination, filters = [], sorters = [] }: GetListParams) =>
 			respond(() => {
 				const records = read(resource)
-					.filter(matches(resource, filters, meta))
+					.filter(matches(filters))
 					.sort((a, b) => compare(sorters, a, b));
 
 				const { currentPage = 1, pageSize = 10, mode = "server" } = pagination ?? {};
@@ -208,7 +199,7 @@ export function createLocalStorageBackend({
 
 		updateMany: ({ resource, ids, variables, meta }: UpdateManyParams) =>
 			respond(() => {
-				const target = targets(resource, ids, meta);
+				const target = targets(ids, meta);
 				const records = read(resource);
 				const next = records.map((record) => (target(record) ? { ...record, ...variables } : record));
 
@@ -229,7 +220,7 @@ export function createLocalStorageBackend({
 
 		deleteMany: ({ resource, ids, meta }: DeleteManyParams) =>
 			respond(() => {
-				const target = targets(resource, ids, meta);
+				const target = targets(ids, meta);
 				const records = read(resource);
 
 				write(

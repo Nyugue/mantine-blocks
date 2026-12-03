@@ -53,7 +53,7 @@ export default function BackofficeLayout() {
 					meta: { label: "Audit log", icon: <IconHistory size={18} />, search: ["customerName"] },
 				},
 				{ name: "invoices" },
-				{ name: "staff" },
+				{ name: "staff", meta: { title: "name", search: ["name", "email"] } },
 			]}
 			options={{
 				syncWithLocation: false,

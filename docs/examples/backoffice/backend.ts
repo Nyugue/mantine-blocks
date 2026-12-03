@@ -11,7 +11,6 @@ const store = createLocalStorageBackend({
 	version: 3,
 	seed: seedBackoffice,
 	latency: embedded ? 0 : undefined,
-	search: { customers: ["name", "email", "id"], auditEvents: ["customerName"] },
 });
 
 const audit = (action: AuditAction, customer: Customer, changes: AuditEntry["changes"]) =>

@@ -9,13 +9,12 @@ import {
 	useResourceParams,
 } from "@refinedev/core";
 import { useCallback } from "react";
-import { type FilterState, useFilterScope, useFilters } from "../shared/filterScope.js";
+import { type FilterState, useFilters } from "../shared/filterScope.js";
 import type { ViewControls } from "../shared/viewState.js";
-import { useFormatSettings } from "../theme/BlocksProvider.js";
-import { toCrudFilters } from "./toCrudFilters.js";
+import { useResourceFilters } from "./useResourceFilters.js";
 
 export interface UseResourceTableOptions {
-	/** The Refine resource. The fields in its `meta.search` are where the scope's search text looks, with `contains`. */
+	/** The Refine resource, whose `meta.search` says where the scope's search text looks, as for `useResourceFilters` */
 	resource: string;
 	/** The page, page size and sort, such as `view.table` from `useUrlViewState` */
 	table: Pick<ViewControls["table"], "page" | "pageSize" | "sort">;
@@ -40,37 +39,11 @@ export function useResourceTable<Row extends BaseRecord = BaseRecord>({
 	table,
 }: UseResourceTableOptions): UseResourceTableResult<Row> {
 	const state = useFilters();
-	const scope = useFilterScope();
-	const [{ timeZone }] = useFormatSettings();
 	const { resource: item, resources } = useResourceParams({ resource });
 	const dataProvider = useDataProvider();
 	const getMeta = useMeta();
-
-	const fields = scope?.fields;
-	const searchFields: unknown = item?.meta?.search;
+	const filtersOf = useResourceFilters({ resource });
 	const { sort } = table;
-
-	const filtersOf = useCallback(
-		({ search, where }: FilterState): CrudFilters => {
-			const text = search.trim();
-			const searched =
-				text && Array.isArray(searchFields)
-					? [
-							{
-								operator: "or" as const,
-								value: searchFields.map((field) => ({
-									field: String(field),
-									operator: "contains" as const,
-									value: text,
-								})),
-							},
-						]
-					: [];
-
-			return [...toCrudFilters(where, { fields, timeZone }), ...searched];
-		},
-		[fields, timeZone, searchFields],
-	);
 
 	const sorters = sort ? [{ field: sort.field, order: sort.direction }] : [];
 
