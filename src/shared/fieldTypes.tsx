@@ -100,6 +100,10 @@ export function DateDisplay({ value }: FieldDisplayProps) {
 	return <DateText value={blank(value) ? null : (value as DateLike)} size="sm" />;
 }
 
+export function DateTimeDisplay({ value }: FieldDisplayProps) {
+	return <DateText value={blank(value) ? null : (value as DateLike)} format="datetime" size="sm" />;
+}
+
 function TextFieldInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
 	return (
 		<TextInput
@@ -231,6 +235,7 @@ const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		saveOnChange: true,
 	},
 	date: { operators: fieldOperators.date, display: DateDisplay, sortDirection: "desc" },
+	datetime: { operators: fieldOperators.datetime, display: DateTimeDisplay, sortDirection: "desc" },
 };
 
 export function useFieldTypes() {

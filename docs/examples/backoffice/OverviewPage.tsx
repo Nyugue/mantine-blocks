@@ -26,6 +26,7 @@ import {
 } from "mantine-blocks/core";
 import { DateFilter } from "mantine-blocks/dates";
 import { filtersHref, useUrlFilterState } from "mantine-blocks/nuqs";
+import { toCrudFilters } from "mantine-blocks/refine";
 import { planOptions } from "./customerFields";
 import type { Customer, Invoice } from "./data";
 
@@ -57,10 +58,11 @@ const total = <Item,>(items: Item[], measure: (item: Item) => number) =>
 	items.reduce((sum, item) => sum + measure(item), 0);
 
 function useRecords<Item extends object>(resource: string, where: FilterNode | undefined, enabled = true) {
+	const [{ timeZone }] = useFormatSettings();
 	const { query, result } = useList<Item & { id: string }>({
 		resource,
 		pagination: { mode: "off" },
-		meta: { where },
+		filters: toCrudFilters(where, { timeZone }),
 		queryOptions: { enabled },
 	});
 

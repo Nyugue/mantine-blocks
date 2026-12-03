@@ -75,13 +75,13 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 		resource: "invoices",
 		pagination: { mode: "off" },
 		sorters: [{ field: "issuedAt", order: "desc" }],
-		meta: { where: { field: "customerId", operator: "is", value: customer.id } },
+		filters: [{ field: "customerId", operator: "eq", value: customer.id }],
 	});
 	const { result: history, query: historyQuery } = useList<AuditEntry>({
 		resource: "auditEvents",
 		pagination: { mode: "off" },
 		sorters: [{ field: "at", order: "desc" }],
-		meta: { where: { field: "customerId", operator: "is", value: customer.id } },
+		filters: [{ field: "customerId", operator: "eq", value: customer.id }],
 	});
 	const { result: staff } = useList<Staff>({ resource: "staff", pagination: { mode: "off" } });
 	const { mutateAsync: update } = useUpdate<Customer>();

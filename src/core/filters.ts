@@ -8,7 +8,7 @@ import {
 } from "./dateRange";
 import { readPath } from "./path";
 
-export type FieldType = "text" | "number" | "money" | "date" | "enum" | "relation" | "boolean";
+export type FieldType = "text" | "number" | "money" | "date" | "datetime" | "enum" | "relation" | "boolean";
 
 export interface FieldDefinition {
 	/** The record's key, or a dot path such as "customer.region" */
@@ -55,6 +55,7 @@ export const fieldOperators: Record<FieldType, FilterOperator[]> = {
 	number: ["is", "greaterThan", "lessThan", "between"],
 	money: ["is", "greaterThan", "lessThan", "between"],
 	date: ["within"],
+	datetime: ["within"],
 	enum: ["isAnyOf", "isNoneOf"],
 	relation: ["isAnyOf", "isNoneOf"],
 	boolean: ["isTrue", "isFalse"],

@@ -15,6 +15,7 @@ import {
 import { formatCount } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, RecordTable, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
+import { toCrudFilters } from "mantine-blocks/refine";
 import { Link, useNavigate } from "react-router";
 import { useCustomerFields } from "./customerFields";
 import type { Customer, Staff } from "./data";
@@ -41,7 +42,7 @@ export default function CustomersPage() {
 
 function Customers({ view }: { view: ViewControls }) {
 	const { table } = view;
-	const [{ locale }] = useFormatSettings();
+	const [{ locale, timeZone }] = useFormatSettings();
 	const { search, where } = useFilters();
 	const navigate = useNavigate();
 	const dataProvider = useDataProvider();
@@ -51,7 +52,8 @@ function Customers({ view }: { view: ViewControls }) {
 		resource: "customers",
 		pagination: { currentPage: table.page, pageSize: table.pageSize },
 		sorters,
-		meta: { where, search },
+		filters: toCrudFilters(where, { timeZone }),
+		meta: { search },
 	});
 
 	const selection = useRecordSelection({ records: result.data, total: result.total });
@@ -98,7 +100,8 @@ function Customers({ view }: { view: ViewControls }) {
 							resource: "customers",
 							pagination: { mode: "off" },
 							sorters,
-							meta: matching,
+							filters: toCrudFilters(matching.where, { timeZone }),
+							meta: { search: matching.search },
 						});
 
 						return data;

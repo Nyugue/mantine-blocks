@@ -82,7 +82,7 @@ export default function MembersPage() {
 		await updateMany({
 			resource: "issues",
 			ids: [],
-			meta: { where: { field: "assigneeId", operator: "is", value: member.id } },
+			meta: { filters: [{ field: "assigneeId", operator: "eq", value: member.id }] },
 			values: { assigneeId: null },
 		});
 		await updateUser(member, { removedAt: new Date().toISOString() });

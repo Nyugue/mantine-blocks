@@ -18,14 +18,10 @@ it("filters, sorts and paginates like a server", async () => {
 
 	const page = await dataProvider.getList({
 		resource: "people",
-		meta: {
-			where: {
-				and: [
-					{ field: "name", operator: "contains", value: "A" },
-					{ field: "tags", operator: "isAnyOf", value: ["ops", "admin"] },
-				],
-			},
-		},
+		filters: [
+			{ field: "name", operator: "contains", value: "A" },
+			{ field: "tags", operator: "in", value: ["ops", "admin"] },
+		],
 		sorters: [{ field: "name", order: "desc" }],
 		pagination: { currentPage: 2, pageSize: 1 },
 	});
@@ -36,7 +32,7 @@ it("filters, sorts and paginates like a server", async () => {
 it("matches URL strings against numbers and sorts empty values last", async () => {
 	const { data } = await createBackend().dataProvider.getList({
 		resource: "people",
-		meta: { where: { field: "id", operator: "isAnyOf", value: ["1", "3"] } },
+		filters: [{ field: "id", operator: "in", value: ["1", "3"] }],
 		sorters: [{ field: "age", order: "asc" }],
 	});
 
@@ -72,7 +68,7 @@ it("fails like a server", async () => {
 
 	await expect(dataProvider.getOne({ resource: "people", id: 99 })).rejects.toMatchObject({ statusCode: 404 });
 	await expect(
-		dataProvider.getList({ resource: "people", filters: [{ field: "age", operator: "gt", value: 30 }] }),
+		dataProvider.getList({ resource: "people", filters: [{ field: "name", operator: "startswith", value: "A" }] }),
 	).rejects.toMatchObject({ statusCode: 400 });
 	await expect(createBackend({ failureRate: 1 }).dataProvider.getList({ resource: "people" })).rejects.toMatchObject({
 		statusCode: 503,

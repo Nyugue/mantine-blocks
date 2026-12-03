@@ -2,6 +2,8 @@ import type {
 	BaseKey,
 	BaseRecord,
 	CreateParams,
+	CrudFilter,
+	CrudFilters,
 	CrudSort,
 	DataProvider,
 	DeleteManyParams,
@@ -10,16 +12,60 @@ import type {
 	GetManyParams,
 	GetOneParams,
 	HttpError,
+	LogicalFilter,
 	MetaQuery,
 	UpdateManyParams,
 	UpdateParams,
 } from "@refinedev/core";
-import { type FilterNode, matchFilters } from "mantine-blocks/core";
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
 function httpError(statusCode: number, message: string): HttpError {
 	return Object.assign(new Error(message), { statusCode });
+}
+
+const sameText = (actual: unknown, expected: unknown) =>
+	actual == null || expected == null
+		? actual == null && expected == null
+		: String(actual).toLowerCase() === String(expected).toLowerCase();
+
+const order = (actual: unknown, expected: unknown) =>
+	typeof actual === "number" && typeof expected === "number"
+		? actual - expected
+		: collator.compare(String(actual), String(expected));
+
+function matchFilter(record: BaseRecord, filter: CrudFilter): boolean {
+	if (filter.operator === "and") return filter.value.every((child) => matchFilter(record, child));
+	if (filter.operator === "or") return filter.value.some((child) => matchFilter(record, child));
+
+	const { field, operator, value } = filter as LogicalFilter;
+	const actual = field.split(".").reduce<unknown>((item, key) => (item as BaseRecord | undefined)?.[key], record);
+	const ids = (Array.isArray(actual) ? actual : actual == null ? [] : [actual]).map(String);
+
+	switch (operator) {
+		case "eq":
+			return sameText(actual, value);
+		case "ne":
+			return !sameText(actual, value);
+		case "contains":
+			return String(actual ?? "")
+				.toLowerCase()
+				.includes(String(value).toLowerCase());
+		case "gt":
+			return actual != null && order(actual, value) > 0;
+		case "gte":
+			return actual != null && order(actual, value) >= 0;
+		case "lt":
+			return actual != null && order(actual, value) < 0;
+		case "lte":
+			return actual != null && order(actual, value) <= 0;
+		case "in":
+			return ids.some((id) => (value as unknown[]).map(String).includes(id));
+		case "nin":
+			return !ids.some((id) => (value as unknown[]).map(String).includes(id));
+		default:
+			throw httpError(400, `The demo backend doesn't support the ${operator} operator`);
+	}
 }
 
 function compare(sorters: CrudSort[], a: BaseRecord, b: BaseRecord) {
@@ -78,8 +124,8 @@ export function createLocalStorageBackend({
 		return index;
 	};
 
-	const matches = (resource: string, meta: MetaQuery | undefined) => {
-		const query = String(meta?.search ?? "").toLowerCase();
+	const matches = (resource: string, filters: CrudFilters = [], meta: MetaQuery | undefined = {}) => {
+		const query = String(meta.search ?? "").toLowerCase();
 		const found = (record: BaseRecord) =>
 			(search[resource] ?? []).some((field) =>
 				String(record[field] ?? "")
@@ -87,14 +133,15 @@ export function createLocalStorageBackend({
 					.includes(query),
 			);
 
-		return (record: BaseRecord) =>
-			(!query || found(record)) && matchFilters(record, meta?.where as FilterNode | undefined);
+		return (record: BaseRecord) => (!query || found(record)) && filters.every((filter) => matchFilter(record, filter));
 	};
 
 	const targets = (resource: string, ids: BaseKey[], meta: MetaQuery | undefined) => {
 		const wanted = new Set(ids.map(String));
 
-		return ids.length > 0 ? (record: BaseRecord) => wanted.has(String(record.id)) : matches(resource, meta);
+		return ids.length > 0
+			? (record: BaseRecord) => wanted.has(String(record.id))
+			: matches(resource, meta?.filters as CrudFilters | undefined, meta);
 	};
 
 	const respond = async <T>(run: () => T) => {
@@ -112,10 +159,8 @@ export function createLocalStorageBackend({
 
 		getList: ({ resource, pagination, filters = [], sorters = [], meta }: GetListParams) =>
 			respond(() => {
-				if (filters.length > 0) throw httpError(400, "The demo backend reads its conditions from meta.where");
-
 				const records = read(resource)
-					.filter(matches(resource, meta))
+					.filter(matches(resource, filters, meta))
 					.sort((a, b) => compare(sorters, a, b));
 
 				const { currentPage = 1, pageSize = 10, mode = "server" } = pagination ?? {};

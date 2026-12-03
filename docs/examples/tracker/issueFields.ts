@@ -21,7 +21,7 @@ export function useIssueFields(users: User[]) {
 				},
 				labels: { name: "labels", label: "Labels", type: "enum", options: labelOptions },
 				estimate: { name: "estimate", label: "Estimate", type: "number" },
-				updatedAt: { name: "updatedAt", label: "Updated", type: "date", sortable: true },
+				updatedAt: { name: "updatedAt", label: "Updated", type: "datetime", sortable: true },
 			}) satisfies Record<string, FieldDefinition> & IssueFields,
 		[users],
 	);

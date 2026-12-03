@@ -12,6 +12,7 @@ import {
 import { type FieldDefinition, formatCount } from "mantine-blocks/core";
 import { AuditLog } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
+import { toCrudFilters } from "mantine-blocks/refine";
 import { useMemo } from "react";
 import { auditEvent } from "./auditEvents";
 import { type AuditEntry, auditActions, type Staff } from "./data";
@@ -32,7 +33,7 @@ export default function AuditLogPage() {
 
 	const fields = useMemo(
 		(): FieldDefinition[] => [
-			{ name: "at", label: "Date", type: "date" },
+			{ name: "at", label: "Date", type: "datetime" },
 			{
 				name: "actorId",
 				label: "Actor",
@@ -55,14 +56,15 @@ export default function AuditLogPage() {
 }
 
 function Events({ table, staff }: { table: ViewControls["table"]; staff: Staff[] }) {
-	const [{ locale }] = useFormatSettings();
+	const [{ locale, timeZone }] = useFormatSettings();
 	const { search, where } = useFilters();
 
 	const { query, result } = useList<AuditEntry>({
 		resource: "auditEvents",
 		pagination: { currentPage: table.page, pageSize: table.pageSize },
 		sorters: [{ field: "at", order: "desc" }],
-		meta: { where, search },
+		filters: toCrudFilters(where, { timeZone }),
+		meta: { search },
 	});
 
 	return (

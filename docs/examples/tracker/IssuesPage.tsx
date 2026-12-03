@@ -29,6 +29,7 @@ import {
 import { formatCount, formatNumber } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
 import { useUrlViewState } from "mantine-blocks/nuqs";
+import { toCrudFilters } from "mantine-blocks/refine";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useAccess } from "./access";
@@ -61,7 +62,7 @@ export default function IssuesPage() {
 
 function Issues({ users: userList, view, fields }: { users: User[]; view: ViewControls; fields: IssueFields }) {
 	const { table } = view;
-	const [{ locale }] = useFormatSettings();
+	const [{ locale, timeZone }] = useFormatSettings();
 	const { search, where } = useFilters();
 	const sorters = table.sort ? [{ field: table.sort.field, order: table.sort.direction }] : [];
 
@@ -69,7 +70,8 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 		resource: "issues",
 		pagination: { currentPage: table.page, pageSize: table.pageSize },
 		sorters,
-		meta: { where, search },
+		filters: toCrudFilters(where, { timeZone }),
+		meta: { search },
 	});
 	const dataProvider = useDataProvider();
 	const [issueId, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
@@ -87,7 +89,12 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 
 	const selection = useRecordSelection({ records: result.data, total: result.total });
 	const selected = (target: SelectionTarget<Issue>) =>
-		"records" in target ? { ids: target.records.map((issue) => issue.id) } : { ids: [], meta: target.matching };
+		"records" in target
+			? { ids: target.records.map((issue) => issue.id) }
+			: {
+					ids: [],
+					meta: { filters: toCrudFilters(target.matching.where, { timeZone }), search: target.matching.search },
+				};
 
 	const markAsDone = async () => {
 		await updateManyAsync({
@@ -194,7 +201,8 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 							resource: "issues",
 							pagination: { mode: "off" },
 							sorters,
-							meta: matching,
+							filters: toCrudFilters(matching.where, { timeZone }),
+							meta: { search: matching.search },
 						});
 
 						return data;

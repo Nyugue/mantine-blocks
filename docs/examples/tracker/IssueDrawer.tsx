@@ -75,7 +75,7 @@ export function IssueDrawer({
 		resource: "events",
 		pagination: { pageSize: 5 },
 		sorters: [{ field: "at", order: "desc" }],
-		meta: { where: { field: "issueId", operator: "is", value: issueId ?? 0 } },
+		filters: [{ field: "issueId", operator: "eq", value: issueId ?? 0 }],
 		queryOptions: { enabled: issueId !== null },
 	});
 
@@ -83,7 +83,7 @@ export function IssueDrawer({
 		resource: "comments",
 		pagination: { mode: "off" },
 		sorters: [{ field: "createdAt", order: "asc" }],
-		meta: { where: { field: "issueId", operator: "is", value: issueId ?? 0 } },
+		filters: [{ field: "issueId", operator: "eq", value: issueId ?? 0 }],
 		queryOptions: { enabled: issueId !== null },
 	});
 

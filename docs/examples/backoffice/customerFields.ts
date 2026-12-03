@@ -27,8 +27,8 @@ export function useCustomerFields(staff: Staff[]) {
 				type: "relation",
 				options: staff.map(({ id, name }) => ({ value: id, label: name })),
 			},
-			{ name: "lastSeenAt", label: "Last seen", type: "date", sortable: true },
-			{ name: "createdAt", label: "Customer since", type: "date", sortable: true },
+			{ name: "lastSeenAt", label: "Last seen", type: "datetime", sortable: true },
+			{ name: "createdAt", label: "Customer since", type: "datetime", sortable: true },
 		],
 		[staff],
 	);
