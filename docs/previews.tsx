@@ -2,6 +2,7 @@ import { BarChart } from "@mantine/charts";
 import { Button, DataList, Group, Menu, Stack, Switch, Text, TextInput } from "@mantine/core";
 import { type BaseRecord, type DataProvider, Refine } from "@refinedev/core";
 import {
+	IconBuildingStore,
 	IconCircleDot,
 	IconDownload,
 	IconExternalLink,
@@ -108,7 +109,7 @@ import {
 } from "mantine-blocks/datatable";
 import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
 import { SchemaForm } from "mantine-blocks/form";
-import { ResourceLink } from "mantine-blocks/refine";
+import { CommandPalette as RefineCommandPalette, ResourceLink } from "mantine-blocks/refine";
 import { CommandPalette } from "mantine-blocks/spotlight";
 import type { ReactNode } from "react";
 import { z } from "zod";
@@ -245,6 +246,14 @@ const recordsProvider = {
 		data: (linkedRecords[resource] ?? []).filter((record) => ids.includes(record.id ?? "")),
 	}),
 } as Partial<DataProvider> as DataProvider;
+
+const openPalette = {
+	shortcut: null,
+	forceOpened: true,
+	yOffset: "var(--mantine-spacing-md)",
+	navigation: [{ items: places }],
+	...inFrame,
+};
 
 const permissionGate = (
 	<Group gap="xs">
@@ -825,15 +834,11 @@ export const previews: Record<string, ReactNode> = {
 	CommandPalette: (
 		<Frame scale={0.45}>
 			<CommandPalette
-				shortcut={null}
-				forceOpened
-				yOffset="var(--mantine-spacing-md)"
-				navigation={[{ items: places }]}
+				{...openPalette}
 				recents={[
 					{ id: "12", name: "Fix the invoice export", description: "In progress", icon: <IconCircleDot size="1em" /> },
 					{ id: "7", name: "Add tests for webhook retries", description: "Todo", icon: <IconCircleDot size="1em" /> },
 				]}
-				{...inFrame}
 			/>
 		</Frame>
 	),
@@ -1019,6 +1024,23 @@ export const previews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
+	"refine/CommandPalette": (
+		<Refine dataProvider={recordsProvider} resources={linkedResources} options={{ disableTelemetry: true }}>
+			<Frame scale={0.45}>
+				<RefineCommandPalette
+					{...openPalette}
+					recents={[
+						{
+							id: "cus_8f2KqL",
+							name: "Acme Logistics",
+							description: "Customers",
+							icon: <IconBuildingStore size="1em" />,
+						},
+					]}
+				/>
+			</Frame>
+		</Refine>
+	),
 	"refine/PermissionGate": permissionGate,
 	"refine/ResourceLink": (
 		<Refine dataProvider={recordsProvider} resources={linkedResources} options={{ disableTelemetry: true }}>

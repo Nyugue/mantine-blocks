@@ -99,7 +99,10 @@ export const hookNavigation = [
 ];
 
 export const refineNavigation = [
-	{ label: "Components", components: ["refine/PermissionGate", "refine/ResourceLink", "refine/SchemaForm"] },
+	{
+		label: "Components",
+		components: ["refine/CommandPalette", "refine/PermissionGate", "refine/ResourceLink", "refine/SchemaForm"],
+	},
 ];
 
 export const examples = [

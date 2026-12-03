@@ -3,7 +3,7 @@
 Set up the blocks as the [getting started guide](.) shows, then add Refine's core and the packages `mantine-blocks/refine` builds on:
 
 ```bash
-pnpm add @refinedev/core @tanstack/react-query @mantine/form
+pnpm add @refinedev/core @tanstack/react-query @mantine/form @mantine/spotlight
 ```
 
 Render your `<Refine>` inside `BlocksProvider`, so the blocks get both:
@@ -26,20 +26,20 @@ export function App() {
 Then import the blocks from `mantine-blocks/refine`:
 
 ```tsx
-import { PermissionGate, ResourceLink, SchemaForm, useResourceTable } from "mantine-blocks/refine";
+import { CommandPalette, PermissionGate, ResourceLink, SchemaForm, useResourceTable } from "mantine-blocks/refine";
 ```
 
 ### Resources
 
 The blocks read each resource's `meta`:
 
-| Meta       | Used for                                                                                                                               |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`    | The field that names a record, in `ResourceLink`, `useResourceSelect` and relation fields. Search looks in it when there's no `search` |
-| `search`   | Fields that search text looks in with `contains`, or a function from the text to Refine's filters, for a backend with its own search   |
-| `idPrefix` | The prefix of the resource's ids, such as `cus_`, so `ResourceLink` can tell a record's resource from its id alone                     |
+| Meta       | Used for                                                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`    | The field that names a record, in `ResourceLink`, `useResourceSelect` and relation fields. Search looks in it when there's no `search`                     |
+| `search`   | Fields that search text looks in with `contains`, or a function from the text to Refine's filters, for a backend with its own search                       |
+| `idPrefix` | The prefix of the resource's ids, such as `cus_`, so `ResourceLink` can tell a record's resource from its id alone, and `CommandPalette` opens a pasted id |
 
-`ResourceLink` links to the resource's `show` route.
+`ResourceLink` and `CommandPalette` link to the resource's `show` route.
 
 ```tsx
 <BlocksProvider>

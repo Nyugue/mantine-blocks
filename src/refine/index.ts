@@ -1,3 +1,4 @@
+export * from "./CommandPalette/index.js";
 export * from "./PermissionGate/index.js";
 export * from "./ResourceLink/index.js";
 export { resourceRelationFieldType } from "./resourceRelationFieldType.js";
