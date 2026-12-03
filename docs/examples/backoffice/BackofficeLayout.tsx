@@ -38,7 +38,7 @@ export default function BackofficeLayout() {
 					name: "customers",
 					list: "/examples/backoffice/customers",
 					show: "/examples/backoffice/customers/:id",
-					meta: { icon: <IconBuildingStore size={18} /> },
+					meta: { icon: <IconBuildingStore size={18} />, idPrefix: "cus_", title: "name" },
 				},
 				{
 					name: "auditEvents",

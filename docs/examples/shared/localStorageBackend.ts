@@ -7,6 +7,7 @@ import type {
 	DeleteManyParams,
 	DeleteOneParams,
 	GetListParams,
+	GetManyParams,
 	GetOneParams,
 	HttpError,
 	MetaQuery,
@@ -130,6 +131,13 @@ export function createLocalStorageBackend({
 				const records = read(resource);
 
 				return { data: records[indexOf(records, resource, id)] };
+			}),
+
+		getMany: ({ resource, ids }: GetManyParams) =>
+			respond(() => {
+				const wanted = new Set(ids.map(String));
+
+				return { data: read(resource).filter((record) => wanted.has(String(record.id))) };
 			}),
 
 		create: ({ resource, variables }: CreateParams) =>

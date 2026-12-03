@@ -23,7 +23,8 @@
 			"mantine-blocks/dates": ["./src/dates/index.ts"],
 			"mantine-blocks/nuqs": ["./src/nuqs/index.ts"],
 			"mantine-blocks/datatable": ["./src/datatable/index.ts"],
-			"mantine-blocks/spotlight": ["./src/spotlight/index.ts"]
+			"mantine-blocks/spotlight": ["./src/spotlight/index.ts"],
+			"mantine-blocks/refine": ["./src/refine/index.ts"]
 		}
 	},
 	"include": [

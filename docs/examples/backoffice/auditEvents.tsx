@@ -1,8 +1,7 @@
-import { Anchor } from "@mantine/core";
 import { type ActivityItem, type Actor, DateText, type DiffChange, MoneyText } from "mantine-blocks";
 import type { AuditEvent } from "mantine-blocks/datatable";
+import { ResourceLink } from "mantine-blocks/refine";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
 import {
 	type AuditEntry,
 	auditActions,
@@ -40,11 +39,7 @@ export function auditEvent(entry: AuditEntry, staff: Staff[]): AuditEvent {
 		at: entry.at,
 		actor: actorOf(entry, staff),
 		action: auditActions[entry.action],
-		target: (
-			<Anchor component={Link} to={`/examples/backoffice/customers/${entry.customerId}`} inherit>
-				{entry.customerName}
-			</Anchor>
-		),
+		target: <ResourceLink id={entry.customerId} />,
 		source: entry.ip,
 		changes: changesOf(entry, staff),
 	};

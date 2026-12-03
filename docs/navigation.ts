@@ -6,6 +6,7 @@ export const navigation = [
 			"CopyableText",
 			"CopyField",
 			"DiffView",
+			"ResourceLink",
 			"ShortcutHint",
 			"StatusBadge",
 			"TruncatedText",

@@ -34,6 +34,7 @@ Some entry points need more packages:
 - `mantine-blocks/dates` (DateFilter, DateRangeInput, DateRangePicker): `pnpm add @mantine/dates dayjs` and import `@mantine/dates/styles.layer.css` before the blocks stylesheet.
 - `mantine-blocks/datatable` (`useFieldColumns`, `ColumnsMenu`, `SavedViews` and `ExportDialog`, for tables): [mantine-datatable](https://icflorescu.github.io/mantine-datatable/getting-started/) and its `clsx`.
 - `mantine-blocks/spotlight` (`CommandPalette`): `pnpm add @mantine/spotlight` and import `@mantine/spotlight/styles.layer.css` before the blocks stylesheet.
+- `mantine-blocks/refine` (`ResourceLink`): [Refine's core](https://refine.dev/docs/), `pnpm add @refinedev/core @tanstack/react-query`.
 - `mantine-blocks/nuqs` (`useUrlFilterState`, which keeps [FilterScope](FilterScope) state in the URL, and `useUrlViewState`, which adds a list's sort and page): [nuqs and its adapter for your router](https://nuqs.dev/docs/adapters).
 
 ### Existing Mantine project
