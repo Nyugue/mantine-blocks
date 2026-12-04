@@ -1,4 +1,9 @@
-import { MantineProvider, type MantineProviderProps, type MantineThemeOverride } from "@mantine/core";
+import {
+	type CSSVariablesResolver,
+	MantineProvider,
+	type MantineProviderProps,
+	type MantineThemeOverride,
+} from "@mantine/core";
 import {
 	createContext,
 	type Dispatch,
@@ -38,6 +43,19 @@ const browserTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const noSubscription = () => () => {};
 
+const withOwnVariables =
+	(own: CSSVariablesResolver): CSSVariablesResolver =>
+	(theme) => {
+		const blocks = cssVariablesResolver(theme);
+		const yours = own(theme);
+
+		return {
+			variables: { ...blocks.variables, ...yours.variables },
+			light: { ...blocks.light, ...yours.light },
+			dark: { ...blocks.dark, ...yours.dark },
+		};
+	};
+
 const BlocksSettingsContext = createContext({
 	linkComponent: "a" as ElementType,
 	statuses: noStatuses,
@@ -50,13 +68,15 @@ type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<T
 const BlocksThemeContext = createContext<ThemeState<Record<string, string>>>([{}, () => {}]);
 
 export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
-	extends Omit<MantineProviderProps, "theme" | "cssVariablesResolver"> {
+	extends Omit<MantineProviderProps, "theme"> {
 	/** Starting theme options, which `useBlocksTheme` can change */
 	defaultTheme?: ThemeOptions<H>;
 	/** Starting format settings, which `useFormatSettings` can change */
 	defaultFormats?: Partial<FormatSettings>;
 	/** Passed to `createTheme` as Mantine overrides */
 	override?: MantineThemeOverride;
+	/** CSS variables of your own, set after the blocks' variables so yours win */
+	cssVariablesResolver?: CSSVariablesResolver;
 	/** Renders links with an `href`, such as your router's `Link` @default "a" */
 	linkComponent?: ElementType;
 	statuses?: Statuses;
@@ -67,6 +87,7 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	defaultTheme = {},
 	override,
+	cssVariablesResolver: ownVariables,
 	linkComponent = "a",
 	statuses = noStatuses,
 	fieldTypes = noFieldTypes,
@@ -90,7 +111,11 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	);
 
 	return (
-		<MantineProvider theme={mantineTheme} cssVariablesResolver={cssVariablesResolver} {...others}>
+		<MantineProvider
+			theme={mantineTheme}
+			cssVariablesResolver={ownVariables ? withOwnVariables(ownVariables) : cssVariablesResolver}
+			{...others}
+		>
 			<BlocksThemeContext value={themeState as unknown as ThemeState<Record<string, string>>}>
 				<BlocksSettingsContext value={settings}>
 					<ShortcutStoreContext value={shortcuts}>

@@ -108,7 +108,7 @@
 		"check": "biome check .",
 		"format": "biome check --write .",
 		"verify": "pnpm typecheck && pnpm check && pnpm test && node scripts/docgen.mjs --check && pnpm build && node scripts/verify-package.mjs && react-router build",
-		"postinstall": "lefthook install",
+		"prepare": "lefthook install",
 		"docgen": "node scripts/docgen.mjs"
 	},
 	"peerDependencies": {

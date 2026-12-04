@@ -13,7 +13,7 @@ import "@mantine/core/styles.layer.css";
 import "mantine-blocks/styles.layer.css";
 ```
 
-Wrap your app in `BlocksProvider`. It renders `MantineProvider` and passes on its props, such as `defaultColorScheme`, except `theme` and `cssVariablesResolver`: it builds those from the [theme options](#theming).
+Wrap your app in `BlocksProvider`. It renders `MantineProvider` and passes on its props, such as `defaultColorScheme`, except `theme`: it builds that from the [theme options](#theming).
 
 ```tsx
 import { BlocksProvider } from "mantine-blocks";
@@ -49,7 +49,7 @@ Some entry points need more packages:
 + <BlocksProvider override={theme} defaultColorScheme="auto">
 ```
 
-`override` is merged last, so your theme's colours, fonts and component settings win over the blocks' theme. Move its `primaryColor` to `defaultTheme` though: badges and the `accent` colour use the palette generated from it, and stay blue otherwise. `BlocksProvider` doesn't take a `cssVariablesResolver`: it uses its own.
+`override` is merged last, so your theme's colours, fonts and component settings win over the blocks' theme. Move its `primaryColor` to `defaultTheme` though: badges and the `accent` colour use the palette generated from it, and stay blue otherwise. A `cssVariablesResolver` of your own stays as it is: its variables are set after the blocks' own.
 
 Even with your theme in `override`, the switch changes a few defaults. Set them back in `override` if you need to:
 
