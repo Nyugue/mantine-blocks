@@ -47,9 +47,8 @@ const tasks: Task[] = [
 
 function Tasks({ table }: { table: ViewControls["table"] }) {
   const dataTable = useFieldColumns<Task>(
-    table,
     [{ accessor: "id", title: "ID", toggleable: false, draggable: false }, "title", "status", "estimate", "createdAt"],
-    { storeColumnsKey: "columns-menu-demo" },
+    { table, storeColumnsKey: "columns-menu-demo" },
   );
 
   return (
@@ -103,9 +102,8 @@ const tasks: Task[] = [
 
 function Tasks({ table }: { table: ViewControls["table"] }) {
 	const dataTable = useFieldColumns<Task>(
-		table,
 		[{ accessor: "id", title: "ID", toggleable: false, draggable: false }, "title", "status", "estimate", "createdAt"],
-		{ storeColumnsKey: "columns-menu-demo" },
+		{ table, storeColumnsKey: "columns-menu-demo" },
 	);
 
 	return (

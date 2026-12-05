@@ -65,7 +65,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
   const records = matching.slice((table.page - 1) * table.pageSize, table.page * table.pageSize);
 
   const selection = useRecordSelection({ records, total: matching.length });
-  const dataTable = useFieldColumns<Task>(table, ["title", "status", "estimate"]);
+  const dataTable = useFieldColumns<Task>(["title", "status", "estimate"], { table });
 
   return (
     <Stack>
@@ -136,7 +136,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 	const records = matching.slice((table.page - 1) * table.pageSize, table.page * table.pageSize);
 
 	const selection = useRecordSelection({ records, total: matching.length });
-	const dataTable = useFieldColumns<Task>(table, ["title", "status", "estimate"]);
+	const dataTable = useFieldColumns<Task>(["title", "status", "estimate"], { table });
 
 	return (
 		<Stack>

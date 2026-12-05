@@ -1,25 +1,31 @@
 import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
+import { use } from "react";
 import { conditionOf } from "../core/filters";
 import { FieldFilter, useFieldTypes } from "../shared/fieldTypes";
 import { useFilterScope } from "../shared/filterScope";
 import { ChecklistContext } from "../shared/filterShell";
-import type { ViewControls } from "../shared/viewState";
+import { ViewContext, type ViewControls } from "../shared/viewState";
 import { displayColumn } from "./fieldColumn";
 
 export type FieldColumn<Row> = string | ({ field: string } & Partial<DataTableColumn<Row>>) | DataTableColumn<Row>;
 
 export function useFieldColumns<Row>(
-	table: ViewControls["table"],
 	entries: FieldColumn<Row>[],
 	{
+		table: ownTable,
 		storeColumnsKey,
 	}: {
+		/** The page, page size and sort, which the `ViewScope` around gives without it */
+		table?: ViewControls["table"];
 		/** Keeps the column layout in local storage under this key, where `ColumnsMenu` changes it */
 		storeColumnsKey?: string;
 	} = {},
 ) {
 	const scope = useFilterScope();
 	const fieldType = useFieldTypes();
+	const table = ownTable ?? use(ViewContext)?.table;
+
+	if (!table) throw new Error("useFieldColumns needs a table, in its options or from a ViewScope");
 
 	const directions = new Map<string, "asc" | "desc">();
 

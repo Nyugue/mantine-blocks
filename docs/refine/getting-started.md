@@ -6,7 +6,7 @@ Set up the blocks as the [getting started guide](.) shows, then add Refine's cor
 pnpm add @refinedev/core @tanstack/react-query @mantine/form @mantine/spotlight
 ```
 
-Render your `<Refine>` inside `BlocksProvider`, so the blocks get both:
+Render your `<Refine>` inside `BlocksProvider`, so the blocks get both. Its `routerProvider` reads your router, so with a data router such as React Router's `createBrowserRouter`, `<Refine>` goes in a layout route, as in the example apps:
 
 ```tsx
 import { Refine } from "@refinedev/core";

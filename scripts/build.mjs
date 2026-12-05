@@ -53,7 +53,7 @@ const bundle = await rolldown({
 		}),
 	],
 });
-const output = { preserveModules: true, preserveModulesRoot: "src", sourcemap: true };
+const output = { preserveModules: true, preserveModulesRoot: "src" };
 const fileName = (extension) => (chunk) => `${chunk.name.replace(/\.css$/, "")}.${extension}`;
 await bundle.write({ ...output, format: "es", dir: "dist/esm", entryFileNames: fileName("mjs") });
 await bundle.write({ ...output, format: "cjs", dir: "dist/cjs", entryFileNames: fileName("cjs") });

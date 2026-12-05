@@ -3,17 +3,15 @@ import { IconDownload, IconPlus } from "@tabler/icons-react";
 import {
 	AsyncState,
 	FilterBar,
-	FilterScope,
 	PageHeader,
 	RelativeTime,
 	useFilters,
 	useFormatSettings,
 	useRecordSelection,
-	type ViewControls,
 } from "mantine-blocks";
 import { formatCount } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, RecordTable, useFieldColumns } from "mantine-blocks/datatable";
-import { useUrlViewState } from "mantine-blocks/nuqs";
+import { UrlViewScope } from "mantine-blocks/nuqs";
 import { useResourceTable } from "mantine-blocks/refine";
 import { Link, useNavigate } from "react-router";
 import { customerFields } from "./customerFields";
@@ -28,25 +26,21 @@ export function meta() {
 }
 
 export default function CustomersPage() {
-	const view = useUrlViewState("customers", viewDefaults);
-
 	return (
-		<FilterScope fields={customerFields} {...view.scope}>
-			<Customers view={view} />
-		</FilterScope>
+		<UrlViewScope urlKey="customers" fields={customerFields} defaultValue={viewDefaults}>
+			<Customers />
+		</UrlViewScope>
 	);
 }
 
-function Customers({ view }: { view: ViewControls }) {
-	const { table } = view;
+function Customers() {
 	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
 	const navigate = useNavigate();
-	const customers = useResourceTable<Customer>({ resource: "customers", table });
+	const customers = useResourceTable<Customer>({ resource: "customers" });
 	const selection = useRecordSelection({ records: customers.records, total: customers.total });
 
 	const dataTable = useFieldColumns<Customer>(
-		table,
 		[
 			{
 				field: "name",
@@ -111,7 +105,6 @@ function Customers({ view }: { view: ViewControls }) {
 					withTableBorder
 					borderRadius="md"
 					highlightOnHover
-					minHeight={customers.records.length === 0 ? 240 : undefined}
 					idAccessor="id"
 					noRecordsText={search || where ? "No customers match these filters" : "No customers yet"}
 					{...customers.props}

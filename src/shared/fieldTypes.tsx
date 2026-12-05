@@ -195,6 +195,7 @@ function RelationFieldFilter({
 	return <RelationFilter {...props} options={entities(options)} />;
 }
 
+/** The types blocks know, which `BlocksProvider`'s `fieldTypes` can replace, such as with fewer `operators` */
 export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 	text: { operators: fieldOperators.text, filter: TextFilter, display: TextDisplay, input: TextFieldInput },
 	number: {

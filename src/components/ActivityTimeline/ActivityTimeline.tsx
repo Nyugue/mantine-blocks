@@ -1,9 +1,18 @@
-import { ActionIcon, Box, type Factory, factory, Popover, Text, Timeline, useProps } from "@mantine/core";
+import {
+	ActionIcon,
+	Box,
+	type Factory,
+	factory,
+	type MantineColor,
+	Popover,
+	Text,
+	Timeline,
+	useProps,
+} from "@mantine/core";
 import { IconInfoCircle, IconPoint } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { type DateLike, formatNumber } from "../../core/format";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import type { Tone } from "../../theme/createTheme";
 import type { Actor } from "../ActorChip/ActorChip";
 import { type DiffChange, DiffView } from "../DiffView/DiffView";
 import { InfiniteFeed, type InfiniteFeedProps } from "../InfiniteFeed/InfiniteFeed";
@@ -18,8 +27,8 @@ export interface ActivityItem {
 	title: ReactNode;
 	/** The bullet, such as the icon of what changed */
 	icon?: ReactNode;
-	/** Colour of the icon */
-	tone?: Tone;
+	/** Colour of the icon, as a tone or any theme colour, such as a status's from `BlocksProvider` */
+	tone?: MantineColor;
 	/** A note, shown under the line */
 	body?: ReactNode;
 	/** Shown in a DiffView, from a button after the title */

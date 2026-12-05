@@ -1,11 +1,5 @@
 import dayjs from "dayjs";
-import {
-	type DateRange,
-	type DateRangeUnit,
-	previousDateRange,
-	type ResolveDateRangeOptions,
-	resolveDateRange,
-} from "./dateRange";
+import { type DateRange, previousDateRange, type ResolveDateRangeOptions, resolveDateRange } from "./dateRange";
 import { readPath } from "./path";
 
 export type FieldType = "text" | "number" | "money" | "date" | "datetime" | "enum" | "relation" | "boolean";
@@ -21,7 +15,7 @@ export interface FieldDefinition {
 	resource?: string;
 	/** The currency of a money field */
 	currency?: string;
-	/** Shows an enum's values as status badges, with tones from `BlocksProvider`'s `statuses` under this name */
+	/** Shows an enum's values as status badges, in the colours of `BlocksProvider`'s `statuses` under this name */
 	statusNamespace?: string;
 	/** The app's backend can sort by it */
 	sortable?: boolean;
@@ -174,8 +168,15 @@ function matchCondition(actual: unknown, { operator, value }: FilterCondition, t
 			return typeof actual === "number" && (min == null || actual >= min) && (max == null || actual <= max);
 		}
 		case "within": {
-			const day = dayOf(actual, timeZone);
 			const { from, to } = value as { from?: string; to?: string };
+
+			if (from?.includes("T") || to?.includes("T")) {
+				const time = dayjs(actual as Date | string | number);
+
+				return actual != null && time.isValid() && (!from || !time.isBefore(from)) && (!to || !time.isAfter(to));
+			}
+
+			const day = dayOf(actual, timeZone);
 
 			return day !== undefined && (!from || day >= from) && (!to || day <= to);
 		}
@@ -209,7 +210,7 @@ export function matchFilters(
 
 export const encodeFilters = (where: FilterNode | undefined) => (where ? JSON.stringify(where) : "");
 
-const units = (list: readonly DateRangeUnit[]) => (unit: unknown) => list.includes(unit as DateRangeUnit);
+const units = (list: readonly string[]) => (unit: unknown) => list.includes(unit as string);
 
 const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
@@ -218,7 +219,8 @@ function isDateRange(value: unknown) {
 
 	const range = value as Record<string, unknown>;
 
-	if ("last" in range) return typeof range.last === "number" && units(["day", "week", "month"])(range.unit);
+	if ("last" in range)
+		return typeof range.last === "number" && units(["minute", "hour", "day", "week", "month"])(range.unit);
 	if ("current" in range) return units(["day", "week", "month", "quarter", "year"])(range.current);
 	if ("previous" in range) return units(["day", "week", "month", "quarter", "year"])(range.previous);
 

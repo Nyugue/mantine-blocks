@@ -22,7 +22,7 @@ export interface InvoicesTableProps
 		"withTableBorder" | "borderRadius" | "striped" | "highlightOnHover" | "fetching" | "minHeight" | "noRecordsText"
 	> {
 	invoices: Invoice[];
-	/** Tones come from `BlocksProvider`'s `statuses` under this name @default "invoice" */
+	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "invoice" */
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status itself */
 	statusLabels?: Record<string, string>;

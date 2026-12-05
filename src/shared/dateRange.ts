@@ -46,7 +46,8 @@ export function useResolvedDateRange(range: DateRange | null | undefined) {
 }
 
 function formatDates(from: DateStringValue | undefined, to: DateStringValue | undefined, locale: string | undefined) {
-	const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+	const withTime = from?.includes("T") || to?.includes("T");
+	const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: withTime ? "short" : undefined });
 	const date = (day: DateStringValue) => dayjs(day).toDate();
 
 	if (from && to) return format.formatRange(date(from), date(to));

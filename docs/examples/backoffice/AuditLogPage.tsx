@@ -82,7 +82,6 @@ function Events({ table, staff }: { table: ViewControls["table"]; staff: Staff[]
 				<AuditLog
 					withTableBorder
 					borderRadius="md"
-					minHeight={events.records.length === 0 ? 240 : undefined}
 					events={events.records.map((entry) => auditEvent(entry, staff))}
 					fetching={events.query.isFetching}
 					noRecordsText={search || where ? "No events match these filters" : "No events yet"}

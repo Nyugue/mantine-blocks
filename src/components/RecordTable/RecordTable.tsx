@@ -1,7 +1,20 @@
-import { ActionIcon, type Factory, Group, genericFactory, Tooltip, useProps, VisuallyHidden } from "@mantine/core";
+import {
+	ActionIcon,
+	Anchor,
+	type Factory,
+	Group,
+	genericFactory,
+	Menu,
+	Text,
+	Tooltip,
+	useProps,
+	VisuallyHidden,
+} from "@mantine/core";
+import { IconDots } from "@tabler/icons-react";
 import { DataTable, type DataTableColumn, type DataTableProps, useDataTableColumns } from "mantine-datatable";
 import { type ReactNode, type Ref, useState } from "react";
 import type { FieldDefinition } from "../../core/filters";
+import { readPath } from "../../core/path";
 import { displayColumn } from "../../datatable/fieldColumn";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { useFieldTypes } from "../../shared/fieldTypes";
@@ -17,8 +30,10 @@ export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	options?: FieldDefinition["options"];
 	/** A money column's currency, or how to read it from each record @default the one in `BlocksProvider` */
 	currency?: string | ((record: Row) => string);
-	/** Shows an enum's values as status badges, with tones from `BlocksProvider`'s `statuses` under this name */
+	/** Shows an enum's values as status badges, in the colours of `BlocksProvider`'s `statuses` under this name */
 	statusNamespace?: string;
+	/** Links each cell, through the provider's `linkComponent`. `undefined` leaves that record's cell plain. */
+	href?: (record: Row) => string | undefined;
 };
 
 export interface RowAction {
@@ -39,10 +54,14 @@ export interface RowAction {
 }
 
 export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns" | "groups"> & {
-	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. */
+	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. `href` links each cell. */
 	columns: RecordTableColumn<Row>[];
 	/** A row's buttons, each `{ label, icon, tone, run, confirm, href, target, disabledReason }`. `run` may be async, and `confirm` asks first with that consequence. Their column shows while a row has one. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
+	/** How many of a row's actions fit as buttons. Past it, the last button opens a menu of the rest. @default 3 */
+	inlineRowActions?: number;
+	/** Accessible name of the button that opens the menu of the rest @default "More actions" */
+	moreActionsLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 };
@@ -55,6 +74,8 @@ export type RecordTableFactory = Factory<{
 
 const defaultProps = {
 	defaultColumnProps: { noWrap: true },
+	inlineRowActions: 3,
+	moreActionsLabel: "More actions",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<RecordTableProps>;
 
@@ -112,22 +133,101 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 	);
 }
 
+interface RowActionsMenuProps {
+	actions: RowAction[];
+	label: string;
+	errorMessage: ReactNode;
+}
+
+function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
+	const { linkComponent: Link } = useBlocksSettings();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const [confirming, setConfirming] = useState<{ action: RowAction; opened: boolean }>();
+
+	return (
+		<>
+			<Menu position="bottom-end">
+				<Menu.Target>
+					<Tooltip label={failure ?? label} color={failure ? "danger" : undefined}>
+						<ActionIcon variant="subtle" color={failure ? "danger" : "neutral"} aria-label={label} loading={pending}>
+							<IconDots size="1.1em" aria-hidden />
+						</ActionIcon>
+					</Tooltip>
+				</Menu.Target>
+				<Menu.Dropdown>
+					{actions.map((action) => (
+						<Menu.Item
+							key={action.label}
+							leftSection={action.icon}
+							color={action.tone}
+							disabled={Boolean(action.disabledReason)}
+							renderRoot={
+								action.href === undefined
+									? undefined
+									: (root) => (
+											<Link
+												{...root}
+												href={action.href}
+												target={action.target}
+												rel={action.target === "_blank" ? "noreferrer" : undefined}
+											/>
+										)
+							}
+							onClick={() => {
+								if (action.confirm !== undefined) setConfirming({ action, opened: true });
+								else if (action.run) run(action.run);
+							}}
+						>
+							{action.label}
+							{action.disabledReason && (
+								<Text size="xs" c="dimmed">
+									{action.disabledReason}
+								</Text>
+							)}
+						</Menu.Item>
+					))}
+				</Menu.Dropdown>
+			</Menu>
+			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
+			{confirming && (
+				<ConfirmAction
+					opened={confirming.opened}
+					onClose={() => setConfirming({ ...confirming, opened: false })}
+					label={confirming.action.label}
+					consequence={confirming.action.confirm}
+					tone={confirming.action.tone}
+					errorMessage={errorMessage}
+					onConfirm={async () => {
+						await confirming.action.run?.();
+					}}
+				/>
+			)}
+		</>
+	);
+}
+
 const isAction = (action: RowAction | false | null | undefined): action is RowAction => Boolean(action);
 
 export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: RecordTableProps<Row>) => {
 	"use memo";
 
-	const { columns, rowActions, errorMessage, storeColumnsKey, ...others } = useProps(
-		"RecordTable",
-		defaultProps,
-		_props,
-	);
+	const {
+		columns,
+		rowActions,
+		inlineRowActions,
+		moreActionsLabel,
+		errorMessage,
+		storeColumnsKey,
+		minHeight: ownMinHeight,
+		...others
+	} = useProps("RecordTable", defaultProps, _props);
 	const fieldType = useFieldTypes();
+	const { linkComponent: Link } = useBlocksSettings();
 
 	const actionsOf = (record: Row) => rowActions?.(record).filter(isAction) ?? [];
 	const withActions = (others.records ?? []).some((record) => actionsOf(record).length > 0);
 
-	const typed = columns.map(({ type, options, currency, statusNamespace, ...column }) => {
+	const shown = ({ type, options, currency, statusNamespace, ...column }: RecordTableColumn<Row>) => {
 		if (type === undefined) return column as DataTableColumn<Row>;
 
 		const name = String(column.accessor);
@@ -145,15 +245,48 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			...displayColumn(field, fieldType(type), typeof currency === "function" ? currency : undefined),
 			...column,
 		} as DataTableColumn<Row>;
+	};
+
+	const typed = columns.map(({ href, ...entry }): DataTableColumn<Row> => {
+		const column = shown(entry);
+		if (href === undefined) return column;
+
+		return {
+			...column,
+			render: (record, index) => {
+				const content = column.render
+					? column.render(record, index)
+					: (readPath(record, String(column.accessor)) as ReactNode);
+				const to = href(record);
+				if (to === undefined) return content;
+
+				return (
+					<Anchor
+						inherit
+						renderRoot={(root) => <Link {...root} href={to} />}
+						onClick={(event) => event.stopPropagation()}
+					>
+						{content}
+					</Anchor>
+				);
+			},
+		};
 	});
+
+	// mantine-datatable's empty state needs room below the header
+	const minHeight = ownMinHeight ?? (others.records?.length === 0 ? 200 : undefined);
 
 	const layout = useDataTableColumns({ key: rowActions ? storeColumnsKey : undefined, columns: typed });
 
-	if (!rowActions) return <DataTable<Row> {...(others as object)} storeColumnsKey={storeColumnsKey} columns={typed} />;
+	if (!rowActions)
+		return (
+			<DataTable<Row> {...(others as object)} minHeight={minHeight} storeColumnsKey={storeColumnsKey} columns={typed} />
+		);
 
 	return (
 		<DataTable<Row>
 			{...(others as object)}
+			minHeight={minHeight}
 			columns={[
 				...layout.effectiveColumns,
 				{
@@ -161,13 +294,27 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 					title: "",
 					textAlign: "right",
 					hidden: !withActions,
-					render: (record) => (
-						<Group gap={4} justify="flex-end" wrap="nowrap">
-							{actionsOf(record).map((action) => (
-								<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
-							))}
-						</Group>
-					),
+					render: (record) => {
+						const actions = actionsOf(record);
+						const folded = actions.length > inlineRowActions;
+						const inline = folded ? actions.slice(0, Math.max(inlineRowActions - 1, 0)) : actions;
+
+						return (
+							// keeps the row's own click, such as expanding it, off the actions and their portals
+							<Group gap={4} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
+								{inline.map((action) => (
+									<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
+								))}
+								{folded && (
+									<RowActionsMenu
+										actions={actions.slice(inline.length)}
+										label={moreActionsLabel}
+										errorMessage={errorMessage}
+									/>
+								)}
+							</Group>
+						);
+					},
 				},
 			]}
 		/>

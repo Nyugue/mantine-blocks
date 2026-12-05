@@ -2,12 +2,14 @@ import {
 	ActionIcon,
 	AppShell,
 	type AppShellProps,
+	Box,
 	Burger,
 	Button,
 	type Factory,
 	factory,
 	Group,
 	ScrollArea,
+	Stack,
 	Text,
 	Tooltip,
 	useProps,
@@ -32,10 +34,14 @@ export interface AppFrameProps
 	currentPath?: string;
 	/** Runs on a click on a sidebar link, after closing the sidebar on phones */
 	onNavigate?: SidebarNavProps["onNavigate"];
+	/** A `TenantSwitcher` under the title, which the frame shows as its avatar while the sidebar is collapsed */
+	switcher?: ReactElement<{ collapsed?: boolean }>;
 	/** A `CommandPalette` without a trigger: the frame gives it a search button, and the sidebar's sections as places unless it has `navigation` of its own */
 	search?: ReactElement<{ children?: ReactNode; navigation?: SidebarNavSection[]; shortcut?: Shortcut | null }>;
 	/** The `UserMenu` at the bottom of the sidebar, beside the user's name */
 	userMenu?: UserMenuProps;
+	/** A `DevTools`, whose button sits beside the user menu */
+	devTools?: ReactNode;
 	/** The page */
 	children?: ReactNode;
 	/** @default "Search" */
@@ -70,8 +76,10 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		bottomSections = noSections,
 		currentPath,
 		onNavigate,
+		switcher,
 		search,
 		userMenu,
+		devTools,
 		children,
 		searchLabel,
 		bottomNavigationLabel,
@@ -168,6 +176,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 						)}
 						<Burger {...frame.burger} />
 					</Group>
+					{switcher && <Box mb="sm">{cloneElement(switcher, { collapsed: rail })}</Box>}
 					{search &&
 						cloneElement(search, {
 							navigation: search.props.navigation ?? [...sections, ...bottomSections],
@@ -184,7 +193,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 					/>
 				</AppShell.Section>
 
-				{(bottomSections.length > 0 || userMenu) && (
+				{(bottomSections.length > 0 || userMenu || devTools) && (
 					<AppShell.Section>
 						{bottomSections.length > 0 && (
 							<SidebarNav
@@ -196,15 +205,21 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 								mb="xs"
 							/>
 						)}
-						{userMenu && (
-							<Group gap="sm" px={rail ? 0 : "xs"} justify={rail ? "center" : undefined} wrap="nowrap">
-								<UserMenu position="right-end" {...userMenu} />
-								{!rail && (
-									<Text size="sm" fw={500} truncate>
-										{userMenu.user.name}
+						{rail ? (
+							<Stack gap="xs" align="center">
+								{devTools}
+								{userMenu && <UserMenu position="right-end" {...userMenu} />}
+							</Stack>
+						) : (
+							(userMenu || devTools) && (
+								<Group gap="sm" px="xs" wrap="nowrap">
+									{userMenu && <UserMenu position="right-end" {...userMenu} />}
+									<Text size="sm" fw={500} truncate flex={1}>
+										{userMenu?.user.name}
 									</Text>
-								)}
-							</Group>
+									{devTools}
+								</Group>
+							)
 						)}
 					</AppShell.Section>
 				)}

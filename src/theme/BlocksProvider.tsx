@@ -1,5 +1,6 @@
 import {
 	type CSSVariablesResolver,
+	type MantineColor,
 	MantineProvider,
 	type MantineProviderProps,
 	type MantineThemeOverride,
@@ -18,11 +19,11 @@ import type { DateFormatOptions } from "../core/format";
 import { ActionStoreContext, createActionStore } from "../shared/actions";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
 import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
-import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions, type Tone } from "./createTheme";
+import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions } from "./createTheme";
 import type { MANTINE_HUES } from "./palettes/mantine";
 
-/** The tone of each status, by namespace: `{ invoice: { paid: "success" } }` */
-export type Statuses = Record<string, Record<string | number, Tone>>;
+/** The colour of each status, by namespace, as a tone or any theme colour: `{ invoice: { paid: "success", draft: "gray" } }` */
+export type Statuses = Record<string, Record<string | number, MantineColor>>;
 
 const noStatuses: Statuses = {};
 

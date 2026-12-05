@@ -23,6 +23,11 @@ const startOfDay = (day: string, timeZone: string | undefined) =>
 
 const nextDay = (day: string) => dayjs(day).add(1, "day").format("YYYY-MM-DD");
 
+const isInstant = (value: string) => value.includes("T");
+
+const dayOf = (instant: string, timeZone: string | undefined) =>
+	(timeZone ? dayjs(instant).tz(timeZone) : dayjs(instant)).format("YYYY-MM-DD");
+
 function conditionFilters(
 	{ field, operator, value }: FilterCondition,
 	{ fields, timeZone }: ToCrudFiltersOptions,
@@ -43,15 +48,24 @@ function conditionFilters(
 		case "within": {
 			const { from, to } = value as { from?: string; to?: string };
 
-			if (fields?.find(({ name }) => name === field)?.type === "date")
+			if (fields?.find(({ name }) => name === field)?.type === "date") {
+				const day = (value: string) => (isInstant(value) ? dayOf(value, timeZone) : value);
+
 				return [
-					...(from ? [{ field, operator: "gte" as const, value: from }] : []),
-					...(to ? [{ field, operator: "lte" as const, value: to }] : []),
+					...(from ? [{ field, operator: "gte" as const, value: day(from) }] : []),
+					...(to ? [{ field, operator: "lte" as const, value: day(to) }] : []),
 				];
+			}
 
 			return [
-				...(from ? [{ field, operator: "gte" as const, value: startOfDay(from, timeZone) }] : []),
-				...(to ? [{ field, operator: "lt" as const, value: startOfDay(nextDay(to), timeZone) }] : []),
+				...(from
+					? [{ field, operator: "gte" as const, value: isInstant(from) ? from : startOfDay(from, timeZone) }]
+					: []),
+				...(to
+					? isInstant(to)
+						? [{ field, operator: "lte" as const, value: to }]
+						: [{ field, operator: "lt" as const, value: startOfDay(nextDay(to), timeZone) }]
+					: []),
 			];
 		}
 		default:

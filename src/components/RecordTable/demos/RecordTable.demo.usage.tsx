@@ -64,7 +64,7 @@ function Demo() {
 			borderRadius="md"
 			records={orders}
 			columns={[
-				{ accessor: "id", title: "Order", render: (order) => `#${order.id}` },
+				{ accessor: "id", title: "Order", render: (order) => `#${order.id}`, href: (order) => `#order-${order.id}` },
 				{ accessor: "customer", title: "Customer", type: "text" },
 				{ accessor: "items", title: "Items", type: "number" },
 				{ accessor: "total", title: "Total", type: "money", currency: (order) => order.currency },
@@ -132,7 +132,7 @@ function Demo() {
       borderRadius="md"
       records={orders}
       columns={[
-        { accessor: "id", title: "Order", render: (order) => \`#\${order.id}\` },
+        { accessor: "id", title: "Order", render: (order) => \`#\${order.id}\`, href: (order) => \`#order-\${order.id}\` },
         { accessor: "customer", title: "Customer", type: "text" },
         { accessor: "items", title: "Items", type: "number" },
         { accessor: "total", title: "Total", type: "money", currency: (order) => order.currency },

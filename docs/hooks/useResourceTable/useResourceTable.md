@@ -21,7 +21,8 @@ import { useResourceTable } from "mantine-blocks/refine";
 | Parameter          | Type                                                          | Default  | Description                                                                                                    |
 | ------------------ | ------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
 | `options.resource` | `string`                                                      | required | The Refine resource, whose `meta.search` says where the scope's search text looks, as for `useResourceFilters` |
-| `options.table`    | `Pick<ViewControls["table"], "page" \| "pageSize" \| "sort">` | required | The page, page size and sort, such as `view.table` from `useUrlViewState`                                      |
+| `options.table`    | `Pick<ViewControls["table"], "page" \| "pageSize" \| "sort">` |          | The page, page size and sort, which the `ViewScope` around gives without it                                    |
+| `options.meta`     | `MetaQuery`                                                   |          | Passed to the data provider with the resource's own `meta`, such as an option for this list only               |
 
 ### Returns
 

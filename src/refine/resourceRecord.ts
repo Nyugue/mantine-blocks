@@ -11,6 +11,7 @@ import {
 	useOne,
 	useResourceParams,
 } from "@refinedev/core";
+import { readPath } from "../core/path.js";
 
 interface Batch {
 	resource: string;
@@ -78,7 +79,7 @@ export function findResource(resources: IResourceItem[], name: string | undefine
 }
 
 export function titleOf(resource: IResourceItem | undefined, record: BaseRecord | undefined) {
-	const title: unknown = resource?.meta?.title === undefined ? undefined : record?.[resource.meta.title];
+	const title = resource?.meta?.title === undefined ? undefined : readPath(record, resource.meta.title);
 
 	return (title != null && String(title)) || undefined;
 }
@@ -98,7 +99,7 @@ export function useResourceRecord(name: string | undefined, id: BaseKey | undefi
 		id,
 		errorNotification: false,
 		queryOptions: {
-			enabled: resource !== undefined && id !== undefined,
+			enabled: resource?.meta?.title !== undefined && id !== undefined,
 			...(resource &&
 				id !== undefined &&
 				provider.getMany && { queryFn: () => load(provider, resource.name, getMeta({ resource }), id) }),

@@ -2,22 +2,25 @@ import {
 	type BaseRecord,
 	type CrudFilters,
 	type HttpError,
+	type MetaQuery,
 	pickDataProvider,
 	useDataProvider,
 	useList,
 	useMeta,
 	useResourceParams,
 } from "@refinedev/core";
-import { useCallback } from "react";
+import { use, useCallback } from "react";
 import { type FilterState, useFilters } from "../shared/filterScope.js";
-import type { ViewControls } from "../shared/viewState.js";
+import { ViewContext, type ViewControls } from "../shared/viewState.js";
 import { useResourceFilters } from "./useResourceFilters.js";
 
 export interface UseResourceTableOptions {
 	/** The Refine resource, whose `meta.search` says where the scope's search text looks, as for `useResourceFilters` */
 	resource: string;
-	/** The page, page size and sort, such as `view.table` from `useUrlViewState` */
-	table: Pick<ViewControls["table"], "page" | "pageSize" | "sort">;
+	/** The page, page size and sort, which the `ViewScope` around gives without it */
+	table?: Pick<ViewControls["table"], "page" | "pageSize" | "sort">;
+	/** Passed to the data provider with the resource's own `meta`, such as an option for this list only */
+	meta?: MetaQuery;
 }
 
 export interface UseResourceTableResult<Row extends BaseRecord> {
@@ -37,8 +40,13 @@ export interface UseResourceTableResult<Row extends BaseRecord> {
 
 export function useResourceTable<Row extends BaseRecord = BaseRecord>({
 	resource,
-	table,
+	table: ownTable,
+	meta,
 }: UseResourceTableOptions): UseResourceTableResult<Row> {
+	const table = ownTable ?? use(ViewContext)?.table;
+
+	if (!table) throw new Error("useResourceTable needs a table, in its options or from a ViewScope");
+
 	const state = useFilters();
 	const { resource: item, resources } = useResourceParams({ resource });
 	const dataProvider = useDataProvider();
@@ -53,6 +61,7 @@ export function useResourceTable<Row extends BaseRecord = BaseRecord>({
 		pagination: { currentPage: table.page, pageSize: table.pageSize },
 		sorters,
 		filters: filtersOf(state),
+		meta,
 	});
 
 	const fetchMatching = useCallback(
@@ -64,12 +73,12 @@ export function useResourceTable<Row extends BaseRecord = BaseRecord>({
 				pagination: { mode: "off" },
 				sorters: sort ? [{ field: sort.field, order: sort.direction }] : [],
 				filters: filtersOf(matching),
-				meta: getMeta({ resource: item }),
+				meta: getMeta({ resource: item, meta }),
 			});
 
 			return data;
 		},
-		[dataProvider, item, resources, resource, sort, filtersOf, getMeta],
+		[dataProvider, item, resources, resource, sort, filtersOf, getMeta, meta],
 	);
 
 	return {

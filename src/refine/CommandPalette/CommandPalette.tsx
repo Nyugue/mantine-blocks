@@ -1,12 +1,13 @@
 import { pickDataProvider, useDataProvider, useGetToPath, useGo, useMeta, useResourceParams } from "@refinedev/core";
 import {
 	CommandPalette as BaseCommandPalette,
+	type CalculatorVariable,
 	type CommandPaletteProps,
 } from "../../components/CommandPalette/CommandPalette";
 import type { EntityOption } from "../../shared/entitySearch";
 import { findResource, titleOf } from "../resourceRecord";
 
-export type { CommandPaletteProps };
+export type { CalculatorVariable, CommandPaletteProps };
 
 const noRecords: EntityOption[] = [];
 

@@ -12,13 +12,13 @@ import { useState } from "react";
 import { useActions } from "../../../hooks/useActions";
 import type { EntityOption } from "../../../shared/entitySearch";
 import type { SidebarNavSection } from "../../SidebarNav/SidebarNav";
-import { CommandPalette } from "../CommandPalette";
+import { type CalculatorVariable, CommandPalette } from "../CommandPalette";
 
 const code = `
 import { Button, Group, Text } from "@mantine/core";
 import { IconChecklist, IconDownload, IconInbox, IconLayoutDashboard, IconSearch, IconUserPlus } from "@tabler/icons-react";
 import { type EntityOption, type SidebarNavSection, useActions } from "mantine-blocks";
-import { CommandPalette } from "mantine-blocks/spotlight";
+import { type CalculatorVariable, CommandPalette } from "mantine-blocks/spotlight";
 import { useState } from "react";
 
 const navigation: SidebarNavSection[] = [
@@ -36,6 +36,11 @@ const customers: EntityOption[] = [
   { id: "cus_1043", name: "Blue Harbor Studio", description: "Starter plan" },
   { id: "cus_1044", name: "Kestrel Analytics", description: "Business plan" },
   { id: "cus_1045", name: "Maple & Pine", description: "Starter plan" },
+];
+
+const variables: CalculatorVariable[] = [
+  { name: "mrr", value: 18420, description: "Monthly recurring revenue" },
+  { name: "seats", value: 37, description: "Seats in use" },
 ];
 
 const searchCustomers = async (query: string) => {
@@ -79,6 +84,8 @@ function Demo() {
         search={searchCustomers}
         recents={customers.slice(0, 2)}
         onSelectRecord={setOpened}
+        withCalculator
+        variables={variables}
       >
         <Button variant="default" leftSection={<IconSearch size="1em" />}>
           Search
@@ -107,6 +114,11 @@ const customers: EntityOption[] = [
 	{ id: "cus_1043", name: "Blue Harbor Studio", description: "Starter plan" },
 	{ id: "cus_1044", name: "Kestrel Analytics", description: "Business plan" },
 	{ id: "cus_1045", name: "Maple & Pine", description: "Starter plan" },
+];
+
+const variables: CalculatorVariable[] = [
+	{ name: "mrr", value: 18420, description: "Monthly recurring revenue" },
+	{ name: "seats", value: 37, description: "Seats in use" },
 ];
 
 const searchCustomers = async (query: string) => {
@@ -150,6 +162,8 @@ function Demo() {
 				search={searchCustomers}
 				recents={customers.slice(0, 2)}
 				onSelectRecord={setOpened}
+				withCalculator
+				variables={variables}
 			>
 				<Button variant="default" leftSection={<IconSearch size="1em" />}>
 					Search

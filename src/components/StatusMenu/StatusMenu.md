@@ -22,7 +22,7 @@ import { StatusMenu } from "mantine-blocks";
 | `disabledReason` | `React.ReactNode`                                            |                                     | Disables the menu and shows why                                                      |
 | `errorMessage`   | `React.ReactNode`                                            | `"That didn't work. Try again."`    | Shown when `onChange` throws something other than an Error                           |
 | `moves`          | `Partial<Record<Status, Status[]>>`                          | `any status to any other`           | The statuses each one can move to. A status it leaves out can't move.                |
-| `namespace`      | `string`                                                     | required                            | Group of statuses in `BlocksProvider`'s `statuses`, whose tones colour the badges    |
+| `namespace`      | `string`                                                     | required                            | Group of statuses in `BlocksProvider`'s `statuses`, which colour the badges          |
 | `onChange`       | `(status: Status, details: { reason?: string; }) => unknown` | required                            | Runs on a move. The menu stays open while it runs, and shows the error if it throws. |
 | `options`        | `StatusMenuOption<Status>[]`                                 | required                            | Every status, in order, with its label                                               |
 | `targetLabel`    | `(label: string) => string`                                  | `` (label) => `Status: ${label}` `` | Accessible name of the badge that opens the menu                                     |

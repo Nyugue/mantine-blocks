@@ -67,7 +67,8 @@ function Tasks({ view }: { view: ViewControls }) {
     (task) => task.title.toLowerCase().includes(search.toLowerCase()) && matchFilters(task, where),
   );
 
-  const dataTable = useFieldColumns<Task>(view.table, [{ accessor: "title" }, "status", "estimate"], {
+  const dataTable = useFieldColumns<Task>([{ accessor: "title" }, "status", "estimate"], {
+    table: view.table,
     storeColumnsKey: "saved-views-demo",
   });
   const [views, setViews] = useState(initialViews);
@@ -150,7 +151,8 @@ function Tasks({ view }: { view: ViewControls }) {
 		(task) => task.title.toLowerCase().includes(search.toLowerCase()) && matchFilters(task, where),
 	);
 
-	const dataTable = useFieldColumns<Task>(view.table, [{ accessor: "title" }, "status", "estimate"], {
+	const dataTable = useFieldColumns<Task>([{ accessor: "title" }, "status", "estimate"], {
+		table: view.table,
 		storeColumnsKey: "saved-views-demo",
 	});
 	const [views, setViews] = useState(initialViews);

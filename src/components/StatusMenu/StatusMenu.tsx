@@ -30,7 +30,7 @@ export interface StatusMenuOption<Status extends string | number = string> {
 
 export interface StatusMenuProps<Status extends string | number = string>
 	extends Omit<MenuProps, "children" | "onChange" | "opened" | "defaultOpened"> {
-	/** Group of statuses in `BlocksProvider`'s `statuses`, whose tones colour the badges */
+	/** Group of statuses in `BlocksProvider`'s `statuses`, which colour the badges */
 	namespace: string;
 	value: Status;
 	/** Every status, in order, with its label */

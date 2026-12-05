@@ -29,7 +29,7 @@ export interface MembersTableProps
 	onResetTwoStep?: (member: WorkspaceMember) => unknown;
 	/** Adds a menu item to other members, which asks first and may be async */
 	onRemove?: (member: WorkspaceMember) => unknown;
-	/** Tones come from `BlocksProvider`'s `statuses` under this name @default "member" */
+	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "member" */
 	statusNamespace?: string;
 	/** @default { active: "Active", invited: "Invited", suspended: "Suspended" } */
 	statusLabels?: Record<MemberStatus, string>;

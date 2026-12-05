@@ -1,3 +1,4 @@
+import { createContext, use } from "react";
 import type { FilterState } from "./filterScope";
 
 export interface ViewSort {
@@ -54,3 +55,13 @@ export function viewControls(state: ViewState, update: (change: Partial<ViewStat
 }
 
 export type ViewControls = ReturnType<typeof viewControls>;
+
+export const ViewContext = createContext<ViewControls | null>(null);
+
+export function useView() {
+	const view = use(ViewContext);
+
+	if (!view) throw new Error("useView needs a ViewScope or UrlViewScope around it");
+
+	return view;
+}

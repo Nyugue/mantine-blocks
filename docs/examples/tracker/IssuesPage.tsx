@@ -7,7 +7,6 @@ import {
 	ConfirmAction,
 	CopyableText,
 	FilterBar,
-	FilterScope,
 	RelativeTime,
 	SelectionBar,
 	type SelectionTarget,
@@ -16,11 +15,11 @@ import {
 	useFilters,
 	useFormatSettings,
 	useRecordSelection,
-	type ViewControls,
+	useView,
 } from "mantine-blocks";
 import { formatCount, formatNumber } from "mantine-blocks/core";
 import { ColumnsMenu, ExportDialog, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
-import { useUrlViewState } from "mantine-blocks/nuqs";
+import { UrlViewScope } from "mantine-blocks/nuqs";
 import { PermissionGate, useResourceTable } from "mantine-blocks/refine";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
@@ -38,24 +37,22 @@ export function meta() {
 }
 
 export default function IssuesPage() {
-	const view = useUrlViewState("issues", viewDefaults);
-
 	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
 
 	const fields = useIssueFields(usersResult.data);
 
 	return (
-		<FilterScope fields={Object.values(fields)} {...view.scope}>
-			<Issues users={usersResult.data} view={view} fields={fields} />
-		</FilterScope>
+		<UrlViewScope urlKey="issues" fields={Object.values(fields)} defaultValue={viewDefaults}>
+			<Issues users={usersResult.data} fields={fields} />
+		</UrlViewScope>
 	);
 }
 
-function Issues({ users: userList, view, fields }: { users: User[]; view: ViewControls; fields: IssueFields }) {
-	const { table } = view;
+function Issues({ users: userList, fields }: { users: User[]; fields: IssueFields }) {
+	const view = useView();
 	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
-	const issues = useResourceTable<Issue>({ resource: "issues", table });
+	const issues = useResourceTable<Issue>({ resource: "issues" });
 	const [issueId, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
 
 	const users = new Map(userList.map((user) => [user.id, user]));
@@ -96,7 +93,6 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 	]);
 
 	const dataTable = useFieldColumns<Issue>(
-		table,
 		[
 			{
 				accessor: "id",
@@ -192,7 +188,6 @@ function Issues({ users: userList, view, fields }: { users: User[]; view: ViewCo
 					withTableBorder
 					borderRadius="md"
 					highlightOnHover
-					minHeight={issues.records.length === 0 ? 240 : undefined}
 					idAccessor="id"
 					noRecordsText={search || where ? "No issues match these filters" : "No issues yet"}
 					{...issues.props}

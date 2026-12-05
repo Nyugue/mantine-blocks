@@ -1,16 +1,26 @@
 import { Box, type Factory, factory, Group, Highlight, Loader, Text, useProps } from "@mantine/core";
 import { createSpotlight, Spotlight, type SpotlightRootProps, useSpotlight } from "@mantine/spotlight";
-import { IconKeyboard, IconSearch } from "@tabler/icons-react";
+import { IconCalculator, IconCopy, IconKeyboard, IconSearch, IconVariable } from "@tabler/icons-react";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { formatNumber } from "../../core/format";
 import { useRegisteredActions } from "../../hooks/useActions";
 import { useShortcut } from "../../hooks/useShortcut";
 import { withTrigger } from "../../shared/asyncAction";
 import { byGroup } from "../../shared/byGroup";
+import { calculate } from "../../shared/calculate";
 import { EntityAvatar, type EntityOption, entitySearchDefaults, useEntitySearch } from "../../shared/entitySearch";
 import { useShortcutsDialog } from "../../shared/shortcuts";
-import { useBlocksSettings } from "../../theme/BlocksProvider";
+import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import type { SidebarNavItem, SidebarNavSection } from "../SidebarNav/SidebarNav";
+
+export interface CalculatorVariable {
+	/** Typed after `@`, such as `invoice.total` */
+	name: string;
+	value: number;
+	/** Where the value comes from, such as the record it's on */
+	description?: string;
+}
 
 export interface CommandPaletteProps
 	extends Omit<SpotlightRootProps, "store" | "query" | "onQueryChange" | "children" | "shortcut"> {
@@ -24,6 +34,8 @@ export interface CommandPaletteProps
 	placeholder?: string;
 	/** Heads the places from `navigation` @default "Go to" */
 	navigationLabel?: string;
+	/** Between the keys of a place's `shortcut` @default "then" */
+	thenLabel?: string;
 	/** Describes the palette's shortcut in the shortcuts dialog @default "Open the command palette" */
 	shortcutLabel?: string;
 	/** Opens the `ShortcutsDialog`, listed while one is mounted @default "Keyboard shortcuts" */
@@ -42,6 +54,22 @@ export interface CommandPaletteProps
 	searchingLabel?: ReactNode;
 	/** @default (query) => `Nothing matches "${query}"` */
 	emptyLabel?: (query: string) => ReactNode;
+	/** Turns a search that starts with `=` into a calculation, whose result Enter copies */
+	withCalculator?: boolean;
+	/** Values a calculation can use, typed as `@name`, such as amounts on the page */
+	variables?: CalculatorVariable[];
+	/** Heads the calculation, and lists the calculator as a command @default "Calculator" */
+	calculatorLabel?: string;
+	/** Shown until the calculation is complete @default "Type a calculation with +, −, *, / and parentheses" */
+	calculatorHint?: string;
+	/** @default "Copy the result" */
+	copyResultLabel?: string;
+	/** @default "Couldn't copy the result" */
+	copyFailedLabel?: string;
+	/** Heads the variables that match what's typed after `@` @default "Variables" */
+	variablesLabel?: string;
+	/** @default (name) => `No variable is called @${name}` */
+	unknownVariableLabel?: (name: string) => string;
 }
 
 export type CommandPaletteFactory = Factory<{
@@ -52,16 +80,25 @@ const defaultProps = {
 	shortcut: "mod+K",
 	placeholder: "Search or run a command",
 	navigationLabel: "Go to",
+	thenLabel: "then",
 	shortcutLabel: "Open the command palette",
 	shortcutsLabel: "Keyboard shortcuts",
 	recordsLabel: "Records",
 	recentLabel: entitySearchDefaults.recentLabel,
 	searchingLabel: entitySearchDefaults.searchingLabel,
 	emptyLabel: entitySearchDefaults.nothingFoundLabel,
+	calculatorLabel: "Calculator",
+	calculatorHint: "Type a calculation with +, −, *, / and parentheses",
+	copyResultLabel: "Copy the result",
+	copyFailedLabel: "Couldn't copy the result",
+	variablesLabel: "Variables",
+	unknownVariableLabel: (name: string) => `No variable is called @${name}`,
 } satisfies Partial<CommandPaletteProps>;
 
-const links = (items: SidebarNavItem[]): SidebarNavItem[] =>
-	items.flatMap((item) => (item.items ? links(item.items) : item.href ? [item] : []));
+const links = (items: SidebarNavItem[], within: string[]): { item: SidebarNavItem; within: string[] }[] =>
+	items.flatMap((item) =>
+		item.items ? links(item.items, [...within, item.label]) : item.href ? [{ item, within }] : [],
+	);
 
 const matches = (query: string, ...texts: (string | string[] | undefined)[]) => {
 	const haystack = texts.flat().join(" ").toLowerCase();
@@ -81,6 +118,16 @@ const descriptionStyle = {
 
 const nothingHidden = new Set<string>();
 
+const noVariables: CalculatorVariable[] = [];
+
+const variableBeingTyped = (query: string) => {
+	const token = /@([\w.]*)$/.exec(query);
+
+	if (token) return { start: token.index, prefix: (token[1] ?? "").toLowerCase() };
+
+	return /[=+\-*/(×÷−]\s*$/.test(query) ? { start: query.length, prefix: "" } : undefined;
+};
+
 export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 	"use memo";
 
@@ -90,6 +137,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 		shortcut,
 		placeholder,
 		navigationLabel,
+		thenLabel,
 		shortcutLabel,
 		shortcutsLabel,
 		search,
@@ -99,11 +147,27 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 		recentLabel,
 		searchingLabel,
 		emptyLabel,
+		withCalculator,
+		variables = noVariables,
+		calculatorLabel,
+		calculatorHint,
+		copyResultLabel,
+		copyFailedLabel,
+		variablesLabel,
+		unknownVariableLabel,
 		...others
 	} = useProps("CommandPalette", defaultProps, _props);
 
+	const isCalculation = (query: string) => withCalculator === true && query.trimStart().startsWith("=");
+
 	const [[store, spotlight]] = useState(createSpotlight);
-	const records = useEntitySearch(search ?? searchNothing, recents, nothingHidden);
+	const records = useEntitySearch(
+		(query) => (isCalculation(query) || !search ? searchNothing() : search(query)),
+		recents,
+		nothingHidden,
+	);
+	const [{ locale }] = useFormatSettings();
+	const [copyFailedFor, setCopyFailedFor] = useState<string>();
 	const { selected } = useSpotlight(store);
 	const { linkComponent: Link } = useBlocksSettings();
 	const { actions, running, run } = useRegisteredActions();
@@ -114,19 +178,42 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 	const { trimmed, options, loading, showingRecents } = records;
 	const searching = search !== undefined && loading && !showingRecents;
 
-	const firstRecord = selected === -1 ? options[0] : undefined;
+	const calculating = isCalculation(records.query);
+	const calculation = calculating
+		? calculate(records.query.trimStart().slice(1), new Map(variables.map(({ name, value }) => [name, value])))
+		: undefined;
+	const result =
+		calculation && "value" in calculation ? Number(calculation.value.toPrecision(15)).toString() : undefined;
+	const typing = calculating ? variableBeingTyped(records.query) : undefined;
+	const suggestions = typing
+		? variables.filter(
+				({ name }) => name.toLowerCase().startsWith(typing.prefix) && name.toLowerCase() !== typing.prefix,
+			)
+		: noVariables;
+
+	const copyResult = (text: string) =>
+		navigator.clipboard.writeText(text).then(spotlight.close, () => setCopyFailedFor(records.query));
+
+	const insertVariable = (name: string) =>
+		typing && records.changeQuery(`${records.query.slice(0, typing.start)}@${name} `);
+
+	const firstRecord = selected === -1 && !calculating ? options[0] : undefined;
 
 	const selectRecord = (record: EntityOption) => {
 		onSelectRecord?.(record);
 		spotlight.close();
 	};
 	const places = (navigation ?? []).flatMap((section) =>
-		links(section.items).filter((item) => matches(trimmed, item.label, section.label)),
+		links(section.items, section.label ? [section.label] : [])
+			.filter(({ item, within }) => matches(trimmed, item.label, within, item.keywords))
+			.map(({ item }) => item),
 	);
 	const groups = byGroup(
 		actions.filter((action) => matches(trimmed, action.label, action.description, action.group, action.keywords)),
 	);
 	const withDialog = dialog !== null && matches(trimmed, shortcutsLabel);
+	const withCalculatorCommand =
+		withCalculator === true && !calculating && trimmed !== "" && matches(trimmed, calculatorLabel);
 
 	return (
 		<>
@@ -143,10 +230,59 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 					aria-label={placeholder}
 					leftSection={<IconSearch size="1em" aria-hidden />}
 					onKeyDown={(event) => {
-						if (event.key === "Enter" && firstRecord) selectRecord(firstRecord);
+						if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+						if (firstRecord) selectRecord(firstRecord);
+						if (result !== undefined && selected === -1) void copyResult(result);
 					}}
 				/>
 				<Spotlight.ActionsList>
+					{calculating && (
+						<Spotlight.ActionsGroup label={calculatorLabel}>
+							{result === undefined ? (
+								<Spotlight.Action
+									disabled
+									label={
+										calculation && "unknown" in calculation && suggestions.length === 0
+											? unknownVariableLabel(calculation.unknown)
+											: calculatorHint
+									}
+									leftSection={<IconCalculator size="1em" aria-hidden />}
+								/>
+							) : (
+								<Spotlight.Action
+									label={result}
+									description={copyFailedFor === records.query ? copyFailedLabel : copyResultLabel}
+									leftSection={<IconCopy size="1em" aria-hidden />}
+									rightSection={<ShortcutHint keys="Enter" />}
+									data-selected={selected === -1 || undefined}
+									aria-live="polite"
+									closeSpotlightOnTrigger={false}
+									onClick={() => void copyResult(result)}
+								/>
+							)}
+						</Spotlight.ActionsGroup>
+					)}
+
+					{suggestions.length > 0 && (
+						<Spotlight.ActionsGroup label={variablesLabel}>
+							{suggestions.map((variable) => (
+								<Spotlight.Action
+									key={variable.name}
+									label={`@${variable.name}`}
+									description={variable.description}
+									leftSection={<IconVariable size="1em" aria-hidden />}
+									rightSection={
+										<Text size="xs" c="dimmed">
+											{formatNumber(variable.value, { locale })}
+										</Text>
+									}
+									closeSpotlightOnTrigger={false}
+									onClick={() => insertVariable(variable.name)}
+								/>
+							))}
+						</Spotlight.ActionsGroup>
+					)}
+
 					{options.length > 0 && (
 						<Spotlight.ActionsGroup label={showingRecents ? recentLabel : recordsLabel}>
 							{options.map((record) => (
@@ -174,7 +310,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 						</Spotlight.ActionsGroup>
 					)}
 
-					{searching && options.length === 0 && (
+					{searching && !calculating && options.length === 0 && (
 						<Group gap="xs" justify="center" py="sm">
 							<Loader size="xs" />
 							<Text size="sm" c="dimmed">
@@ -183,47 +319,58 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 						</Group>
 					)}
 
-					{places.length > 0 && (
+					{places.length > 0 && !calculating && (
 						<Spotlight.ActionsGroup label={navigationLabel}>
 							{places.map((item) => (
 								<Spotlight.Action
 									key={item.href}
 									label={item.label}
 									leftSection={item.icon}
+									rightSection={item.shortcut && <ShortcutHint keys={item.shortcut} separator={thenLabel} />}
 									{...{ renderRoot: (root: object) => <Link {...root} href={item.href} /> }}
 								/>
 							))}
 						</Spotlight.ActionsGroup>
 					)}
 
-					{groups.map(([group, entries]) => {
-						const items = entries.map((action) => (
-							<Spotlight.Action
-								key={action.id}
-								label={action.label}
-								description={typeof action.disabledReason === "string" ? action.disabledReason : action.description}
-								leftSection={action.icon}
-								rightSection={
-									running.has(action.id) ? (
-										<Loader size="xs" />
-									) : (
-										action.shortcut && <ShortcutHint keys={action.shortcut} />
-									)
-								}
-								disabled={Boolean(action.disabledReason)}
-								c={action.disabledReason ? "dimmed" : undefined}
-								onClick={() => run(action.id)}
-							/>
-						));
+					{withCalculatorCommand && (
+						<Spotlight.Action
+							label={calculatorLabel}
+							leftSection={<IconCalculator size="1em" aria-hidden />}
+							closeSpotlightOnTrigger={false}
+							onClick={() => records.changeQuery("= ")}
+						/>
+					)}
 
-						return group ? (
-							<Spotlight.ActionsGroup key={group} label={group}>
-								{items}
-							</Spotlight.ActionsGroup>
-						) : (
-							items
-						);
-					})}
+					{!calculating &&
+						groups.map(([group, entries]) => {
+							const items = entries.map((action) => (
+								<Spotlight.Action
+									key={action.id}
+									label={action.label}
+									description={typeof action.disabledReason === "string" ? action.disabledReason : action.description}
+									leftSection={action.icon}
+									rightSection={
+										running.has(action.id) ? (
+											<Loader size="xs" />
+										) : (
+											action.shortcut && <ShortcutHint keys={action.shortcut} />
+										)
+									}
+									disabled={Boolean(action.disabledReason)}
+									c={action.disabledReason ? "dimmed" : undefined}
+									onClick={() => run(action.id)}
+								/>
+							));
+
+							return group ? (
+								<Spotlight.ActionsGroup key={group} label={group}>
+									{items}
+								</Spotlight.ActionsGroup>
+							) : (
+								items
+							);
+						})}
 
 					{withDialog && (
 						<Spotlight.Action
@@ -234,9 +381,13 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 						/>
 					)}
 
-					{options.length === 0 && !searching && places.length === 0 && groups.length === 0 && !withDialog && (
-						<Spotlight.Empty>{emptyLabel(trimmed)}</Spotlight.Empty>
-					)}
+					{!calculating &&
+						options.length === 0 &&
+						!searching &&
+						places.length === 0 &&
+						groups.length === 0 &&
+						!withDialog &&
+						!withCalculatorCommand && <Spotlight.Empty>{emptyLabel(trimmed)}</Spotlight.Empty>}
 				</Spotlight.ActionsList>
 			</Spotlight.Root>
 		</>

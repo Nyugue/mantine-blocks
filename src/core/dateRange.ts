@@ -9,10 +9,10 @@ dayjs.extend(quarterOfYear);
 
 export type DateRangeUnit = "day" | "week" | "month" | "quarter" | "year";
 
-/** Fixed dates, or a period that stays relative to today. Plain JSON, for URLs and saved views. */
+/** Fixed dates, or a period that stays relative to now. Plain JSON, for URLs and saved views. */
 export type DateRange =
 	| { from?: string; to?: string }
-	| { last: number; unit: "day" | "week" | "month" }
+	| { last: number; unit: "minute" | "hour" | "day" | "week" | "month" }
 	| { current: DateRangeUnit }
 	| { previous: DateRangeUnit };
 
@@ -40,11 +40,19 @@ function period(date: Dayjs, unit: DateRangeUnit, firstDayOfWeek: number) {
 const todayOf = (now: Date | number, timeZone: string | undefined) =>
 	dayjs(toDay(timeZone ? dayjs(now).tz(timeZone) : dayjs(now)));
 
-/** The range's first and last days, both included, as YYYY-MM-DD. A missing end is open. */
+const inMinutes = (range: DateRange): range is { last: number; unit: "minute" | "hour" } =>
+	"last" in range && (range.unit === "minute" || range.unit === "hour");
+
+// whole minutes, so a list's query stays the same between renders
+const minuteOf = (now: Date | number) => dayjs(now).startOf("minute");
+
+/** The range's first and last days, both included, as YYYY-MM-DD, or for minutes and hours its first instant as an ISO date-time. A missing end is open. */
 export function resolveDateRange(
 	range: DateRange,
 	{ now, timeZone, firstDayOfWeek = 1 }: ResolveDateRangeOptions,
 ): { from?: string; to?: string } {
+	if (inMinutes(range)) return { from: minuteOf(now).subtract(range.last, range.unit).toISOString() };
+
 	const today = todayOf(now, timeZone);
 
 	if ("current" in range) return period(today, range.current, firstDayOfWeek);
@@ -65,6 +73,12 @@ export function previousDateRange(
 	range: DateRange,
 	{ now, timeZone, firstDayOfWeek = 1 }: ResolveDateRangeOptions,
 ): { from: string; to: string } | undefined {
+	if (inMinutes(range)) {
+		const from = minuteOf(now).subtract(range.last, range.unit);
+
+		return { from: from.subtract(range.last, range.unit).toISOString(), to: from.toISOString() };
+	}
+
 	const today = todayOf(now, timeZone);
 
 	if ("current" in range) {

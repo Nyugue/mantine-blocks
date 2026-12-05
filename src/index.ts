@@ -18,6 +18,7 @@ export * from "./components/CreateApiKey/index.js";
 export * from "./components/CurrencySelect/index.js";
 export * from "./components/Dashboard/index.js";
 export * from "./components/DateText/index.js";
+export * from "./components/DevTools/index.js";
 export * from "./components/DiffView/index.js";
 export * from "./components/DurationInput/index.js";
 export * from "./components/EntityMultiSelect/index.js";
@@ -64,6 +65,7 @@ export * from "./components/StatusBadge/index.js";
 export * from "./components/StatusMenu/index.js";
 export * from "./components/StepFlow/index.js";
 export * from "./components/SystemBanner/index.js";
+export * from "./components/TenantSwitcher/index.js";
 export * from "./components/TextFilter/index.js";
 export * from "./components/TimezoneSelect/index.js";
 export * from "./components/TruncatedText/index.js";
@@ -72,9 +74,15 @@ export * from "./components/UserChip/index.js";
 export * from "./components/UserMenu/index.js";
 export * from "./components/UserStack/index.js";
 export * from "./components/VatNumberInput/index.js";
+export * from "./components/ViewScope/index.js";
 export * from "./hooks/index.js";
 export type { ApiKey, ApiScope, ApiScopeAccess, ApiScopesValue } from "./shared/apiKeys.js";
-export type { FieldDisplayProps, FieldInputProps, FieldTypeDefinition } from "./shared/fieldTypes.js";
+export {
+	builtInFieldTypes,
+	type FieldDisplayProps,
+	type FieldInputProps,
+	type FieldTypeDefinition,
+} from "./shared/fieldTypes.js";
 export { useFieldCondition } from "./shared/filterScope.js";
 export type { MemberRole, MemberStatus, WorkspaceMember } from "./shared/members.js";
 export * from "./theme/index.js";

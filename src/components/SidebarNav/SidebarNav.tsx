@@ -21,6 +21,7 @@ import { IconCheck } from "@tabler/icons-react";
 import { type CSSProperties, type MouseEvent, type ReactNode, useId } from "react";
 import { formatNumber } from "../../core/format";
 import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
+import type { Shortcut } from "../ShortcutHint/ShortcutHint";
 import classes from "./SidebarNav.module.css";
 
 export interface SidebarNavItem {
@@ -34,6 +35,12 @@ export interface SidebarNavItem {
 	badge?: number;
 	/** Makes the item a group that opens to show these */
 	items?: SidebarNavItem[];
+	/** Opens the group at first, as it does while the group holds the current page */
+	defaultOpened?: boolean;
+	/** Other words `CommandPalette` finds it by */
+	keywords?: string[];
+	/** The keys the app binds to this page, pressed in turn, such as `["g", "c"]`, which `CommandPalette` shows */
+	shortcut?: Shortcut[];
 }
 
 export interface SidebarNavSection {
@@ -162,7 +169,7 @@ function NavItem(props: NavItemProps) {
 				type="button"
 				label={item.label}
 				leftSection={item.icon}
-				defaultOpened={contains(item, current)}
+				defaultOpened={item.defaultOpened || contains(item, current)}
 				{...linkStyles}
 			>
 				{item.items.map((child) => (
