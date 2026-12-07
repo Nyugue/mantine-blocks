@@ -1,15 +1,20 @@
 ### New project
 
-Install the package with its Mantine peers:
+Install the package with its peers:
 
 ```bash
-pnpm add mantine-blocks @mantine/core @mantine/hooks
+pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/dates @mantine/form @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
 ```
 
-Import the stylesheets once, at the root of your app. Import Mantine's first, so the blocks' CSS layer sits above it:
+Lists keep their filters, sort and page in the URL through [nuqs](https://nuqs.dev), so wrap your app in [its adapter for your router](https://nuqs.dev/docs/adapters).
+
+Import the stylesheets once, at the root of your app. Import the others first, so the blocks' CSS layer sits above them:
 
 ```tsx
 import "@mantine/core/styles.layer.css";
+import "@mantine/dates/styles.layer.css";
+import "@mantine/spotlight/styles.layer.css";
+import "mantine-datatable/styles.layer.css";
 import "mantine-blocks/styles.layer.css";
 ```
 
@@ -29,18 +34,11 @@ export function App() {
 
 When rendering on a server, add Mantine's `ColorSchemeScript` as [Mantine's guide for your framework](https://mantine.dev/getting-started/) shows, and set `defaultFormats={{ locale: "en-US" }}` so dates and numbers format the same on the server and in the browser.
 
-Some entry points need more packages:
-
-- `mantine-blocks/dates` (DateFilter, DateRangeInput, DateRangePicker): `pnpm add @mantine/dates dayjs` and import `@mantine/dates/styles.layer.css` before the blocks stylesheet.
-- `mantine-blocks/datatable` (`useFieldColumns`, `ColumnsMenu`, `SavedViews` and `ExportDialog`, for tables): [mantine-datatable](https://icflorescu.github.io/mantine-datatable/getting-started/) and its `clsx`.
-- `mantine-blocks/spotlight` (`CommandPalette`): `pnpm add @mantine/spotlight` and import `@mantine/spotlight/styles.layer.css` before the blocks stylesheet.
-- `mantine-blocks/form` (`SchemaForm`): `pnpm add @mantine/form`, and a [Standard Schema](https://standardschema.dev) library such as Zod or Valibot for your schemas.
-- `mantine-blocks/refine`: the blocks bound to [Refine](https://refine.dev), set up as [its guide](refine) shows.
-- `mantine-blocks/nuqs` (`useUrlFilterState`, which keeps [FilterScope](FilterScope) state in the URL, and `useUrlViewState`, which adds a list's sort and page): [nuqs and its adapter for your router](https://nuqs.dev/docs/adapters).
+Every block comes from `mantine-blocks`, and formatters and the filter model also from `mantine-blocks/core`, which has no React. The blocks that load and save through your resources are set up as [Resources](resources) shows. A `SchemaForm` validates with a [Standard Schema](https://standardschema.dev) library such as Zod or Valibot.
 
 ### Existing Mantine project
 
-1. Add the package: `pnpm add mantine-blocks`.
+1. Add the package: `pnpm add mantine-blocks`. The blocks need Mantine 9 and React 19.
 2. Import `mantine-blocks/styles.layer.css` after Mantine's stylesheets. If you import Mantine's styles without layers (`@mantine/core/styles.css`), import `mantine-blocks/styles.css` after them instead.
 3. Replace `MantineProvider` with `BlocksProvider`, and move your theme to `override`. Other props stay as they are.
 
@@ -55,6 +53,8 @@ Even with your theme in `override`, the switch changes a few defaults. Set them 
 
 - `autoContrast`, `respectReducedMotion` and a pointer cursor on controls are on, and `primaryShade` is 7.
 - `ActionIcon` defaults to the `default` variant, and `NumberInput` uses tabular figures.
+
+Then move your pages over as [Adopt in an existing app](adopting) shows.
 
 ## Theming
 
@@ -124,4 +124,95 @@ The theme also gives Mantine's `AppShell` an `inset` variant, which `AppFrame` a
 const [theme, setTheme] = useBlocksTheme();
 
 setTheme((current) => ({ ...current, density: "compact" }));
+```
+
+## Provider settings
+
+Besides Mantine's provider props, `BlocksProvider` takes the theme options and the settings that blocks read:
+
+| Prop                   | Effect                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `defaultTheme`         | The [theme options](#theming) it starts with, which `useBlocksTheme` changes |
+| `override`             | Mantine theme settings, merged over the blocks' theme                        |
+| `cssVariablesResolver` | CSS variables of your own, set after the blocks' variables so yours win      |
+| `linkComponent`        | Renders the blocks' [links](#links), `"a"` by default                        |
+| `statuses`             | The colour of each [status](#statuses), by namespace                         |
+| `fieldTypes`           | Field types to add or replace, as [Fields](fields) shows                     |
+| `resources`            | Your resources, as [Resources](resources) shows                              |
+| `can`                  | Your access checks, as [Resources](resources) shows                          |
+| `defaultFormats`       | The [formats](#formats) it starts with, which `useFormatSettings` changes    |
+
+### Links
+
+`linkComponent` gets the link's `href`, its children and Mantine's props, so your router's link fits behind a small adapter:
+
+```tsx
+import type { ComponentProps } from "react";
+import { Link } from "react-router";
+
+function RouterLink({ href = "", ...others }: ComponentProps<"a">) {
+	return <Link to={href} {...others} />;
+}
+
+<BlocksProvider linkComponent={RouterLink}>{/* Your app */}</BlocksProvider>;
+```
+
+These blocks render their links through it:
+
+- `SidebarNav` items, and so those of `AppFrame` and `SettingsLayout`, with `SettingsLayout`'s back link
+- `CommandPalette` places
+- `PageHeader` breadcrumbs
+- `RecordTable` columns and row actions with an `href`, and so those of `InvoicesTable`
+- `StatCard` and `ChartCard` with an `href`
+- `SignInCard`'s sign-up and forgotten password links
+- `ResourceLink`
+
+### Statuses
+
+`statuses` gives each namespace, such as an entity, the colour of its values: a tone (`neutral`, `info`, `success`, `warning` or `danger`) or any theme colour. A namespace is a map of values, or a function for colours that follow a rule. A value without a colour is `neutral`.
+
+```tsx
+import type { Statuses } from "mantine-blocks";
+
+const statuses: Statuses = {
+	invoice: { draft: "neutral", sent: "info", paid: "success", overdue: "danger" },
+	payout: (status) => (String(status).endsWith("_FAILED") ? "danger" : status === "PAID" ? "success" : undefined),
+};
+```
+
+`StatusBadge` and `StatusMenu` take a namespace, and a field or a column with a `statusNamespace` shows its values as badges in that namespace's colours. `InvoicesTable` and `MembersTable` read `invoice` and `member` by default.
+
+### Formats
+
+`defaultFormats` sets how `DateText`, `MoneyText`, `NumberText`, `RelativeTime` and the cells, filters and inputs built on them format values:
+
+| Setting      | Effect                                                                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`     | The browser's language without it. Set it when rendering on a server, so server and browser agree.                               |
+| `timeZone`   | The browser's time zone without it, and UTC while a page rendered on a server hydrates                                           |
+| `currency`   | ISO 4217 code for amounts that come without one, `"EUR"` by default                                                              |
+| `dateFormat` | `"long"` (November 28, 2026), `"medium"` (Nov 28, 2026), `"numeric"` (11/28/2026) or `"iso"` (2026-11-28). `"medium"` by default |
+| `hourCycle`  | `"h12"` or `"h23"`, the locale's choice without it                                                                               |
+
+`useFormatSettings` returns them, with the time zone filled in, and a setter, for example to apply a user's preferences:
+
+```tsx
+const [formats, setFormats] = useFormatSettings();
+
+setFormats((current) => ({ ...current, dateFormat: "iso", timeZone: "Europe/Paris" }));
+```
+
+### Blocks of your own
+
+`useBlocksSettings` returns the provider's `linkComponent`, `statuses` and `fieldTypes`, for components of your own that follow them, such as a link:
+
+```tsx
+import { Anchor } from "@mantine/core";
+import { useBlocksSettings } from "mantine-blocks";
+
+function OrderLink({ id }: { id: string }) {
+	const { linkComponent: Link } = useBlocksSettings();
+
+	return <Anchor renderRoot={(root) => <Link {...root} href={`/orders/${id}`} />}>{id}</Anchor>;
+}
 ```

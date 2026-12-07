@@ -1,23 +1,61 @@
+import type { schemaResolver } from "@mantine/form";
 import { createContext, type ReactNode } from "react";
 import type { Shortcut } from "../components/ShortcutHint/ShortcutHint";
+import type { FieldDefinition } from "../core/filters";
 
-export interface Action {
+interface ActionBase {
 	/** Unique across the app */
 	id: string;
+	/** Names it in the command palette and the shortcuts dialog */
 	label: string;
 	/** Groups actions in the command palette and the shortcuts dialog */
 	group?: string;
+	/** Under its label in the command palette */
 	description?: string;
+	/** Before its label in the command palette */
 	icon?: ReactNode;
 	/** More words that find it in the command palette */
 	keywords?: string[];
-	/** Runs it, and lists it in the shortcuts dialog */
-	shortcut?: Shortcut;
 	/** Shows the action as unavailable, with this reason, and stops its shortcut */
 	disabledReason?: ReactNode;
+}
+
+export interface RunAction extends ActionBase {
 	/** May be async: until it settles, the palette and the shortcut ignore repeats */
 	run: () => unknown;
+	/** Runs it, and lists it in the shortcuts dialog */
+	shortcut?: Shortcut;
+	href?: never;
+	target?: never;
 }
+
+export interface LinkAction extends ActionBase {
+	/** Opens it through the provider's `linkComponent` */
+	href: string;
+	/** Such as "_blank", to open the link in a new tab */
+	target?: string;
+	run?: never;
+	shortcut?: never;
+}
+
+/** What an action asks for before it runs, in the confirmation it opens */
+export interface ActionForm {
+	/** May be async. With `fields`, it gets their values. */
+	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
+	run: (values: Record<string, any>) => unknown;
+	/** Asks for values first, each through its field type's input, in a modal with the label as its title and button */
+	fields?: FieldDefinition[];
+	/** Checks the values further than their fields do, before `run`, which gets its output: a Zod, Valibot or any Standard Schema */
+	schema?: Parameters<typeof schemaResolver>[0];
+	/** The values the fields start from */
+	defaultValues?: Record<string, unknown>;
+}
+
+export const asks = (action: { confirm?: ReactNode; fields?: FieldDefinition[] }) =>
+	action.confirm !== undefined || action.fields !== undefined;
+
+/** Runs `run`, or opens `href` as a link */
+export type Action = RunAction | LinkAction;
 
 export interface ActionsSnapshot {
 	actions: Action[];
@@ -26,13 +64,15 @@ export interface ActionsSnapshot {
 
 const signatureOf = (actions: Action[]) =>
 	JSON.stringify(
-		actions.map(({ id, label, group, description, keywords, shortcut, disabledReason }) => [
+		actions.map(({ id, label, group, description, keywords, shortcut, disabledReason, href, target }) => [
 			id,
 			label,
 			group,
 			description,
 			keywords,
 			shortcut,
+			href,
+			target,
 			typeof disabledReason === "string" ? disabledReason : Boolean(disabledReason),
 		]),
 	);
@@ -81,7 +121,7 @@ export function createActionStore() {
 			changed();
 
 			try {
-				await action.run();
+				await action.run?.();
 			} finally {
 				running.delete(id);
 				changed();

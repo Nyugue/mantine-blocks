@@ -1,14 +1,6 @@
-import { type Factory, factory, TextInput, useProps } from "@mantine/core";
-import type { ChangeEvent } from "react";
-import {
-	chipOperator,
-	type FilterProps,
-	FilterShell,
-	filterDefaults,
-	operatorSection,
-	useChipInput,
-	useOperatorMenu,
-} from "../../shared/filterShell";
+import { type Factory, factory, useProps } from "@mantine/core";
+import { type FilterProps, filterDefaults } from "../../shared/filterShell";
+import { TextLikeFilter } from "../../shared/textFilter";
 
 type TextOperator = "contains" | "is" | "isNot";
 
@@ -33,41 +25,9 @@ const defaultProps = {
 export const TextFilter = factory<TextFilterFactory>((_props) => {
 	"use memo";
 
-	const { field, label, variant, clearLabel, operatorLabel, operators, operatorLabels, placeholder } = useProps(
-		"TextFilter",
-		defaultProps,
-		_props,
-	);
+	const props = useProps("TextFilter", defaultProps, _props);
 
-	const { condition, setCondition, operator, menu } = useOperatorMenu(field, {
-		operators,
-		operatorLabels,
-		operatorLabel,
-	});
-	const value = typeof condition?.value === "string" ? condition.value : "";
-
-	const input = {
-		"aria-label": label,
-		placeholder,
-		value,
-		onChange: (event: ChangeEvent<HTMLInputElement>) =>
-			setCondition({ field, operator, value: event.currentTarget.value }),
-	};
-
-	const chipInput = useChipInput(value || placeholder || "");
-
-	return (
-		<FilterShell
-			label={label}
-			variant={variant}
-			clearLabel={clearLabel}
-			onClear={() => setCondition(undefined)}
-			chipOperator={chipOperator(menu)}
-			chipValue={<TextInput {...input} {...chipInput} />}
-		>
-			<TextInput {...input} {...operatorSection(menu)} />
-		</FilterShell>
-	);
+	return <TextLikeFilter {...props} />;
 });
 
 TextFilter.displayName = "mantine-blocks/TextFilter";

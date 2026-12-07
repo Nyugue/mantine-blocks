@@ -1,7 +1,21 @@
-import type { AccessControlProvider, CreateParams, DataProvider } from "@refinedev/core";
+import type { Can, SavedView } from "mantine-blocks";
 import { createLocalStorageAuth } from "../shared/localStorageAuth";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
-import { permissions, type Role, seedTracker, type User } from "./data";
+import {
+	type ApiKey,
+	type ApiScope,
+	type Comment,
+	type Invite,
+	type Invoice,
+	type Issue,
+	type IssueEvent,
+	type Permission,
+	permissions,
+	type Role,
+	type Subscription,
+	seedTracker,
+	type User,
+} from "./data";
 
 const namespace = "mantine-blocks:tracker";
 
@@ -17,52 +31,60 @@ const store = createLocalStorageBackend({
 const randomSecret = () =>
 	`trk_live_${Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
 
-export const backend = {
-	...store,
-	dataProvider: {
-		...store.dataProvider,
-		create: async (params: CreateParams) => {
-			if (params.resource !== "apiKeys") return store.dataProvider.create(params);
+const apiKeys = store.collection<ApiKey>("apiKeys");
 
+export const backend = {
+	reset: store.reset,
+	subscribe: store.subscribe,
+	issues: store.collection<Issue>("issues"),
+	events: store.collection<IssueEvent>("events"),
+	comments: store.collection<Comment>("comments"),
+	views: store.collection<SavedView>("views"),
+	users: store.collection<User>("users"),
+	invites: store.collection<Invite>("invites"),
+	roles: store.collection<Role>("roles"),
+	permissions: store.collection<Permission>("permissions"),
+	subscriptions: store.collection<Subscription>("subscriptions"),
+	invoices: store.collection<Invoice>("invoices"),
+	apiScopes: store.collection<ApiScope>("apiScopes"),
+	apiKeys: {
+		...apiKeys,
+		create: async (values: Partial<ApiKey>) => {
 			const secret = randomSecret();
-			const { data } = await store.dataProvider.create({
-				...params,
-				variables: {
-					...params.variables,
-					hint: `trk_live_…${secret.slice(-4)}`,
-					createdAt: new Date().toISOString(),
-					lastUsedAt: null,
-				},
+			const key = await apiKeys.create({
+				...values,
+				hint: `trk_live_…${secret.slice(-4)}`,
+				createdAt: new Date().toISOString(),
+				lastUsedAt: null,
 			});
 
-			return { data: { ...data, secret } };
+			return { ...key, secret };
 		},
-	} as DataProvider,
+	},
 };
 
 export const demoPassword = "demo";
 
-export const authProvider = createLocalStorageAuth({
+export const auth = createLocalStorageAuth({
 	namespace,
-	dataProvider: backend.dataProvider,
+	users: backend.users,
 	defaultUserId: "usr_1",
 	password: demoPassword,
-	signInPath: "/examples/tracker/sign-in",
-	homePath: "/examples/tracker/issues",
 });
 
-export const accessControlProvider: AccessControlProvider = {
-	can: async ({ resource, action }) => {
-		const user = (await authProvider.getIdentity?.()) as User | null;
-		const permission = permissions.find(({ id }) => id === `${resource}.${action}`);
+export const can: Can = async ({ resource, action }) => {
+	const userId = auth.userId();
+	const permission = permissions.find(({ id }) => id === `${resource}.${action}`);
 
-		if (!user || !permission) return { can: false };
+	if (!userId || !permission) return false;
 
-		const { data: role } = await backend.dataProvider.getOne<Role>({ resource: "roles", id: user.role });
-		const { id, label } = permission;
+	const role = await backend.roles.one((await backend.users.one(userId)).role);
+	const { id, label } = permission;
 
-		return role.permissions.includes(id)
-			? { can: true }
-			: { can: false, reason: `The ${role.name} role can't ${label.charAt(0).toLowerCase()}${label.slice(1)}` };
-	},
+	return (
+		role.permissions.includes(id) || {
+			can: false,
+			reason: `The ${role.name} role can't ${label.charAt(0).toLowerCase()}${label.slice(1)}`,
+		}
+	);
 };

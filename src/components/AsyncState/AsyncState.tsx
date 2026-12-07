@@ -27,11 +27,11 @@ export interface AsyncStateProps {
 	/** @default "Try other filters." */
 	noMatchDescription?: ReactNode;
 	/** @default "Clear filters" */
-	clearFiltersLabel?: ReactNode;
+	clearFiltersLabel?: string;
 	/** @default "This didn't load" */
 	errorTitle?: ReactNode;
 	/** @default "Retry" */
-	retryLabel?: ReactNode;
+	retryLabel?: string;
 }
 
 export type AsyncStateFactory = Factory<{

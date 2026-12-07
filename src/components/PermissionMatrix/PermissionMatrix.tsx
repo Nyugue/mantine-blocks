@@ -44,7 +44,7 @@ export interface PermissionMatrixProps extends BoxProps, ElementProps<"div", "on
 	onChange?: (value: PermissionMatrixValue) => void;
 	readOnly?: boolean;
 	/** Heads the permissions' column @default "Permission" */
-	permissionLabel?: ReactNode;
+	permissionLabel?: string;
 	/** Accessible name of a checkbox @default (role, permission) => `${permission}, ${role}` */
 	checkboxLabel?: (role: string, permission: string) => string;
 }

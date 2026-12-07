@@ -10,25 +10,25 @@ import { ColumnsMenu } from "../ColumnsMenu";
 
 const code = `
 import { Stack } from "@mantine/core";
-import { FilterScope, useViewState, type ViewControls } from "mantine-blocks";
+import { ColumnsMenu, FilterScope, useFieldColumns, useViewState, type ViewControls } from "mantine-blocks";
 import type { FieldDefinition } from "mantine-blocks/core";
-import { ColumnsMenu, useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
-  { name: "title", label: "Title", type: "text" },
+  { name: "title", label: "Title", type: "text", filterable: true },
   {
     name: "status",
     label: "Status",
     type: "enum",
+    filterable: true,
     options: [
       { value: "open", label: "Open" },
       { value: "doing", label: "Doing" },
       { value: "done", label: "Done" },
     ],
   },
-  { name: "estimate", label: "Estimate", type: "number" },
-  { name: "createdAt", label: "Created", type: "date" },
+  { name: "estimate", label: "Estimate", type: "number", filterable: true },
+  { name: "createdAt", label: "Created", type: "date", filterable: true },
 ];
 
 interface Task {
@@ -71,19 +71,20 @@ function Demo() {
 `;
 
 const fields: FieldDefinition[] = [
-	{ name: "title", label: "Title", type: "text" },
+	{ name: "title", label: "Title", type: "text", filterable: true },
 	{
 		name: "status",
 		label: "Status",
 		type: "enum",
+		filterable: true,
 		options: [
 			{ value: "open", label: "Open" },
 			{ value: "doing", label: "Doing" },
 			{ value: "done", label: "Done" },
 		],
 	},
-	{ name: "estimate", label: "Estimate", type: "number" },
-	{ name: "createdAt", label: "Created", type: "date" },
+	{ name: "estimate", label: "Estimate", type: "number", filterable: true },
+	{ name: "createdAt", label: "Created", type: "date", filterable: true },
 ];
 
 interface Task {

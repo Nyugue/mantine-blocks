@@ -15,8 +15,8 @@ export interface DashboardProps extends FilterScopeProps {
 	refreshLabel?: string;
 	/** @default "Reset" */
 	resetLabel?: string;
-	/** When the blocks last refreshed @default (time) => <>Updated {time}</> */
-	updatedLabel?: (time: ReactNode) => ReactNode;
+	/** Before the time the blocks last refreshed @default "Updated" */
+	updatedLabel?: string;
 	/** Shown when a refresh throws something other than an Error @default "Couldn't refresh. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -50,7 +50,7 @@ const DashboardContext = createContext<DashboardContextValue | null>(null);
 const defaultProps = {
 	refreshLabel: "Refresh",
 	resetLabel: "Reset",
-	updatedLabel: (time: ReactNode) => <>Updated {time}</>,
+	updatedLabel: "Updated",
 	errorMessage: "Couldn't refresh. Try again.",
 } satisfies Partial<DashboardProps>;
 
@@ -157,7 +157,7 @@ const DashboardToolbar = factory<DashboardToolbarFactory>((_props) => {
 				) : (
 					updatedAt !== null && (
 						<Text size="sm" c="dimmed">
-							{labels.updatedLabel(<RelativeTime value={updatedAt} />)}
+							{labels.updatedLabel} <RelativeTime value={updatedAt} />
 						</Text>
 					)
 				)}

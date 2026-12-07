@@ -1,28 +1,35 @@
 import { Badge, Button, Group, Stack, Text, Title } from "@mantine/core";
-import { useCreate, useDelete, useDeleteMany, useList, useUpdate, useUpdateMany } from "@refinedev/core";
 import { IconCircleCheck, IconDownload, IconPencil, IconTrash } from "@tabler/icons-react";
 import {
 	AsyncState,
 	BulkEditor,
+	ColumnsMenu,
 	ConfirmAction,
 	CopyableText,
+	ExportDialog,
 	FilterBar,
 	RelativeTime,
+	ResourceGate,
+	type SavedView,
+	SavedViews,
 	SelectionBar,
 	type SelectionTarget,
 	UserChip,
 	useActions,
+	useFieldColumns,
 	useFilters,
 	useFormatSettings,
 	useRecordSelection,
+	useResourceList,
+	useResourceTable,
 	useView,
+	ViewScope,
 } from "mantine-blocks";
 import { formatCount, formatNumber } from "mantine-blocks/core";
-import { ColumnsMenu, ExportDialog, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
-import { UrlViewScope } from "mantine-blocks/nuqs";
-import { PermissionGate, useResourceTable } from "mantine-blocks/refine";
 import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
+import { useTransition } from "react";
+import { backend } from "./backend";
 import type { Issue, User } from "./data";
 import { IssueDrawer, type IssueFields } from "./IssueDrawer";
 import classes from "./IssuesPage.module.css";
@@ -37,14 +44,14 @@ export function meta() {
 }
 
 export default function IssuesPage() {
-	const { result: usersResult } = useList<User>({ resource: "users", pagination: { mode: "off" } });
+	const { records: users } = useResourceList<User>({ resource: "users" });
 
-	const fields = useIssueFields(usersResult.data);
+	const fields = useIssueFields(users);
 
 	return (
-		<UrlViewScope urlKey="issues" fields={Object.values(fields)} defaultValue={viewDefaults}>
-			<Issues users={usersResult.data} fields={fields} />
-		</UrlViewScope>
+		<ViewScope urlKey="issues" fields={Object.values(fields)} defaultValue={viewDefaults}>
+			<Issues users={users} fields={fields} />
+		</ViewScope>
 	);
 }
 
@@ -57,28 +64,21 @@ function Issues({ users: userList, fields }: { users: User[]; fields: IssueField
 
 	const users = new Map(userList.map((user) => [user.id, user]));
 
-	const { mutateAsync: updateManyAsync, mutation: update } = useUpdateMany<Issue>();
-	const { mutateAsync: deleteMany } = useDeleteMany<Issue>();
-
-	const { result: views } = useList<SavedView>({ resource: "views", pagination: { mode: "off" } });
-	const { mutateAsync: createView } = useCreate<SavedView>();
-	const { mutateAsync: updateView } = useUpdate<SavedView>();
-	const { mutateAsync: deleteView } = useDelete<SavedView>();
+	const { records: views } = useResourceList<SavedView>({ resource: "views" });
+	const [marking, startMarking] = useTransition();
 
 	const selection = useRecordSelection({ records: issues.records, total: issues.total });
 	const selected = (target: SelectionTarget<Issue>) =>
-		"records" in target
-			? { ids: target.records.map((issue) => issue.id) }
-			: { ids: [], meta: { filters: issues.filtersOf(target.matching) } };
+		"records" in target ? { ids: target.records.map((issue) => issue.id) } : { where: issues.whereOf(target.matching) };
 
-	const markAsDone = async () => {
-		await updateManyAsync({
-			resource: "issues",
-			...selected(selection.target),
-			values: { status: "done", updatedAt: new Date().toISOString() },
+	const markAsDone = () =>
+		startMarking(async () => {
+			await backend.issues.updateMany(selected(selection.target), {
+				status: "done",
+				updatedAt: new Date().toISOString(),
+			});
+			selection.clear();
 		});
-		selection.clear();
-	};
 
 	useActions([
 		{
@@ -144,17 +144,15 @@ function Issues({ users: userList, fields }: { users: User[]; fields: IssueField
 			<SavedViews
 				view={view}
 				dataTable={dataTable}
-				views={views.data}
+				views={views}
 				onSave={async ({ id, name, state }) => {
-					const { data } =
-						id === undefined
-							? await createView({ resource: "views", values: { name, state } })
-							: await updateView({ resource: "views", id, values: { state } });
+					const view =
+						id === undefined ? await backend.views.create({ name, state }) : await backend.views.update(id, { state });
 
-					return data.id;
+					return view.id;
 				}}
 				onDelete={async (id) => {
-					await deleteView({ resource: "views", id });
+					await backend.views.remove(id);
 				}}
 			/>
 
@@ -212,10 +210,9 @@ function Issues({ users: userList, fields }: { users: User[]; fields: IssueField
 					fields={["status", "priority", "assigneeId"]}
 					recordLabel={(issue) => issue.title}
 					onApply={({ field, value, target }) =>
-						updateManyAsync({
-							resource: "issues",
-							...selected(target),
-							values: { [field]: field === "priority" ? Number(value) : value, updatedAt: new Date().toISOString() },
+						backend.issues.updateMany(selected(target), {
+							[field]: field === "priority" ? Number(value) : value,
+							updatedAt: new Date().toISOString(),
 						})
 					}
 				>
@@ -227,7 +224,7 @@ function Issues({ users: userList, fields }: { users: User[]; fields: IssueField
 					variant="subtle"
 					size="xs"
 					leftSection={<IconCircleCheck size={16} />}
-					loading={update.isPending}
+					loading={marking}
 					onClick={markAsDone}
 				>
 					Mark as done
@@ -237,15 +234,15 @@ function Issues({ users: userList, fields }: { users: User[]; fields: IssueField
 					consequence="This can't be undone."
 					tone="danger"
 					onConfirm={async () => {
-						await deleteMany({ resource: "issues", ...selected(selection.target) });
+						await backend.issues.removeMany(selected(selection.target));
 						selection.clear();
 					}}
 				>
-					<PermissionGate resource="issues" action="delete">
+					<ResourceGate resource="issues" action="delete">
 						<Button variant="subtle" color="danger" size="xs" leftSection={<IconTrash size={16} />}>
 							Delete
 						</Button>
-					</PermissionGate>
+					</ResourceGate>
 				</ConfirmAction>
 			</SelectionBar>
 		</Stack>

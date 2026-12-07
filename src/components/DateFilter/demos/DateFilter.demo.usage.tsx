@@ -9,9 +9,8 @@ import { DateFilter } from "../DateFilter";
 
 const code = `
 import { Group, Stack, Table } from "@mantine/core";
-import { DateText, FilterScope, MoneyText, useFilters } from "mantine-blocks";
+import { DateFilter, DateText, FilterScope, MoneyText, useFilters } from "mantine-blocks";
 import { matchFilters } from "mantine-blocks/core";
-import { DateFilter } from "mantine-blocks/dates";
 
 const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
 

@@ -1,9 +1,9 @@
 # SchemaForm
 
-<!-- description: A create or edit form from a schema and the app's fields: inputs from the field types, FormSection for layout, SaveBar or a submit button to save, and the server's errors on their fields -->
+<!-- description: A create or edit form from the app's fields: inputs and validation from the field types, a schema for what they can't say, FormSection for layout, SaveBar or a submit button to save, and the server's errors on their fields -->
 
 ```tsx
-import { SchemaForm } from "mantine-blocks/form";
+import { SchemaForm } from "mantine-blocks";
 ```
 
 ## Usage
@@ -16,15 +16,17 @@ import { SchemaForm } from "mantine-blocks/form";
 
 <!-- Generated from SchemaForm.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop            | Type                                   | Default                       | Description                                                                                                                                         |
-| --------------- | -------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `action`        | `"create" \| "edit"`                   | `"edit"`                      | `"create"` ends the form with a submit button, `"edit"` shows `SaveBar` once a value changes                                                        |
-| `defaultValues` | `Record<string, unknown>`              |                               | The saved record, or a new record's starting values. Change the form's `key` to start over from other values.                                       |
-| `errorMessage`  | `React.ReactNode`                      | `"Couldn't save. Try again."` | Shown when `onSubmit` throws something other than an Error                                                                                          |
-| `fields`        | `FieldDefinition[]`                    | required                      | Labels and types, as for `FilterScope` and tables. Each field's input comes from its type.                                                          |
-| `onSubmit`      | `(values: SchemaOutput<S>) => unknown` | required                      | Saves the schema's output. Throw to keep the form with the message, and give the error `errors`, a message per field, to show them on their fields. |
-| `schema`        | `StandardSchemaV1<unknown, unknown>`   | required                      | Validates the values: a Zod, Valibot or any Standard Schema                                                                                         |
-| `sections`      | `SchemaFormSection[]`                  | required                      | The groups of fields, each a `FormSection`. Only these fields are edited and saved.                                                                 |
-| `submitLabel`   | `React.ReactNode`                      | `"Create"`                    | The submit button of a create form                                                                                                                  |
+| Prop            | Type                                       | Default                                                             | Description                                                                                                                                                             |
+| --------------- | ------------------------------------------ | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `action`        | `"create" \| "edit"`                       | `"edit"`                                                            | `"create"` ends the form with a submit button, `"edit"` shows `SaveBar` once a value changes                                                                            |
+| `defaultValues` | `Record<string, unknown>`                  |                                                                     | The saved record, or a new record's starting values. Change the form's `key` to start over from other values.                                                           |
+| `errorMessage`  | `React.ReactNode`                          | `"Couldn't save. Try again."`                                       | Shown when `onSubmit` throws something other than an Error                                                                                                              |
+| `fields`        | `FieldDefinition[]`                        | required                                                            | Labels and types, as for `FilterScope` and tables. Each field's input comes from its type, a `required` one must be filled, and its type's `validate` checks the value. |
+| `invalidError`  | `React.ReactNode`                          | `"Invalid value"`                                                   | Under a value its field type refuses                                                                                                                                    |
+| `onSubmit`      | `(values: SchemaFormValues<S>) => unknown` | required                                                            | Saves the values. Throw to keep the form with the message, and give the error `errors`, a message per field, to show them on their fields.                              |
+| `requiredError` | `React.ReactNode`                          | `"Required"`                                                        | Under a required field left empty                                                                                                                                       |
+| `schema`        | `StandardSchemaV1<unknown, unknown>`       |                                                                     | Checks the values further than their fields do: a Zod, Valibot or any Standard Schema. Its output is saved over the values.                                             |
+| `sections`      | `SchemaFormSection[]`                      | `every field whose type has an input, in one group without a title` | The groups of fields, each a `FormSection`. Only these fields are edited and saved.                                                                                     |
+| `submitLabel`   | `string`                                   | `"Create"`                                                          | The submit button of a create form                                                                                                                                      |
 
 <!-- props:end -->

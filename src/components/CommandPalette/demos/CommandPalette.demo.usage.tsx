@@ -17,8 +17,7 @@ import { type CalculatorVariable, CommandPalette } from "../CommandPalette";
 const code = `
 import { Button, Group, Text } from "@mantine/core";
 import { IconChecklist, IconDownload, IconInbox, IconLayoutDashboard, IconSearch, IconUserPlus } from "@tabler/icons-react";
-import { type EntityOption, type SidebarNavSection, useActions } from "mantine-blocks";
-import { type CalculatorVariable, CommandPalette } from "mantine-blocks/spotlight";
+import { type CalculatorVariable, CommandPalette, type EntityOption, type SidebarNavSection, useActions } from "mantine-blocks";
 import { useState } from "react";
 
 const navigation: SidebarNavSection[] = [

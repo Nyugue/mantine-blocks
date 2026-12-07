@@ -84,8 +84,7 @@ function Demo() {
 const code = `
 import { Text } from "@mantine/core";
 import { IconChartBar, IconChecklist, IconHelp, IconInbox, IconLayoutDashboard, IconSettings, IconUsers } from "@tabler/icons-react";
-import { AppFrame, type SidebarNavSection } from "mantine-blocks";
-import { CommandPalette } from "mantine-blocks/spotlight";
+import { AppFrame, CommandPalette, type SidebarNavSection } from "mantine-blocks";
 import { useLocation } from "react-router";
 
 const sections: SidebarNavSection[] = [

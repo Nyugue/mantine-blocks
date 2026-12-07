@@ -1,22 +1,26 @@
 import { Avatar, Group, Stack, Text, Title, Tooltip } from "@mantine/core";
-import { useList } from "@refinedev/core";
-import { AsyncState, FilterBar, FilterScope, KanbanBoard, type KanbanColumn, useFilters } from "mantine-blocks";
-import { useUrlFilterState } from "mantine-blocks/nuqs";
-import { useResourceFilters } from "mantine-blocks/refine";
+import {
+	AsyncState,
+	FilterBar,
+	FilterScope,
+	KanbanBoard,
+	type KanbanColumn,
+	useFilters,
+	useResourceList,
+	useUrlFilterState,
+} from "mantine-blocks";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { type Issue, type IssueStatus, priorities, statuses, type User } from "./data";
 import { IssueDrawer, type IssueFields } from "./IssueDrawer";
 import { useIssueFields } from "./issueFields";
-import { useSaveIssue } from "./saveIssue";
+import { saveIssue } from "./saveIssue";
 
 const columns = (Object.entries(statuses) as [IssueStatus, string][]).map(
 	([id, title]): KanbanColumn<IssueStatus> => ({ id, title }),
 );
 
-const sorters = [
-	{ field: "priority", order: "asc" as const },
-	{ field: "updatedAt", order: "desc" as const },
-];
+const byPriority = (first: Issue, second: Issue) =>
+	first.priority - second.priority || second.updatedAt.localeCompare(first.updatedAt);
 
 export function meta() {
 	return [{ title: "Board | Tracker example | Mantine blocks" }];
@@ -24,30 +28,27 @@ export function meta() {
 
 export default function BoardPage() {
 	const filters = useUrlFilterState("board");
-	const { result: users } = useList<User>({ resource: "users", pagination: { mode: "off" } });
-	const fields = useIssueFields(users.data);
+	const { records: users } = useResourceList<User>({ resource: "users" });
+	const fields = useIssueFields(users);
 
 	return (
-		<FilterScope fields={Object.values(fields)} {...filters}>
-			<Board users={users.data} fields={fields} />
+		<FilterScope resource="issues" fields={Object.values(fields)} {...filters}>
+			<Board users={users} fields={fields} />
 		</FilterScope>
 	);
 }
 
 function Board({ users, fields }: { users: User[]; fields: IssueFields }) {
-	const state = useFilters();
-	const issueFilters = useResourceFilters({ resource: "issues" });
-	const { result, query } = useList<Issue>({
-		resource: "issues",
-		pagination: { mode: "off" },
-		sorters,
-		filters: issueFilters(state),
-	});
+	const { search, where } = useFilters();
+	const conditions = [where, search && { field: "title", operator: "contains" as const, value: search }].filter(
+		(condition) => !!condition,
+	);
+	const { records, query } = useResourceList<Issue>({ resource: "issues", where: { and: conditions } });
+	const issues = records.toSorted(byPriority);
 	const [issueId, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
-	const saveIssue = useSaveIssue();
 
 	const assignees = new Map(users.map((user) => [user.id, user]));
-	const ordered = columns.flatMap((column) => result.data.filter((issue) => issue.status === column.id));
+	const ordered = columns.flatMap((column) => issues.filter((issue) => issue.status === column.id));
 
 	return (
 		<Stack gap="md">
@@ -58,7 +59,7 @@ function Board({ users, fields }: { users: User[]; fields: IssueFields }) {
 			<AsyncState error={query.error} errorTitle="Couldn't load issues" onRetry={() => void query.refetch()}>
 				<KanbanBoard
 					columns={columns}
-					items={result.data}
+					items={issues}
 					columnOf={(issue) => issue.status}
 					onMove={async (issue, status) => {
 						await saveIssue(issue, { status });

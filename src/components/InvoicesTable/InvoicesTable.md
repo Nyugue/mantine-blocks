@@ -3,7 +3,7 @@
 <!-- description: Invoices with their number, date, amount and status, and a button to download each -->
 
 ```tsx
-import { InvoicesTable } from "mantine-blocks/datatable";
+import { InvoicesTable } from "mantine-blocks";
 ```
 
 ## Usage

@@ -25,7 +25,7 @@ export interface ColumnsMenuProps extends Omit<ButtonProps, "children"> {
 	/** @default "Columns" */
 	label?: ReactNode;
 	/** Shown once the layout differs from the default @default "Reset columns" */
-	resetLabel?: ReactNode;
+	resetLabel?: string;
 	/** Accessible name of a column's drag handle @default (column) => `Move ${column}` */
 	moveLabel?: (column: string) => string;
 	/** How to use the drag handles, for screen readers @default "Drag, or press the up and down arrow keys" */

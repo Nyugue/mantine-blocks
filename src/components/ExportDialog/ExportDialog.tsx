@@ -24,17 +24,17 @@ export interface ExportDialogProps {
 	/** @default (count, formatted) => `Export ${formatted} ${count === 1 ? "row" : "rows"}` */
 	title?: (count: number, formatted: string) => ReactNode;
 	/** @default "Rows" */
-	rowsLabel?: ReactNode;
+	rowsLabel?: string;
 	/** @default (count, formatted) => `Selected (${formatted})` */
-	selectedLabel?: (count: number, formatted: string) => ReactNode;
+	selectedLabel?: (count: number, formatted: string) => string;
 	/** @default (count, formatted) => `All matching (${formatted})` */
-	matchingLabel?: (count: number, formatted: string) => ReactNode;
+	matchingLabel?: (count: number, formatted: string) => string;
 	/** Heads the list of columns in the file @default "Columns" */
-	columnsLabel?: ReactNode;
+	columnsLabel?: string;
 	/** @default "Download CSV" */
-	downloadLabel?: ReactNode;
+	downloadLabel?: string;
 	/** @default "Cancel" */
-	cancelLabel?: ReactNode;
+	cancelLabel?: string;
 	/** Shown when `fetchMatching` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }

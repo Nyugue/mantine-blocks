@@ -32,25 +32,25 @@ export interface CreateApiKeyProps {
 	/** @default "Create an API key" */
 	title?: ReactNode;
 	/** @default "Name" */
-	nameLabel?: ReactNode;
+	nameLabel?: string;
 	/** @default "So you can tell keys apart" */
 	nameDescription?: ReactNode;
 	/** @default "A key already has this name" */
 	nameTakenMessage?: ReactNode;
 	/** @default "Access" */
-	scopesLabel?: ReactNode;
+	scopesLabel?: string;
 	/** @default "Create key" */
-	createLabel?: ReactNode;
+	createLabel?: string;
 	/** @default "Cancel" */
-	cancelLabel?: ReactNode;
+	cancelLabel?: string;
 	/** Title once the key exists @default "Copy your new key" */
 	createdTitle?: ReactNode;
 	/** @default "Secret key" */
-	secretLabel?: ReactNode;
+	secretLabel?: string;
 	/** @default "Copy it now. You won't see it again." */
 	secretWarning?: ReactNode;
 	/** @default "Done" */
-	doneLabel?: ReactNode;
+	doneLabel?: string;
 	/** Shown when `onCreate` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }

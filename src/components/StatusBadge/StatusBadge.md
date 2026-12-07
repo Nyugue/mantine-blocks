@@ -18,6 +18,7 @@ import { StatusBadge } from "mantine-blocks";
 
 | Prop        | Type               | Default  | Description                                                            |
 | ----------- | ------------------ | -------- | ---------------------------------------------------------------------- |
+| `children`  | `React.ReactNode`  |          | The label, such as a translated name, in place of `value`              |
 | `namespace` | `string`           | required | Group of statuses in `BlocksProvider`'s `statuses`, such as an entity  |
 | `value`     | `string \| number` | required | Shown when there are no children. Neutral when its namespace lacks it. |
 

@@ -1,17 +1,23 @@
 import { Anchor, Center, EmptyState, Stack, Tabs, Text, Title } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
-import { Link } from "react-router";
-import { findPage, pageContent } from "../pages";
+import { Link, Navigate } from "react-router";
+import { findPage, movedTo, pageContent } from "../pages";
 import { renderBlock } from "../renderBlock";
 import { TableOfContents } from "../TableOfContents";
 import type { Route } from "./+types/component";
 import classes from "./component.module.css";
 
-const pathOf = ({ entry, name }: Route.ComponentProps["params"]) => (entry ? `${entry}/${name}` : name);
+const pathOf = ({ entry, name }: Route.ComponentProps["params"]) => (entry ? `/${entry}/${name}` : `/${name}`);
 
 export function meta({ params }: Route.MetaArgs) {
 	const page = findPage(pathOf(params));
+	const moved = movedTo(pathOf(params));
 
+	if (!page && moved)
+		return [
+			{ title: `${moved.slice(1).split("#")[0]} | Mantine blocks` },
+			{ httpEquiv: "refresh", content: `0; url=${import.meta.env.BASE_URL}${moved.slice(1)}` },
+		];
 	if (!page) return [{ title: "Not found | Mantine blocks" }];
 
 	return [
@@ -22,13 +28,16 @@ export function meta({ params }: Route.MetaArgs) {
 
 export default function ComponentRoute({ params }: Route.ComponentProps) {
 	const page = findPage(pathOf(params));
+	const moved = movedTo(pathOf(params));
+
+	if (!page && moved) return <Navigate to={moved} replace />;
 
 	if (!page) {
 		return (
 			<Center h="100%">
 				<EmptyState
 					icon={<IconSearch />}
-					title={`No page named ${pathOf(params)}.`}
+					title={`No page named ${pathOf(params).slice(1)}.`}
 					description="Looks like you found a dead link."
 				>
 					<EmptyState.Actions>

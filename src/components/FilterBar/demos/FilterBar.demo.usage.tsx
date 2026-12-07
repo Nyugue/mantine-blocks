@@ -17,6 +17,7 @@ const fields: FieldDefinition[] = [
     name: "status",
     label: "Status",
     type: "enum",
+    filterable: true,
     options: [
       { value: "open", label: "Open" },
       { value: "doing", label: "Doing" },
@@ -27,16 +28,17 @@ const fields: FieldDefinition[] = [
     name: "assignee",
     label: "Assignee",
     type: "relation",
+    filterable: true,
     options: [
       { value: "usr_1", label: "Ada Moreau" },
       { value: "usr_2", label: "Bruno Silva" },
       { value: "usr_3", label: "Chloé Martin" },
     ],
   },
-  { name: "estimate", label: "Estimate", type: "number" },
-  { name: "budget", label: "Budget", type: "money" },
-  { name: "createdAt", label: "Created", type: "date" },
-  { name: "blocked", label: "Blocked", type: "boolean" },
+  { name: "estimate", label: "Estimate", type: "number", filterable: true },
+  { name: "budget", label: "Budget", type: "money", filterable: true },
+  { name: "createdAt", label: "Created", type: "date", filterable: true },
+  { name: "blocked", label: "Blocked", type: "boolean", filterable: true },
 ];
 
 const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
@@ -132,6 +134,7 @@ const fields: FieldDefinition[] = [
 		name: "status",
 		label: "Status",
 		type: "enum",
+		filterable: true,
 		options: [
 			{ value: "open", label: "Open" },
 			{ value: "doing", label: "Doing" },
@@ -142,16 +145,17 @@ const fields: FieldDefinition[] = [
 		name: "assignee",
 		label: "Assignee",
 		type: "relation",
+		filterable: true,
 		options: [
 			{ value: "usr_1", label: "Ada Moreau" },
 			{ value: "usr_2", label: "Bruno Silva" },
 			{ value: "usr_3", label: "Chloé Martin" },
 		],
 	},
-	{ name: "estimate", label: "Estimate", type: "number" },
-	{ name: "budget", label: "Budget", type: "money" },
-	{ name: "createdAt", label: "Created", type: "date" },
-	{ name: "blocked", label: "Blocked", type: "boolean" },
+	{ name: "estimate", label: "Estimate", type: "number", filterable: true },
+	{ name: "budget", label: "Budget", type: "money", filterable: true },
+	{ name: "createdAt", label: "Created", type: "date", filterable: true },
+	{ name: "blocked", label: "Blocked", type: "boolean", filterable: true },
 ];
 
 const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };

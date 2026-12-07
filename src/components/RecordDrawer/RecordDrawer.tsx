@@ -47,7 +47,7 @@ export interface RecordDrawerProps extends Omit<DrawerRootProps, "title" | "chil
 	/** @default "Close" */
 	closeLabel?: string;
 	/** @default (position, total, formattedPosition, formattedTotal) => `${formattedPosition} of ${formattedTotal}` */
-	positionLabel?: (position: number, total: number, formattedPosition: string, formattedTotal: string) => ReactNode;
+	positionLabel?: (position: number, total: number, formattedPosition: string, formattedTotal: string) => string;
 	/** Groups `j` and `k` in the shortcuts dialog @default "Record" */
 	shortcutsGroup?: string;
 	/** Keeps the width the user drags it to in local storage under this key. Double-click the edge to go back to `size`. @default "mantine-blocks:record-drawer" */

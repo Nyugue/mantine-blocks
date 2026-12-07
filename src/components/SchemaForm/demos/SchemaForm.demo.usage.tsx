@@ -55,8 +55,16 @@ function Demo() {
 }
 
 const code = `
-import { SchemaForm } from "mantine-blocks/form";
+import { SchemaForm } from "mantine-blocks";
 import { z } from "zod";
+
+const plans = [
+  { value: "starter", label: "Starter" },
+  { value: "team", label: "Team" },
+  { value: "business", label: "Business" },
+];
+
+const customer = { id: "cus_8f2KqL", name: "Acme Logistics", email: "billing@acme.example", plan: "team", seats: 12 };
 
 const fields = [
   { name: "name", label: "Name", type: "text" },

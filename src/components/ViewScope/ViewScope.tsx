@@ -1,21 +1,23 @@
 import { useUncontrolled } from "@mantine/hooks";
 import { type ReactNode, useMemo, useState } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import { useUrlViewState } from "../../nuqs/useUrlViewState";
 import { defaultViewState, ViewContext, type ViewState, viewControls } from "../../shared/viewState";
-import { FilterScope } from "../FilterScope/FilterScope";
+import { FilterScope, type FilterScopeProps } from "../FilterScope/FilterScope";
 
-export interface ViewScopeProps {
-	/** The fields its filters and columns can target */
-	fields: FieldDefinition[];
-	/** Controlled state, such as through `UrlViewScope` from `mantine-blocks/nuqs` to keep it in the URL */
+export type ViewScopeProps = Pick<FilterScopeProps, "fields" | "resource"> & {
+	/** Keeps the view in the URL under this name, such as `issues` for `?issues.sort=-createdAt` @default the resource's name */
+	urlKey?: string;
+	/** Controlled state, in place of the URL */
 	value?: ViewState;
 	/** The filters, sort and page size it starts with, and goes back to on reset */
 	defaultValue?: Partial<ViewState>;
 	onChange?: (state: ViewState) => void;
 	children?: ReactNode;
-}
+};
 
-export function ViewScope({ fields, value, defaultValue, onChange, children }: ViewScopeProps) {
+type StatefulProps = Omit<ViewScopeProps, "urlKey">;
+
+function StatefulViewScope({ value, defaultValue, onChange, children, ...source }: StatefulProps) {
 	const [initial] = useState<ViewState>(() => ({ ...defaultViewState, ...defaultValue }));
 	const [state, setState] = useUncontrolled({ value, defaultValue: initial, finalValue: initial, onChange });
 
@@ -31,9 +33,22 @@ export function ViewScope({ fields, value, defaultValue, onChange, children }: V
 
 	return (
 		<ViewContext value={view}>
-			<FilterScope fields={fields} {...view.scope}>
+			<FilterScope {...source} {...view.scope}>
 				{children}
 			</FilterScope>
 		</ViewContext>
 	);
+}
+
+function UrlViewScope({ urlKey, ...others }: StatefulProps & { urlKey: string }) {
+	const view = useUrlViewState(urlKey, others.defaultValue);
+
+	return <StatefulViewScope {...others} value={view.state} onChange={view.update} />;
+}
+
+export function ViewScope({ urlKey, ...others }: ViewScopeProps) {
+	const { resource, value } = others;
+	const key = value === undefined ? (urlKey ?? resource) : undefined;
+
+	return key === undefined ? <StatefulViewScope {...others} /> : <UrlViewScope urlKey={key} {...others} />;
 }

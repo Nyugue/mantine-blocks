@@ -1,14 +1,19 @@
 import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import { use } from "react";
 import { conditionOf } from "../core/filters";
-import { FieldFilter, useFieldTypes } from "../shared/fieldTypes";
+import type { FieldPath } from "../core/path";
+import { FieldFilter, filterOf, useFieldTypes } from "../shared/fieldTypes";
 import { useFilterScope } from "../shared/filterScope";
 import { ChecklistContext } from "../shared/filterShell";
 import { ViewContext, type ViewControls } from "../shared/viewState";
 import { displayColumn } from "./fieldColumn";
 
-export type FieldColumn<Row> = string | ({ field: string } & Partial<DataTableColumn<Row>>) | DataTableColumn<Row>;
+export type FieldColumn<Row> =
+	| FieldPath<Row>
+	| ({ field: FieldPath<Row> } & Partial<DataTableColumn<Row>>)
+	| DataTableColumn<Row>;
 
+/** @param entries Each a field's name, a field's name with column props of its own such as `{ field: "total", width: 120 }`, or a mantine-datatable column */
 export function useFieldColumns<Row>(
 	entries: FieldColumn<Row>[],
 	{
@@ -46,7 +51,7 @@ export function useFieldColumns<Row>(
 			title: field.label,
 			sortable: field.sortable,
 			...displayColumn<Row>(field, type),
-			filter: type?.filter && (
+			filter: filterOf(field, type) && (
 				<ChecklistContext value>
 					<FieldFilter field={field} variant="field" />
 				</ChecklistContext>
@@ -56,7 +61,14 @@ export function useFieldColumns<Row>(
 		} as DataTableColumn<Row>;
 	});
 
-	if (!("onSortStatusChange" in table.props)) return { ...table.props, columns, storeColumnsKey };
+	if (!("onSortStatusChange" in table.props))
+		return {
+			...table.props,
+			/** mantine-datatable's columns, with each field's title, cell, alignment and filter */
+			columns,
+			/** The option of the same name, passed on to mantine-datatable */
+			storeColumnsKey,
+		};
 
 	const { onSortStatusChange } = table.props;
 

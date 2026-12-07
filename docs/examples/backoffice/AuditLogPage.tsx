@@ -1,18 +1,18 @@
 import { Stack, Text } from "@mantine/core";
-import { useList } from "@refinedev/core";
 import {
 	AsyncState,
+	AuditLog,
 	FilterBar,
 	FilterScope,
 	PageHeader,
 	useFilters,
 	useFormatSettings,
+	useResourceList,
+	useResourceTable,
+	useUrlViewState,
 	type ViewControls,
 } from "mantine-blocks";
 import { type FieldDefinition, formatCount } from "mantine-blocks/core";
-import { AuditLog } from "mantine-blocks/datatable";
-import { useUrlViewState } from "mantine-blocks/nuqs";
-import { useResourceTable } from "mantine-blocks/refine";
 import { useMemo } from "react";
 import { auditEvent } from "./auditEvents";
 import { type AuditEntry, auditActions, type Staff } from "./data";
@@ -31,28 +31,29 @@ export function meta() {
 
 export default function AuditLogPage() {
 	const view = useUrlViewState("audit", viewDefaults);
-	const { result: staff } = useList<Staff>({ resource: "staff", pagination: { mode: "off" } });
+	const { records: staff } = useResourceList<Staff>({ resource: "staff" });
 
 	const fields = useMemo(
 		(): FieldDefinition[] => [
-			{ name: "at", label: "Date", type: "datetime" },
+			{ name: "at", label: "Date", type: "datetime", filterable: true },
 			{
 				name: "actorId",
 				label: "Actor",
 				type: "relation",
+				filterable: true,
 				options: [
-					...staff.data.map(({ id, name }) => ({ value: id, label: name })),
+					...staff.map(({ id, name }) => ({ value: id, label: name })),
 					{ value: "billing", label: "Billing job" },
 				],
 			},
-			{ name: "action", label: "Action", type: "enum", options: actionOptions },
+			{ name: "action", label: "Action", type: "enum", options: actionOptions, filterable: true },
 		],
-		[staff.data],
+		[staff],
 	);
 
 	return (
 		<FilterScope fields={fields} {...view.scope}>
-			<Events table={view.table} staff={staff.data} />
+			<Events table={view.table} staff={staff} />
 		</FilterScope>
 	);
 }

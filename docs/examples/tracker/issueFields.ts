@@ -11,17 +11,31 @@ export function useIssueFields(users: User[]) {
 	return useMemo(
 		() =>
 			({
-				status: { name: "status", label: "Status", type: "enum", options: statusOptions, statusNamespace: "issue" },
-				priority: { name: "priority", label: "Priority", type: "enum", options: priorityOptions, sortable: true },
+				status: {
+					name: "status",
+					label: "Status",
+					type: "enum",
+					options: statusOptions,
+					statusNamespace: "issue",
+					filterable: true,
+				},
+				priority: {
+					name: "priority",
+					label: "Priority",
+					type: "enum",
+					options: priorityOptions,
+					sortable: true,
+					filterable: true,
+				},
 				assigneeId: {
 					name: "assigneeId",
 					label: "Assignee",
 					type: "relation",
 					options: users.filter((user) => !user.removedAt).map(({ id, name }) => ({ value: id, label: name })),
 				},
-				labels: { name: "labels", label: "Labels", type: "enum", options: labelOptions },
-				estimate: { name: "estimate", label: "Estimate", type: "number" },
-				updatedAt: { name: "updatedAt", label: "Updated", type: "datetime", sortable: true },
+				labels: { name: "labels", label: "Labels", type: "enum", options: labelOptions, filterable: true },
+				estimate: { name: "estimate", label: "Estimate", type: "number", filterable: true },
+				updatedAt: { name: "updatedAt", label: "Updated", type: "datetime", sortable: true, filterable: true },
 			}) satisfies Record<string, FieldDefinition> & IssueFields,
 		[users],
 	);

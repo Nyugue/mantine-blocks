@@ -44,11 +44,11 @@ export interface MembersTableProps
 	/** @default "Last active" */
 	lastActiveLabel?: string;
 	/** After the user's own name @default "You" */
-	youLabel?: ReactNode;
+	youLabel?: string;
 	/** @default "On" */
-	twoStepOnLabel?: ReactNode;
+	twoStepOnLabel?: string;
 	/** @default "Off" */
-	twoStepOffLabel?: ReactNode;
+	twoStepOffLabel?: string;
 	/** Accessible name of a row's role @default (name) => `Role of ${name}` */
 	roleSelectLabel?: (name: string) => string;
 	/** Why the user's own role can't change @default "Someone else has to change your role" */

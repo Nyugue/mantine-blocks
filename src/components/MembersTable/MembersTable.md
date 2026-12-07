@@ -3,7 +3,7 @@
 <!-- description: A workspace's members and invites, with their roles, status and two-step, and a menu on each row -->
 
 ```tsx
-import { MembersTable } from "mantine-blocks/datatable";
+import { MembersTable } from "mantine-blocks";
 ```
 
 ## Usage
@@ -43,8 +43,8 @@ import { MembersTable } from "mantine-blocks/datatable";
 | `statusLabels`            | `Record<MemberStatus, string>`                       | `{ active: "Active", invited: "Invited", suspended: "Suspended" }`        |                                                                                                                        |
 | `statusNamespace`         | `string`                                             | `"member"`                                                                | Colours come from `BlocksProvider`'s `statuses` under this name                                                        |
 | `twoStepLabel`            | `string`                                             | `"Two-step"`                                                              |                                                                                                                        |
-| `twoStepOffLabel`         | `React.ReactNode`                                    | `"Off"`                                                                   |                                                                                                                        |
-| `twoStepOnLabel`          | `React.ReactNode`                                    | `"On"`                                                                    |                                                                                                                        |
-| `youLabel`                | `React.ReactNode`                                    | `"You"`                                                                   | After the user's own name                                                                                              |
+| `twoStepOffLabel`         | `string`                                             | `"Off"`                                                                   |                                                                                                                        |
+| `twoStepOnLabel`          | `string`                                             | `"On"`                                                                    |                                                                                                                        |
+| `youLabel`                | `string`                                             | `"You"`                                                                   | After the user's own name                                                                                              |
 
 <!-- props:end -->

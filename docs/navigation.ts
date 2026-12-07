@@ -1,3 +1,73 @@
+/** Resources: what a definition gives */
+export const resourceNavigation = [
+	{
+		label: "Components",
+		components: [
+			"resources/RecordPage",
+			"resources/ResourceForm",
+			"resources/ResourceGate",
+			"resources/ResourceLink",
+			"resources/ResourceMultiSelect",
+			"resources/ResourcePalette",
+			"resources/ResourceSelect",
+			"resources/ResourceTable",
+		],
+	},
+	{
+		label: "Field types",
+		components: [
+			"fields/address",
+			"fields/boolean",
+			"fields/country",
+			"fields/currency",
+			"fields/date",
+			"fields/duration",
+			"fields/enum",
+			"fields/iban",
+			"fields/language",
+			"fields/money",
+			"fields/number",
+			"fields/relation",
+			"fields/siren",
+			"fields/siret",
+			"fields/text",
+			"fields/timezone",
+			"fields/vat",
+		],
+	},
+];
+
+/** Blocks: whole features and pages of an app, each fed through props */
+export const blockNavigation = [
+	{
+		label: "Lists",
+		components: [
+			"FilterScope",
+			"ViewScope",
+			"FilterBar",
+			"FilterSidebar",
+			"AdvancedFilterBuilder",
+			"RecordTable",
+			"ColumnsMenu",
+			"SavedViews",
+			"SelectionBar",
+			"BulkEditor",
+			"ExportDialog",
+			"KanbanBoard",
+			"hooks/useFieldColumns",
+			"hooks/useView",
+		],
+	},
+	{ label: "Dashboards", components: ["ChartCard", "Dashboard", "StatCard", "UsageMeter"] },
+	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDetails", "RecordDrawer"] },
+	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
+	{ label: "Sign-in", components: ["SignInCard"] },
+	{ label: "Developers", components: ["ApiKeysTable", "ApiScopesPicker", "CreateApiKey"] },
+	{ label: "Billing", components: ["InvoicesTable"] },
+	{ label: "Operations", components: ["AuditLog"] },
+];
+
+/** Primitives: what Mantine lacks, usable without a resource */
 export const navigation = [
 	{
 		label: "Elements",
@@ -6,6 +76,7 @@ export const navigation = [
 			"CopyableText",
 			"CopyField",
 			"DiffView",
+			"PercentDelta",
 			"ShortcutHint",
 			"StatusBadge",
 			"TruncatedText",
@@ -13,49 +84,7 @@ export const navigation = [
 			"UserStack",
 		],
 	},
-	{ label: "Format", components: ["DateText", "MoneyText", "NumberText", "PercentDelta", "RelativeTime"] },
 	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "Panel", "ScrollPane"] },
-	{
-		label: "Inputs",
-		components: [
-			"AddressInput",
-			"CountrySelect",
-			"CurrencySelect",
-			"DateRangeInput",
-			"DateRangePicker",
-			"DurationInput",
-			"EntityMultiSelect",
-			"EntitySelect",
-			"IbanInput",
-			"LanguageSelect",
-			"MoneyInput",
-			"NewPasswordInput",
-			"SirenInput",
-			"SiretInput",
-			"TimezoneSelect",
-			"VatNumberInput",
-		],
-	},
-	{
-		label: "Filters",
-		components: [
-			"AdvancedFilterBuilder",
-			"BooleanFilter",
-			"DateFilter",
-			"EnumFilter",
-			"FilterBar",
-			"FilterScope",
-			"ViewScope",
-			"FilterSidebar",
-			"MoneyFilter",
-			"NumberFilter",
-			"RelationFilter",
-			"TextFilter",
-		],
-	},
-	{ label: "Dashboards", components: ["ChartCard", "Dashboard", "StatCard", "UsageMeter"] },
-	{ label: "Tables", components: ["BulkEditor", "ColumnsMenu", "ExportDialog", "SavedViews", "SelectionBar"] },
-	{ label: "Data", components: ["KanbanBoard", "RecordTable"] },
 	{
 		label: "Forms",
 		components: [
@@ -63,15 +92,16 @@ export const navigation = [
 			"FormErrorSummary",
 			"FormSection",
 			"InlineEdit",
+			"NewPasswordInput",
 			"SaveBar",
 			"SchemaForm",
 			"SettingRow",
 			"StepFlow",
+			"hooks/useAutosave",
+			"hooks/useUnsavedChangesGuard",
 		],
 	},
-	{ label: "Actions", components: ["ConfirmAction", "PermissionGate"] },
-	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDrawer", "StatusMenu"] },
-	{ label: "Operations", components: ["AuditLog"] },
+	{ label: "Actions", components: ["ConfirmAction", "PermissionGate", "StatusMenu"] },
 	{
 		label: "App frame",
 		components: [
@@ -85,26 +115,8 @@ export const navigation = [
 			"TenantSwitcher",
 			"SystemBanner",
 			"UserMenu",
+			"hooks/useActions",
 		],
-	},
-	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
-	{ label: "Sign-in", components: ["SignInCard"] },
-	{ label: "Developers", components: ["ApiKeysTable", "ApiScopesPicker", "CreateApiKey"] },
-	{ label: "Billing", components: ["InvoicesTable"] },
-];
-
-export const hookNavigation = [
-	{ label: "Forms", components: ["hooks/useAutosave", "hooks/useUnsavedChangesGuard"] },
-	{
-		label: "Refine",
-		components: ["hooks/useAccess", "hooks/useResourceFilters", "hooks/useResourceSelect", "hooks/useResourceTable"],
-	},
-];
-
-export const refineNavigation = [
-	{
-		label: "Components",
-		components: ["refine/CommandPalette", "refine/PermissionGate", "refine/ResourceLink", "refine/SchemaForm"],
 	},
 ];
 

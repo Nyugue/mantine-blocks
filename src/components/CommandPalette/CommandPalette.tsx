@@ -1,7 +1,7 @@
 import { Box, type Factory, factory, Group, Highlight, Loader, Text, useProps } from "@mantine/core";
 import { createSpotlight, Spotlight, type SpotlightRootProps, useSpotlight } from "@mantine/spotlight";
 import { IconCalculator, IconCopy, IconKeyboard, IconSearch, IconVariable } from "@tabler/icons-react";
-import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactElement, useState } from "react";
 import { formatNumber } from "../../core/format";
 import { useRegisteredActions } from "../../hooks/useActions";
 import { useShortcut } from "../../hooks/useShortcut";
@@ -9,6 +9,7 @@ import { withTrigger } from "../../shared/asyncAction";
 import { byGroup } from "../../shared/byGroup";
 import { calculate } from "../../shared/calculate";
 import { EntityAvatar, type EntityOption, entitySearchDefaults, useEntitySearch } from "../../shared/entitySearch";
+import { linkRoot } from "../../shared/linkRoot";
 import { useShortcutsDialog } from "../../shared/shortcuts";
 import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
@@ -20,6 +21,11 @@ export interface CalculatorVariable {
 	value: number;
 	/** Where the value comes from, such as the record it's on */
 	description?: string;
+}
+
+export interface CommandPaletteRecord extends EntityOption {
+	/** Opens this page through the provider's `linkComponent`, in place of `onSelectRecord` */
+	href?: string;
 }
 
 export interface CommandPaletteProps
@@ -41,19 +47,19 @@ export interface CommandPaletteProps
 	/** Opens the `ShortcutsDialog`, listed while one is mounted @default "Keyboard shortcuts" */
 	shortcutsLabel?: string;
 	/** Finds records for the typed text, usually through your API, and lists them first */
-	search?: (query: string) => Promise<EntityOption[]>;
+	search?: (query: string) => Promise<CommandPaletteRecord[]>;
 	/** Listed before anything is typed */
-	recents?: EntityOption[];
-	/** Runs when a record is picked, such as to open it */
-	onSelectRecord?: (record: EntityOption) => void;
+	recents?: CommandPaletteRecord[];
+	/** Runs when a record without an `href` is picked, such as to open it */
+	onSelectRecord?: (record: CommandPaletteRecord) => void;
 	/** Heads the records that `search` finds @default "Records" */
 	recordsLabel?: string;
 	/** @default "Recent" */
 	recentLabel?: string;
 	/** @default "Searching" */
-	searchingLabel?: ReactNode;
+	searchingLabel?: string;
 	/** @default (query) => `Nothing matches "${query}"` */
-	emptyLabel?: (query: string) => ReactNode;
+	emptyLabel?: (query: string) => string;
 	/** Turns a search that starts with `=` into a calculation, whose result Enter copies */
 	withCalculator?: boolean;
 	/** Values a calculation can use, typed as `@name`, such as amounts on the page */
@@ -109,7 +115,7 @@ const matches = (query: string, ...texts: (string | string[] | undefined)[]) => 
 		.every((word) => haystack.includes(word));
 };
 
-const searchNothing = async () => [];
+const searchNothing = async (): Promise<CommandPaletteRecord[]> => [];
 
 const descriptionStyle = {
 	color: "var(--action-description-color, var(--mantine-color-dimmed))",
@@ -199,10 +205,6 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 
 	const firstRecord = selected === -1 && !calculating ? options[0] : undefined;
 
-	const selectRecord = (record: EntityOption) => {
-		onSelectRecord?.(record);
-		spotlight.close();
-	};
 	const places = (navigation ?? []).flatMap((section) =>
 		links(section.items, section.label ? [section.label] : [])
 			.filter(({ item, within }) => matches(trimmed, item.label, within, item.keywords))
@@ -231,7 +233,6 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 					leftSection={<IconSearch size="1em" aria-hidden />}
 					onKeyDown={(event) => {
 						if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-						if (firstRecord) selectRecord(firstRecord);
 						if (result !== undefined && selected === -1) void copyResult(result);
 					}}
 				/>
@@ -287,9 +288,10 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 						<Spotlight.ActionsGroup label={showingRecents ? recentLabel : recordsLabel}>
 							{options.map((record) => (
 								<Spotlight.Action
-									key={record.id}
+									key={record.href ?? record.id}
 									data-selected={record === firstRecord || undefined}
-									onClick={() => onSelectRecord?.(record)}
+									{...{ renderRoot: linkRoot(Link, record) }}
+									onClick={record.href === undefined ? () => onSelectRecord?.(record) : undefined}
 								>
 									<Group gap="sm" wrap="nowrap" w="100%">
 										<EntityAvatar entity={record} size="sm" />
@@ -327,7 +329,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 									label={item.label}
 									leftSection={item.icon}
 									rightSection={item.shortcut && <ShortcutHint keys={item.shortcut} separator={thenLabel} />}
-									{...{ renderRoot: (root: object) => <Link {...root} href={item.href} /> }}
+									{...{ renderRoot: linkRoot(Link, item) }}
 								/>
 							))}
 						</Spotlight.ActionsGroup>
@@ -359,7 +361,8 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 									}
 									disabled={Boolean(action.disabledReason)}
 									c={action.disabledReason ? "dimmed" : undefined}
-									onClick={() => run(action.id)}
+									{...{ renderRoot: linkRoot(Link, action) }}
+									onClick={action.href === undefined ? () => run(action.id) : undefined}
 								/>
 							));
 

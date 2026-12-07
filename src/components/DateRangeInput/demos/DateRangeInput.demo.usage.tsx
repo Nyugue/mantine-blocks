@@ -7,7 +7,7 @@ import { DateRangeInput } from "../DateRangeInput";
 const code = `
 import { Code, Stack } from "@mantine/core";
 import { useState } from "react";
-import { DateRangeInput } from "mantine-blocks/dates";
+import { DateRangeInput } from "mantine-blocks";
 import type { DateRange } from "mantine-blocks/core";
 
 function Demo() {

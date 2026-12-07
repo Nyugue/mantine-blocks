@@ -13,32 +13,24 @@ import { ExportDialog } from "../ExportDialog";
 
 const code = `
 import { Button, Stack } from "@mantine/core";
-import {
-  FilterBar,
-  FilterScope,
-  type FilterState,
-  useFilters,
-  useRecordSelection,
-  useViewState,
-  type ViewControls,
-} from "mantine-blocks";
+import { ExportDialog, FilterBar, FilterScope, type FilterState, useFieldColumns, useFilters, useRecordSelection, useViewState, type ViewControls } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { ExportDialog, useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
-  { name: "title", label: "Title", type: "text" },
+  { name: "title", label: "Title", type: "text", filterable: true },
   {
     name: "status",
     label: "Status",
     type: "enum",
+    filterable: true,
     options: [
       { value: "open", label: "Open" },
       { value: "doing", label: "Doing" },
       { value: "done", label: "Done" },
     ],
   },
-  { name: "estimate", label: "Estimate", type: "number" },
+  { name: "estimate", label: "Estimate", type: "number", filterable: true },
 ];
 
 interface Task {
@@ -98,18 +90,19 @@ function Demo() {
 `;
 
 const fields: FieldDefinition[] = [
-	{ name: "title", label: "Title", type: "text" },
+	{ name: "title", label: "Title", type: "text", filterable: true },
 	{
 		name: "status",
 		label: "Status",
 		type: "enum",
+		filterable: true,
 		options: [
 			{ value: "open", label: "Open" },
 			{ value: "doing", label: "Doing" },
 			{ value: "done", label: "Done" },
 		],
 	},
-	{ name: "estimate", label: "Estimate", type: "number" },
+	{ name: "estimate", label: "Estimate", type: "number", filterable: true },
 ];
 
 interface Task {

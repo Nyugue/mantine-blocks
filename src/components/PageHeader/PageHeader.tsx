@@ -22,18 +22,29 @@ import {
 import { IconDots } from "@tabler/icons-react";
 import { Fragment, type ReactNode, use, useState, useTransition } from "react";
 import { useActions, useRegisteredActions } from "../../hooks/useActions";
-import { type Action, ActionStoreContext } from "../../shared/actions";
+import {
+	type Action,
+	type ActionForm,
+	ActionStoreContext,
+	asks,
+	type LinkAction,
+	type RunAction,
+} from "../../shared/actions";
+import { linkRoot } from "../../shared/linkRoot";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate, type PermissionGateProps } from "../PermissionGate/PermissionGate";
 import classes from "./PageHeader.module.css";
 
-export interface PageAction extends Action {
-	tone?: Tone;
-	/** Asks first, with this consequence, from the button, the command palette or the shortcut */
-	confirm?: ReactNode;
-}
+export type PageAction =
+	| (Omit<RunAction, "run"> &
+			ActionForm & {
+				tone?: Tone;
+				/** Asks first, with this consequence, from the button, the command palette or the shortcut */
+				confirm?: ReactNode;
+			})
+	| (LinkAction & { tone?: Tone; confirm?: never; fields?: never; schema?: never; defaultValues?: never });
 
 export interface PageBreadcrumb {
 	label: ReactNode;
@@ -51,7 +62,7 @@ export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFact
 	status?: ReactNode;
 	/** Under the title, such as an identifier and dates */
 	description?: ReactNode;
-	/** Buttons, the last one filled as the page's main action. They join the command palette, under the title unless they have a `group`, and their shortcuts work while the page is open. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
+	/** Buttons, or links for those with an `href`, the last one filled as the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
 	actions?: PageAction[];
 	/** Before the main action, such as the trigger of `ExportDialog` */
 	children?: ReactNode;
@@ -127,11 +138,13 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const [confirming, setConfirming] = useState<PageAction | null>(null);
 	const [confirmOpened, setConfirmOpened] = useState(false);
 
-	const attempt = async (action: PageAction) => {
+	const attempt = async ({ run }: PageAction) => {
 		setFailure(null);
 
+		if (!run) return;
+
 		try {
-			await action.run();
+			await run({});
 		} catch (error) {
 			setFailure(error instanceof Error ? error.message : errorMessage);
 		}
@@ -143,24 +156,30 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		setConfirmOpened(true);
 	};
 
-	const registered = actions.map(
-		(action): Action => ({
-			...action,
-			group: action.group ?? (typeof title === "string" ? title : undefined),
-			run: () => (action.confirm === undefined ? attempt(action) : confirm(action)),
-		}),
-	);
+	const registered = actions.map((action): Action => {
+		const group = action.group ?? (typeof title === "string" ? title : undefined);
+
+		return action.href === undefined
+			? { ...action, group, run: () => (asks(action) ? confirm(action) : attempt(action)) }
+			: { ...action, group };
+	});
 
 	useActions(registered);
 
 	const running = (action: PageAction) => registry.running.has(action.id) || (pending && started === action.id);
 
 	const trigger = (action: PageAction) => {
-		if (action.confirm !== undefined) return confirm(action);
+		if (asks(action)) return confirm(action);
 		if (store) return void store.run(action.id);
 
 		setStarted(action.id);
 		startTransition(() => attempt(action));
+	};
+
+	const link = (action: PageAction) => {
+		const renderRoot = linkRoot(Link, action);
+
+		return renderRoot ? { onClick: undefined, renderRoot } : {};
 	};
 
 	const gated = (action: PageAction, control: PermissionGateProps["children"]) =>
@@ -175,6 +194,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 				leftSection={action.icon}
 				loading={running(action)}
 				onClick={() => trigger(action)}
+				{...link(action)}
 			>
 				{action.label}
 			</Button>,
@@ -198,6 +218,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 									leftSection={action.icon}
 									rightSection={running(action) ? <Loader size="xs" /> : undefined}
 									onClick={() => trigger(action)}
+									{...link(action)}
 								>
 									{action.label}
 								</Menu.Item>,
@@ -223,12 +244,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 									{crumb.label}
 								</Text>
 							) : (
-								<Anchor
-									key={crumb.href}
-									size="sm"
-									c="dimmed"
-									renderRoot={(root) => <Link {...root} href={crumb.href} />}
-								>
+								<Anchor key={crumb.href} size="sm" c="dimmed" renderRoot={linkRoot(Link, crumb)}>
 									{crumb.label}
 								</Anchor>
 							),
@@ -276,14 +292,18 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 
 			{confirming && (
 				<ConfirmAction
+					key={confirming.id}
 					opened={confirmOpened}
 					onClose={() => setConfirmOpened(false)}
 					label={confirming.label}
 					consequence={confirming.confirm}
+					fields={confirming.fields}
+					schema={confirming.schema}
+					defaultValues={confirming.defaultValues}
 					tone={confirming.tone}
 					errorMessage={errorMessage}
-					onConfirm={async () => {
-						await confirming.run();
+					onConfirm={async ({ values }) => {
+						await confirming.run?.(values);
 					}}
 				/>
 			)}

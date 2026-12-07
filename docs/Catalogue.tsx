@@ -58,7 +58,7 @@ export function Catalogue({ groups }: { groups: { label: string; pages: DocsPage
 			</Title>
 			<div className={classes.grid}>
 				<SimpleGrid type="container" cols={{ base: 1, "500px": 2, "760px": 3 }} spacing="md">
-					{pages.map(({ name, path, description }) => (
+					{pages.map(({ name, path, to, description }) => (
 						<div key={path} className={classes.card}>
 							{previews[path] && (
 								<div className={classes.preview} inert>
@@ -66,7 +66,7 @@ export function Catalogue({ groups }: { groups: { label: string; pages: DocsPage
 								</div>
 							)}
 							<div className={classes.body}>
-								<Anchor component={Link} to={`/${path}`} className={classes.link} fw={600} c="bright" underline="never">
+								<Anchor component={Link} to={to} className={classes.link} fw={600} c="bright" underline="never">
 									{name}
 								</Anchor>
 								<Text size="sm" c="dimmed" mt={2}>

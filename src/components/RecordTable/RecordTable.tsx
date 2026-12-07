@@ -16,8 +16,11 @@ import { type ReactNode, type Ref, useState } from "react";
 import type { FieldDefinition } from "../../core/filters";
 import { readPath } from "../../core/path";
 import { displayColumn } from "../../datatable/fieldColumn";
+import { type ActionForm, asks } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { useFieldTypes } from "../../shared/fieldTypes";
+import { useFilters } from "../../shared/filterScope";
+import { linkRoot } from "../../shared/linkRoot";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
@@ -36,27 +39,41 @@ export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	href?: (record: Row) => string | undefined;
 };
 
-export interface RowAction {
+interface RowActionBase {
 	/** In its tooltip, and its accessible name */
 	label: string;
 	icon: ReactNode;
 	tone?: Tone;
-	/** May be async: the button shows a loader until it settles, and the error if it throws */
-	run?: () => unknown;
-	/** Asks first, with this consequence, then runs */
-	confirm?: ReactNode;
-	/** Makes it a link, through the provider's `linkComponent` */
-	href?: string;
-	/** Such as "_blank", to open the link in a new tab */
-	target?: string;
 	/** Disables it and shows why */
 	disabledReason?: ReactNode;
 }
 
+/** A row's button, which runs `run` or opens `href` as a link */
+export type RowAction = RowActionBase &
+	(
+		| (ActionForm & {
+				/** Asks first, with this consequence, then runs */
+				confirm?: ReactNode;
+				href?: never;
+				target?: never;
+		  })
+		| {
+				/** Opens it through the provider's `linkComponent` */
+				href: string;
+				/** Such as "_blank", to open the link in a new tab */
+				target?: string;
+				run?: never;
+				confirm?: never;
+				fields?: never;
+				schema?: never;
+				defaultValues?: never;
+		  }
+	);
+
 export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns" | "groups"> & {
 	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. `href` links each cell. */
 	columns: RecordTableColumn<Row>[];
-	/** A row's buttons, each `{ label, icon, tone, run, confirm, href, target, disabledReason }`. `run` may be async, and `confirm` asks first with that consequence. Their column shows while a row has one. */
+	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. Their column shows while a row has one. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
 	/** How many of a row's actions fit as buttons. Past it, the last button opens a menu of the rest. @default 3 */
 	inlineRowActions?: number;
@@ -64,6 +81,8 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	moreActionsLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	/** Shown in place of `noRecordsText` while the `FilterScope` around it has filters @default "Nothing matches these filters" */
+	noMatchText?: string;
 };
 
 export type RecordTableFactory = Factory<{
@@ -77,6 +96,7 @@ const defaultProps = {
 	inlineRowActions: 3,
 	moreActionsLabel: "More actions",
 	errorMessage: "That didn't work. Try again.",
+	noMatchText: "Nothing matches these filters",
 } satisfies Partial<RecordTableProps>;
 
 function RowActionButton({ action, errorMessage }: { action: RowAction; errorMessage: ReactNode }) {
@@ -84,7 +104,7 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const [confirming, setConfirming] = useState(false);
 
-	const { label, icon, tone, run: act, confirm, href, target, disabledReason } = action;
+	const { label, icon, tone, run: act, confirm, fields, schema, defaultValues, disabledReason } = action;
 
 	const button = (
 		<ActionIcon
@@ -92,16 +112,10 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 			color={failure ? "danger" : (tone ?? "neutral")}
 			aria-label={label}
 			loading={pending}
-			renderRoot={
-				href === undefined
-					? undefined
-					: (root) => (
-							<Link {...root} href={href} target={target} rel={target === "_blank" ? "noreferrer" : undefined} />
-						)
-			}
+			renderRoot={linkRoot(Link, action)}
 			onClick={() => {
-				if (confirm !== undefined) setConfirming(true);
-				else if (act) run(act);
+				if (asks(action)) setConfirming(true);
+				else if (act) run(() => act({}));
 			}}
 		>
 			{icon}
@@ -116,16 +130,19 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 				{button}
 			</Tooltip>
 			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
-			{confirm !== undefined && (
+			{asks(action) && (
 				<ConfirmAction
 					opened={confirming}
 					onClose={() => setConfirming(false)}
 					label={label}
 					consequence={confirm}
+					fields={fields}
+					schema={schema}
+					defaultValues={defaultValues}
 					tone={tone}
 					errorMessage={errorMessage}
-					onConfirm={async () => {
-						await act?.();
+					onConfirm={async ({ values }) => {
+						await act?.(values);
 					}}
 				/>
 			)}
@@ -161,21 +178,12 @@ function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 							leftSection={action.icon}
 							color={action.tone}
 							disabled={Boolean(action.disabledReason)}
-							renderRoot={
-								action.href === undefined
-									? undefined
-									: (root) => (
-											<Link
-												{...root}
-												href={action.href}
-												target={action.target}
-												rel={action.target === "_blank" ? "noreferrer" : undefined}
-											/>
-										)
-							}
+							renderRoot={linkRoot(Link, action)}
 							onClick={() => {
-								if (action.confirm !== undefined) setConfirming({ action, opened: true });
-								else if (action.run) run(action.run);
+								const { run: act } = action;
+
+								if (asks(action)) setConfirming({ action, opened: true });
+								else if (act) run(() => act({}));
 							}}
 						>
 							{action.label}
@@ -191,14 +199,18 @@ function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
 			{confirming && (
 				<ConfirmAction
+					key={confirming.action.label}
 					opened={confirming.opened}
 					onClose={() => setConfirming({ ...confirming, opened: false })}
 					label={confirming.action.label}
 					consequence={confirming.action.confirm}
+					fields={confirming.action.fields}
+					schema={confirming.action.schema}
+					defaultValues={confirming.action.defaultValues}
 					tone={confirming.action.tone}
 					errorMessage={errorMessage}
-					onConfirm={async () => {
-						await confirming.action.run?.();
+					onConfirm={async ({ values }) => {
+						await confirming.action.run?.(values);
 					}}
 				/>
 			)}
@@ -219,10 +231,15 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		errorMessage,
 		storeColumnsKey,
 		minHeight: ownMinHeight,
+		noRecordsText: ownNoRecordsText,
+		noMatchText,
 		...others
 	} = useProps("RecordTable", defaultProps, _props);
 	const fieldType = useFieldTypes();
 	const { linkComponent: Link } = useBlocksSettings();
+	const { search, where } = useFilters();
+
+	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
 
 	const actionsOf = (record: Row) => rowActions?.(record).filter(isAction) ?? [];
 	const withActions = (others.records ?? []).some((record) => actionsOf(record).length > 0);
@@ -280,13 +297,20 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	if (!rowActions)
 		return (
-			<DataTable<Row> {...(others as object)} minHeight={minHeight} storeColumnsKey={storeColumnsKey} columns={typed} />
+			<DataTable<Row>
+				{...(others as object)}
+				minHeight={minHeight}
+				noRecordsText={noRecordsText}
+				storeColumnsKey={storeColumnsKey}
+				columns={typed}
+			/>
 		);
 
 	return (
 		<DataTable<Row>
 			{...(others as object)}
 			minHeight={minHeight}
+			noRecordsText={noRecordsText}
 			columns={[
 				...layout.effectiveColumns,
 				{

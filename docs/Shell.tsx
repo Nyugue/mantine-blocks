@@ -22,7 +22,7 @@ import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
 import { ShortcutHint, SidebarNav } from "mantine-blocks";
 import { flushSync } from "react-dom";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
-import { componentsTab, tabOf, tabs } from "./pages";
+import { tabOf, tabs } from "./pages";
 import classes from "./Shell.module.css";
 import { ThemeEditor } from "./ThemeEditor";
 
@@ -174,7 +174,7 @@ export default function Shell() {
 				<Spotlight
 					actions={tabs.flatMap((tab) =>
 						tab.sections.map(({ label, links }) => ({
-							group: !label ? tab.label : tab === componentsTab ? label : `${tab.label} · ${label}`,
+							group: label ?? tab.label,
 							actions: links.map(({ name, description, to }) => ({
 								id: to,
 								label: name,

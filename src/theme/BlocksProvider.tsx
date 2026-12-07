@@ -5,6 +5,7 @@ import {
 	type MantineProviderProps,
 	type MantineThemeOverride,
 } from "@mantine/core";
+import { QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
 import {
 	createContext,
 	type Dispatch,
@@ -16,18 +17,25 @@ import {
 	useSyncExternalStore,
 } from "react";
 import type { DateFormatOptions } from "../core/format";
+import type { Can } from "../shared/access";
 import { ActionStoreContext, createActionStore } from "../shared/actions";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
+import { type ResourceDefinition, ResourceProvider } from "../shared/resources";
 import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions } from "./createTheme";
 import type { MANTINE_HUES } from "./palettes/mantine";
 
-/** The colour of each status, by namespace, as a tone or any theme colour: `{ invoice: { paid: "success", draft: "gray" } }` */
-export type Statuses = Record<string, Record<string | number, MantineColor>>;
+/** The colour of each status, a tone or any theme colour, by namespace: a map such as `{ invoice: { paid: "success", draft: "gray" } }`, or a function for colours that follow a rule */
+export type Statuses = Record<
+	string,
+	Record<string | number, MantineColor> | ((status: string | number) => MantineColor | undefined)
+>;
 
 const noStatuses: Statuses = {};
 
 const noFieldTypes: Record<string, FieldTypeDefinition> = {};
+
+const noResources: ResourceDefinition[] = [];
 
 export interface FormatSettings extends DateFormatOptions {
 	/** The browser's language without it. Set it when rendering on a server, so server and browser agree. */
@@ -81,8 +89,12 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	/** Renders links with an `href`, such as your router's `Link` @default "a" */
 	linkComponent?: ElementType;
 	statuses?: Statuses;
-	/** Field types of your own, or `dateFieldType` and `dateTimeFieldType` from `mantine-blocks/dates` and `resourceRelationFieldType` from `mantine-blocks/refine`, which filter hosts pick filters from */
+	/** Field types of your own, or a built-in one replaced, which filter hosts, tables and forms pick from */
 	fieldTypes?: Record<string, FieldTypeDefinition>;
+	/** Your resources, from `defineResource`, which blocks read by name or find from an id */
+	resources?: ResourceDefinition[];
+	/** Your access checks, sync or async, which `ResourceGate`, `useAccess` and a resource's `actions` ask as `{ resource, action, record }`. A refusal with a `reason` disables the action with it; one without hides it. Answers refetch with their resource. */
+	can?: Can;
 }
 
 export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
@@ -92,6 +104,8 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	linkComponent = "a",
 	statuses = noStatuses,
 	fieldTypes = noFieldTypes,
+	resources = noResources,
+	can,
 	defaultFormats,
 	children,
 	...others
@@ -102,6 +116,9 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
 
 	const [formats, setFormats] = useState<FormatSettings>({ currency: "EUR", ...defaultFormats });
+
+	const outerClient = useContext(QueryClientContext);
+	const [ownClient] = useState(() => outerClient ?? new QueryClient());
 
 	const [shortcuts] = useState(createShortcutStore);
 	const [actions] = useState(createActionStore);
@@ -120,7 +137,13 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 			<BlocksThemeContext value={themeState as unknown as ThemeState<Record<string, string>>}>
 				<BlocksSettingsContext value={settings}>
 					<ShortcutStoreContext value={shortcuts}>
-						<ActionStoreContext value={actions}>{children}</ActionStoreContext>
+						<ActionStoreContext value={actions}>
+							<QueryClientProvider client={outerClient ?? ownClient}>
+								<ResourceProvider resources={resources} can={can}>
+									{children}
+								</ResourceProvider>
+							</QueryClientProvider>
+						</ActionStoreContext>
 					</ShortcutStoreContext>
 				</BlocksSettingsContext>
 			</BlocksThemeContext>
@@ -132,13 +155,17 @@ export function useBlocksSettings() {
 	return useContext(BlocksSettingsContext);
 }
 
+/** False on a server and while its page hydrates, for values the server can't know or names differently */
+export const useHydrated = () =>
+	useSyncExternalStore(
+		noSubscription,
+		() => true,
+		() => false,
+	);
+
 export function useFormatSettings() {
 	const [formats, setFormats] = useContext(BlocksSettingsContext).formats;
-	const timeZone = useSyncExternalStore(
-		noSubscription,
-		() => browserTimeZone,
-		() => "UTC",
-	);
+	const timeZone = useHydrated() ? browserTimeZone : "UTC";
 
 	return useMemo(
 		() => [{ ...formats, timeZone: formats.timeZone ?? timeZone }, setFormats] as const,

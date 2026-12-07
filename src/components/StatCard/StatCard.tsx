@@ -28,13 +28,13 @@ export interface StatCardProps extends BoxProps, StylesApiProps<StatCardFactory>
 	/** Which direction is good news, in the success tone @default "up" */
 	goodWhen?: "up" | "down";
 	/** After the delta, such as "vs previous period" */
-	deltaLabel?: ReactNode;
+	deltaLabel?: string;
 	/** Shows skeletons in place of the value and the delta */
 	loading?: boolean;
 	/** The dashboard filters it doesn't follow, from `useFilters` */
 	ignored?: string[];
-	/** @default (fields) => <>Not filtered by {fields}</> */
-	ignoredLabel?: (fields: string) => ReactNode;
+	/** @default (fields) => `Not filtered by ${fields}` */
+	ignoredLabel?: (fields: string) => string;
 	/** Makes the card a link, such as one from `filtersHref` that opens the list page on the same filters */
 	href?: string;
 	/** @default true */

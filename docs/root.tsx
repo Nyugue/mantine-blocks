@@ -6,11 +6,10 @@ import "mantine-datatable/styles.css";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { BlocksProvider, type Statuses } from "mantine-blocks";
-import { dateFieldType, dateTimeFieldType } from "mantine-blocks/dates";
-import { resourceRelationFieldType } from "mantine-blocks/refine";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps, ReactNode } from "react";
 import { Link, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { staffResource } from "./resources/demoBackend";
 
 const statuses = {
 	invoice: { draft: "neutral", sent: "info", paid: "success", due: "warning", overdue: "danger" },
@@ -27,9 +26,9 @@ const statuses = {
 	},
 } satisfies Statuses;
 
-const fieldTypes = { date: dateFieldType, datetime: dateTimeFieldType, relation: resourceRelationFieldType };
-
 const defaultFormats = { locale: "en-US" };
+
+const resources = [staffResource];
 
 function RouterLink({ href = "", ...others }: ComponentProps<"a">) {
 	return <Link to={href} {...others} />;
@@ -51,9 +50,9 @@ export function Layout({ children }: { children: ReactNode }) {
 					defaultColorScheme="auto"
 					defaultTheme={{ primaryColor: "violet" }}
 					statuses={statuses}
-					fieldTypes={fieldTypes}
 					defaultFormats={defaultFormats}
 					linkComponent={RouterLink}
+					resources={resources}
 				>
 					<NuqsAdapter>{children}</NuqsAdapter>
 				</BlocksProvider>

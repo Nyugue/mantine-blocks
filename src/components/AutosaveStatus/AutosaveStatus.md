@@ -19,11 +19,11 @@ import { AutosaveStatus, useAutosave } from "mantine-blocks";
 | Prop          | Type              | Default           | Description                                        |
 | ------------- | ----------------- | ----------------- | -------------------------------------------------- |
 | `error`       | `React.ReactNode` |                   | Why the save failed, shown after the failed label  |
-| `failedLabel` | `React.ReactNode` | `"Couldn't save"` |                                                    |
+| `failedLabel` | `string`          | `"Couldn't save"` |                                                    |
 | `onRetry`     | `() => void`      |                   | Adds a retry button to the failed state            |
-| `retryLabel`  | `React.ReactNode` | `"Retry"`         |                                                    |
-| `savedLabel`  | `React.ReactNode` | `"Saved"`         |                                                    |
-| `savingLabel` | `React.ReactNode` | `"Saving…"`       |                                                    |
+| `retryLabel`  | `string`          | `"Retry"`         |                                                    |
+| `savedLabel`  | `string`          | `"Saved"`         |                                                    |
+| `savingLabel` | `string`          | `"Saving…"`       |                                                    |
 | `status`      | `AutosaveState`   | required          | From `useAutosave`, or any save such as a mutation |
 
 <!-- props:end -->

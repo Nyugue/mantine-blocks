@@ -1,10 +1,7 @@
-import { Stack, Text, Title } from "@mantine/core";
-import { Catalogue, Examples } from "../Catalogue";
+import { Examples } from "../Catalogue";
+import { GuidePage } from "../GuidePage";
 import guideSource from "../getting-started.md?raw";
-import { groups, markdownBlocks } from "../pages";
-import { renderBlock } from "../renderBlock";
-import { TableOfContents } from "../TableOfContents";
-import classes from "./home.module.css";
+import { markdownBlocks } from "../pages";
 
 const description = "Ready-made React 19 and Mantine 9 components to quickly bootstrap your next internal app";
 
@@ -15,23 +12,5 @@ export function meta() {
 }
 
 export default function Home() {
-	return (
-		<div className={classes.layout}>
-			<Stack className={classes.root} gap={48}>
-				<div>
-					<Title>Mantine blocks</Title>
-					<Text size="lg" c="dimmed" mt="xs">
-						{description}
-					</Text>
-				</div>
-
-				<Examples />
-
-				<Stack gap="lg">{guide.map(renderBlock)}</Stack>
-
-				<Catalogue groups={groups} />
-			</Stack>
-			<TableOfContents selector={`.${classes.root} [data-toc]`} />
-		</div>
-	);
+	return <GuidePage title="Mantine blocks" description={description} blocks={guide} intro={<Examples />} />;
 }

@@ -20,12 +20,13 @@ import { FilterScope, useFilters } from "mantine-blocks";
 
 <!-- Generated from FilterScope.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop           | Type                           | Default  | Description                                                                                                                                            |
-| -------------- | ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `defaultValue` | `FilterState`                  |          |                                                                                                                                                        |
-| `fields`       | `FieldDefinition[]`            | required | The fields its filters can target                                                                                                                      |
-| `map`          | `Record<string, string>`       |          | Translates the conditions of the scopes around it into its own fields, such as `{ period: "paidAt" }`. Conditions on fields it leaves out don't apply. |
-| `onChange`     | `(state: FilterState) => void` |          |                                                                                                                                                        |
-| `value`        | `FilterState`                  |          | Controlled state, such as `useUrlFilterState()` from `mantine-blocks/nuqs` to keep it in the URL                                                       |
+| Prop           | Type                           | Default                 | Description                                                                                                                                            |
+| -------------- | ------------------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `defaultValue` | `FilterState`                  |                         |                                                                                                                                                        |
+| `fields`       | `FieldDefinition[]`            | `the resource's fields` | The fields its filters can target                                                                                                                      |
+| `map`          | `Record<string, string>`       |                         | Translates the conditions of the scopes around it into its own fields, such as `{ period: "paidAt" }`. Conditions on fields it leaves out don't apply. |
+| `onChange`     | `(state: FilterState) => void` |                         |                                                                                                                                                        |
+| `resource`     | `string`                       |                         | The name the resource is registered under, whose fields its filters target and whose records the blocks inside load                                    |
+| `value`        | `FilterState`                  |                         | Controlled state, such as `useUrlFilterState()` to keep it in the URL                                                                                  |
 
 <!-- props:end -->

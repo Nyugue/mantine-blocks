@@ -1,52 +1,47 @@
-import type { AuthProvider, DataProvider } from "@refinedev/core";
+import type { Collection } from "./localStorageBackend";
 
-export function createLocalStorageAuth({
+export function createLocalStorageAuth<User extends { id: string; email: string; removedAt?: string | null }>({
 	namespace,
-	dataProvider,
+	users,
 	defaultUserId,
 	password,
-	signInPath,
-	homePath,
 }: {
 	namespace: string;
-	dataProvider: DataProvider;
+	users: Collection<User>;
 	defaultUserId: string;
 	password: string;
-	signInPath: string;
-	homePath: string;
-}): AuthProvider {
+}) {
 	const sessionKey = `${namespace}:session`;
+	const listeners = new Set<() => void>();
 
-	const userId = (): string | null => {
-		const stored = localStorage.getItem(sessionKey);
-
-		return stored === null ? defaultUserId : JSON.parse(stored);
+	const store = (userId: string | null) => {
+		localStorage.setItem(sessionKey, JSON.stringify(userId));
+		for (const listener of listeners) listener();
 	};
 
 	return {
-		login: async ({ email, password: typed }: { email: string; password?: string }) => {
-			const { data: users } = await dataProvider.getList({ resource: "users", pagination: { mode: "off" } });
-			const user = users.find(
-				(candidate) => !candidate.removedAt && String(candidate.email).toLowerCase() === email.toLowerCase(),
+		userId: (): string | null => {
+			const stored = localStorage.getItem(sessionKey);
+
+			return stored === null ? defaultUserId : JSON.parse(stored);
+		},
+		signIn: async ({ email, password: typed }: { email: string; password?: string }) => {
+			const { records } = await users.list();
+			const user = records.find(
+				(candidate) => !candidate.removedAt && candidate.email.toLowerCase() === email.toLowerCase(),
 			);
 
-			if (!user || typed !== password) return { success: false, error: new Error("Wrong email or password") };
+			if (!user || typed !== password) throw new Error("Wrong email or password");
 
-			localStorage.setItem(sessionKey, JSON.stringify(user.id));
-
-			return { success: true, redirectTo: homePath };
+			store(user.id);
 		},
-		logout: async () => {
-			localStorage.setItem(sessionKey, "null");
+		signOut: () => store(null),
+		subscribe: (listener: () => void) => {
+			listeners.add(listener);
 
-			return { success: true, redirectTo: signInPath };
+			return () => {
+				listeners.delete(listener);
+			};
 		},
-		check: async () => (userId() ? { authenticated: true } : { authenticated: false, redirectTo: signInPath }),
-		getIdentity: async () => {
-			const id = userId();
-
-			return id ? (await dataProvider.getOne({ resource: "users", id })).data : null;
-		},
-		onError: async (error) => ({ error }),
 	};
 }

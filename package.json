@@ -33,66 +33,6 @@
 				"default": "./dist/cjs/core/index.cjs"
 			}
 		},
-		"./dates": {
-			"import": {
-				"types": "./dist/lib/dates/index.d.mts",
-				"default": "./dist/esm/dates/index.mjs"
-			},
-			"require": {
-				"types": "./dist/lib/dates/index.d.ts",
-				"default": "./dist/cjs/dates/index.cjs"
-			}
-		},
-		"./nuqs": {
-			"import": {
-				"types": "./dist/lib/nuqs/index.d.mts",
-				"default": "./dist/esm/nuqs/index.mjs"
-			},
-			"require": {
-				"types": "./dist/lib/nuqs/index.d.ts",
-				"default": "./dist/cjs/nuqs/index.cjs"
-			}
-		},
-		"./datatable": {
-			"import": {
-				"types": "./dist/lib/datatable/index.d.mts",
-				"default": "./dist/esm/datatable/index.mjs"
-			},
-			"require": {
-				"types": "./dist/lib/datatable/index.d.ts",
-				"default": "./dist/cjs/datatable/index.cjs"
-			}
-		},
-		"./spotlight": {
-			"import": {
-				"types": "./dist/lib/spotlight/index.d.mts",
-				"default": "./dist/esm/spotlight/index.mjs"
-			},
-			"require": {
-				"types": "./dist/lib/spotlight/index.d.ts",
-				"default": "./dist/cjs/spotlight/index.cjs"
-			}
-		},
-		"./form": {
-			"import": {
-				"types": "./dist/lib/form/index.d.mts",
-				"default": "./dist/esm/form/index.mjs"
-			},
-			"require": {
-				"types": "./dist/lib/form/index.d.ts",
-				"default": "./dist/cjs/form/index.cjs"
-			}
-		},
-		"./refine": {
-			"import": {
-				"types": "./dist/lib/refine/index.d.mts",
-				"default": "./dist/esm/refine/index.mjs"
-			},
-			"require": {
-				"types": "./dist/lib/refine/index.d.ts",
-				"default": "./dist/cjs/refine/index.cjs"
-			}
-		},
 		"./styles.css": "./dist/styles.css",
 		"./styles.layer.css": "./dist/styles.layer.css",
 		"./styles/*": "./dist/styles/*",
@@ -117,31 +57,11 @@
 		"@mantine/form": "^9.0.0",
 		"@mantine/hooks": "^9.0.0",
 		"@mantine/spotlight": "^9.0.0",
-		"@refinedev/core": "^5.0.0",
+		"@tanstack/react-query": "^5.0.0",
 		"mantine-datatable": "^9.0.0",
 		"nuqs": "^2.10.0",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
-	},
-	"peerDependenciesMeta": {
-		"@mantine/dates": {
-			"optional": true
-		},
-		"@mantine/form": {
-			"optional": true
-		},
-		"@mantine/spotlight": {
-			"optional": true
-		},
-		"@refinedev/core": {
-			"optional": true
-		},
-		"mantine-datatable": {
-			"optional": true
-		},
-		"nuqs": {
-			"optional": true
-		}
 	},
 	"devDependencies": {
 		"@babel/core": "^7.29.13",
@@ -156,8 +76,6 @@
 		"@mantinex/demo": "2.0.0",
 		"@mantinex/dev-icons": "2.0.0",
 		"@react-router/dev": "^8.5.3",
-		"@refinedev/core": "^5.0.12",
-		"@refinedev/react-router": "^2.0.4",
 		"@rolldown/plugin-babel": "^0.3.2",
 		"@tanstack/react-query": "^5.108.4",
 		"@testing-library/dom": "^10.4.1",

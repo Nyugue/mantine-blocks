@@ -1,6 +1,5 @@
 import { BarChart } from "@mantine/charts";
 import { Button, DataList, Group, Menu, Stack, Switch, Text, TextInput } from "@mantine/core";
-import { type BaseRecord, type DataProvider, Refine } from "@refinedev/core";
 import {
 	IconBuildingStore,
 	IconCircleDot,
@@ -23,13 +22,17 @@ import {
 	ActorChip,
 	AddressInput,
 	AdvancedFilterBuilder,
+	ApiKeysTable,
 	ApiScopesPicker,
 	AppFrame,
 	AsyncState,
+	AuditLog,
 	AutosaveStatus,
 	BooleanFilter,
 	BulkEditor,
 	ChartCard,
+	ColumnsMenu,
+	CommandPalette,
 	CommentsThread,
 	ConfirmAction,
 	CopyableText,
@@ -38,12 +41,13 @@ import {
 	CreateApiKey,
 	CurrencySelect,
 	Dashboard,
-	DateText,
+	DateFilter,
+	DevTools,
 	DiffView,
 	DurationInput,
-	EntityMultiSelect,
-	EntitySelect,
+	defineResource,
 	EnumFilter,
+	ExportDialog,
 	FilterBar,
 	FilterScope,
 	FilterSidebar,
@@ -53,23 +57,33 @@ import {
 	InfiniteFeed,
 	InlineEdit,
 	InviteMembers,
+	InvoicesTable,
 	KanbanBoard,
 	LanguageSelect,
-	MoneyFilter,
+	MembersTable,
 	MoneyInput,
 	MoneyText,
 	NewPasswordInput,
 	NumberFilter,
-	NumberText,
 	PageHeader,
 	Panel,
 	PercentDelta,
 	PermissionGate,
 	PermissionMatrix,
+	RecordDetails,
 	RecordDrawer,
+	RecordPage,
+	RecordTable,
 	RelationFilter,
-	RelativeTime,
+	ResourceLink,
+	ResourceMultiSelect,
+	ResourcePalette,
+	ResourceProvider,
+	ResourceSelect,
+	ResourceTable,
 	SaveBar,
+	SavedViews,
+	SchemaForm,
 	type ScopedShortcut,
 	ScrollPane,
 	SelectionBar,
@@ -86,6 +100,7 @@ import {
 	StatusMenu,
 	StepFlow,
 	SystemBanner,
+	TenantSwitcher,
 	TextFilter,
 	TimezoneSelect,
 	TruncatedText,
@@ -95,22 +110,9 @@ import {
 	UserStack,
 	useShortcutScope,
 	VatNumberInput,
+	ViewScope,
 } from "mantine-blocks";
 import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
-import {
-	ApiKeysTable,
-	AuditLog,
-	ColumnsMenu,
-	ExportDialog,
-	InvoicesTable,
-	MembersTable,
-	RecordTable,
-	SavedViews,
-} from "mantine-blocks/datatable";
-import { DateFilter, DateRangeInput, DateRangePicker } from "mantine-blocks/dates";
-import { SchemaForm } from "mantine-blocks/form";
-import { CommandPalette as RefineCommandPalette, ResourceLink } from "mantine-blocks/refine";
-import { CommandPalette } from "mantine-blocks/spotlight";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
@@ -127,18 +129,18 @@ const statuses = [
 ];
 
 const fields: FieldDefinition[] = [
-	{ name: "title", label: "Title", type: "text" },
-	{ name: "status", label: "Status", type: "enum", options: statuses },
+	{ name: "title", label: "Title", type: "text", filterable: true },
+	{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true },
 	{
 		name: "assignee",
 		label: "Assignee",
 		type: "relation",
 		options: people.map(({ id, name }) => ({ value: id, label: name })),
 	},
-	{ name: "estimate", label: "Estimate", type: "number" },
-	{ name: "budget", label: "Budget", type: "money" },
-	{ name: "createdAt", label: "Created", type: "date" },
-	{ name: "blocked", label: "Blocked", type: "boolean" },
+	{ name: "estimate", label: "Estimate", type: "number", filterable: true },
+	{ name: "budget", label: "Budget", type: "money", filterable: true },
+	{ name: "createdAt", label: "Created", type: "date", filterable: true },
+	{ name: "blocked", label: "Blocked", type: "boolean", filterable: true },
 ];
 
 const noSearch = async () => [];
@@ -230,22 +232,31 @@ const shortcuts: ScopedShortcut[] = [
 	{ keys: "k", description: "Previous issue", handler: noop },
 ];
 
-const linkedRecords: Record<string, BaseRecord[]> = {
+const linkedRecords: Record<string, { id: string; name?: string; number?: string }[]> = {
 	customers: [{ id: "cus_8f2KqL", name: "Acme Logistics" }],
 	invoices: [{ id: "inv_Q4xP9z", number: "INV-1042" }],
 };
 
-const linkedResources = [
-	{ name: "customers", show: "#customers/:id", meta: { idPrefix: "cus_", title: "name" } },
-	{ name: "invoices", show: "#invoices/:id", meta: { idPrefix: "inv_", title: "number" } },
-];
+const linkedData = (resource: string) => ({
+	get: async (ids: (string | number)[]) => (linkedRecords[resource] ?? []).filter((record) => ids.includes(record.id)),
+});
 
-const recordsProvider = {
-	getOne: async ({ resource, id }) => ({ data: linkedRecords[resource]?.find((record) => record.id === id) ?? { id } }),
-	getMany: async ({ resource, ids }) => ({
-		data: (linkedRecords[resource] ?? []).filter((record) => ids.includes(record.id ?? "")),
+const linkedResources = [
+	defineResource({
+		name: "customers",
+		idPattern: "cus_",
+		title: "name",
+		show: (id) => `#customers/${id}`,
+		data: linkedData("customers"),
 	}),
-} as Partial<DataProvider> as DataProvider;
+	defineResource({
+		name: "invoices",
+		idPattern: "inv_",
+		title: "number",
+		show: (id) => `#invoices/${id}`,
+		data: linkedData("invoices"),
+	}),
+];
 
 const openPalette = {
 	shortcut: null,
@@ -269,8 +280,8 @@ const schemaForm = (
 		<SchemaForm
 			schema={z.object({ name: z.string(), email: z.string() })}
 			fields={[
-				{ name: "name", label: "Name", type: "text" },
-				{ name: "email", label: "Billing email", type: "text" },
+				{ name: "name", label: "Name", type: "text", filterable: true },
+				{ name: "email", label: "Billing email", type: "text", filterable: true },
 			]}
 			sections={[{ title: "Company", description: "Shown on invoices", fields: ["name", "email"] }]}
 			defaultValues={{ name: "Acme", email: "billing@acme.com" }}
@@ -285,7 +296,7 @@ function ShortcutsPreview() {
 	return <ShortcutsDialog opened shortcut={null} centered {...inFrame} />;
 }
 
-export const previews: Record<string, ReactNode> = {
+const componentPreviews: Record<string, ReactNode> = {
 	ActorChip: (
 		<Stack gap="xs">
 			<ActorChip actor={{ type: "user", name: "Ada Moreau" }} />
@@ -332,31 +343,12 @@ export const previews: Record<string, ReactNode> = {
 		/>
 	),
 
-	DateText: (
-		<Stack gap={4} align="center">
-			<DateText value="2026-11-28T09:30:00Z" />
-			<DateText value="2026-11-28T09:30:00Z" format="datetime" c="dimmed" size="sm" />
-		</Stack>
-	),
-	MoneyText: (
-		<Stack gap={4} align="center">
-			<MoneyText amount={123456} fw={500} />
-			<MoneyText amount={98000} currency="JPY" c="dimmed" size="sm" />
-		</Stack>
-	),
-	NumberText: <NumberText value={1234567.89} fw={500} />,
 	PercentDelta: (
 		<Group gap="lg">
 			<PercentDelta value={0.042} />
 			<PercentDelta value={-0.018} />
 			<PercentDelta value={0.031} goodWhen="down" />
 		</Group>
-	),
-	RelativeTime: (
-		<Stack gap={4} align="center">
-			<RelativeTime value={minutes(-5)} />
-			<RelativeTime value={minutes(2 * 60)} c="dimmed" size="sm" />
-		</Stack>
 	),
 
 	AsyncState: (
@@ -398,37 +390,6 @@ export const previews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
-	AddressInput: (
-		<Zoom factor={0.7}>
-			<AddressInput
-				defaultValue={{ line1: "12 rue des Acacias", line2: "", postalCode: "69003", city: "Lyon", country: "FR" }}
-				onSearch={noSearch}
-			/>
-		</Zoom>
-	),
-	CountrySelect: <CountrySelect label="Country" defaultValue="FR" withFlags w="100%" />,
-	CurrencySelect: <CurrencySelect label="Currency" defaultValue="EUR" w="100%" />,
-	DateRangeInput: <DateRangeInput label="Created" defaultValue={{ current: "month" }} w="100%" />,
-	DateRangePicker: (
-		<Zoom factor={0.38}>
-			<DateRangePicker defaultValue={{ last: 3, unit: "day" }} />
-		</Zoom>
-	),
-	DurationInput: <DurationInput label="Send a reminder after" defaultValue={120} w="100%" />,
-	EntityMultiSelect: (
-		<EntityMultiSelect label="Watchers" defaultValue={people.slice(0, 1)} search={noSearch} w="100%" />
-	),
-	EntitySelect: (
-		<EntitySelect
-			label="Customer"
-			defaultValue={{ id: "cus_8f2KqL", name: "Acme Logistics", description: "cus_8f2KqL · Paris" }}
-			search={noSearch}
-			w="100%"
-		/>
-	),
-	IbanInput: <IbanInput label="IBAN" defaultValue="FR7630006000011234567890189" w="100%" />,
-	LanguageSelect: <LanguageSelect label="Language" defaultValue="fr" w="100%" />,
-	MoneyInput: <MoneyInput label="Amount" defaultValue={125000} currency="EUR" onCurrencyChange={noop} w="100%" />,
 	NewPasswordInput: (
 		<Zoom factor={0.8}>
 			<NewPasswordInput
@@ -438,10 +399,6 @@ export const previews: Record<string, ReactNode> = {
 			/>
 		</Zoom>
 	),
-	SirenInput: <SirenInput label="SIREN" defaultValue="123456782" w="100%" />,
-	SiretInput: <SiretInput label="SIRET" defaultValue="12345678200010" w="100%" />,
-	TimezoneSelect: <TimezoneSelect label="Time zone" defaultValue="Europe/Paris" w="100%" />,
-	VatNumberInput: <VatNumberInput label="VAT number" defaultValue="FR11123456782" w="100%" />,
 
 	AdvancedFilterBuilder: (
 		<Zoom factor={0.45}>
@@ -457,21 +414,6 @@ export const previews: Record<string, ReactNode> = {
 			</Scope>
 		</Zoom>
 	),
-	BooleanFilter: (
-		<Scope where={{ field: "blocked", operator: "isTrue" }}>
-			<BooleanFilter field="blocked" label="Blocked" variant="chip" />
-		</Scope>
-	),
-	DateFilter: (
-		<Scope where={{ field: "createdAt", operator: "within", value: { last: 30, unit: "day" } }}>
-			<DateFilter field="createdAt" label="Created" variant="chip" />
-		</Scope>
-	),
-	EnumFilter: (
-		<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
-			<EnumFilter field="status" label="Status" options={statuses} variant="chip" />
-		</Scope>
-	),
 	FilterBar: (
 		<Zoom factor={0.7}>
 			<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
@@ -486,32 +428,19 @@ export const previews: Record<string, ReactNode> = {
 			</Stack>
 		</Scope>
 	),
+	ViewScope: (
+		<Zoom factor={0.7}>
+			<ViewScope fields={fields} defaultValue={{ search: "invoice", where: { field: "blocked", operator: "isTrue" } }}>
+				<FilterBar />
+			</ViewScope>
+		</Zoom>
+	),
 	FilterSidebar: (
 		<Zoom factor={0.6}>
 			<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
 				<FilterSidebar />
 			</Scope>
 		</Zoom>
-	),
-	MoneyFilter: (
-		<Scope where={{ field: "budget", operator: "greaterThan", value: 100000 }}>
-			<MoneyFilter field="budget" label="Budget" variant="chip" />
-		</Scope>
-	),
-	NumberFilter: (
-		<Scope where={{ field: "estimate", operator: "greaterThan", value: 4 }}>
-			<NumberFilter field="estimate" label="Estimate" variant="chip" />
-		</Scope>
-	),
-	RelationFilter: (
-		<Scope where={{ field: "assignee", operator: "isAnyOf", value: ["usr_1"] }}>
-			<RelationFilter field="assignee" label="Assignee" options={people} variant="chip" />
-		</Scope>
-	),
-	TextFilter: (
-		<Scope where={{ field: "title", operator: "contains", value: "safari" }}>
-			<TextFilter field="title" label="Title" variant="chip" />
-		</Scope>
 	),
 
 	ChartCard: (
@@ -649,6 +578,26 @@ export const previews: Record<string, ReactNode> = {
 			/>
 		</Zoom>
 	),
+	RecordDetails: (
+		<Zoom factor={0.8}>
+			<RecordDetails
+				record={payouts[0]}
+				fields={[
+					{ name: "customer", label: "Customer", type: "text", filterable: true },
+					{ name: "amount", label: "Amount", type: "money", filterable: true },
+					{
+						name: "status",
+						label: "Status",
+						type: "enum",
+						statusNamespace: "order",
+						options: orderStatuses,
+						filterable: true,
+					},
+				]}
+				miw={260}
+			/>
+		</Zoom>
+	),
 
 	AutosaveStatus: (
 		<Stack gap="xs">
@@ -672,9 +621,13 @@ export const previews: Record<string, ReactNode> = {
 	),
 	InlineEdit: (
 		<Stack gap={4} w="100%">
-			<InlineEdit field={{ name: "title", label: "Title", type: "text" }} value="Login fails on Safari" onSave={noop} />
 			<InlineEdit
-				field={{ name: "status", label: "Status", type: "enum", options: statuses }}
+				field={{ name: "title", label: "Title", type: "text", filterable: true }}
+				value="Login fails on Safari"
+				onSave={noop}
+			/>
+			<InlineEdit
+				field={{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true }}
 				value="doing"
 				onSave={noop}
 			/>
@@ -909,6 +862,18 @@ export const previews: Record<string, ReactNode> = {
 			</SettingsLayout>
 		</Zoom>
 	),
+	DevTools: <DevTools shortcut={null} panels={[{ label: "Background jobs", badge: 2, content: null }]} />,
+	TenantSwitcher: (
+		<TenantSwitcher
+			tenants={[
+				{ id: "ten_northwind", name: "Northwind Traders" },
+				{ id: "ten_kestrel", name: "Kestrel Analytics" },
+			]}
+			value="ten_northwind"
+			onChange={noop}
+			w="100%"
+		/>
+	),
 	UserMenu: (
 		<Frame scale={0.42}>
 			<Group justify="flex-end" p="sm">
@@ -1024,10 +989,10 @@ export const previews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
-	"refine/CommandPalette": (
-		<Refine dataProvider={recordsProvider} resources={linkedResources} options={{ disableTelemetry: true }}>
+	"resources/ResourcePalette": (
+		<ResourceProvider resources={linkedResources}>
 			<Frame scale={0.45}>
-				<RefineCommandPalette
+				<ResourcePalette
 					{...openPalette}
 					recents={[
 						{
@@ -1039,15 +1004,94 @@ export const previews: Record<string, ReactNode> = {
 					]}
 				/>
 			</Frame>
-		</Refine>
+		</ResourceProvider>
 	),
-	"refine/PermissionGate": permissionGate,
-	"refine/ResourceLink": (
-		<Refine dataProvider={recordsProvider} resources={linkedResources} options={{ disableTelemetry: true }}>
+	"resources/ResourceGate": permissionGate,
+	"resources/ResourceLink": (
+		<ResourceProvider resources={linkedResources}>
 			<Text size="sm">
 				<ResourceLink id="cus_8f2KqL" /> paid <ResourceLink id="inv_Q4xP9z" />
 			</Text>
-		</Refine>
+		</ResourceProvider>
 	),
-	"refine/SchemaForm": schemaForm,
+	"resources/ResourceForm": schemaForm,
+	"resources/RecordPage": (
+		<Zoom factor={0.6}>
+			<RecordPage resource="staff" id="stf_3">
+				<RecordDetails fields={["email", "team"]} />
+			</RecordPage>
+		</Zoom>
+	),
+	"resources/ResourceSelect": <ResourceSelect resource="staff" label="Owner" defaultValue="stf_1" w="100%" />,
+	"resources/ResourceMultiSelect": (
+		<ResourceMultiSelect resource="staff" label="Reviewers" defaultValue={["stf_1", "stf_2"]} w="100%" />
+	),
+	"resources/ResourceTable": (
+		<Zoom factor={0.5}>
+			<ResourceTable
+				resource="staff"
+				columns={["name", "email", "team"]}
+				defaultView={{ pageSize: 5 }}
+				urlKey="preview"
+			/>
+		</Zoom>
+	),
+
+	"fields/text": (
+		<Scope where={{ field: "title", operator: "contains", value: "safari" }}>
+			<TextFilter field="title" label="Title" variant="chip" />
+		</Scope>
+	),
+	"fields/number": (
+		<Scope where={{ field: "estimate", operator: "greaterThan", value: 4 }}>
+			<NumberFilter field="estimate" label="Estimate" variant="chip" />
+		</Scope>
+	),
+	"fields/money": <MoneyInput label="Amount" defaultValue={125000} currency="EUR" onCurrencyChange={noop} w="100%" />,
+	"fields/date": (
+		<Scope where={{ field: "createdAt", operator: "within", value: { last: 30, unit: "day" } }}>
+			<DateFilter field="createdAt" label="Created" variant="chip" />
+		</Scope>
+	),
+	"fields/enum": (
+		<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
+			<EnumFilter field="status" label="Status" options={statuses} variant="chip" />
+		</Scope>
+	),
+	"fields/relation": (
+		<Scope where={{ field: "assignee", operator: "isAnyOf", value: ["usr_1"] }}>
+			<RelationFilter field="assignee" label="Assignee" options={people} variant="chip" />
+		</Scope>
+	),
+	"fields/boolean": (
+		<Scope where={{ field: "blocked", operator: "isTrue" }}>
+			<BooleanFilter field="blocked" label="Blocked" variant="chip" />
+		</Scope>
+	),
+	"fields/country": <CountrySelect label="Country" defaultValue="FR" withFlags w="100%" />,
+	"fields/currency": <CurrencySelect label="Currency" defaultValue="EUR" w="100%" />,
+	"fields/language": <LanguageSelect label="Language" defaultValue="fr" w="100%" />,
+	"fields/timezone": <TimezoneSelect label="Time zone" defaultValue="Europe/Paris" w="100%" />,
+	"fields/iban": <IbanInput label="IBAN" defaultValue="FR7630006000011234567890189" w="100%" />,
+	"fields/vat": <VatNumberInput label="VAT number" defaultValue="FR11123456782" w="100%" />,
+	"fields/siren": <SirenInput label="SIREN" defaultValue="123456782" w="100%" />,
+	"fields/siret": <SiretInput label="SIRET" defaultValue="12345678200010" w="100%" />,
+	"fields/address": (
+		<Zoom factor={0.7}>
+			<AddressInput
+				defaultValue={{ line1: "12 rue des Acacias", line2: "", postalCode: "69003", city: "Lyon", country: "FR" }}
+				onSearch={noSearch}
+			/>
+		</Zoom>
+	),
+	"fields/duration": <DurationInput label="Send a reminder after" defaultValue={120} w="100%" />,
+};
+
+export const previews: Record<string, ReactNode> = {
+	...componentPreviews,
+	"hooks/useFieldColumns": componentPreviews.RecordTable,
+	"hooks/useView": componentPreviews.SavedViews,
+	"hooks/useAutosave": componentPreviews.AutosaveStatus,
+	"hooks/useUnsavedChangesGuard": componentPreviews.SaveBar,
+	"hooks/useActions": componentPreviews.CommandPalette,
 };

@@ -4,7 +4,7 @@ import { IconAdjustmentsHorizontal, IconPlus, IconSearch } from "@tabler/icons-r
 import { type ReactNode, useCallback, useRef, useState } from "react";
 import { conditionOf } from "../../core/filters";
 import { useShortcut } from "../../hooks/useShortcut";
-import { FieldFilter, useFieldTypes } from "../../shared/fieldTypes";
+import { FieldFilter, filterOf, useFieldTypes } from "../../shared/fieldTypes";
 import { FilterScopeContext, type Scope, useFilterScope } from "../../shared/filterScope";
 import { AddedChipContext, LockedChipContext } from "../../shared/filterShell";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder/AdvancedFilterBuilder";
@@ -63,7 +63,7 @@ function LockedChips({ scope, reaches }: { scope: Scope | null; reaches: Reaches
 				{scope.fields
 					.filter(
 						(field) =>
-							fieldType(field.type)?.filter &&
+							filterOf(field, fieldType(field.type)) &&
 							reaches(field.name) &&
 							conditionOf(scope.state.where, field.name) !== undefined,
 					)
@@ -112,7 +112,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 	const [added, setAdded] = useState<string | null>(null);
 	const closeAdded = useCallback(() => setAdded(null), []);
 
-	const fields = (scope?.fields ?? []).filter((field) => fieldType(field.type)?.filter);
+	const fields = (scope?.fields ?? []).filter((field) => filterOf(field, fieldType(field.type)));
 	const shown = (name: string) => name === added || conditionOf(where, name) !== undefined;
 
 	const top = !where ? [] : "and" in where ? where.and : [where];

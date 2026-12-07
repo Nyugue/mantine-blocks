@@ -92,7 +92,7 @@ function Demo() {
 const code = `
 import { IconExternalLink, IconX } from "@tabler/icons-react";
 import { useState } from "react";
-import { RecordTable } from "mantine-blocks/datatable";
+import { RecordTable } from "mantine-blocks";
 
 interface Order {
   id: number;

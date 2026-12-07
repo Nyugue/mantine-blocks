@@ -27,7 +27,7 @@ export interface ApiKeysTableProps
 	/** @default "Last used" */
 	lastUsedLabel?: string;
 	/** For a key never used @default "Never" */
-	neverLabel?: ReactNode;
+	neverLabel?: string;
 	/** @default "Read" */
 	readLabel?: string;
 	/** @default "Read and write" */

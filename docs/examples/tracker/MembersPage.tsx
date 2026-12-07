@@ -1,11 +1,20 @@
 import { Button, Group, Stack, Text, Title } from "@mantine/core";
-import { useCreate, useDelete, useGetIdentity, useList, useOne, useUpdate, useUpdateMany } from "@refinedev/core";
 import { IconUserPlus } from "@tabler/icons-react";
-import { InviteMembers, type MemberRole, useFormatSettings, type WorkspaceMember } from "mantine-blocks";
+import {
+	InviteMembers,
+	type MemberRole,
+	MembersTable,
+	ResourceGate,
+	useAccess,
+	useFormatSettings,
+	useResourceList,
+	useResourceRecord,
+	type WorkspaceMember,
+} from "mantine-blocks";
 import { formatCount } from "mantine-blocks/core";
-import { MembersTable } from "mantine-blocks/datatable";
-import { PermissionGate, useAccess } from "mantine-blocks/refine";
+import { backend } from "./backend";
 import type { Invite, Role, Subscription, User } from "./data";
+import { useMe } from "./resources";
 
 const memberForms = { one: "member", other: "members" };
 
@@ -17,23 +26,18 @@ export function meta() {
 
 export default function MembersPage() {
 	const [{ locale }] = useFormatSettings();
-	const { data: me } = useGetIdentity<User>();
-	const { result: users, query: usersQuery } = useList<User>({ resource: "users", pagination: { mode: "off" } });
-	const { result: invites, query: invitesQuery } = useList<Invite>({
+	const me = useMe();
+	const { records: users } = useResourceList<User>({ resource: "users" });
+	const { records: invites } = useResourceList<Invite>({
 		resource: "invites",
-		pagination: { mode: "off" },
-		sorters: [{ field: "invitedAt", order: "desc" }],
+		sort: { field: "invitedAt", direction: "desc" },
 	});
-	const { result: roleList } = useList<Role>({ resource: "roles", pagination: { mode: "off" } });
-	const { result: subscription } = useOne<Subscription>({ resource: "subscriptions", id: "current" });
+	const { records: roleList } = useResourceList<Role>({ resource: "roles" });
+	const { record: subscription } = useResourceRecord<Subscription>({ resource: "subscriptions", id: "current" });
 	const invite = useAccess({ resource: "members", action: "invite" });
 	const manage = useAccess({ resource: "members", action: "manage" });
-	const { mutateAsync: update } = useUpdate();
-	const { mutateAsync: updateMany } = useUpdateMany();
-	const { mutateAsync: create } = useCreate();
-	const { mutateAsync: remove } = useDelete();
 
-	const roles = roleList.data.map(
+	const roles = roleList.map(
 		(role): MemberRole => ({
 			value: role.id,
 			label: role.name,
@@ -43,7 +47,7 @@ export default function MembersPage() {
 	const canInvite = invite.can;
 	const canManage = manage.can;
 
-	const current = users.data.filter((user) => !user.removedAt);
+	const current = users.filter((user) => !user.removedAt);
 
 	const members: WorkspaceMember[] = [
 		...current.map(
@@ -56,7 +60,7 @@ export default function MembersPage() {
 				lastActiveAt: user.lastActiveAt,
 			}),
 		),
-		...invites.data.map(
+		...invites.map(
 			(invite): WorkspaceMember => ({
 				id: inviteKey(invite.id),
 				user: { name: invite.email, email: invite.email },
@@ -67,11 +71,10 @@ export default function MembersPage() {
 		),
 	];
 
-	const inviteOf = (member: WorkspaceMember) => invites.data.find((invite) => inviteKey(invite.id) === member.id);
+	const inviteOf = (member: WorkspaceMember) => invites.find((invite) => inviteKey(invite.id) === member.id);
 
 	const updateUser = async (member: WorkspaceMember, values: Partial<User>) => {
-		await update({ resource: "users", id: member.id, values });
-		await usersQuery.refetch();
+		await backend.users.update(member.id, values);
 	};
 
 	const changeRole = (member: WorkspaceMember, role: string) => updateUser(member, { role: role as User["role"] });
@@ -79,26 +82,19 @@ export default function MembersPage() {
 	const resetTwoStep = (member: WorkspaceMember) => updateUser(member, { twoStep: false });
 
 	const removeMember = async (member: WorkspaceMember) => {
-		await updateMany({
-			resource: "issues",
-			ids: [],
-			meta: { filters: [{ field: "assigneeId", operator: "eq", value: member.id }] },
-			values: { assigneeId: null },
-		});
+		await backend.issues.updateMany(
+			{ where: { field: "assigneeId", operator: "is", value: member.id } },
+			{ assigneeId: null },
+		);
 		await updateUser(member, { removedAt: new Date().toISOString() });
 	};
 
 	const resendInvite = async (member: WorkspaceMember) => {
-		await update({
-			resource: "invites",
-			id: inviteOf(member)?.id ?? 0,
-			values: { invitedAt: new Date().toISOString() },
-		});
+		await backend.invites.update(inviteOf(member)?.id ?? 0, { invitedAt: new Date().toISOString() });
 	};
 
 	const revokeInvite = async (member: WorkspaceMember) => {
-		await remove({ resource: "invites", id: inviteOf(member)?.id ?? 0 });
-		await invitesQuery.refetch();
+		await backend.invites.remove(inviteOf(member)?.id ?? 0);
 	};
 
 	return (
@@ -117,15 +113,18 @@ export default function MembersPage() {
 					existingEmails={members.map((member) => member.user.email ?? "")}
 					onSubmit={async ({ emails, role }) => {
 						for (const email of emails)
-							await create({ resource: "invites", values: { email, role, invitedAt: new Date().toISOString() } });
-						await invitesQuery.refetch();
+							await backend.invites.create({
+								email,
+								role: role as Invite["role"],
+								invitedAt: new Date().toISOString(),
+							});
 					}}
 				>
-					<PermissionGate resource="members" action="invite">
+					<ResourceGate resource="members" action="invite">
 						<Button size="xs" leftSection={<IconUserPlus size="1em" />}>
 							Invite
 						</Button>
-					</PermissionGate>
+					</ResourceGate>
 				</InviteMembers>
 			</Group>
 

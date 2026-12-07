@@ -20,11 +20,11 @@ export interface InfiniteFeedProps<Item = unknown> {
 	/** Loads the next items when the end of the feed scrolls into view, or from its button. It may be async, and shows the error if it throws. */
 	onLoadMore?: () => unknown;
 	/** @default "Load more" */
-	loadMoreLabel?: ReactNode;
+	loadMoreLabel?: string;
 	/** @default "Loading" */
-	loadingLabel?: ReactNode;
+	loadingLabel?: string;
 	/** Shown at the end once nothing more comes */
-	endLabel?: ReactNode;
+	endLabel?: string;
 	/** Shown when `onLoadMore` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }

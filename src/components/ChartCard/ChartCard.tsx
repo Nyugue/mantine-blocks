@@ -24,12 +24,12 @@ export interface ChartCardProps {
 	empty?: boolean;
 	/** The dashboard filters it doesn't follow, from `useFilters` */
 	ignored?: string[];
-	/** @default (fields) => <>Not filtered by {fields}</> */
-	ignoredLabel?: (fields: string) => ReactNode;
+	/** @default (fields) => `Not filtered by ${fields}` */
+	ignoredLabel?: (fields: string) => string;
 	/** Adds a link next to the title, such as one from `filtersHref` that opens the list page on the same filters */
 	href?: string;
 	/** @default "View all" */
-	linkLabel?: ReactNode;
+	linkLabel?: string;
 }
 
 export type ChartCardFactory = Factory<{

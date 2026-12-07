@@ -1,4 +1,5 @@
 import { Badge, type BadgeProps, type ElementProps, type Factory, factory, useProps } from "@mantine/core";
+import type { ReactNode } from "react";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 
 export interface StatusBadgeProps extends Omit<BadgeProps, "color">, ElementProps<"div", "color"> {
@@ -6,6 +7,8 @@ export interface StatusBadgeProps extends Omit<BadgeProps, "color">, ElementProp
 	namespace: string;
 	/** Shown when there are no children. Neutral when its namespace lacks it. */
 	value: string | number;
+	/** The label, such as a translated name, in place of `value` */
+	children?: ReactNode;
 }
 
 export type StatusBadgeFactory = Factory<{
@@ -24,9 +27,11 @@ export const StatusBadge = factory<StatusBadgeFactory>((_props) => {
 
 	const { namespace, value, children, ...others } = useProps("StatusBadge", defaultProps, _props);
 	const { statuses } = useBlocksSettings();
+	const colours = statuses[namespace];
+	const color = typeof colours === "function" ? colours(value) : colours?.[value];
 
 	return (
-		<Badge color={statuses[namespace]?.[value] ?? "neutral"} {...others}>
+		<Badge color={color ?? "neutral"} {...others}>
 			{children ?? value}
 		</Badge>
 	);

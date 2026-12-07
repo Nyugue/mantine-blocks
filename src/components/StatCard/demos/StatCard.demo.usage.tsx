@@ -9,9 +9,8 @@ import { StatCard } from "../StatCard";
 
 const code = `
 import { SimpleGrid } from "@mantine/core";
-import { MoneyText, NumberText, StatCard } from "mantine-blocks";
+import { filtersHref, MoneyText, NumberText, StatCard } from "mantine-blocks";
 import { type FilterNode, percentChange } from "mantine-blocks/core";
-import { filtersHref } from "mantine-blocks/nuqs";
 
 const northLastThirtyDays: FilterNode = {
   and: [

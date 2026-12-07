@@ -14,9 +14,8 @@ import { type SavedView, SavedViews } from "../SavedViews";
 
 const code = `
 import { Stack } from "@mantine/core";
-import { FilterBar, FilterScope, useFilters, useViewState, type ViewControls } from "mantine-blocks";
+import { ColumnsMenu, FilterBar, FilterScope, type SavedView, SavedViews, useFieldColumns, useFilters, useViewState, type ViewControls } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { ColumnsMenu, type SavedView, SavedViews, useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 import { useState } from "react";
 
@@ -25,13 +24,14 @@ const fields: FieldDefinition[] = [
     name: "status",
     label: "Status",
     type: "enum",
+    filterable: true,
     options: [
       { value: "open", label: "Open" },
       { value: "doing", label: "Doing" },
       { value: "done", label: "Done" },
     ],
   },
-  { name: "estimate", label: "Estimate", type: "number", sortable: true },
+  { name: "estimate", label: "Estimate", type: "number", sortable: true, filterable: true },
 ];
 
 interface Task {
@@ -109,13 +109,14 @@ const fields: FieldDefinition[] = [
 		name: "status",
 		label: "Status",
 		type: "enum",
+		filterable: true,
 		options: [
 			{ value: "open", label: "Open" },
 			{ value: "doing", label: "Doing" },
 			{ value: "done", label: "Done" },
 		],
 	},
-	{ name: "estimate", label: "Estimate", type: "number", sortable: true },
+	{ name: "estimate", label: "Estimate", type: "number", sortable: true, filterable: true },
 ];
 
 interface Task {

@@ -1,0 +1,67 @@
+# SIRET
+
+<!-- description: French establishment numbers: grouped, copied, checked -->
+
+A `siret` field holds a French establishment's fourteen-digit SIRET, shown grouped with a copy button. `isValidSiret` and `formatSiret` come from `mantine-blocks/core`.
+
+```tsx
+const fields = [{ name: "siret", label: "SIRET", type: "siret", filterable: true }];
+```
+
+## SiretFilter
+
+Filter on a SIRET field: is or is not the typed SIRET.
+
+```tsx
+import { SiretFilter } from "mantine-blocks";
+```
+
+<!-- demo:SiretFilter/usage -->
+
+## SiretInput
+
+Field for the 14-digit SIRET of a French company's establishment.
+
+```tsx
+import { SiretInput } from "mantine-blocks";
+```
+
+<!-- demo:SiretInput/usage -->
+
+### With @mantine/form
+
+<!-- demo:SiretInput/withForm -->
+
+## Props
+
+### SiretFilter
+
+<!-- props:SiretFilter:start -->
+
+<!-- Generated from SiretFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop             | Type                                 | Default                         | Description                                                        |
+| ---------------- | ------------------------------------ | ------------------------------- | ------------------------------------------------------------------ |
+| `clearLabel`     | `string`                             | `"Clear"`                       | Accessible name of the clear button                                |
+| `field`          | `string`                             | required                        | The record field it filters, such as "status" or "customer.region" |
+| `label`          | `string`                             | required                        |                                                                    |
+| `operatorLabel`  | `string`                             | `"Condition"`                   | Accessible name of the operator menu                               |
+| `operatorLabels` | `Record<IdentifierOperator, string>` | `{ is: "is", isNot: "is not" }` |                                                                    |
+| `operators`      | `IdentifierOperator[]`               | `["is", "isNot"]`               |                                                                    |
+| `placeholder`    | `string`                             |                                 |                                                                    |
+
+<!-- props:SiretFilter:end -->
+
+### SiretInput
+
+<!-- props:SiretInput:start -->
+
+<!-- Generated from SiretInput.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop           | Type                      | Default | Description    |
+| -------------- | ------------------------- | ------- | -------------- |
+| `defaultValue` | `string`                  |         |                |
+| `onChange`     | `(value: string) => void` |         |                |
+| `value`        | `string`                  |         | Without spaces |
+
+<!-- props:SiretInput:end -->

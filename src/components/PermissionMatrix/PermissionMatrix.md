@@ -21,7 +21,7 @@ import { PermissionMatrix } from "mantine-blocks";
 | `checkboxLabel`   | `(role: string, permission: string) => string` | `` (role, permission) => `${permission}, ${role}` `` | Accessible name of a checkbox                                     |
 | `defaultValue`    | `PermissionMatrixValue`                        |                                                      |                                                                   |
 | `onChange`        | `(value: PermissionMatrixValue) => void`       |                                                      |                                                                   |
-| `permissionLabel` | `React.ReactNode`                              | `"Permission"`                                       | Heads the permissions' column                                     |
+| `permissionLabel` | `string`                                       | `"Permission"`                                       | Heads the permissions' column                                     |
 | `permissions`     | `PermissionMatrixPermission[]`                 | required                                             | The rows, grouped by `group` in the order the groups first appear |
 | `readOnly`        | `boolean`                                      |                                                      |                                                                   |
 | `roles`           | `PermissionMatrixRole[]`                       | required                                             | The columns                                                       |

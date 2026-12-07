@@ -50,7 +50,7 @@ function Demo() {
 }
 
 const code = `
-import { type Invoice, InvoicesTable } from "mantine-blocks/datatable";
+import { type Invoice, InvoicesTable } from "mantine-blocks";
 
 const day = 86_400_000;
 const now = Date.now();

@@ -1,87 +1,39 @@
-import type {
-	BaseKey,
-	BaseRecord,
-	CreateParams,
-	CrudFilter,
-	CrudFilters,
-	CrudSort,
-	DataProvider,
-	DeleteManyParams,
-	DeleteOneParams,
-	GetListParams,
-	GetManyParams,
-	GetOneParams,
-	HttpError,
-	LogicalFilter,
-	MetaQuery,
-	UpdateManyParams,
-	UpdateParams,
-} from "@refinedev/core";
+import { type FilterNode, matchFilters } from "mantine-blocks/core";
+
+type Id = string | number;
+
+type Stored = { id: Id } & Record<string, unknown>;
+
+export type Target = { ids: Id[] } | { where: FilterNode | undefined };
+
+export interface ListRequest {
+	where?: FilterNode;
+	sort?: { field: string; direction: "asc" | "desc" };
+	page?: number;
+	pageSize?: number;
+}
+
+/** One kind of record, in the shape a resource's `data` takes, plus the writes the pages call */
+export interface Collection<Row> {
+	list: (request?: ListRequest) => Promise<{ records: Row[]; total: number }>;
+	get: (ids: Id[]) => Promise<Row[]>;
+	one: (id: Id) => Promise<Row>;
+	create: (values: Partial<Row>) => Promise<Row>;
+	update: (id: Id, values: Partial<Row>) => Promise<Row>;
+	updateMany: (target: Target, values: Partial<Row>) => Promise<Row[]>;
+	remove: (id: Id) => Promise<Row>;
+	removeMany: (target: Target) => Promise<Row[]>;
+}
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
-function httpError(statusCode: number, message: string): HttpError {
-	return Object.assign(new Error(message), { statusCode });
-}
+const httpError = (statusCode: number, message: string) => Object.assign(new Error(message), { statusCode });
 
-const sameText = (actual: unknown, expected: unknown) =>
-	actual == null || expected == null
-		? actual == null && expected == null
-		: String(actual).toLowerCase() === String(expected).toLowerCase();
+function compare(first: unknown, second: unknown) {
+	if (first == null || second == null) return Number(first == null) - Number(second == null);
+	if (typeof first === "number" && typeof second === "number") return first - second;
 
-const order = (actual: unknown, expected: unknown) =>
-	typeof actual === "number" && typeof expected === "number"
-		? actual - expected
-		: collator.compare(String(actual), String(expected));
-
-function matchFilter(record: BaseRecord, filter: CrudFilter): boolean {
-	if (filter.operator === "and") return filter.value.every((child) => matchFilter(record, child));
-	if (filter.operator === "or") return filter.value.some((child) => matchFilter(record, child));
-
-	const { field, operator, value } = filter as LogicalFilter;
-	const actual = field.split(".").reduce<unknown>((item, key) => (item as BaseRecord | undefined)?.[key], record);
-	const ids = (Array.isArray(actual) ? actual : actual == null ? [] : [actual]).map(String);
-
-	switch (operator) {
-		case "eq":
-			return sameText(actual, value);
-		case "ne":
-			return !sameText(actual, value);
-		case "contains":
-			return String(actual ?? "")
-				.toLowerCase()
-				.includes(String(value).toLowerCase());
-		case "gt":
-			return actual != null && order(actual, value) > 0;
-		case "gte":
-			return actual != null && order(actual, value) >= 0;
-		case "lt":
-			return actual != null && order(actual, value) < 0;
-		case "lte":
-			return actual != null && order(actual, value) <= 0;
-		case "in":
-			return ids.some((id) => (value as unknown[]).map(String).includes(id));
-		case "nin":
-			return !ids.some((id) => (value as unknown[]).map(String).includes(id));
-		default:
-			throw httpError(400, `The demo backend doesn't support the ${operator} operator`);
-	}
-}
-
-function compare(sorters: CrudSort[], a: BaseRecord, b: BaseRecord) {
-	for (const { field, order } of sorters) {
-		const x = a[field];
-		const y = b[field];
-
-		if (x == null && y == null) continue;
-		if (x == null || y == null) return x == null ? 1 : -1;
-
-		const result = typeof x === "number" && typeof y === "number" ? x - y : collator.compare(String(x), String(y));
-
-		if (result !== 0) return order === "desc" ? -result : result;
-	}
-
-	return 0;
+	return collator.compare(String(first), String(second));
 }
 
 export function createLocalStorageBackend({
@@ -93,46 +45,30 @@ export function createLocalStorageBackend({
 }: {
 	namespace: string;
 	version: number;
-	seed: () => Record<string, BaseRecord[]>;
+	seed: () => Record<string, object[]>;
 	latency?: number | [number, number];
 	failureRate?: number;
 }) {
 	const versionKey = `${namespace}:version`;
+	const listeners = new Set<() => void>();
 
-	const write = (resource: string, records: BaseRecord[]) => {
-		localStorage.setItem(`${namespace}:${resource}`, JSON.stringify(records));
+	const changed = () => {
+		for (const listener of listeners) listener();
 	};
 
-	const reset = () => {
-		for (const [resource, records] of Object.entries(seed())) write(resource, records);
+	const write = (name: string, records: object[]) => {
+		localStorage.setItem(`${namespace}:${name}`, JSON.stringify(records));
+	};
+
+	const seedAll = () => {
+		for (const [name, records] of Object.entries(seed())) write(name, records);
 		localStorage.setItem(versionKey, String(version));
 	};
 
-	const read = (resource: string): BaseRecord[] => {
-		if (localStorage.getItem(versionKey) !== String(version)) reset();
+	const read = (name: string): Stored[] => {
+		if (localStorage.getItem(versionKey) !== String(version)) seedAll();
 
-		return JSON.parse(localStorage.getItem(`${namespace}:${resource}`) ?? "[]");
-	};
-
-	const indexOf = (records: BaseRecord[], resource: string, id: BaseKey) => {
-		const index = records.findIndex((record) => String(record.id) === String(id));
-
-		if (index === -1) throw httpError(404, `No ${resource} with id ${id}`);
-
-		return index;
-	};
-
-	const matches =
-		(filters: CrudFilters = []) =>
-		(record: BaseRecord) =>
-			filters.every((filter) => matchFilter(record, filter));
-
-	const targets = (ids: BaseKey[], meta: MetaQuery | undefined) => {
-		const wanted = new Set(ids.map(String));
-
-		return ids.length > 0
-			? (record: BaseRecord) => wanted.has(String(record.id))
-			: matches(meta?.filters as CrudFilters | undefined);
+		return JSON.parse(localStorage.getItem(`${namespace}:${name}`) ?? "[]");
 	};
 
 	const respond = async <T>(run: () => T) => {
@@ -145,92 +81,121 @@ export function createLocalStorageBackend({
 		return run();
 	};
 
-	const dataProvider = {
-		getApiUrl: () => `localstorage://${namespace}`,
+	const collection = <Row extends object>(name: string): Collection<Row> => {
+		const indexOf = (records: Stored[], id: Id) => {
+			const index = records.findIndex((record) => String(record.id) === String(id));
 
-		getList: ({ resource, pagination, filters = [], sorters = [] }: GetListParams) =>
-			respond(() => {
-				const records = read(resource)
-					.filter(matches(filters))
-					.sort((a, b) => compare(sorters, a, b));
+			if (index === -1) throw httpError(404, `No ${name} with id ${id}`);
 
-				const { currentPage = 1, pageSize = 10, mode = "server" } = pagination ?? {};
+			return index;
+		};
 
-				return {
-					data: mode === "server" ? records.slice((currentPage - 1) * pageSize, currentPage * pageSize) : records,
-					total: records.length,
-				};
-			}),
+		const targets = (target: Target) => {
+			if ("where" in target) return (record: Stored) => matchFilters(record, target.where);
 
-		getOne: ({ resource, id }: GetOneParams) =>
-			respond(() => {
-				const records = read(resource);
+			const wanted = new Set(target.ids.map(String));
 
-				return { data: records[indexOf(records, resource, id)] };
-			}),
+			return (record: Stored) => wanted.has(String(record.id));
+		};
 
-		getMany: ({ resource, ids }: GetManyParams) =>
-			respond(() => {
-				const wanted = new Set(ids.map(String));
+		const save = (records: Stored[]) => {
+			write(name, records);
+			changed();
+		};
 
-				return { data: read(resource).filter((record) => wanted.has(String(record.id))) };
-			}),
+		const all = {
+			list: ({ where, sort, page, pageSize }: ListRequest = {}) =>
+				respond(() => {
+					const sign = sort?.direction === "desc" ? -1 : 1;
+					const records = read(name).filter((record) => matchFilters(record, where));
 
-		create: ({ resource, variables }: CreateParams) =>
-			respond(() => {
-				const records = read(resource);
-				const record = { id: Math.max(0, ...records.map((item) => Number(item.id) || 0)) + 1, ...variables };
+					if (sort) records.sort((first, second) => sign * compare(first[sort.field], second[sort.field]));
 
-				write(resource, [...records, record]);
+					return {
+						records: page && pageSize ? records.slice((page - 1) * pageSize, page * pageSize) : records,
+						total: records.length,
+					};
+				}),
 
-				return { data: record };
-			}),
+			get: (ids: Id[]) => respond(() => read(name).filter(targets({ ids }))),
 
-		update: ({ resource, id, variables }: UpdateParams) =>
-			respond(() => {
-				const records = read(resource);
-				const index = indexOf(records, resource, id);
+			one: (id: Id) =>
+				respond(() => {
+					const records = read(name);
 
-				records[index] = { ...records[index], ...variables };
-				write(resource, records);
+					return records[indexOf(records, id)];
+				}),
 
-				return { data: records[index] };
-			}),
+			create: (values: object) =>
+				respond(() => {
+					const records = read(name);
+					const record = { id: Math.max(0, ...records.map((item) => Number(item.id) || 0)) + 1, ...values };
 
-		updateMany: ({ resource, ids, variables, meta }: UpdateManyParams) =>
-			respond(() => {
-				const target = targets(ids, meta);
-				const records = read(resource);
-				const next = records.map((record) => (target(record) ? { ...record, ...variables } : record));
+					save([...records, record]);
 
-				write(resource, next);
+					return record;
+				}),
 
-				return { data: next.filter((record, index) => record !== records[index]) };
-			}),
+			update: (id: Id, values: object) =>
+				respond(() => {
+					const records = read(name);
+					const index = indexOf(records, id);
+					const record = { ...records[index], ...values } as Stored;
 
-		deleteOne: ({ resource, id }: DeleteOneParams) =>
-			respond(() => {
-				const records = read(resource);
-				const [deleted] = records.splice(indexOf(records, resource, id), 1);
+					records[index] = record;
+					save(records);
 
-				write(resource, records);
+					return record;
+				}),
 
-				return { data: deleted };
-			}),
+			updateMany: (target: Target, values: object) =>
+				respond(() => {
+					const matching = targets(target);
+					const records = read(name);
+					const next = records.map((record) => (matching(record) ? { ...record, ...values } : record));
 
-		deleteMany: ({ resource, ids, meta }: DeleteManyParams) =>
-			respond(() => {
-				const target = targets(ids, meta);
-				const records = read(resource);
+					save(next);
 
-				write(
-					resource,
-					records.filter((record) => !target(record)),
-				);
+					return next.filter((record, index) => record !== records[index]);
+				}),
 
-				return { data: records.filter(target) };
-			}),
-	} as DataProvider;
+			remove: (id: Id) =>
+				respond(() => {
+					const records = read(name);
+					const [removed] = records.splice(indexOf(records, id), 1);
 
-	return { dataProvider, reset };
+					save(records);
+
+					return removed;
+				}),
+
+			removeMany: (target: Target) =>
+				respond(() => {
+					const matching = targets(target);
+					const records = read(name);
+
+					save(records.filter((record) => !matching(record)));
+
+					return records.filter(matching);
+				}),
+		};
+
+		return all as unknown as Collection<Row>;
+	};
+
+	const reset = () => {
+		seedAll();
+		changed();
+	};
+
+	/** Runs after each write, to refetch what the app shows */
+	const subscribe = (listener: () => void) => {
+		listeners.add(listener);
+
+		return () => {
+			listeners.delete(listener);
+		};
+	};
+
+	return { collection, reset, subscribe };
 }

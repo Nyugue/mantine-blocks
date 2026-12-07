@@ -10,7 +10,7 @@ export interface FormErrorSummaryProps
 	/** A message per field path, such as `form.errors`. Each message names its field, since the summary shows it without the label. */
 	errors: Record<string, ReactNode>;
 	/** @default (count, formatted) => count === 1 ? "There's 1 problem" : `There are ${formatted} problems` */
-	titleLabel?: (count: number, formatted: string) => ReactNode;
+	titleLabel?: (count: number, formatted: string) => string;
 }
 
 export type FormErrorSummaryFactory = Factory<{

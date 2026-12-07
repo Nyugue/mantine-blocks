@@ -1,9 +1,7 @@
 import { Stack, Text, Title } from "@mantine/core";
-import { keys, useList, useUpdate } from "@refinedev/core";
-import { useQueryClient } from "@tanstack/react-query";
-import { PermissionMatrix, type PermissionMatrixValue, SaveBar } from "mantine-blocks";
-import { useAccess } from "mantine-blocks/refine";
+import { PermissionMatrix, type PermissionMatrixValue, SaveBar, useAccess, useResourceList } from "mantine-blocks";
 import { useState, useTransition } from "react";
+import { backend } from "./backend";
 import type { Permission, Role } from "./data";
 
 const same = (first: string[], second: string[]) =>
@@ -16,17 +14,15 @@ export function meta() {
 }
 
 export default function RolesPage() {
-	const { result: roles, query } = useList<Role>({ resource: "roles", pagination: { mode: "off" } });
-	const { result: permissions } = useList<Permission>({ resource: "permissions", pagination: { mode: "off" } });
+	const { records: roles, query } = useResourceList<Role>({ resource: "roles" });
+	const { records: permissions } = useResourceList<Permission>({ resource: "permissions" });
 	const access = useAccess({ resource: "roles", action: "edit" });
-	const queryClient = useQueryClient();
-	const { mutateAsync: update } = useUpdate<Role>();
 	const [draft, setDraft] = useState<PermissionMatrixValue | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [saving, startSaving] = useTransition();
 
-	const saved = Object.fromEntries(roles.data.map((role) => [role.id, role.permissions]));
-	const changed = roles.data.filter((role) => draft?.[role.id] && !same(draft[role.id] ?? [], role.permissions));
+	const saved = Object.fromEntries(roles.map((role) => [role.id, role.permissions]));
+	const changed = roles.filter((role) => draft?.[role.id] && !same(draft[role.id] ?? [], role.permissions));
 
 	const save = () =>
 		startSaving(async () => {
@@ -35,10 +31,8 @@ export default function RolesPage() {
 			setError(null);
 
 			try {
-				await Promise.all(
-					updates.map(({ id, permissions }) => update({ resource: "roles", id, values: { permissions } })),
-				);
-				await Promise.all([query.refetch(), queryClient.invalidateQueries({ queryKey: keys().access().get() })]);
+				await Promise.all(updates.map(({ id, permissions }) => backend.roles.update(id, { permissions })));
+				await query.refetch();
 				setDraft(null);
 			} catch (failure) {
 				setError(messageOf(failure));
@@ -61,12 +55,12 @@ export default function RolesPage() {
 				</div>
 
 				<PermissionMatrix
-					roles={roles.data.map((role) => ({
+					roles={roles.map((role) => ({
 						id: role.id,
 						name: role.name,
 						disabledReason: role.locked,
 					}))}
-					permissions={permissions.data.map(({ id, group, label }) => ({ key: id, group, label }))}
+					permissions={permissions.map(({ id, group, label }) => ({ key: id, group, label }))}
 					value={draft ?? saved}
 					onChange={setDraft}
 					readOnly={!access.can}

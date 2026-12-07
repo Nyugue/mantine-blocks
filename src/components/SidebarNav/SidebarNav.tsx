@@ -52,6 +52,7 @@ export interface SidebarNavSection {
 export type SidebarNavStylesNames = "root" | "section" | "sectionLabel" | "link";
 
 export interface SidebarNavProps extends BoxProps, StylesApiProps<SidebarNavFactory>, ElementProps<"nav"> {
+	/** Each `{ label, items }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut }`. `matchPath` keeps an item current on every page under it, `badge` shows a count, and `items` makes it a group, which `defaultOpened` starts open. `CommandPalette` finds an item by its `keywords` and shows its `shortcut`, which your app binds. */
 	sections: SidebarNavSection[];
 	/** The current page's path, from your router. The item whose `matchPath` or `href` is its longest prefix is the current page. */
 	currentPath?: string;

@@ -10,17 +10,17 @@ import { ViewScope } from "../ViewScope";
 
 const code = `
 import { Stack } from "@mantine/core";
-import { FilterBar, useFilters, useView, ViewScope } from "mantine-blocks";
+import { FilterBar, useFieldColumns, useFilters, useView, ViewScope } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
-  { name: "title", label: "Title", type: "text", sortable: true },
+  { name: "title", label: "Title", type: "text", sortable: true, filterable: true },
   {
     name: "status",
     label: "Status",
     type: "enum",
+    filterable: true,
     options: [
       { value: "open", label: "Open" },
       { value: "doing", label: "Doing" },
@@ -74,11 +74,12 @@ function Demo() {
 `;
 
 const fields: FieldDefinition[] = [
-	{ name: "title", label: "Title", type: "text", sortable: true },
+	{ name: "title", label: "Title", type: "text", sortable: true, filterable: true },
 	{
 		name: "status",
 		label: "Status",
 		type: "enum",
+		filterable: true,
 		options: [
 			{ value: "open", label: "Open" },
 			{ value: "doing", label: "Doing" },

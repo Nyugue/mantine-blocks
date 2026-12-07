@@ -1,6 +1,6 @@
 import type { ComboboxData, SelectProps } from "@mantine/core";
 import { type CSSProperties, type ReactNode, useMemo } from "react";
-import { useFormatSettings } from "../theme/BlocksProvider";
+import { useFormatSettings, useHydrated } from "../theme/BlocksProvider";
 
 export interface IntlSelectProps extends Omit<SelectProps, "data"> {
 	/** Codes listed first, under their own heading */
@@ -56,7 +56,7 @@ const codesOf = {
 	region: regionCodes,
 	currency: () => Intl.supportedValuesOf("currency"),
 	language: languageCodes,
-	timeZone: () => Intl.supportedValuesOf("timeZone"),
+	timeZone: () => ["UTC", ...Intl.supportedValuesOf("timeZone").filter((zone) => zone !== "UTC")],
 };
 
 export const intlSelectDefaults = {
@@ -64,40 +64,53 @@ export const intlSelectDefaults = {
 	pinnedLabel: "Pinned",
 } satisfies Partial<IntlSelectProps>;
 
-function intlData(
-	codes: readonly string[],
-	name: (code: string) => string,
-	{ pinned, pinnedLabel, allLabel, locale }: IntlDataOptions,
-): ComboboxData {
-	const items = codes
-		.map((code) => ({ value: code, label: name(code) }))
-		.sort((first, second) => first.label.localeCompare(second.label, locale));
+const displayNames = new Map<string, Intl.DisplayNames>();
 
-	if (!pinned?.length) return items;
+/** The code's name in the locale, or the code itself when the runtime can't name it */
+export function intlName(type: keyof typeof codesOf, code: string, locale?: string) {
+	if (type === "timeZone") return code.replaceAll("_", " ");
 
-	return [
-		{ group: pinnedLabel, items: pinned.flatMap((code) => items.filter((item) => item.value === code)) },
-		{ group: allLabel, items: items.filter((item) => !pinned.includes(item.value)) },
-	];
+	const key = `${type}|${locale}`;
+	let names = displayNames.get(key);
+
+	if (!names) {
+		names = new Intl.DisplayNames(locale, { type });
+		displayNames.set(key, names);
+	}
+
+	try {
+		return names.of(code) ?? code;
+	} catch {
+		return code;
+	}
+}
+
+/** Every code of the type, named and sorted in the locale, or the provider's. None until the page has hydrated. */
+export function useIntlOptions(type: keyof typeof codesOf, locale?: string) {
+	const [settings] = useFormatSettings();
+	const resolved = locale ?? settings.locale;
+	const hydrated = useHydrated();
+
+	return useMemo(() => {
+		if (!hydrated) return [];
+
+		return codesOf[type]()
+			.map((code) => ({ value: code, label: intlName(type, code, resolved) }))
+			.sort((first, second) => first.label.localeCompare(second.label, resolved));
+	}, [type, resolved, hydrated]);
 }
 
 export function useIntlData(type: keyof typeof codesOf, { pinned, pinnedLabel, allLabel, locale }: IntlDataOptions) {
-	const [settings] = useFormatSettings();
-	const resolved = locale ?? settings.locale;
+	const items = useIntlOptions(type, locale);
 
-	return useMemo(() => {
-		const name =
-			type === "timeZone"
-				? (zone: string) => zone.replaceAll("_", " ")
-				: (code: string) => new Intl.DisplayNames(resolved, { type }).of(code) ?? code;
+	return useMemo((): ComboboxData => {
+		if (!pinned?.length) return items;
 
-		return intlData(codesOf[type](), name, {
-			pinned,
-			pinnedLabel,
-			allLabel,
-			locale: resolved,
-		});
-	}, [type, pinned, pinnedLabel, allLabel, resolved]);
+		return [
+			{ group: pinnedLabel, items: pinned.flatMap((code) => items.filter((item) => item.value === code)) },
+			{ group: allLabel, items: items.filter((item) => !pinned.includes(item.value)) },
+		];
+	}, [items, pinned, pinnedLabel, allLabel]);
 }
 
 const optionStyle: CSSProperties = {

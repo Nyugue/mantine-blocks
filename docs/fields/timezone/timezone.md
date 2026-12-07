@@ -1,0 +1,69 @@
+# Time zone
+
+<!-- description: IANA time zones, picked from a list with their current offsets -->
+
+A `timezone` field holds an IANA time zone, such as `Europe/Paris`.
+
+```tsx
+const fields = [{ name: "timeZone", label: "Time zone", type: "timezone", filterable: true }];
+```
+
+## TimezoneFilter
+
+Filter on a time zone field: is or is not any of the picked zones.
+
+```tsx
+import { TimezoneFilter } from "mantine-blocks";
+```
+
+<!-- demo:TimezoneFilter/usage -->
+
+## TimezoneSelect
+
+Searchable list of time zones, with each one's current UTC offset.
+
+```tsx
+import { TimezoneSelect } from "mantine-blocks";
+```
+
+<!-- demo:TimezoneSelect/usage -->
+
+### With @mantine/form
+
+<!-- demo:TimezoneSelect/withForm -->
+
+## Props
+
+### TimezoneFilter
+
+<!-- props:TimezoneFilter:start -->
+
+<!-- Generated from TimezoneFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop             | Type                           | Default                                 | Description                                                            |
+| ---------------- | ------------------------------ | --------------------------------------- | ---------------------------------------------------------------------- |
+| `clearLabel`     | `string`                       | `"Clear"`                               | Accessible name of the clear button                                    |
+| `field`          | `string`                       | required                                | The record field it filters, such as "status" or "customer.region"     |
+| `label`          | `string`                       | required                                |                                                                        |
+| `locale`         | `string`                       |                                         | Sorts the time zones in this language. Replaces the provider's locale. |
+| `operatorLabel`  | `string`                       | `"Condition"`                           | Accessible name of the operator menu                                   |
+| `operatorLabels` | `Record<EnumOperator, string>` | `{ isAnyOf: "is", isNoneOf: "is not" }` |                                                                        |
+| `operators`      | `EnumOperator[]`               | `["isAnyOf", "isNoneOf"]`               |                                                                        |
+| `placeholder`    | `string`                       |                                         |                                                                        |
+
+<!-- props:TimezoneFilter:end -->
+
+### TimezoneSelect
+
+<!-- props:TimezoneSelect:start -->
+
+<!-- Generated from TimezoneSelect.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop          | Type       | Default            | Description                                                                   |
+| ------------- | ---------- | ------------------ | ----------------------------------------------------------------------------- |
+| `allLabel`    | `string`   | `"All time zones"` | Heading of the other time zones when some are pinned                          |
+| `locale`      | `string`   |                    | Names and sorts the options in this language. Replaces the provider's locale. |
+| `pinned`      | `string[]` |                    | Codes listed first, under their own heading                                   |
+| `pinnedLabel` | `string`   | `"Pinned"`         | Heading of the pinned codes                                                   |
+
+<!-- props:TimezoneSelect:end -->

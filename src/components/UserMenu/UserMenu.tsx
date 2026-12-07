@@ -36,7 +36,7 @@ export interface UserMenuProps extends Omit<MenuProps, "children"> {
 	/** Accessible name of the avatar button @default (user) => `Account menu for ${user.name}` */
 	targetLabel?: (user: UserChipUser) => string;
 	/** @default "Theme" */
-	colorSchemeLabel?: ReactNode;
+	colorSchemeLabel?: string;
 	/** @default "Light" */
 	lightLabel?: string;
 	/** @default "Dark" */
@@ -44,9 +44,9 @@ export interface UserMenuProps extends Omit<MenuProps, "children"> {
 	/** @default "System" */
 	systemLabel?: string;
 	/** Opens the `ShortcutsDialog`, shown while one is mounted @default "Keyboard shortcuts" */
-	shortcutsLabel?: ReactNode;
+	shortcutsLabel?: string;
 	/** @default "Sign out" */
-	signOutLabel?: ReactNode;
+	signOutLabel?: string;
 	/** Shown when `onSignOut` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }

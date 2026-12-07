@@ -1,9 +1,10 @@
 import { Center, Loader } from "@mantine/core";
-import { Refine } from "@refinedev/core";
-import routerProvider from "@refinedev/react-router";
-import { IconBuildingStore, IconHistory, IconLayoutDashboard } from "@tabler/icons-react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { invalidateResource, ResourceProvider } from "mantine-blocks";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
 import { backend } from "./backend";
+import { resources } from "./resources";
 
 export function meta() {
 	return [{ title: "Back office example | Mantine blocks" }];
@@ -24,44 +25,15 @@ export function HydrateFallback() {
 }
 
 export default function BackofficeLayout() {
+	const [queryClient] = useState(() => new QueryClient());
+
+	useEffect(() => backend.subscribe(() => void invalidateResource(queryClient)), [queryClient]);
+
 	return (
-		<Refine
-			dataProvider={backend.dataProvider}
-			routerProvider={routerProvider}
-			resources={[
-				{
-					name: "overview",
-					list: "/examples/backoffice",
-					meta: { label: "Overview", icon: <IconLayoutDashboard size={18} /> },
-				},
-				{
-					name: "customers",
-					list: "/examples/backoffice/customers",
-					show: "/examples/backoffice/customers/:id",
-					create: "/examples/backoffice/customers/new",
-					edit: "/examples/backoffice/customers/:id/edit",
-					meta: {
-						icon: <IconBuildingStore size={18} />,
-						idPrefix: "cus_",
-						title: "name",
-						search: ["name", "email", "id"],
-					},
-				},
-				{
-					name: "auditEvents",
-					list: "/examples/backoffice/audit-log",
-					meta: { label: "Audit log", icon: <IconHistory size={18} />, search: ["customerName"] },
-				},
-				{ name: "invoices" },
-				{ name: "staff", meta: { title: "name", search: ["name", "email"] } },
-			]}
-			options={{
-				syncWithLocation: false,
-				disableTelemetry: true,
-				redirect: { afterCreate: "show", afterEdit: "show" },
-			}}
-		>
-			<Outlet />
-		</Refine>
+		<QueryClientProvider client={queryClient}>
+			<ResourceProvider resources={resources}>
+				<Outlet />
+			</ResourceProvider>
+		</QueryClientProvider>
 	);
 }

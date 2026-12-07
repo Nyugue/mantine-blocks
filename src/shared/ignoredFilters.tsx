@@ -10,7 +10,7 @@ function labelOf(scope: Scope | null, name: string): string {
 	return scope.fields.find((field) => field.name === name)?.label ?? labelOf(scope.parent, name);
 }
 
-export const ignoredLabelDefault = (fields: string) => <>Not filtered by {fields}</>;
+export const ignoredLabelDefault = (fields: string) => `Not filtered by ${fields}`;
 
 export function IgnoredFilters({
 	fields,

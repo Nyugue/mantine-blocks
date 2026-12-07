@@ -1,6 +1,5 @@
-import { type ActivityItem, type Actor, DateText, type DiffChange, MoneyText } from "mantine-blocks";
-import type { AuditEvent } from "mantine-blocks/datatable";
-import { ResourceLink } from "mantine-blocks/refine";
+import type { AuditEvent } from "mantine-blocks";
+import { type ActivityItem, type Actor, DateText, type DiffChange, MoneyText, ResourceLink } from "mantine-blocks";
 import type { ReactNode } from "react";
 import { countryOptions } from "./customerFields";
 import {

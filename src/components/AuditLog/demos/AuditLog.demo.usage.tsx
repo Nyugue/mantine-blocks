@@ -48,7 +48,7 @@ function Demo() {
 
 const code = `
 import { Anchor } from "@mantine/core";
-import { type AuditEvent, AuditLog } from "mantine-blocks/datatable";
+import { type AuditEvent, AuditLog } from "mantine-blocks";
 
 const events: AuditEvent[] = [
   {

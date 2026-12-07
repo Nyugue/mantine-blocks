@@ -2,7 +2,25 @@ import dayjs from "dayjs";
 import { type DateRange, previousDateRange, type ResolveDateRangeOptions, resolveDateRange } from "./dateRange";
 import { readPath } from "./path";
 
-export type FieldType = "text" | "number" | "money" | "date" | "datetime" | "enum" | "relation" | "boolean";
+export type FieldType =
+	| "text"
+	| "number"
+	| "money"
+	| "date"
+	| "datetime"
+	| "enum"
+	| "relation"
+	| "boolean"
+	| "country"
+	| "currency"
+	| "language"
+	| "timezone"
+	| "iban"
+	| "vat"
+	| "siren"
+	| "siret"
+	| "address"
+	| "duration";
 
 export interface FieldDefinition {
 	/** The record's key, or a dot path such as "customer.region" */
@@ -11,7 +29,7 @@ export interface FieldDefinition {
 	type: FieldType | (string & {});
 	/** The choices of an enum or a relation */
 	options?: { value: string; label: string }[];
-	/** The resource a relation points to, for a field type that loads its records, such as `resourceRelationFieldType` from `mantine-blocks/refine` */
+	/** The name of the registered resource a relation points to, whose records it then loads, searches and links */
 	resource?: string;
 	/** The currency of a money field */
 	currency?: string;
@@ -19,6 +37,10 @@ export interface FieldDefinition {
 	statusNamespace?: string;
 	/** The app's backend can sort by it */
 	sortable?: boolean;
+	/** The app's backend can filter by it, so filter bars, the builder and its column offer it */
+	filterable?: boolean;
+	/** A form refuses to save without a value */
+	required?: boolean;
 }
 
 export type FilterOperator =
@@ -55,6 +77,16 @@ export const fieldOperators: Record<FieldType, FilterOperator[]> = {
 	enum: ["isAnyOf", "isNoneOf"],
 	relation: ["isAnyOf", "isNoneOf"],
 	boolean: ["isTrue", "isFalse"],
+	country: ["isAnyOf", "isNoneOf"],
+	currency: ["isAnyOf", "isNoneOf"],
+	language: ["isAnyOf", "isNoneOf"],
+	timezone: ["isAnyOf", "isNoneOf"],
+	iban: ["is", "isNot"],
+	vat: ["is", "isNot"],
+	siren: ["is", "isNot"],
+	siret: ["is", "isNot"],
+	address: ["contains"],
+	duration: ["is", "greaterThan", "lessThan", "between"],
 };
 
 export const isEmptyGroup = (node: FilterNode) =>
@@ -148,12 +180,15 @@ function dayOf(actual: unknown, timeZone: string | undefined) {
 	return (timeZone ? date.tz(timeZone) : date).format("YYYY-MM-DD");
 }
 
+const searchText = (actual: unknown) =>
+	typeof actual === "object" && actual?.constructor === Object
+		? Object.values(actual).filter(Boolean).join(" ")
+		: String(actual ?? "");
+
 function matchCondition(actual: unknown, { operator, value }: FilterCondition, timeZone: string | undefined) {
 	switch (operator) {
 		case "contains":
-			return String(actual ?? "")
-				.toLowerCase()
-				.includes(String(value).toLowerCase());
+			return searchText(actual).toLowerCase().includes(String(value).toLowerCase());
 		case "is":
 			return sameText(actual, value);
 		case "isNot":

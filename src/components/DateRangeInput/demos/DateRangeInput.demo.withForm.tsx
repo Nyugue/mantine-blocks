@@ -9,7 +9,7 @@ const code = `
 import { Button, Code, Stack } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { DateRangeInput } from "mantine-blocks/dates";
+import { DateRangeInput } from "mantine-blocks";
 import type { DateRange } from "mantine-blocks/core";
 
 function Demo() {

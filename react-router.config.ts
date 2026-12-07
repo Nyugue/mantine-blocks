@@ -1,11 +1,20 @@
-import { globSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import type { Config } from "@react-router/dev/config";
+import { blockNavigation } from "./docs/navigation";
+
+const blockPaths = new Set(blockNavigation.flatMap((group) => group.components));
+
+const pageOf = (path: string) => (blockPaths.has(path) ? `/blocks/${basename(path)}` : `/${path}`);
 
 const pagePaths = [
-	...globSync("src/components/*/*.md").map((path) => `/${basename(dirname(path))}`),
-	...globSync("src/refine/*/*.md").map((path) => `/refine/${basename(dirname(path))}`),
-	...globSync("docs/hooks/*/*.md").map((path) => `/hooks/${basename(dirname(path))}`),
+	...globSync("src/components/*/*.md").map((path) => pageOf(basename(dirname(path)))),
+	...globSync("src/resources/*/*.md").map((path) => `/resources/${basename(dirname(path))}`),
+	...globSync("docs/hooks/*/*.md").map((path) => pageOf(`hooks/${basename(dirname(path))}`)),
+	...globSync("docs/fields/*/*.md").flatMap((path) => [
+		`/fields/${basename(dirname(path))}`,
+		...[...readFileSync(path, "utf8").matchAll(/<!-- props:(\w+):start -->/g)].map((match) => `/${match[1]}`),
+	]),
 ];
 
 export default {
@@ -14,7 +23,10 @@ export default {
 	ssr: false,
 	prerender: [
 		"/",
-		"/refine",
+		"/components",
+		"/resources",
+		"/adopting",
+		"/fields",
 		...pagePaths,
 		"/examples/tracker",
 		"/examples/tracker/issues",

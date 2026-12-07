@@ -16,13 +16,13 @@ import { DiffView } from "mantine-blocks";
 
 <!-- Generated from DiffView.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop            | Type              | Default       | Description                                    |
-| --------------- | ----------------- | ------------- | ---------------------------------------------- |
-| `afterLabel`    | `React.ReactNode` | `"After"`     |                                                |
-| `beforeLabel`   | `React.ReactNode` | `"Before"`    |                                                |
-| `changes`       | `DiffChange[]`    | required      | Changed objects get a row for each changed key |
-| `fieldLabel`    | `React.ReactNode` | `"Field"`     |                                                |
-| `showAllLabel`  | `React.ReactNode` | `"Show all"`  | Opens a long value                             |
-| `showLessLabel` | `React.ReactNode` | `"Show less"` |                                                |
+| Prop            | Type           | Default       | Description                                    |
+| --------------- | -------------- | ------------- | ---------------------------------------------- |
+| `afterLabel`    | `string`       | `"After"`     |                                                |
+| `beforeLabel`   | `string`       | `"Before"`    |                                                |
+| `changes`       | `DiffChange[]` | required      | Changed objects get a row for each changed key |
+| `fieldLabel`    | `string`       | `"Field"`     |                                                |
+| `showAllLabel`  | `string`       | `"Show all"`  | Opens a long value                             |
+| `showLessLabel` | `string`       | `"Show less"` |                                                |
 
 <!-- props:end -->

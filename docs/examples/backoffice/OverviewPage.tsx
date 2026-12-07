@@ -1,12 +1,13 @@
 import { BarChart } from "@mantine/charts";
 import { SimpleGrid, Stack } from "@mantine/core";
-import { useList } from "@refinedev/core";
 import dayjs from "dayjs";
 import {
 	ChartCard,
 	Dashboard,
+	DateFilter,
 	EnumFilter,
 	type FilterState,
+	filtersHref,
 	MoneyText,
 	NumberText,
 	PageHeader,
@@ -14,6 +15,8 @@ import {
 	useDashboardRefresh,
 	useFilters,
 	useFormatSettings,
+	useResourceList,
+	useUrlFilterState,
 } from "mantine-blocks";
 import {
 	type FieldDefinition,
@@ -24,9 +27,6 @@ import {
 	previousPeriod,
 	withCondition,
 } from "mantine-blocks/core";
-import { DateFilter } from "mantine-blocks/dates";
-import { filtersHref, useUrlFilterState } from "mantine-blocks/nuqs";
-import { toCrudFilters } from "mantine-blocks/refine";
 import { planOptions } from "./customerFields";
 import type { Customer, Invoice } from "./data";
 
@@ -35,8 +35,8 @@ export function meta() {
 }
 
 const fields: FieldDefinition[] = [
-	{ name: "period", label: "Period", type: "date" },
-	{ name: "plan", label: "Plan", type: "enum", options: planOptions },
+	{ name: "period", label: "Period", type: "date", filterable: true },
+	{ name: "plan", label: "Plan", type: "enum", options: planOptions, filterable: true },
 ];
 
 const lastThirtyDays: FilterState = {
@@ -58,17 +58,11 @@ const total = <Item,>(items: Item[], measure: (item: Item) => number) =>
 	items.reduce((sum, item) => sum + measure(item), 0);
 
 function useRecords<Item extends object>(resource: string, where: FilterNode | undefined, enabled = true) {
-	const [{ timeZone }] = useFormatSettings();
-	const { query, result } = useList<Item & { id: string }>({
-		resource,
-		pagination: { mode: "off" },
-		filters: toCrudFilters(where, { timeZone }),
-		queryOptions: { enabled },
-	});
+	const { records, query } = useResourceList<Item>({ resource, where, enabled });
 
 	useDashboardRefresh(query.refetch);
 
-	return { records: result.data, loading: enabled && query.isPending, error: query.error, retry: query.refetch };
+	return { records, loading: enabled && query.isPending, error: query.error, retry: query.refetch };
 }
 
 function timeSeries<Item>(

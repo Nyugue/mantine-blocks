@@ -8,9 +8,8 @@ import { FilterScope } from "../FilterScope";
 
 const code = `
 import { Stack, Table } from "@mantine/core";
-import { EnumFilter, FilterScope, useFilters } from "mantine-blocks";
+import { EnumFilter, FilterScope, useFilters, useUrlFilterState } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { useUrlFilterState } from "mantine-blocks/nuqs";
 
 const statuses = [
   { value: "open", label: "Open" },
@@ -18,7 +17,7 @@ const statuses = [
   { value: "done", label: "Done" },
 ];
 
-const fields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", options: statuses }];
+const fields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true }];
 
 const issues = [
   { id: 1, title: "Login fails on Safari", status: "open" },
@@ -62,7 +61,9 @@ const statuses = [
 	{ value: "done", label: "Done" },
 ];
 
-const fields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", options: statuses }];
+const fields: FieldDefinition[] = [
+	{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true },
+];
 
 const issues = [
 	{ id: 1, title: "Login fails on Safari", status: "open" },

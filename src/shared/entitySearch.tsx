@@ -34,15 +34,15 @@ export interface EntitySearchProps {
 	/** Adds an option that creates the typed text when nothing matches it exactly */
 	onCreate?: (query: string) => void;
 	/** @default "Recent" */
-	recentLabel?: ReactNode;
+	recentLabel?: string;
 	/** Shown when nothing is typed and there are no recents @default "Type to search" */
-	emptyLabel?: ReactNode;
+	emptyLabel?: string;
 	/** @default "Searching" */
-	searchingLabel?: ReactNode;
+	searchingLabel?: string;
 	/** @default "Nothing matches "{query}"" */
-	nothingFoundLabel?: (query: string) => ReactNode;
+	nothingFoundLabel?: (query: string) => string;
 	/** @default "Create "{query}"" */
-	createLabel?: (query: string) => ReactNode;
+	createLabel?: (query: string) => string;
 }
 
 export const entitySearchDefaults = {
@@ -70,19 +70,19 @@ export function EntityAvatar({ entity, size }: { entity: EntityOption; size: Man
 	);
 }
 
-export function useEntitySearch(
-	search: EntitySearchProps["search"],
-	recents: EntityOption[] = noEntities,
+export function useEntitySearch<Option extends EntityOption = EntityOption>(
+	search: (query: string) => Promise<Option[]>,
+	recents: Option[] = noEntities as Option[],
 	hidden: Set<string>,
 ) {
 	const [query, setQuery] = useState("");
-	const [results, setResults] = useState<EntityOption[]>([]);
+	const [results, setResults] = useState<Option[]>([]);
 	const [loading, setLoading] = useState(false);
 	const latest = useRef(0);
 
 	const run = useDebouncedCallback(async (text: string) => {
 		const id = ++latest.current;
-		const found = await search(text).catch(() => noEntities);
+		const found = await search(text).catch(() => noEntities as Option[]);
 
 		if (id === latest.current) {
 			setResults(found);

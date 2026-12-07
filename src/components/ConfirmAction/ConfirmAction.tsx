@@ -1,7 +1,6 @@
 import {
 	Alert,
 	Button,
-	Code,
 	type Factory,
 	factory,
 	Group,
@@ -13,9 +12,12 @@ import {
 	TextInput,
 	useProps,
 } from "@mantine/core";
+import { schemaResolver, useForm } from "@mantine/form";
 import { useUncontrolled } from "@mantine/hooks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import type { FieldDefinition } from "../../core/filters";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import { fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
 import type { Tone } from "../../theme/createTheme";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 
@@ -27,13 +29,19 @@ export interface ConfirmActionProps {
 	/** Replaces the label in the title */
 	title?: ReactNode;
 	/** Replaces the label on the confirm button */
-	confirmLabel?: ReactNode;
+	confirmLabel?: string;
 	/** What confirming does */
 	consequence?: ReactNode;
 	/** Keeps the confirm button disabled until the user types this phrase */
 	phrase?: string;
 	/** Asks for a reason, which `onConfirm` receives */
 	reason?: "optional" | "required";
+	/** Asks for values, each through its field type's input, which `onConfirm` receives */
+	fields?: FieldDefinition[];
+	/** Checks the values further than their fields do, before `onConfirm`, which gets its output: a Zod, Valibot or any Standard Schema */
+	schema?: Parameters<typeof schemaResolver>[0];
+	/** The values the fields start from */
+	defaultValues?: Record<string, unknown>;
 	/** Colour of the confirm button */
 	tone?: Tone;
 	/** @default "modal" */
@@ -43,16 +51,21 @@ export interface ConfirmActionProps {
 	onClose?: () => void;
 	/** Disables the trigger and shows why */
 	disabledReason?: ReactNode;
-	/** Runs on confirm. The confirmation stays open while it runs and shows the error if it throws. */
-	onConfirm: (details: { reason?: string }) => void | Promise<void>;
+	/** Runs on confirm. The confirmation stays open while it runs and shows the error if it throws, with the messages of its `errors`, one per field, on their fields. */
+	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
+	onConfirm: (details: { reason?: string; values: Record<string, any> }) => void | Promise<void>;
 	/** @default "Cancel" */
-	cancelLabel?: ReactNode;
+	cancelLabel?: string;
 	/** @default "Reason" */
-	reasonLabel?: ReactNode;
-	/** Label of the phrase field @default (phrase) => <>Type <Code>{phrase}</Code> to confirm</> */
-	phraseLabel?: (phrase: string) => ReactNode;
+	reasonLabel?: string;
+	/** Label of the phrase field @default (phrase) => `Type "${phrase}" to confirm` */
+	phraseLabel?: (phrase: string) => string;
 	/** Shown when `onConfirm` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	/** Under a required field left empty @default "Required" */
+	requiredError?: ReactNode;
+	/** Under a value its field type refuses @default "Invalid value" */
+	invalidError?: ReactNode;
 }
 
 export type ConfirmActionFactory = Factory<{
@@ -63,13 +76,144 @@ const defaultProps = {
 	variant: "modal",
 	cancelLabel: "Cancel",
 	reasonLabel: "Reason",
-	phraseLabel: (phrase: string) => (
-		<>
-			Type <Code>{phrase}</Code> to confirm
-		</>
-	),
+	phraseLabel: (phrase: string) => `Type "${phrase}" to confirm`,
 	errorMessage: "That didn't work. Try again.",
+	...fieldErrorDefaults,
 } satisfies Partial<ConfirmActionProps>;
+
+const noFields: FieldDefinition[] = [];
+
+type ContentProps = Required<
+	Pick<
+		ConfirmActionProps,
+		"label" | "fields" | "onConfirm" | "cancelLabel" | "reasonLabel" | "phraseLabel" | "requiredError" | "invalidError"
+	>
+> &
+	Pick<ConfirmActionProps, "confirmLabel" | "consequence" | "phrase" | "reason" | "schema" | "defaultValues" | "tone"> &
+	Pick<ReturnType<typeof useAsyncAction>, "pending" | "failure" | "run"> & { compact: boolean; close: () => void };
+
+function ConfirmContent({
+	label,
+	confirmLabel,
+	consequence,
+	phrase,
+	reason,
+	fields,
+	schema,
+	defaultValues,
+	tone,
+	onConfirm,
+	cancelLabel,
+	reasonLabel,
+	phraseLabel,
+	requiredError,
+	invalidError,
+	pending,
+	failure,
+	run,
+	compact,
+	close,
+}: ContentProps) {
+	const fieldType = useFieldTypes();
+	const form = useForm({
+		mode: "controlled",
+		initialValues: Object.fromEntries(fields.map(({ name }) => [name, defaultValues?.[name] ?? null])),
+		validate: async (values) => ({
+			...fieldErrors(fields, values, fieldType, { requiredError, invalidError }),
+			...(schema && (await schemaResolver(schema)(values))),
+		}),
+	});
+
+	const [typed, setTyped] = useState("");
+	const [reasonText, setReasonText] = useState("");
+
+	const blocked = (phrase !== undefined && typed !== phrase) || (reason === "required" && reasonText.trim() === "");
+
+	const confirm = form.onSubmit((typedValues) =>
+		run(async () => {
+			const result = await schema?.["~standard"].validate(typedValues);
+
+			if (result?.issues) return;
+
+			try {
+				await onConfirm({
+					reason: reason ? reasonText.trim() : undefined,
+					values: result ? (result.value as Record<string, unknown>) : typedValues,
+				});
+				close();
+			} catch (error) {
+				const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };
+
+				if (errors) form.setErrors(errors);
+
+				throw error;
+			}
+		}),
+	);
+
+	return (
+		<form noValidate onSubmit={confirm}>
+			<Stack gap={compact ? "sm" : "md"}>
+				{consequence && (
+					<Text size="sm" component="div">
+						{consequence}
+					</Text>
+				)}
+				{fields.map((field) => {
+					const Input = fieldType(field.type)?.input;
+
+					if (!Input) return null;
+
+					const { value, onChange, error } = form.getInputProps(field.name);
+
+					return (
+						<Input
+							key={field.name}
+							field={field}
+							label={field.label}
+							value={value}
+							onChange={onChange}
+							error={error}
+							required={field.required}
+						/>
+					);
+				})}
+				{phrase !== undefined && (
+					<TextInput
+						label={phraseLabel(phrase)}
+						value={typed}
+						autoComplete="off"
+						spellCheck={false}
+						onChange={(event) => setTyped(event.currentTarget.value)}
+					/>
+				)}
+				{reason && (
+					<Textarea
+						label={reasonLabel}
+						required={reason === "required"}
+						autosize
+						minRows={2}
+						value={reasonText}
+						onChange={(event) => setReasonText(event.currentTarget.value)}
+					/>
+				)}
+				{failure && (
+					<Alert color="danger" variant="light">
+						{failure}
+					</Alert>
+				)}
+				<Group justify="flex-end" gap="sm">
+					<Button variant="default" size={compact ? "xs" : undefined} onClick={close} disabled={pending}>
+						{cancelLabel}
+					</Button>
+					<Button color={tone} size={compact ? "xs" : undefined} loading={pending} disabled={blocked} type="submit">
+						{confirmLabel ?? label}
+					</Button>
+				</Group>
+			</Stack>
+		</form>
+	);
+}
 
 export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 	"use memo";
@@ -78,20 +222,13 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 		children,
 		label,
 		title,
-		confirmLabel,
-		consequence,
-		phrase,
-		reason,
-		tone,
 		variant,
 		opened: openedProp,
 		onClose,
 		disabledReason,
-		onConfirm,
-		cancelLabel,
-		reasonLabel,
-		phraseLabel,
+		fields = noFields,
 		errorMessage,
+		...others
 	} = useProps("ConfirmAction", defaultProps, _props);
 
 	const [opened, setOpened] = useUncontrolled({
@@ -102,81 +239,36 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
-	const [typed, setTyped] = useState("");
-	const [reasonText, setReasonText] = useState("");
-
 	if (disabledReason)
 		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
 
-	const blocked = (phrase !== undefined && typed !== phrase) || (reason === "required" && reasonText.trim() === "");
 	const compact = variant === "popover";
-
-	const close = () => {
-		if (!pending) setOpened(false);
-	};
-
-	const reset = () => {
-		setTyped("");
-		setReasonText("");
-		clearFailure();
-	};
-
-	const confirm = () =>
-		run(async () => {
-			await onConfirm({ reason: reason ? reasonText.trim() : undefined });
-			setOpened(false);
-		});
 
 	const trigger = withTrigger(children, () => setOpened(true));
 
 	const content = (
-		<Stack gap={compact ? "sm" : "md"}>
-			{consequence && (
-				<Text size="sm" component="div">
-					{consequence}
-				</Text>
-			)}
-			{phrase !== undefined && (
-				<TextInput
-					label={phraseLabel(phrase)}
-					value={typed}
-					autoComplete="off"
-					spellCheck={false}
-					onChange={(event) => setTyped(event.currentTarget.value)}
-				/>
-			)}
-			{reason && (
-				<Textarea
-					label={reasonLabel}
-					required={reason === "required"}
-					autosize
-					minRows={2}
-					value={reasonText}
-					onChange={(event) => setReasonText(event.currentTarget.value)}
-				/>
-			)}
-			{failure && (
-				<Alert color="danger" variant="light">
-					{failure}
-				</Alert>
-			)}
-			<Group justify="flex-end" gap="sm">
-				<Button variant="default" size={compact ? "xs" : undefined} onClick={close} disabled={pending}>
-					{cancelLabel}
-				</Button>
-				<Button color={tone} size={compact ? "xs" : undefined} loading={pending} disabled={blocked} onClick={confirm}>
-					{confirmLabel ?? label}
-				</Button>
-			</Group>
-		</Stack>
+		<ConfirmContent
+			{...others}
+			label={label}
+			fields={fields}
+			pending={pending}
+			failure={failure}
+			run={run}
+			compact={compact}
+			close={() => setOpened(false)}
+		/>
 	);
+
+	const close = () => {
+		if (!pending) setOpened(false);
+	};
 
 	if (compact) {
 		return (
 			<Popover
 				opened={opened}
 				onChange={(next) => !next && close()}
-				onExitTransitionEnd={reset}
+				onExitTransitionEnd={clearFailure}
 				trapFocus
 				withArrow
 				shadow="md"
@@ -201,7 +293,7 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 			<Modal
 				opened={opened}
 				onClose={close}
-				onExitTransitionEnd={reset}
+				onExitTransitionEnd={clearFailure}
 				centered
 				closeOnClickOutside={!pending}
 				closeOnEscape={!pending}

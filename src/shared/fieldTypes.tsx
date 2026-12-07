@@ -1,22 +1,59 @@
 import { Group, NumberInput, Select, TextInput, useProps } from "@mantine/core";
 import { type ComponentType, type ReactNode, useCallback } from "react";
+import { AddressFilter } from "../components/AddressFilter/AddressFilter";
+import { AddressInput, type AddressValue } from "../components/AddressInput/AddressInput";
 import { BooleanFilter } from "../components/BooleanFilter/BooleanFilter";
+import { CopyableText } from "../components/CopyableText/CopyableText";
+import { CountryFilter } from "../components/CountryFilter/CountryFilter";
+import { CountrySelect } from "../components/CountrySelect/CountrySelect";
+import { CurrencyFilter } from "../components/CurrencyFilter/CurrencyFilter";
+import { CurrencySelect } from "../components/CurrencySelect/CurrencySelect";
+import { DateFilter } from "../components/DateFilter/DateFilter";
 import { DateText } from "../components/DateText/DateText";
+import { DurationFilter } from "../components/DurationFilter/DurationFilter";
+import { DurationInput } from "../components/DurationInput/DurationInput";
 import { EntitySelect } from "../components/EntitySelect/EntitySelect";
 import { EnumFilter } from "../components/EnumFilter/EnumFilter";
+import { IbanFilter } from "../components/IbanFilter/IbanFilter";
+import { IbanInput } from "../components/IbanInput/IbanInput";
+import { LanguageFilter } from "../components/LanguageFilter/LanguageFilter";
+import { LanguageSelect } from "../components/LanguageSelect/LanguageSelect";
 import { MoneyFilter } from "../components/MoneyFilter/MoneyFilter";
 import { MoneyInput } from "../components/MoneyInput/MoneyInput";
 import { MoneyText } from "../components/MoneyText/MoneyText";
 import { NumberFilter } from "../components/NumberFilter/NumberFilter";
 import { NumberText } from "../components/NumberText/NumberText";
 import { RelationFilter, type RelationFilterProps } from "../components/RelationFilter/RelationFilter";
+import { SirenFilter } from "../components/SirenFilter/SirenFilter";
+import { SirenInput } from "../components/SirenInput/SirenInput";
+import { SiretFilter } from "../components/SiretFilter/SiretFilter";
+import { SiretInput } from "../components/SiretInput/SiretInput";
 import { StatusBadge } from "../components/StatusBadge/StatusBadge";
 import { TextFilter } from "../components/TextFilter/TextFilter";
+import { TimezoneFilter } from "../components/TimezoneFilter/TimezoneFilter";
+import { TimezoneSelect } from "../components/TimezoneSelect/TimezoneSelect";
 import { TruncatedText } from "../components/TruncatedText/TruncatedText";
+import { VatNumberFilter } from "../components/VatNumberFilter/VatNumberFilter";
+import { VatNumberInput } from "../components/VatNumberInput/VatNumberInput";
 import { type FieldDefinition, type FilterOperator, fieldOperators } from "../core/filters";
-import { type DateLike, emptyValue } from "../core/format";
-import { useBlocksSettings } from "../theme/BlocksProvider";
+import { type DateLike, emptyValue, formatDuration } from "../core/format";
+import {
+	formatIban,
+	formatSiren,
+	formatSiret,
+	formatVatNumber,
+	isValidIban,
+	isValidSiren,
+	isValidSiret,
+	isValidVatNumber,
+} from "../core/identifiers";
+import { readPath } from "../core/path";
+import { DateFieldInput } from "../dates/DateFieldInput";
+import { DateTimeFieldInput } from "../dates/DateTimeFieldInput";
+import { RelationFieldDisplay, RelationFieldFilter, RelationFieldInput } from "../resources/resourceRelation";
+import { useBlocksSettings, useFormatSettings, useHydrated } from "../theme/BlocksProvider";
 import { booleanLabelDefaults } from "./filterShell";
+import { intlName } from "./intlSelect";
 
 export interface FieldDisplayProps {
 	value: unknown;
@@ -32,17 +69,21 @@ export interface FieldInputProps {
 	onChange: (value: unknown) => void;
 	/** Shown under the input, as in Mantine's inputs */
 	error?: ReactNode;
+	/** Marks the label of a field a form requires */
+	required?: boolean;
 }
 
 export interface FieldTypeDefinition {
 	operators: FilterOperator[];
-	/** Takes `field`, `label` and `variant`, plus the field's `options`, `currency` and `resource`. Without it, fields of this type can't be filtered. */
+	/** Takes `field`, `label`, `variant` and the type's `operators`, plus the field's `options`, `currency` and `resource`. Without it, fields of this type can't be filtered. */
 	// biome-ignore lint/suspicious/noExplicitAny: each type's filter has its own props
 	filter?: ComponentType<any>;
 	/** Shows a value, such as in a table cell @default the value as text */
 	display?: ComponentType<FieldDisplayProps>;
 	/** Edits a value, such as in `BulkEditor` */
 	input?: ComponentType<FieldInputProps>;
+	/** Checks a value a form is about to save, blank ones aside: `false` shows the form's `invalidError`, and a message shows in its place */
+	validate?: (value: unknown, field: FieldDefinition) => ReactNode;
 	/** Saves as soon as the input changes in `InlineEdit`, as for a pick from a list, rather than on Enter or when focus leaves */
 	saveOnChange?: boolean;
 	/** The direction of a first click on its column @default "asc" */
@@ -64,7 +105,7 @@ function MoneyDisplay({ value, field }: FieldDisplayProps) {
 	return <MoneyText amount={typeof value === "number" ? value : null} currency={field.currency} size="sm" />;
 }
 
-function OptionDisplay({ value, field }: FieldDisplayProps) {
+export function OptionDisplay({ value, field }: FieldDisplayProps) {
 	const values = (Array.isArray(value) ? value : [value]).filter((item) => !blank(item)).map(String);
 	const labelOf = (item: string) => field.options?.find((option) => option.value === item)?.label ?? item;
 	const { statusNamespace } = field;
@@ -104,91 +145,201 @@ export function DateTimeDisplay({ value }: FieldDisplayProps) {
 	return <DateText value={blank(value) ? null : (value as DateLike)} format="datetime" size="sm" />;
 }
 
-function TextFieldInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
+const code = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
+
+function useIntlName(type: "region" | "language", value: unknown) {
+	const [{ locale }] = useFormatSettings();
+	const hydrated = useHydrated();
+	const known = code(value);
+
+	return known && hydrated ? intlName(type, known, locale) : known;
+}
+
+function CountryDisplay({ value }: FieldDisplayProps) {
+	return useIntlName("region", value) ?? emptyValue;
+}
+
+function LanguageDisplay({ value }: FieldDisplayProps) {
+	return useIntlName("language", value) ?? emptyValue;
+}
+
+function TimezoneDisplay({ value }: FieldDisplayProps) {
+	const zone = code(value);
+
+	return zone ? intlName("timeZone", zone) : emptyValue;
+}
+
+const identifier = (value: unknown, format: (value: string) => string) => {
+	const known = code(value);
+
+	return known ? <CopyableText value={format(known)} size="sm" monospace /> : emptyValue;
+};
+
+function IbanDisplay({ value }: FieldDisplayProps) {
+	return identifier(value, formatIban);
+}
+
+function VatNumberDisplay({ value }: FieldDisplayProps) {
+	return identifier(value, formatVatNumber);
+}
+
+function SirenDisplay({ value }: FieldDisplayProps) {
+	return identifier(value, formatSiren);
+}
+
+function SiretDisplay({ value }: FieldDisplayProps) {
+	return identifier(value, formatSiret);
+}
+
+function AddressDisplay({ value }: FieldDisplayProps) {
+	const country = useIntlName("region", (value as AddressValue | null)?.country);
+
+	if (typeof value !== "object" || value === null) return emptyValue;
+
+	const { line1, line2, postalCode, city, region } = value as AddressValue;
+	const parts = [line1, line2, [postalCode, city].filter(Boolean).join(" "), region, country].filter(Boolean);
+
+	return parts.length === 0 ? emptyValue : <TruncatedText value={parts.join(", ")} size="sm" />;
+}
+
+function DurationDisplay({ value }: FieldDisplayProps) {
+	const [{ locale }] = useFormatSettings();
+
+	return formatDuration(typeof value === "number" ? value : null, locale);
+}
+
+const inputProps = ({ label, "aria-label": ariaLabel, error, required }: FieldInputProps) => ({
+	label,
+	"aria-label": ariaLabel,
+	error,
+	withAsterisk: required,
+});
+
+const text = (value: unknown) => (typeof value === "string" ? value : "");
+
+function CountryFieldInput(props: FieldInputProps) {
+	return <CountrySelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
+}
+
+function CurrencyFieldInput(props: FieldInputProps) {
+	return <CurrencySelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
+}
+
+function LanguageFieldInput(props: FieldInputProps) {
+	return <LanguageSelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
+}
+
+function TimezoneFieldInput(props: FieldInputProps) {
+	return <TimezoneSelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
+}
+
+function IbanFieldInput(props: FieldInputProps) {
+	return <IbanInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
+}
+
+function VatNumberFieldInput(props: FieldInputProps) {
+	return <VatNumberInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
+}
+
+function SirenFieldInput(props: FieldInputProps) {
+	return <SirenInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
+}
+
+function SiretFieldInput(props: FieldInputProps) {
+	return <SiretInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
+}
+
+const noAddress: AddressValue = { line1: "", line2: "", postalCode: "", city: "", country: "" };
+
+function AddressFieldInput(props: FieldInputProps) {
+	const value = typeof props.value === "object" && props.value !== null ? (props.value as AddressValue) : noAddress;
+
+	return <AddressInput {...inputProps(props)} value={value} onChange={props.onChange} />;
+}
+
+function DurationFieldInput(props: FieldInputProps) {
+	return (
+		<DurationInput
+			{...inputProps(props)}
+			value={typeof props.value === "number" ? props.value : null}
+			onChange={props.onChange}
+		/>
+	);
+}
+
+function TextFieldInput(props: FieldInputProps) {
 	return (
 		<TextInput
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
-			value={typeof value === "string" ? value : ""}
-			onChange={(event) => onChange(event.currentTarget.value)}
+			{...inputProps(props)}
+			value={text(props.value)}
+			onChange={(event) => props.onChange(event.currentTarget.value)}
 		/>
 	);
 }
 
-function NumberFieldInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
+function NumberFieldInput(props: FieldInputProps) {
 	return (
 		<NumberInput
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
-			value={typeof value === "number" ? value : ""}
-			onChange={(next) => onChange(typeof next === "number" ? next : null)}
+			{...inputProps(props)}
+			value={typeof props.value === "number" ? props.value : ""}
+			onChange={(next) => props.onChange(typeof next === "number" ? next : null)}
 		/>
 	);
 }
 
-function MoneyFieldInput({ field, label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
+function MoneyFieldInput(props: FieldInputProps) {
 	return (
 		<MoneyInput
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
-			currency={field.currency}
-			value={typeof value === "number" ? value : null}
-			onChange={onChange}
+			{...inputProps(props)}
+			currency={props.field.currency}
+			value={typeof props.value === "number" ? props.value : null}
+			onChange={props.onChange}
 		/>
 	);
 }
 
-function OptionFieldInput({ field, label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
+function OptionFieldInput(props: FieldInputProps) {
 	return (
 		<Select
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
-			data={field.options ?? []}
-			value={blank(value) ? null : String(value)}
-			onChange={onChange}
+			{...inputProps(props)}
+			data={props.field.options ?? []}
+			value={blank(props.value) ? null : String(props.value)}
+			onChange={props.onChange}
 		/>
 	);
 }
 
-function RelationFieldInput({ field, label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
-	const options = entities(field.options) ?? [];
+export function PlainRelationInput(props: FieldInputProps) {
+	const options = entities(props.field.options) ?? [];
 
 	return (
 		<EntitySelect
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
+			{...inputProps(props)}
 			recents={options}
 			search={async (query) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase()))}
-			value={options.find((option) => option.id === value) ?? null}
-			onChange={(option) => onChange(option?.id ?? null)}
+			value={options.find((option) => option.id === props.value) ?? null}
+			onChange={(option) => props.onChange(option?.id ?? null)}
 		/>
 	);
 }
 
-function BooleanFieldInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
+function BooleanFieldInput(props: FieldInputProps) {
 	const { yesLabel, noLabel } = useBooleanLabels();
 
 	return (
 		<Select
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
+			{...inputProps(props)}
 			data={[
 				{ value: "true", label: yesLabel },
 				{ value: "false", label: noLabel },
 			]}
-			value={typeof value === "boolean" ? String(value) : null}
-			onChange={(next) => onChange(next === null ? null : next === "true")}
+			value={typeof props.value === "boolean" ? String(props.value) : null}
+			onChange={(next) => props.onChange(next === null ? null : next === "true")}
 		/>
 	);
 }
 
-function RelationFieldFilter({
+export function PlainRelationFilter({
 	options,
 	...props
 }: Omit<RelationFilterProps, "options"> & Pick<FieldDefinition, "options">) {
@@ -224,7 +375,7 @@ export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 	relation: {
 		operators: fieldOperators.relation,
 		filter: RelationFieldFilter,
-		display: OptionDisplay,
+		display: RelationFieldDisplay,
 		input: RelationFieldInput,
 		saveOnChange: true,
 	},
@@ -235,8 +386,90 @@ export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		input: BooleanFieldInput,
 		saveOnChange: true,
 	},
-	date: { operators: fieldOperators.date, display: DateDisplay, sortDirection: "desc" },
-	datetime: { operators: fieldOperators.datetime, display: DateTimeDisplay, sortDirection: "desc" },
+	country: {
+		operators: fieldOperators.country,
+		filter: CountryFilter,
+		display: CountryDisplay,
+		input: CountryFieldInput,
+		saveOnChange: true,
+	},
+	currency: {
+		operators: fieldOperators.currency,
+		filter: CurrencyFilter,
+		display: TextDisplay,
+		input: CurrencyFieldInput,
+		saveOnChange: true,
+	},
+	language: {
+		operators: fieldOperators.language,
+		filter: LanguageFilter,
+		display: LanguageDisplay,
+		input: LanguageFieldInput,
+		saveOnChange: true,
+	},
+	timezone: {
+		operators: fieldOperators.timezone,
+		filter: TimezoneFilter,
+		display: TimezoneDisplay,
+		input: TimezoneFieldInput,
+		saveOnChange: true,
+	},
+	iban: {
+		operators: fieldOperators.iban,
+		filter: IbanFilter,
+		display: IbanDisplay,
+		input: IbanFieldInput,
+		validate: (value) => isValidIban(String(value)),
+	},
+	vat: {
+		operators: fieldOperators.vat,
+		filter: VatNumberFilter,
+		display: VatNumberDisplay,
+		input: VatNumberFieldInput,
+		validate: (value) => isValidVatNumber(String(value)),
+	},
+	siren: {
+		operators: fieldOperators.siren,
+		filter: SirenFilter,
+		display: SirenDisplay,
+		input: SirenFieldInput,
+		validate: (value) => isValidSiren(String(value)),
+	},
+	siret: {
+		operators: fieldOperators.siret,
+		filter: SiretFilter,
+		display: SiretDisplay,
+		input: SiretFieldInput,
+		validate: (value) => isValidSiret(String(value)),
+	},
+	address: {
+		operators: fieldOperators.address,
+		filter: AddressFilter,
+		display: AddressDisplay,
+		input: AddressFieldInput,
+	},
+	duration: {
+		operators: fieldOperators.duration,
+		filter: DurationFilter,
+		display: DurationDisplay,
+		input: DurationFieldInput,
+		sortDirection: "desc",
+		textAlign: "right",
+	},
+	date: {
+		operators: fieldOperators.date,
+		filter: DateFilter,
+		display: DateDisplay,
+		input: DateFieldInput,
+		sortDirection: "desc",
+	},
+	datetime: {
+		operators: fieldOperators.datetime,
+		filter: DateFilter,
+		display: DateTimeDisplay,
+		input: DateTimeFieldInput,
+		sortDirection: "desc",
+	},
 };
 
 export function useFieldTypes() {
@@ -248,16 +481,60 @@ export function useFieldTypes() {
 	);
 }
 
-export function FieldFilter({ field, variant }: { field: FieldDefinition; variant: "field" | "chip" }) {
-	const Filter = useFieldTypes()(field.type)?.filter;
+/** A field's filter, unless the field or its type has none */
+export const filterOf = (field: FieldDefinition, type: FieldTypeDefinition | undefined) =>
+	field.filterable ? type?.filter : undefined;
 
-	if (!Filter) return null;
+export interface FieldErrorMessages {
+	/** Under a required field left empty @default "Required" */
+	requiredError?: ReactNode;
+	/** Under a value its field type refuses @default "Invalid value" */
+	invalidError?: ReactNode;
+}
+
+export const fieldErrorDefaults = {
+	requiredError: "Required",
+	invalidError: "Invalid value",
+} satisfies FieldErrorMessages;
+
+/** What the fields themselves refuse: a required one left empty, or a value its type's `validate` turns down */
+export function fieldErrors(
+	fields: FieldDefinition[],
+	values: unknown,
+	fieldType: ReturnType<typeof useFieldTypes>,
+	{ requiredError, invalidError }: FieldErrorMessages,
+) {
+	const errors: Record<string, ReactNode> = {};
+
+	for (const field of fields) {
+		const value = readPath(values, field.name);
+
+		if (blank(value) || (Array.isArray(value) && value.length === 0)) {
+			if (field.required) errors[field.name] = requiredError;
+			continue;
+		}
+
+		const result = fieldType(field.type)?.validate?.(value, field);
+
+		if (result === false) errors[field.name] = invalidError;
+		else if (result && result !== true) errors[field.name] = result;
+	}
+
+	return errors;
+}
+
+export function FieldFilter({ field, variant }: { field: FieldDefinition; variant: "field" | "chip" }) {
+	const type = useFieldTypes()(field.type);
+	const Filter = filterOf(field, type);
+
+	if (!Filter || !type) return null;
 
 	return (
 		<Filter
 			field={field.name}
 			label={field.label}
 			variant={variant}
+			operators={type.operators}
 			options={field.options}
 			currency={field.currency}
 			resource={field.resource}

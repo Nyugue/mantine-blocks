@@ -58,23 +58,23 @@ export interface SavedViewsProps extends BoxProps, StylesApiProps<SavedViewsFact
 	/** Adds Delete to the menu of the open view */
 	onDelete?: (id: SavedView["id"]) => void | Promise<void>;
 	/** The first tab, which resets the list to its defaults @default "All" */
-	defaultLabel?: ReactNode;
+	defaultLabel?: string;
 	/** Follows the name of a view that was changed since it was opened @default "Modified" */
-	modifiedLabel?: ReactNode;
+	modifiedLabel?: string;
 	/** Accessible name of the tabs @default "Views" */
 	viewsLabel?: string;
 	/** The tab that opens the views that don't fit @default "More views" */
-	moreLabel?: ReactNode;
+	moreLabel?: string;
 	/** Tooltip and accessible name of the button that saves a new view @default "Save as new view" */
 	saveLabel?: string;
 	/** @default (name) => `Update ${name}` */
-	updateLabel?: (name: string) => ReactNode;
+	updateLabel?: (name: string) => string;
 	/** @default "Name" */
-	nameLabel?: ReactNode;
+	nameLabel?: string;
 	/** @default "Cancel" */
-	cancelLabel?: ReactNode;
+	cancelLabel?: string;
 	/** @default "Save" */
-	submitLabel?: ReactNode;
+	submitLabel?: string;
 	/** @default (name) => `Delete ${name}` */
 	deleteLabel?: (name: string) => string;
 	/** Shown when `onSave` or `onDelete` throws something other than an Error @default "That didn't work. Try again." */

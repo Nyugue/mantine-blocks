@@ -1,0 +1,69 @@
+# Language
+
+<!-- description: Languages by ISO code: named in the user's language, picked from a list -->
+
+A `language` field holds an ISO 639-1 code, such as `fr`, shown by its name in the provider's locale.
+
+```tsx
+const fields = [{ name: "language", label: "Language", type: "language", filterable: true }];
+```
+
+## LanguageFilter
+
+Filter on a language field: is or is not any of the picked languages.
+
+```tsx
+import { LanguageFilter } from "mantine-blocks";
+```
+
+<!-- demo:LanguageFilter/usage -->
+
+## LanguageSelect
+
+Searchable list of languages, named in the user's language.
+
+```tsx
+import { LanguageSelect } from "mantine-blocks";
+```
+
+<!-- demo:LanguageSelect/usage -->
+
+### With @mantine/form
+
+<!-- demo:LanguageSelect/withForm -->
+
+## Props
+
+### LanguageFilter
+
+<!-- props:LanguageFilter:start -->
+
+<!-- Generated from LanguageFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop             | Type                           | Default                                 | Description                                                                     |
+| ---------------- | ------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------- |
+| `clearLabel`     | `string`                       | `"Clear"`                               | Accessible name of the clear button                                             |
+| `field`          | `string`                       | required                                | The record field it filters, such as "status" or "customer.region"              |
+| `label`          | `string`                       | required                                |                                                                                 |
+| `locale`         | `string`                       |                                         | Names and sorts the languages in this language. Replaces the provider's locale. |
+| `operatorLabel`  | `string`                       | `"Condition"`                           | Accessible name of the operator menu                                            |
+| `operatorLabels` | `Record<EnumOperator, string>` | `{ isAnyOf: "is", isNoneOf: "is not" }` |                                                                                 |
+| `operators`      | `EnumOperator[]`               | `["isAnyOf", "isNoneOf"]`               |                                                                                 |
+| `placeholder`    | `string`                       |                                         |                                                                                 |
+
+<!-- props:LanguageFilter:end -->
+
+### LanguageSelect
+
+<!-- props:LanguageSelect:start -->
+
+<!-- Generated from LanguageSelect.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop          | Type       | Default           | Description                                                                   |
+| ------------- | ---------- | ----------------- | ----------------------------------------------------------------------------- |
+| `allLabel`    | `string`   | `"All languages"` | Heading of the other languages when some are pinned                           |
+| `locale`      | `string`   |                   | Names and sorts the options in this language. Replaces the provider's locale. |
+| `pinned`      | `string[]` |                   | Codes listed first, under their own heading                                   |
+| `pinnedLabel` | `string`   | `"Pinned"`        | Heading of the pinned codes                                                   |
+
+<!-- props:LanguageSelect:end -->

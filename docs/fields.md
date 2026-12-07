@@ -1,0 +1,142 @@
+A field describes one value of your records. `FilterScope` and `ViewScope` take a list of fields, which their filters, `useFieldColumns`, `BulkEditor` and `ExportDialog` read. `SchemaForm` and `InlineEdit` take fields as props. A field's type decides how the blocks filter, show and edit its values.
+
+## Field definition
+
+```tsx
+import type { FieldDefinition } from "mantine-blocks/core";
+
+const orderStatuses = [
+	{ value: "pending", label: "Pending" },
+	{ value: "paid", label: "Paid" },
+	{ value: "canceled", label: "Canceled" },
+];
+
+const orderFields: FieldDefinition[] = [
+	{ name: "id", label: "Order", type: "text", filterable: true },
+	{ name: "customer.name", label: "Customer", type: "text", sortable: true, filterable: true },
+	{ name: "status", label: "Status", type: "enum", options: orderStatuses, statusNamespace: "order", filterable: true },
+	{ name: "total", label: "Total", type: "money", currency: "EUR", sortable: true },
+	{ name: "placedAt", label: "Placed", type: "datetime", sortable: true, filterable: true },
+];
+```
+
+| Key               | Effect                                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `name`            | The record's key, or a dot path such as `customer.name`. Conditions and sorts name the field by it.                           |
+| `label`           | Names the field in filters, column headers and form inputs                                                                    |
+| `type`            | A [built-in type](#built-in-types), or one your `BlocksProvider` registers in `fieldTypes`                                    |
+| `options`         | The `{ value, label }` choices of an enum or a relation                                                                       |
+| `resource`        | The name of the registered resource a relation's records come from: its filter and input search them, and its cells link them |
+| `currency`        | A money field's ISO 4217 code, or else the `currency` of `BlocksProvider`'s formats                                           |
+| `statusNamespace` | Shows an enum's values as `StatusBadge`s, in the colours of `BlocksProvider`'s `statuses` under this name                     |
+| `sortable`        | Your backend can sort by it, so its column header sorts                                                                       |
+| `filterable`      | Your backend can filter by it, so filter bars, the builder and its column offer it                                            |
+| `required`        | A form refuses to save without a value, and marks its label                                                                   |
+
+## Built-in types
+
+| Type                          | Operators                                  | Filter            | Display                                                       | Input                    |
+| ----------------------------- | ------------------------------------------ | ----------------- | ------------------------------------------------------------- | ------------------------ |
+| [`text`](fields/text)         | `contains`, `is`, `isNot`                  | `TextFilter`      | `TruncatedText`                                               | `TextInput`              |
+| [`number`](fields/number)     | `is`, `greaterThan`, `lessThan`, `between` | `NumberFilter`    | `NumberText`                                                  | `NumberInput`            |
+| [`money`](fields/money)       | As `number`                                | `MoneyFilter`     | `MoneyText`, in the field's currency                          | `MoneyInput`             |
+| [`enum`](fields/enum)         | `isAnyOf`, `isNoneOf`                      | `EnumFilter`      | The option's label, or a `StatusBadge` with `statusNamespace` | `Select`                 |
+| [`relation`](fields/relation) | `isAnyOf`, `isNoneOf`                      | `RelationFilter`  | As `enum`                                                     | `EntitySelect`           |
+| [`boolean`](fields/boolean)   | `isTrue`, `isFalse`                        | `BooleanFilter`   | `BooleanFilter`'s `yesLabel` or `noLabel`                     | A `Select` of yes and no |
+| [`date`](fields/date)         | `within`                                   | None              | `DateText`                                                    | None                     |
+| [`datetime`](fields/date)     | `within`                                   | None              | `DateText` with the time                                      | None                     |
+| [`country`](fields/country)   | `isAnyOf`, `isNoneOf`                      | `CountryFilter`   | The country's name                                            | `CountrySelect`          |
+| [`currency`](fields/currency) | `isAnyOf`, `isNoneOf`                      | `CurrencyFilter`  | The code                                                      | `CurrencySelect`         |
+| [`language`](fields/language) | `isAnyOf`, `isNoneOf`                      | `LanguageFilter`  | The language's name                                           | `LanguageSelect`         |
+| [`timezone`](fields/timezone) | `isAnyOf`, `isNoneOf`                      | `TimezoneFilter`  | The zone's name                                               | `TimezoneSelect`         |
+| [`iban`](fields/iban)         | `is`, `isNot`                              | `IbanFilter`      | `CopyableText`, formatted                                     | `IbanInput`              |
+| [`vat`](fields/vat)           | `is`, `isNot`                              | `VatNumberFilter` | `CopyableText`, formatted                                     | `VatNumberInput`         |
+| [`siren`](fields/siren)       | `is`, `isNot`                              | `SirenFilter`     | `CopyableText`, formatted                                     | `SirenInput`             |
+| [`siret`](fields/siret)       | `is`, `isNot`                              | `SiretFilter`     | `CopyableText`, formatted                                     | `SiretInput`             |
+| [`address`](fields/address)   | `contains`                                 | `AddressFilter`   | Its parts on one line                                         | `AddressInput`           |
+| [`duration`](fields/duration) | As `number`                                | `DurationFilter`  | `formatDuration`                                              | `DurationInput`          |
+
+Each type's page shows its filter, its input and how it displays a value, with their props.
+
+Number, money, duration, date and datetime columns sort descending on a first click, and numbers, amounts and durations align right. A field is filtered only with `filterable: true`, and a type without a filter can't be filtered, and one without an input can't be edited: `SchemaForm` and `BulkEditor` leave its fields out, and `InlineEdit` only shows them. The `iban`, `vat`, `siren` and `siret` types check the value a form saves.
+
+A filter sets one condition, `{ field, operator, value }`, and `useFilters` returns the conditions in `where`, joined in `{ and: [...] }` or `{ or: [...] }` groups. Amounts are in the currency's minor unit, as in `MoneyText`.
+
+| Operator                  | Value                                                                                                                                                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contains`, `isNot`       | Text, which `contains` looks for in every part of an address                                                                                                                                                                    |
+| `is`                      | Text, or a number for numbers and amounts                                                                                                                                                                                       |
+| `greaterThan`, `lessThan` | A number                                                                                                                                                                                                                        |
+| `between`                 | `[min, max]`, with `null` for an open end                                                                                                                                                                                       |
+| `within`                  | Days such as `{ from: "2026-11-01", to: "2026-11-30" }`, or a period such as `{ last: 7, unit: "day" }`, `{ current: "month" }` or `{ previous: "quarter" }`, which `resolveFilters` from `mantine-blocks/core` turns into days |
+| `isAnyOf`, `isNoneOf`     | A list of option values                                                                                                                                                                                                         |
+| `isTrue`, `isFalse`       | None                                                                                                                                                                                                                            |
+
+## Replace a type
+
+A type in `fieldTypes` replaces the built-in type of the same name. Spread `builtInFieldTypes` to change part of one, such as its operators when your API has no negative filters. `FilterBar`, `FilterSidebar`, `AdvancedFilterBuilder` and column filters then offer only those:
+
+```tsx
+import { builtInFieldTypes } from "mantine-blocks";
+
+const fieldTypes = {
+	text: { ...builtInFieldTypes.text, operators: ["contains", "is"] },
+	enum: { ...builtInFieldTypes.enum, operators: ["isAnyOf"] },
+};
+```
+
+## A type of your own
+
+Give `fieldTypes` a `FieldTypeDefinition` under a name of your own, and use that name as a field's `type`:
+
+| Key             | Effect                                                                                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `operators`     | The operators its filter offers. `AdvancedFilterBuilder` starts a new condition with the first.                                                                                                                    |
+| `filter`        | Takes `field`, `label`, `variant` and `operators`, plus the field's `options`, `currency` and `resource`, as the built-in filters do. One of your own reads and sets its condition with `useFieldCondition(field)` |
+| `display`       | Shows a value, such as in a table cell, from `value` and `field`. Without it, the value shows as text.                                                                                                             |
+| `input`         | Edits a value in `SchemaForm`, `BulkEditor` and `InlineEdit`, from `field`, `label`, `aria-label`, `value`, `onChange` and `error`                                                                                 |
+| `validate`      | Checks a value a form is about to save, from `value` and `field`: `false` shows the form's `invalidError`, and a message shows in its place                                                                        |
+| `saveOnChange`  | `InlineEdit` saves as soon as the input changes, as for a pick from a list, rather than on Enter or when focus leaves                                                                                              |
+| `sortDirection` | The direction of a first click on its column, `asc` by default                                                                                                                                                     |
+| `textAlign`     | Its column's alignment                                                                                                                                                                                             |
+
+```tsx
+import { Anchor, TextInput } from "@mantine/core";
+import { type FieldDisplayProps, type FieldInputProps, type FieldTypeDefinition, TextFilter } from "mantine-blocks";
+import type { FieldDefinition } from "mantine-blocks/core";
+
+function EmailDisplay({ value }: FieldDisplayProps) {
+	return (
+		typeof value === "string" && (
+			<Anchor href={`mailto:${value}`} size="sm">
+				{value}
+			</Anchor>
+		)
+	);
+}
+
+function EmailInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
+	return (
+		<TextInput
+			type="email"
+			label={label}
+			aria-label={ariaLabel}
+			error={error}
+			value={typeof value === "string" ? value : ""}
+			onChange={(event) => onChange(event.currentTarget.value)}
+		/>
+	);
+}
+
+const emailFieldType: FieldTypeDefinition = {
+	operators: ["contains", "is"],
+	filter: TextFilter,
+	display: EmailDisplay,
+	input: EmailInput,
+	validate: (value) => /^\S+@\S+\.\S+$/.test(String(value)) || "Enter an email address",
+};
+
+const fieldTypes = { email: emailFieldType };
+
+const customerFields: FieldDefinition[] = [{ name: "billingEmail", label: "Billing email", type: "email" }];
+```

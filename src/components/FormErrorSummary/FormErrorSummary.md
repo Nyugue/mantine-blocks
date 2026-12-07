@@ -16,9 +16,9 @@ import { FormErrorSummary } from "mantine-blocks";
 
 <!-- Generated from FormErrorSummary.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop         | Type                                              | Default                                                                                           | Description                                                                                                                  |
-| ------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `errors`     | `Record<string, ReactNode>`                       | required                                                                                          | A message per field path, such as `form.errors`. Each message names its field, since the summary shows it without the label. |
-| `titleLabel` | `(count: number, formatted: string) => ReactNode` | `` (count, formatted) => count === 1 ? "There's 1 problem" : `There are ${formatted} problems` `` |                                                                                                                              |
+| Prop         | Type                                           | Default                                                                                           | Description                                                                                                                  |
+| ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `errors`     | `Record<string, ReactNode>`                    | required                                                                                          | A message per field path, such as `form.errors`. Each message names its field, since the summary shows it without the label. |
+| `titleLabel` | `(count: number, formatted: string) => string` | `` (count, formatted) => count === 1 ? "There's 1 problem" : `There are ${formatted} problems` `` |                                                                                                                              |
 
 <!-- props:end -->

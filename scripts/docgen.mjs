@@ -11,7 +11,7 @@ const outputPath = "node_modules/.cache/docgen";
 
 const roots = [
 	{ root: "src/components", prefix: "" },
-	{ root: "src/refine", prefix: "refine/" },
+	{ root: "src/resources", prefix: "resources/" },
 ].map(({ root, prefix }) => ({
 	root,
 	prefix,
@@ -82,17 +82,35 @@ function writeBetween(page, marker, source, generated) {
 	}
 }
 
+const typePages = new Map(
+	globSync("docs/fields/*/*.md").flatMap((page) =>
+		[...readFileSync(page, "utf8").matchAll(/<!-- props:(\w+):start -->/g)].map((match) => [match[1], page]),
+	),
+);
+
 for (const { name, key, directory } of components) {
-	const page = join(directory, `${name}.md`);
+	const own = join(directory, `${name}.md`);
+	const page = existsSync(own) ? own : typePages.get(name);
 	const declaration = declarations[key];
-	if (!existsSync(page) || !declaration) {
-		stale.push(`${name}: ${existsSync(page) ? "no docgen output" : `${page} is missing`}`);
+	if (!page || !declaration) {
+		stale.push(`${name}: ${page ? "no docgen output" : `${own} is missing, and no field type page has its props`}`);
 		continue;
 	}
-	writeBetween(page, "props", `${name}.tsx`, propsTable(declaration.props));
+	writeBetween(page, page === own ? "props" : `props:${name}`, `${name}.tsx`, propsTable(declaration.props));
 }
 
-const hookPages = globSync("docs/hooks/*/*.md").filter((page) => basename(page, ".md") === basename(dirname(page)));
+const hookPages = [
+	...globSync("docs/hooks/*/*.md")
+		.filter((page) => basename(page, ".md") === basename(dirname(page)))
+		.map((page) => ({ page, name: basename(page, ".md"), marker: "api" })),
+	...globSync("src/{components,resources}/*/*.md").flatMap((page) =>
+		[...readFileSync(page, "utf8").matchAll(/<!-- api:(\w+):start -->/g)].map((match) => ({
+			page,
+			name: match[1],
+			marker: `api:${match[1]}`,
+		})),
+	),
+];
 
 if (hookPages.length > 0) {
 	const fromDocgen = createRequire(createRequire(import.meta.url).resolve("mantine-docgen-script"));
@@ -176,8 +194,7 @@ if (hookPages.length > 0) {
 		);
 	}
 
-	for (const page of hookPages) {
-		const name = basename(page, ".md");
+	for (const { page, name, marker } of hookPages) {
 		const declaration = exported.get(name)?.declarations?.find(ts.isFunctionDeclaration);
 		if (!declaration) {
 			stale.push(`${page}: no entry point exports a function named ${name}`);
@@ -189,9 +206,11 @@ if (hookPages.length > 0) {
 			rows.length === 0 ? "It takes no parameters." : table(["Parameter", "Type", "Default", "Description"], rows);
 		writeBetween(
 			page,
-			"api",
+			marker,
 			basename(declaration.getSourceFile().fileName),
-			`### Parameters\n\n${parameters}\n\n### Returns\n\n${returns(declaration, signature)}`,
+			marker === "api"
+				? `### Parameters\n\n${parameters}\n\n### Returns\n\n${returns(declaration, signature)}`
+				: `### ${name}\n\n#### Parameters\n\n${parameters}\n\n#### Returns\n\n${returns(declaration, signature)}`,
 		);
 	}
 }

@@ -1,15 +1,34 @@
 import { Center, Loader, Menu } from "@mantine/core";
-import { Authenticated, useDataProvider, useGetIdentity, useInvalidate, useLogout, useMenu } from "@refinedev/core";
-import { IconArrowLeft, IconCircleDot, IconRestore } from "@tabler/icons-react";
-import { AppFrame, ShortcutsDialog, useActions } from "mantine-blocks";
-import { useResourceFilters } from "mantine-blocks/refine";
-import { CommandPalette } from "mantine-blocks/spotlight";
+import {
+	IconArrowLeft,
+	IconCircleDot,
+	IconLayoutKanban,
+	IconListDetails,
+	IconRestore,
+	IconSettings,
+} from "@tabler/icons-react";
+import { AppFrame, CommandPalette, ShortcutsDialog, useActions } from "mantine-blocks";
 import { parseAsInteger, useQueryState } from "nuqs";
-import type { ReactNode } from "react";
-import { Outlet, useLocation } from "react-router";
-import { backend } from "./backend";
+import { Navigate, Outlet, useLocation } from "react-router";
+import { auth, backend } from "./backend";
 import { type Issue, statuses, type User } from "./data";
 import { useRecentIssues } from "./recentIssues";
+import { useMe, useUserId } from "./resources";
+
+const navigation = [
+	{
+		items: [
+			{ href: "/examples/tracker/issues", label: "Issues", icon: <IconListDetails size={18} /> },
+			{ href: "/examples/tracker/board", label: "Board", icon: <IconLayoutKanban size={18} /> },
+			{
+				href: "/examples/tracker/settings/members",
+				matchPath: "/examples/tracker/settings",
+				label: "Settings",
+				icon: <IconSettings size={18} />,
+			},
+		],
+	},
+];
 
 const docs = [{ items: [{ href: "/", label: "Docs", icon: <IconArrowLeft size="1.2em" /> }] }];
 
@@ -20,30 +39,16 @@ const loading = (
 );
 
 export default function TrackerFrame() {
-	return (
-		<Authenticated key="tracker" loading={loading}>
-			<SignedIn>
-				<Frame />
-			</SignedIn>
-		</Authenticated>
-	);
+	const userId = useUserId();
+	const me = useMe();
+
+	if (!userId) return <Navigate to="/examples/tracker/sign-in" replace />;
+
+	return me ? <Frame me={me} /> : loading;
 }
 
-function SignedIn({ children }: { children: ReactNode }) {
-	const identity = useGetIdentity<User>();
-
-	return identity.isPending ? loading : children;
-}
-
-function Frame() {
-	const { menuItems } = useMenu();
+function Frame({ me }: { me: User }) {
 	const { pathname } = useLocation();
-	const invalidate = useInvalidate();
-	const { data: me } = useGetIdentity<User>();
-	const { mutateAsync: logout } = useLogout();
-
-	const dataProvider = useDataProvider();
-	const issueFilters = useResourceFilters({ resource: "issues" });
 	const [, setIssueId] = useQueryState("issue", parseAsInteger.withOptions({ history: "push" }));
 	const [recentIssues] = useRecentIssues();
 
@@ -55,29 +60,13 @@ function Frame() {
 	});
 
 	const searchIssues = async (query: string) => {
-		const { data } = await dataProvider().getList<Issue>({
-			resource: "issues",
-			pagination: { currentPage: 1, pageSize: 8 },
-			filters: issueFilters({ search: query }),
+		const { records } = await backend.issues.list({
+			where: { field: "title", operator: "contains", value: query },
+			page: 1,
+			pageSize: 8,
 		});
 
-		return data.map(issueOption);
-	};
-
-	const navigation = [
-		{
-			items: menuItems.map(({ route = "", label = "", icon, meta }) => ({
-				href: route,
-				matchPath: meta?.matchPath,
-				label,
-				icon,
-			})),
-		},
-	];
-
-	const resetData = () => {
-		backend.reset();
-		void invalidate({ invalidates: ["all"] });
+		return records.map(issueOption);
 	};
 
 	useActions([
@@ -86,7 +75,7 @@ function Frame() {
 			label: "Reset demo data",
 			group: "Demo",
 			icon: <IconRestore size="1em" />,
-			run: resetData,
+			run: backend.reset,
 		},
 	]);
 
@@ -104,17 +93,15 @@ function Frame() {
 					onSelectRecord={(issue) => setIssueId(Number(issue.id))}
 				/>
 			}
-			userMenu={
-				me && {
-					user: me,
-					onSignOut: () => logout(),
-					children: (
-						<Menu.Item leftSection={<IconRestore size="1em" />} onClick={resetData}>
-							Reset demo data
-						</Menu.Item>
-					),
-				}
-			}
+			userMenu={{
+				user: me,
+				onSignOut: auth.signOut,
+				children: (
+					<Menu.Item leftSection={<IconRestore size="1em" />} onClick={backend.reset}>
+						Reset demo data
+					</Menu.Item>
+				),
+			}}
 		>
 			<Outlet />
 			<ShortcutsDialog />

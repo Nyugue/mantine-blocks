@@ -12,11 +12,11 @@ export interface SaveBarProps extends Omit<ActionBarProps, "opened" | "onClose" 
 	/** Restores the saved values, such as `form.reset` */
 	onDiscard: () => void;
 	/** @default "Unsaved changes" */
-	dirtyLabel?: ReactNode;
+	dirtyLabel?: string;
 	/** @default "Discard" */
-	discardLabel?: ReactNode;
+	discardLabel?: string;
 	/** @default "Save" */
-	saveLabel?: ReactNode;
+	saveLabel?: string;
 }
 
 export type SaveBarFactory = Factory<{

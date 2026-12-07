@@ -16,17 +16,7 @@ import { Dashboard, useDashboardRefresh } from "../Dashboard";
 const code = `
 import { BarChart } from "@mantine/charts";
 import { SimpleGrid } from "@mantine/core";
-import {
-  ChartCard,
-  Dashboard,
-  EnumFilter,
-  type FilterState,
-  MoneyText,
-  NumberText,
-  StatCard,
-  useDashboardRefresh,
-  useFilters,
-} from "mantine-blocks";
+import { ChartCard, Dashboard, DateFilter, EnumFilter, type FilterState, MoneyText, NumberText, StatCard, useDashboardRefresh, useFilters, useUrlFilterState } from "mantine-blocks";
 import {
   type FieldDefinition,
   type FilterNode,
@@ -34,8 +24,6 @@ import {
   percentChange,
   previousPeriod,
 } from "mantine-blocks/core";
-import { DateFilter } from "mantine-blocks/dates";
-import { useUrlFilterState } from "mantine-blocks/nuqs";
 
 const regions = [
   { value: "north", label: "North" },
@@ -43,8 +31,8 @@ const regions = [
 ];
 
 const fields: FieldDefinition[] = [
-  { name: "period", label: "Period", type: "date" },
-  { name: "region", label: "Region", type: "enum", options: regions },
+  { name: "period", label: "Period", type: "date", filterable: true },
+  { name: "region", label: "Region", type: "enum", options: regions, filterable: true },
 ];
 
 const lastThirtyDays: FilterState = {
@@ -163,8 +151,8 @@ const regions = [
 ];
 
 const fields: FieldDefinition[] = [
-	{ name: "period", label: "Period", type: "date" },
-	{ name: "region", label: "Region", type: "enum", options: regions },
+	{ name: "period", label: "Period", type: "date", filterable: true },
+	{ name: "region", label: "Region", type: "enum", options: regions, filterable: true },
 ];
 
 const lastThirtyDays: FilterState = {

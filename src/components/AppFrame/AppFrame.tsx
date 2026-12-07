@@ -26,7 +26,7 @@ export interface AppFrameProps
 		Omit<AppShellProps, "navbar" | "header" | "layout" | "resize" | "title" | "children"> {
 	/** The app's name, at the top of the sidebar, and in the header on phones */
 	title: ReactNode;
-	/** The sidebar's navigation */
+	/** The sidebar's navigation, as `SidebarNav`'s `sections`: each `{ label, items }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut }` */
 	sections: SidebarNavSection[];
 	/** At the bottom of the sidebar, such as settings or help */
 	bottomSections?: SidebarNavSection[];

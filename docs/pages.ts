@@ -1,21 +1,21 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { Marked, type Token, type Tokens } from "marked";
-import { examples, hookNavigation, navigation, refineNavigation } from "./navigation";
+import { blockNavigation, examples, navigation, resourceNavigation } from "./navigation";
 
-const markdownFiles = import.meta.glob<string>(["../src/components/*/*.md", "../src/refine/*/*.md", "./hooks/*/*.md"], {
-	query: "?raw",
-	import: "default",
-	eager: true,
-});
+const markdownFiles = import.meta.glob<string>(
+	["../src/components/*/*.md", "../src/resources/*/*.md", "./hooks/*/*.md", "./fields/*/*.md"],
+	{ query: "?raw", import: "default", eager: true },
+);
 
 const demoModules = import.meta.glob<Record<string, MantineDemo>>(
-	["../src/components/*/demos/index.ts", "../src/refine/*/demos/index.ts", "./hooks/*/demos/index.ts"],
+	["../src/components/*/demos/index.ts", "../src/resources/*/demos/index.ts", "./hooks/*/demos/index.ts"],
 	{ eager: true },
 );
 
 export interface DocsPage {
 	name: string;
 	path: string;
+	to: string;
 	description: string;
 	markdown: string;
 	demos: Record<string, MantineDemo>;
@@ -28,7 +28,9 @@ export type Block =
 
 const descriptionPattern = /^<!--\s*description:\s*(.*?)\s*-->$/m;
 
-const demoPattern = /^<!--\s*demo:([\w-]+)\s*-->$/;
+const demoPattern = /^<!--\s*demo:([\w/-]+)\s*-->$/;
+
+const movedPattern = /<!--\s*props:(\w+):start\s*-->/g;
 
 const ownTabs = ["Props", "API", "Styles API"];
 
@@ -84,8 +86,14 @@ function toBlocks(tokens: Token[], demos: Record<string, MantineDemo>) {
 		const demo = token.type === "html" ? token.raw.trim().match(demoPattern)?.[1] : undefined;
 
 		if (demo !== undefined) {
+			const [component, name] = demo.split("/");
+
 			addProse();
-			blocks.push({ type: "demo", name: demo, data: demos[demo] });
+			blocks.push({
+				type: "demo",
+				name: demo,
+				data: name ? demoModules[`../src/components/${component}/demos/index.ts`]?.[name] : demos[demo],
+			});
 		} else if (token.type === "code") {
 			addProse();
 			blocks.push({ type: "code", code: token.text, language: token.lang || "tsx" });
@@ -154,13 +162,17 @@ export function pageContent(page: DocsPage) {
 	return { intro: toBlocks(intro, page.demos), tabs };
 }
 
+const blockPaths = new Set(blockNavigation.flatMap((group) => group.components));
+
 const allPages = Object.entries(markdownFiles)
 	.map(([file, source]) => {
 		const [entry, name = file] = file.split("/").slice(-3, -1);
+		const path = entry === "components" ? name : `${entry}/${name}`;
 
 		return {
-			name,
-			path: entry === "components" ? name : `${entry}/${name}`,
+			name: source.match(/^# (.+)$/m)?.[1] ?? name,
+			path,
+			to: blockPaths.has(path) ? `/blocks/${name}` : `/${path}`,
 			description: source.match(descriptionPattern)?.[1] ?? "",
 			markdown: source,
 			demos: demoModules[file.replace(/[^/]+\.md$/, "demos/index.ts")] ?? {},
@@ -168,7 +180,7 @@ const allPages = Object.entries(markdownFiles)
 	})
 	.sort((first, second) => first.path.localeCompare(second.path));
 
-const listed = new Set([...navigation, ...hookNavigation, ...refineNavigation].flatMap((group) => group.components));
+const listed = new Set([...navigation, ...blockNavigation, ...resourceNavigation].flatMap((group) => group.components));
 
 const groupsOf = (groups: { label: string; components: string[] }[]) =>
 	groups.map(({ label, components }) => ({
@@ -179,7 +191,7 @@ const groupsOf = (groups: { label: string; components: string[] }[]) =>
 const sectionsOf = (groups: { label: string; pages: DocsPage[] }[]) =>
 	groups.map(({ label, pages }) => ({
 		label,
-		links: pages.map(({ name, path, description }) => ({ name, description, to: `/${path}` })),
+		links: pages.map(({ name, to, description }) => ({ name, description, to })),
 	}));
 
 export const groups = [
@@ -187,9 +199,9 @@ export const groups = [
 	{ label: "Other", pages: allPages.filter((page) => !page.path.includes("/") && !listed.has(page.path)) },
 ].filter((group) => group.pages.length > 0);
 
-const hookGroups = groupsOf(hookNavigation);
+export const resourceGroups = groupsOf(resourceNavigation);
 
-export const refineGroups = groupsOf(refineNavigation);
+export const blockGroups = groupsOf(blockNavigation);
 
 export interface DocsTab {
 	label: string;
@@ -197,42 +209,62 @@ export interface DocsTab {
 	sections: { label?: string; links: { name: string; description: string; to: string }[] }[];
 }
 
-const gettingStarted = (to: string, description: string) => ({
-	links: [{ name: "Getting started", description, to }],
-});
-
-export const componentsTab: DocsTab = {
-	label: "Components",
-	to: "/",
-	sections: [gettingStarted("/", "Install, set up and theme the blocks"), ...sectionsOf(groups)],
+export const primitivesTab: DocsTab = {
+	label: "Primitives",
+	to: groups[0]?.pages[0]?.to ?? "/",
+	sections: sectionsOf(groups),
 };
 
-const hookSections = sectionsOf(hookGroups);
-
 export const tabs: DocsTab[] = [
-	{ label: "Hooks", to: hookSections[0]?.links[0]?.to ?? "/", sections: hookSections },
-	componentsTab,
 	{
-		label: "Refine",
-		to: "/refine",
+		label: "Resources",
+		to: "/",
 		sections: [
-			gettingStarted("/refine", "Bind the blocks to a Refine app"),
-			...sectionsOf(refineGroups),
+			{
+				links: [
+					{ name: "Getting started", description: "Install, set up and theme the blocks", to: "/" },
+					{ name: "Components", description: "Every component, with a preview", to: "/components" },
+					{
+						name: "Resources",
+						description: "Describe your resources and let the blocks load, link and gate them",
+						to: "/resources",
+					},
+					{ name: "Fields", description: "The fields filters, tables and forms read, and their types", to: "/fields" },
+					{ name: "Adopt in an existing app", description: "Move an app to the blocks step by step", to: "/adopting" },
+				],
+			},
+			...sectionsOf(resourceGroups),
 			{ label: "Examples", links: examples },
 		],
 	},
+	{ label: "Blocks", to: blockGroups[0]?.pages[0]?.to ?? "/", sections: sectionsOf(blockGroups) },
+	primitivesTab,
 ];
 
 export function tabOf(pathname: string) {
 	const path = pathname.replace(/(.)\/$/, "$1");
 
 	return (
-		tabs.find((tab) => tab.sections.some((section) => section.links.some((link) => link.to === path))) ?? componentsTab
+		tabs.find((tab) => tab.sections.some((section) => section.links.some((link) => link.to === path))) ?? primitivesTab
 	);
 }
 
-const pages = [...groups, ...hookGroups, ...refineGroups].flatMap((group) => group.pages);
+const pages = [...groups, ...blockGroups, ...resourceGroups].flatMap((group) => group.pages);
 
-export function findPage(path: string) {
-	return pages.find((page) => page.path === path);
+export function findPage(to: string) {
+	return pages.find((page) => page.to === to);
 }
+
+const movedPages = new Map<string, string>([
+	...allPages
+		.filter((page) => page.path.startsWith("fields/"))
+		.flatMap((page) =>
+			[...page.markdown.matchAll(movedPattern)].map(
+				(match) => [`/${match[1]}`, `${page.to}#${match[1]?.toLowerCase()}`] as const,
+			),
+		),
+	...allPages.filter((page) => page.to !== `/${page.path}`).map((page) => [`/${page.path}`, page.to] as const),
+]);
+
+/** Where a page that used to be at this address is now */
+export const movedTo = (to: string) => movedPages.get(to);

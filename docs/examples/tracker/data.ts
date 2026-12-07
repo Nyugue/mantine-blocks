@@ -1,5 +1,5 @@
+import type { SavedView } from "mantine-blocks";
 import type { FilterCondition } from "mantine-blocks/core";
-import type { SavedView } from "mantine-blocks/datatable";
 import { createRandom } from "../shared/random";
 
 export const statuses = {

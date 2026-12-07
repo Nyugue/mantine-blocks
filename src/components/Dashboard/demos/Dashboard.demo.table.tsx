@@ -13,19 +13,8 @@ import { Dashboard } from "../Dashboard";
 
 const code = `
 import { Table } from "@mantine/core";
-import {
-  Dashboard,
-  DateText,
-  EnumFilter,
-  FilterBar,
-  FilterScope,
-  type FilterState,
-  MoneyText,
-  useFilters,
-} from "mantine-blocks";
+import { Dashboard, DateFilter, DateText, EnumFilter, FilterBar, FilterScope, type FilterState, MoneyText, useFilters, useUrlFilterState } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { DateFilter } from "mantine-blocks/dates";
-import { useUrlFilterState } from "mantine-blocks/nuqs";
 
 const regions = [
   { value: "north", label: "North" },
@@ -38,11 +27,11 @@ const statuses = [
 ];
 
 const dashboardFields: FieldDefinition[] = [
-  { name: "period", label: "Period", type: "date" },
-  { name: "region", label: "Region", type: "enum", options: regions },
+  { name: "period", label: "Period", type: "date", filterable: true },
+  { name: "region", label: "Region", type: "enum", options: regions, filterable: true },
 ];
 
-const orderFields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", options: statuses }];
+const orderFields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true }];
 
 const lastThirtyDays: FilterState = {
   search: "",
@@ -111,11 +100,13 @@ const statuses = [
 ];
 
 const dashboardFields: FieldDefinition[] = [
-	{ name: "period", label: "Period", type: "date" },
-	{ name: "region", label: "Region", type: "enum", options: regions },
+	{ name: "period", label: "Period", type: "date", filterable: true },
+	{ name: "region", label: "Region", type: "enum", options: regions, filterable: true },
 ];
 
-const orderFields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", options: statuses }];
+const orderFields: FieldDefinition[] = [
+	{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true },
+];
 
 const lastThirtyDays: FilterState = {
 	search: "",

@@ -7,6 +7,7 @@ import {
 	type FilterNode,
 	withCondition,
 } from "../core/filters";
+import type { ResourceDefinition } from "./resources";
 
 export interface FilterState {
 	search: string;
@@ -15,6 +16,8 @@ export interface FilterState {
 
 export interface Scope {
 	fields: FieldDefinition[];
+	/** The resource its fields come from, which the blocks inside load */
+	resource?: ResourceDefinition;
 	state: FilterState;
 	setState: (state: FilterState) => void;
 	parent: Scope | null;

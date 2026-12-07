@@ -1,2 +1,7 @@
-export type { CalculatorVariable, CommandPaletteFactory, CommandPaletteProps } from "./CommandPalette";
+export type {
+	CalculatorVariable,
+	CommandPaletteFactory,
+	CommandPaletteProps,
+	CommandPaletteRecord,
+} from "./CommandPalette";
 export { CommandPalette } from "./CommandPalette";

@@ -55,11 +55,11 @@ export interface StepFlowProps
 	/** Runs on Finish, after the last step's `onNext`. The flow stays pending while it runs, shows the error if it throws, then moves to `StepFlow.Completed`. */
 	onFinish: () => unknown;
 	/** @default "Back" */
-	backLabel?: ReactNode;
+	backLabel?: string;
 	/** @default "Next" */
-	nextLabel?: ReactNode;
+	nextLabel?: string;
 	/** @default "Finish" */
-	finishLabel?: ReactNode;
+	finishLabel?: string;
 	/** Shown when a step or the finish throws something other than an `Error` @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }

@@ -7,7 +7,7 @@ import { DateRangePicker } from "../DateRangePicker";
 const code = `
 import { Code, Stack } from "@mantine/core";
 import { useState } from "react";
-import { DateRangePicker } from "mantine-blocks/dates";
+import { DateRangePicker } from "mantine-blocks";
 import type { DateRange } from "mantine-blocks/core";
 
 function Demo() {

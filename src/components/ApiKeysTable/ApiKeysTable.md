@@ -3,7 +3,7 @@
 <!-- description: A workspace's API keys, with what each can reach and when it was last used, and a button to revoke it -->
 
 ```tsx
-import { ApiKeysTable } from "mantine-blocks/datatable";
+import { ApiKeysTable } from "mantine-blocks";
 ```
 
 ## Usage
@@ -24,7 +24,7 @@ import { ApiKeysTable } from "mantine-blocks/datatable";
 | `keys`              | `ApiKey[]`                 | required                                                    |                                                                  |
 | `lastUsedLabel`     | `string`                   | `"Last used"`                                               |                                                                  |
 | `nameLabel`         | `string`                   | `"Name"`                                                    |                                                                  |
-| `neverLabel`        | `React.ReactNode`          | `"Never"`                                                   | For a key never used                                             |
+| `neverLabel`        | `string`                   | `"Never"`                                                   | For a key never used                                             |
 | `onRevoke`          | `(key: ApiKey) => unknown` |                                                             | Adds a button to revoke a key, which asks first and may be async |
 | `readLabel`         | `string`                   | `"Read"`                                                    |                                                                  |
 | `revokeConsequence` | `React.ReactNode`          | `"Requests that use this key start failing straight away."` |                                                                  |

@@ -92,7 +92,7 @@ function Demo() {
 
 const code = `
 import type { MemberRole, WorkspaceMember } from "mantine-blocks";
-import { MembersTable } from "mantine-blocks/datatable";
+import { MembersTable } from "mantine-blocks";
 import { useState } from "react";
 
 const roles: MemberRole[] = [

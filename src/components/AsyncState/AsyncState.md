@@ -19,7 +19,7 @@ import { AsyncState } from "mantine-blocks";
 | Prop                 | Type                           | Default                | Description                                                                       |
 | -------------------- | ------------------------------ | ---------------------- | --------------------------------------------------------------------------------- |
 | `children`           | `React.ReactNode`              |                        | The content, once it has loaded                                                   |
-| `clearFiltersLabel`  | `React.ReactNode`              | `"Clear filters"`      |                                                                                   |
+| `clearFiltersLabel`  | `string`                       | `"Clear filters"`      |                                                                                   |
 | `empty`              | `boolean`                      |                        | Shows the empty state in place of the content                                     |
 | `emptyAction`        | `React.ReactNode`              |                        | A call to action in the empty state, such as a button that creates the first item |
 | `emptyDescription`   | `React.ReactNode`              |                        |                                                                                   |
@@ -31,7 +31,7 @@ import { AsyncState } from "mantine-blocks";
 | `noMatchTitle`       | `React.ReactNode`              | `"Nothing matches"`    |                                                                                   |
 | `onClearFilters`     | `() => void`                   |                        | Turns the empty state into "nothing matches", with a button that calls it         |
 | `onRetry`            | `() => void`                   |                        | Adds a retry button to the error                                                  |
-| `retryLabel`         | `React.ReactNode`              | `"Retry"`              |                                                                                   |
+| `retryLabel`         | `string`                       | `"Retry"`              |                                                                                   |
 | `skeleton`           | `React.ReactNode`              |                        | Replaces the default skeleton                                                     |
 
 <!-- props:end -->

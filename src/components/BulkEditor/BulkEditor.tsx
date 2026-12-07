@@ -30,23 +30,23 @@ export interface BulkEditorProps<Row = unknown> {
 	/** Names of the scope's fields it can change, each holding a single value */
 	fields: string[];
 	/** Names each record in the preview of the change */
-	recordLabel?: (record: Row) => ReactNode;
+	recordLabel?: (record: Row) => string;
 	/** Runs on apply, with the records that change or everything that matches. The editor stays open while it runs and shows the error if it throws. */
 	onApply: (change: { field: string; value: unknown; target: SelectionTarget<Row> }) => unknown;
 	/** @default (count, formatted) => `Edit ${formatted} selected` */
 	title?: (count: number, formatted: string) => ReactNode;
 	/** @default (count, formatted) => `Update ${formatted}` */
-	applyLabel?: (count: number, formatted: string) => ReactNode;
+	applyLabel?: (count: number, formatted: string) => string;
 	/** @default "Field" */
-	fieldLabel?: ReactNode;
+	fieldLabel?: string;
 	/** @default "New value" */
-	valueLabel?: ReactNode;
+	valueLabel?: string;
 	/** @default "Cancel" */
-	cancelLabel?: ReactNode;
+	cancelLabel?: string;
 	/** @default (count, formatted) => `${formatted} already ${count === 1 ? "has" : "have"} this value` */
-	unchangedLabel?: (count: number, formatted: string) => ReactNode;
+	unchangedLabel?: (count: number, formatted: string) => string;
 	/** Follows the preview when more records change than it shows @default (count, formatted) => `And ${formatted} more` */
-	moreLabel?: (count: number, formatted: string) => ReactNode;
+	moreLabel?: (count: number, formatted: string) => string;
 	/** Shown when `onApply` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }

@@ -3,7 +3,10 @@ import { index, layout, type RouteConfig, route } from "@react-router/dev/routes
 export default [
 	layout("Shell.tsx", [
 		index("routes/home.tsx"),
-		route("refine", "routes/refine.tsx"),
+		route("components", "routes/components.tsx"),
+		route("resources", "routes/resources.tsx"),
+		route("adopting", "routes/adopting.tsx"),
+		route("fields", "routes/fields.tsx"),
 		route(":entry?/:name", "routes/component.tsx"),
 	]),
 	route("examples/tracker", "examples/tracker/TrackerLayout.tsx", [

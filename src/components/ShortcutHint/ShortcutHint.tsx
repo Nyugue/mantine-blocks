@@ -132,11 +132,11 @@ const defaultLabels: Required<ShortcutLabels> = {
 };
 
 export interface ShortcutHintProps extends BoxProps, StylesApiProps<ShortcutHintFactory>, ElementProps<"span"> {
-	/** A combination in Mantine's hotkey format, such as `"mod+K"`, or several alternatives */
+	/** A combination in Mantine's hotkey format, such as `"mod+K"`, whose keys are pressed together. An array shows several, with `separator` between them: alternatives by default, or a sequence such as `["g", "c"]` with `separator="then"`. */
 	keys: Shortcut | Shortcut[];
 	/** @default "xs" */
 	size?: MantineSize;
-	/** Shown between alternatives @default "or" */
+	/** Shown between the combinations of an array, such as "then" for a sequence @default "or" */
 	separator?: ReactNode;
 	/** Text for keys without a symbol on the user's platform, `{ ctrl: "Strg" }` for example */
 	labels?: ShortcutLabels;

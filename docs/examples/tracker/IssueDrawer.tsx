@@ -1,24 +1,29 @@
 import { DataList, Stack, Title } from "@mantine/core";
-import { useCreate, useDelete, useGetIdentity, useInfiniteList, useList, useOne, useUpdate } from "@refinedev/core";
 import { IconCircleDot, IconPencil, IconPlus } from "@tabler/icons-react";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import {
 	type ActivityItem,
 	ActivityTimeline,
 	CommentsThread,
 	InlineEdit,
 	RecordDrawer,
+	resourceKey,
 	StatusMenu,
 	type StatusMenuOption,
 	type ThreadComment,
 	useBlocksSettings,
+	useResourceList,
+	useResourceRecord,
 } from "mantine-blocks";
 import { emptyValue, type FieldDefinition } from "mantine-blocks/core";
 import { useEffect } from "react";
+import { backend } from "./backend";
 import { type Comment, type Issue, type IssueEvent, type IssueStatus, priorities, statuses, type User } from "./data";
 import { useRecentIssues } from "./recentIssues";
-import { useSaveIssue } from "./saveIssue";
+import { useMe } from "./resources";
+import { saveIssue } from "./saveIssue";
 
-const titleField: FieldDefinition = { name: "title", label: "Title", type: "text" };
+const titleField: FieldDefinition = { name: "title", label: "Title", type: "text", filterable: true };
 
 const statusOptions = (Object.entries(statuses) as [IssueStatus, string][]).map(
 	([value, label]): StatusMenuOption<IssueStatus> => ({
@@ -57,34 +62,28 @@ export function IssueDrawer({
 	onOpen: (id: number) => void;
 	onClose: () => void;
 }) {
-	const { result: issue } = useOne<Issue>({
-		resource: "issues",
-		id: issueId ?? 0,
-		queryOptions: { enabled: issueId !== null },
-	});
-	const { mutateAsync: update } = useUpdate<Comment>();
-	const { mutateAsync: create } = useCreate<Comment>();
-
-	const { mutateAsync: remove } = useDelete();
+	const { record: issue } = useResourceRecord<Issue>({ resource: "issues", id: issueId ?? undefined });
 	const { statuses: tones } = useBlocksSettings();
+	const issueTones = tones.issue;
+	const toneOf = (status: string) => (typeof issueTones === "function" ? issueTones(status) : issueTones?.[status]);
 
-	const saveIssue = useSaveIssue();
-	const { data: me } = useGetIdentity<User>();
+	const me = useMe();
+	const ofIssue = { field: "issueId", operator: "is" as const, value: issueId ?? 0 };
 
-	const { result: events, query: eventsQuery } = useInfiniteList<IssueEvent>({
-		resource: "events",
-		pagination: { pageSize: 5 },
-		sorters: [{ field: "at", order: "desc" }],
-		filters: [{ field: "issueId", operator: "eq", value: issueId ?? 0 }],
-		queryOptions: { enabled: issueId !== null },
+	const events = useInfiniteQuery({
+		queryKey: [...resourceKey("events"), "pages", issueId],
+		queryFn: ({ pageParam }) =>
+			backend.events.list({ where: ofIssue, sort: { field: "at", direction: "desc" }, page: pageParam, pageSize: 5 }),
+		initialPageParam: 1,
+		getNextPageParam: ({ total }, pages) => (pages.length * 5 < total ? pages.length + 1 : undefined),
+		enabled: issueId !== null,
 	});
 
-	const { result: comments, query: commentsQuery } = useList<Comment>({
+	const { records: comments } = useResourceList<Comment>({
 		resource: "comments",
-		pagination: { mode: "off" },
-		sorters: [{ field: "createdAt", order: "asc" }],
-		filters: [{ field: "issueId", operator: "eq", value: issueId ?? 0 }],
-		queryOptions: { enabled: issueId !== null },
+		where: ofIssue,
+		sort: { field: "createdAt", direction: "asc" },
+		enabled: issueId !== null,
 	});
 
 	const [, remember] = useRecentIssues();
@@ -117,7 +116,7 @@ export function IssueDrawer({
 		if (field === "status")
 			return {
 				icon: <IconCircleDot size="1em" />,
-				tone: tones.issue?.[String(after)],
+				tone: toneOf(String(after)),
 				title: `moved it from ${show(field, before)} to ${show(field, after)}`,
 			};
 
@@ -135,7 +134,7 @@ export function IssueDrawer({
 	};
 
 	const activity = (events.data?.pages ?? [])
-		.flatMap((page) => page.data)
+		.flatMap((page) => page.records)
 		.map(
 			(event): ActivityItem => ({
 				id: event.id,
@@ -147,12 +146,11 @@ export function IssueDrawer({
 
 	const save = async (values: Partial<Issue>) => {
 		if (issue) await saveIssue(issue, values);
-		await eventsQuery.refetch();
 	};
 
 	const userOf = (id: string) => users.find((user) => user.id === id) ?? { id, name: id };
 
-	const thread = comments.data.map(
+	const thread = comments.map(
 		(comment): ThreadComment => ({
 			id: comment.id,
 			author: userOf(comment.authorId),
@@ -161,11 +159,6 @@ export function IssueDrawer({
 			editedAt: comment.editedAt,
 		}),
 	);
-
-	const thenRefetchComments = async (mutation: Promise<unknown>) => {
-		await mutation;
-		await commentsQuery.refetch();
-	};
 
 	const open = (candidate: Issue | undefined) => candidate && onOpen(candidate.id);
 
@@ -236,20 +229,20 @@ export function IssueDrawer({
 							mentionSearch={(query) =>
 								users.filter((user) => !user.removedAt && user.name.toLowerCase().includes(query.toLowerCase()))
 							}
-							onSubmit={({ body }) =>
-								thenRefetchComments(
-									create({
-										resource: "comments",
-										values: { issueId, authorId: me?.id, body, createdAt: new Date().toISOString() },
-									}),
-								)
-							}
-							onEdit={(id, { body }) =>
-								thenRefetchComments(
-									update({ resource: "comments", id, values: { body, editedAt: new Date().toISOString() } }),
-								)
-							}
-							onDelete={(id) => thenRefetchComments(remove({ resource: "comments", id }))}
+							onSubmit={async ({ body }) => {
+								await backend.comments.create({
+									issueId: issue.id,
+									authorId: me?.id,
+									body,
+									createdAt: new Date().toISOString(),
+								});
+							}}
+							onEdit={async (id, { body }) => {
+								await backend.comments.update(id, { body, editedAt: new Date().toISOString() });
+							}}
+							onDelete={async (id) => {
+								await backend.comments.remove(id);
+							}}
 						/>
 					</Stack>
 
@@ -257,11 +250,7 @@ export function IssueDrawer({
 						<Title order={3} size="h5">
 							Activity
 						</Title>
-						<ActivityTimeline
-							items={activity}
-							hasMore={events.hasNextPage}
-							onLoadMore={() => eventsQuery.fetchNextPage()}
-						/>
+						<ActivityTimeline items={activity} hasMore={events.hasNextPage} onLoadMore={() => events.fetchNextPage()} />
 					</Stack>
 				</Stack>
 			)}

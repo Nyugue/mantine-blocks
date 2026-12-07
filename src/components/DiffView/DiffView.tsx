@@ -17,15 +17,15 @@ export interface DiffViewProps extends Omit<TableProps, "children"> {
 	/** Changed objects get a row for each changed key */
 	changes: DiffChange[];
 	/** @default "Field" */
-	fieldLabel?: ReactNode;
+	fieldLabel?: string;
 	/** @default "Before" */
-	beforeLabel?: ReactNode;
+	beforeLabel?: string;
 	/** @default "After" */
-	afterLabel?: ReactNode;
+	afterLabel?: string;
 	/** Opens a long value @default "Show all" */
-	showAllLabel?: ReactNode;
+	showAllLabel?: string;
 	/** @default "Show less" */
-	showLessLabel?: ReactNode;
+	showLessLabel?: string;
 }
 
 export type DiffViewFactory = Factory<{

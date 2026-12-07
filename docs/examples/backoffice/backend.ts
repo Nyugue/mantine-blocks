@@ -1,6 +1,15 @@
-import type { CreateParams, DataProvider, UpdateParams } from "@refinedev/core";
 import { createLocalStorageBackend } from "../shared/localStorageBackend";
-import { type AuditAction, type AuditEntry, type Customer, me, plans, seedBackoffice, staffIps } from "./data";
+import {
+	type AuditAction,
+	type AuditEntry,
+	type Customer,
+	type Invoice,
+	me,
+	plans,
+	type Staff,
+	seedBackoffice,
+	staffIps,
+} from "./data";
 
 const embedded = typeof window !== "undefined" && window.self !== window.top;
 
@@ -13,69 +22,66 @@ const store = createLocalStorageBackend({
 	latency: embedded ? 0 : undefined,
 });
 
+const customers = store.collection<Customer>("customers");
+const auditEvents = store.collection<AuditEntry>("auditEvents");
+
 const audit = (action: AuditAction, customer: Customer, changes: AuditEntry["changes"]) =>
-	store.dataProvider.create({
-		resource: "auditEvents",
-		variables: {
-			at: new Date().toISOString(),
-			actorId: me.id,
-			action,
-			customerId: customer.id,
-			customerName: customer.name,
-			changes,
-			ip: staffIps[me.id],
-		},
+	auditEvents.create({
+		at: new Date().toISOString(),
+		actorId: me.id,
+		action,
+		customerId: customer.id,
+		customerName: customer.name,
+		changes,
+		ip: staffIps[me.id],
 	});
 
 export const backend = {
-	...store,
-	dataProvider: {
-		...store.dataProvider,
-		create: async (params: CreateParams) => {
-			if (params.resource !== "customers") return store.dataProvider.create(params);
-
+	reset: store.reset,
+	subscribe: store.subscribe,
+	auditEvents,
+	invoices: store.collection<Invoice>("invoices"),
+	staff: store.collection<Staff>("staff"),
+	customers: {
+		...customers,
+		create: async (values: Partial<Customer>) => {
 			const now = Date.now();
-			const result = await store.dataProvider.create<Customer>({
-				...params,
-				variables: {
-					id: `cus_${Math.random().toString(36).slice(2, 8)}`,
-					...(params.variables as object),
-					status: "trialing",
-					mrr: 0,
-					createdAt: new Date(now).toISOString(),
-					trialEndsAt: new Date(now + 14 * day).toISOString(),
-					lastSeenAt: null,
-					lastStatementAt: null,
-				},
+			const customer = await customers.create({
+				id: `cus_${Math.random().toString(36).slice(2, 8)}`,
+				...values,
+				status: "trialing",
+				mrr: 0,
+				createdAt: new Date(now).toISOString(),
+				trialEndsAt: new Date(now + 14 * day).toISOString(),
+				lastSeenAt: null,
+				lastStatementAt: null,
 			});
 
-			await audit("customer.created", result.data, []);
+			await audit("customer.created", customer, []);
 
-			return result;
+			return customer;
 		},
-		update: async (params: UpdateParams) => {
-			if (params.resource !== "customers") return store.dataProvider.update(params);
-
-			const { data: before } = await store.dataProvider.getOne<Customer>({ resource: "customers", id: params.id });
-			const variables = { ...(params.variables as Partial<Customer>) };
-			const plan = variables.plan ?? before.plan;
-			const seats = variables.seats ?? before.seats;
+		/** Writes the change to the audit log, as `action` when it's more than an edit of the details */
+		update: async (id: string | number, values: Partial<Customer>, action: AuditAction = "details.changed") => {
+			const before = await customers.one(id);
+			const changed = { ...values };
+			const plan = changed.plan ?? before.plan;
+			const seats = changed.seats ?? before.seats;
 
 			if (before.mrr > 0 && (plan !== before.plan || seats !== before.seats))
-				variables.mrr = seats * plans[plan].seatPrice;
+				changed.mrr = seats * plans[plan].seatPrice;
 
-			const result = await store.dataProvider.update<Customer>({ ...params, variables });
-			const after = result.data;
+			const after = await customers.update(id, changed);
 
 			await audit(
-				params.meta?.action ?? "details.changed",
+				action,
 				after,
-				(Object.keys(variables) as (keyof Customer)[])
+				(Object.keys(changed) as (keyof Customer)[])
 					.filter((field) => before[field] !== after[field])
 					.map((field) => ({ field, before: before[field], after: after[field] })),
 			);
 
-			return result;
+			return after;
 		},
-	} as DataProvider,
+	},
 };

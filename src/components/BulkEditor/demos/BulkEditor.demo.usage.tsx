@@ -15,35 +15,25 @@ import { BulkEditor } from "../BulkEditor";
 
 const code = `
 import { Button, Stack } from "@mantine/core";
-import {
-  BulkEditor,
-  FilterBar,
-  FilterScope,
-  type FilterState,
-  SelectionBar,
-  useFilters,
-  useRecordSelection,
-  useViewState,
-  type ViewControls,
-} from "mantine-blocks";
+import { BulkEditor, FilterBar, FilterScope, type FilterState, SelectionBar, useFieldColumns, useFilters, useRecordSelection, useViewState, type ViewControls } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 import { useState } from "react";
 
 const fields: FieldDefinition[] = [
-  { name: "title", label: "Title", type: "text" },
+  { name: "title", label: "Title", type: "text", filterable: true },
   {
     name: "status",
     label: "Status",
     type: "enum",
+    filterable: true,
     options: [
       { value: "open", label: "Open" },
       { value: "doing", label: "Doing" },
       { value: "done", label: "Done" },
     ],
   },
-  { name: "estimate", label: "Estimate", type: "number" },
+  { name: "estimate", label: "Estimate", type: "number", filterable: true },
 ];
 
 interface Task {
@@ -110,18 +100,19 @@ function Demo() {
 `;
 
 const fields: FieldDefinition[] = [
-	{ name: "title", label: "Title", type: "text" },
+	{ name: "title", label: "Title", type: "text", filterable: true },
 	{
 		name: "status",
 		label: "Status",
 		type: "enum",
+		filterable: true,
 		options: [
 			{ value: "open", label: "Open" },
 			{ value: "doing", label: "Doing" },
 			{ value: "done", label: "Done" },
 		],
 	},
-	{ name: "estimate", label: "Estimate", type: "number" },
+	{ name: "estimate", label: "Estimate", type: "number", filterable: true },
 ];
 
 interface Task {

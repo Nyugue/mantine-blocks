@@ -61,19 +61,19 @@ export interface CommentsThreadProps {
 	/** Placeholder and accessible name of the new comment @default "Leave a comment" */
 	placeholder?: string;
 	/** @default "Comment" */
-	submitLabel?: ReactNode;
+	submitLabel?: string;
 	/** @default "Save" */
-	saveLabel?: ReactNode;
+	saveLabel?: string;
 	/** @default "Cancel" */
-	cancelLabel?: ReactNode;
+	cancelLabel?: string;
 	/** @default "Edit comment" */
-	editLabel?: ReactNode;
+	editLabel?: string;
 	/** Menu item, then title of the confirmation @default "Delete comment" */
 	deleteLabel?: string;
 	/** Accessible name of the menu on the user's own comments @default "Comment actions" */
 	actionsLabel?: string;
 	/** After the time of an edited comment @default "edited" */
-	editedLabel?: ReactNode;
+	editedLabel?: string;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -121,8 +121,8 @@ function CommentBody({ body }: { body: string }) {
 interface CommentFormProps {
 	defaultValue?: string;
 	placeholder?: string;
-	submitLabel: ReactNode;
-	cancelLabel: ReactNode;
+	submitLabel: string;
+	cancelLabel: string;
 	errorMessage: ReactNode;
 	mentionSearch: CommentsThreadProps["mentionSearch"];
 	onSubmit: (comment: CommentDraft) => unknown;

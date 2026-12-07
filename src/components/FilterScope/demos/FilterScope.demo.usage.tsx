@@ -11,7 +11,7 @@ import { useState } from "react";
 import { FilterScope, useFilters } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
 
-const fields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum" }];
+const fields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", filterable: true }];
 
 const issues = [
   { id: 1, title: "Login fails on Safari", status: "open" },
@@ -50,7 +50,7 @@ function Demo() {
 }
 `;
 
-const fields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum" }];
+const fields: FieldDefinition[] = [{ name: "status", label: "Status", type: "enum", filterable: true }];
 
 const issues = [
 	{ id: 1, title: "Login fails on Safari", status: "open" },

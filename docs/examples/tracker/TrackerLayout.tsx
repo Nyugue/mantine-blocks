@@ -1,9 +1,10 @@
 import { Center, Loader } from "@mantine/core";
-import { Refine } from "@refinedev/core";
-import routerProvider from "@refinedev/react-router";
-import { IconLayoutKanban, IconListDetails, IconSettings } from "@tabler/icons-react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { invalidateResource, ResourceProvider } from "mantine-blocks";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router";
-import { accessControlProvider, authProvider, backend } from "./backend";
+import { auth, backend, can } from "./backend";
+import { resources } from "./resources";
 
 export function meta() {
 	return [{ title: "Tracker example | Mantine blocks" }];
@@ -24,43 +25,20 @@ export function HydrateFallback() {
 }
 
 export default function TrackerLayout() {
+	const [queryClient] = useState(() => new QueryClient());
+
+	useEffect(() => {
+		const refetch = () => void invalidateResource(queryClient);
+		const stops = [backend.subscribe(refetch), auth.subscribe(refetch)];
+
+		return () => stops.forEach((stop) => void stop());
+	}, [queryClient]);
+
 	return (
-		<Refine
-			dataProvider={backend.dataProvider}
-			authProvider={authProvider}
-			accessControlProvider={accessControlProvider}
-			routerProvider={routerProvider}
-			resources={[
-				{
-					name: "issues",
-					list: "/examples/tracker/issues",
-					meta: { icon: <IconListDetails size={18} />, search: ["title"] },
-				},
-				{
-					name: "board",
-					list: "/examples/tracker/board",
-					meta: { label: "Board", icon: <IconLayoutKanban size={18} /> },
-				},
-				{
-					name: "settings",
-					list: "/examples/tracker/settings/members",
-					meta: { label: "Settings", icon: <IconSettings size={18} />, matchPath: "/examples/tracker/settings" },
-				},
-				{ name: "users" },
-				{ name: "invites" },
-				{ name: "roles" },
-				{ name: "permissions" },
-				{ name: "apiKeys" },
-				{ name: "apiScopes" },
-				{ name: "subscriptions" },
-				{ name: "invoices" },
-				{ name: "views" },
-				{ name: "events" },
-				{ name: "comments" },
-			]}
-			options={{ syncWithLocation: true, disableTelemetry: true }}
-		>
-			<Outlet />
-		</Refine>
+		<QueryClientProvider client={queryClient}>
+			<ResourceProvider resources={resources} can={can}>
+				<Outlet />
+			</ResourceProvider>
+		</QueryClientProvider>
 	);
 }

@@ -51,7 +51,7 @@ function Demo() {
 
 const code = `
 import type { ApiKey, ApiScope } from "mantine-blocks";
-import { ApiKeysTable } from "mantine-blocks/datatable";
+import { ApiKeysTable } from "mantine-blocks";
 import { useState } from "react";
 
 const scopes: ApiScope[] = [

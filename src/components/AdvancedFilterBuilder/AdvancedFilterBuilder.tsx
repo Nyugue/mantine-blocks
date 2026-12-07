@@ -13,7 +13,7 @@ import {
 } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import type { FieldDefinition, FilterCondition, FilterGroup, FilterNode } from "../../core/filters";
-import { FieldFilter, useFieldTypes } from "../../shared/fieldTypes";
+import { FieldFilter, filterOf, useFieldTypes } from "../../shared/fieldTypes";
 import { ConditionSlotContext, useFilterScope } from "../../shared/filterScope";
 
 export interface AdvancedFilterBuilderProps {
@@ -213,7 +213,7 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 	const scope = useFilterScope();
 	const fieldType = useFieldTypes();
 
-	const fields = (scope?.fields ?? []).filter((field) => fieldType(field.type)?.filter);
+	const fields = (scope?.fields ?? []).filter((field) => filterOf(field, fieldType(field.type)));
 	const where = scope?.state.where;
 	const root: FilterGroup = !where ? { and: [] } : "field" in where ? { and: [where] } : where;
 

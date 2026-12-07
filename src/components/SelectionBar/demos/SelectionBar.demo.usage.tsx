@@ -13,25 +13,17 @@ import { SelectionBar } from "../SelectionBar";
 
 const code = `
 import { Button, Stack } from "@mantine/core";
-import {
-  FilterBar,
-  FilterScope,
-  SelectionBar,
-  useFilters,
-  useRecordSelection,
-  useViewState,
-  type ViewControls,
-} from "mantine-blocks";
+import { FilterBar, FilterScope, SelectionBar, useFieldColumns, useFilters, useRecordSelection, useViewState, type ViewControls } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { useFieldColumns } from "mantine-blocks/datatable";
 import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
-  { name: "title", label: "Title", type: "text" },
+  { name: "title", label: "Title", type: "text", filterable: true },
   {
     name: "status",
     label: "Status",
     type: "enum",
+    filterable: true,
     options: [
       { value: "open", label: "Open" },
       { value: "doing", label: "Doing" },
@@ -98,11 +90,12 @@ function Demo() {
 `;
 
 const fields: FieldDefinition[] = [
-	{ name: "title", label: "Title", type: "text" },
+	{ name: "title", label: "Title", type: "text", filterable: true },
 	{
 		name: "status",
 		label: "Status",
 		type: "enum",
+		filterable: true,
 		options: [
 			{ value: "open", label: "Open" },
 			{ value: "doing", label: "Doing" },

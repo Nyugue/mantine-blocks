@@ -2,7 +2,7 @@
 
 Ready-made [Mantine](https://mantine.dev) components for internal apps and admin panels.
 
-Mantine gives you solid primitives, mantine-blocks aims to provide off the shelf components and views, already plugged to your data sources via refine.
+Mantine gives you solid primitives, mantine-blocks aims to provide off the shelf components and views, already plugged to your data sources through resource definitions.
 
 Unofficial project, not affiliated with Mantine.
 

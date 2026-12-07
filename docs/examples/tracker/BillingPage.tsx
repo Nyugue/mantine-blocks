@@ -1,7 +1,13 @@
 import { DataList, Stack, Text, Title } from "@mantine/core";
-import { useList, useOne } from "@refinedev/core";
-import { DateText, MoneyText, Panel, UsageMeter } from "mantine-blocks";
-import { InvoicesTable } from "mantine-blocks/datatable";
+import {
+	DateText,
+	InvoicesTable,
+	MoneyText,
+	Panel,
+	UsageMeter,
+	useResourceList,
+	useResourceRecord,
+} from "mantine-blocks";
 import type { Invite, Invoice, Subscription, User } from "./data";
 
 const statusLabels = { paid: "Paid", due: "Due" };
@@ -11,16 +17,15 @@ export function meta() {
 }
 
 export default function BillingPage() {
-	const { result: subscription } = useOne<Subscription>({ resource: "subscriptions", id: "current" });
-	const { result: invoices, query } = useList<Invoice>({
+	const { record: subscription } = useResourceRecord<Subscription>({ resource: "subscriptions", id: "current" });
+	const { records: invoices, query } = useResourceList<Invoice>({
 		resource: "invoices",
-		pagination: { mode: "off" },
-		sorters: [{ field: "issuedAt", order: "desc" }],
+		sort: { field: "issuedAt", direction: "desc" },
 	});
-	const { result: users } = useList<User>({ resource: "users", pagination: { mode: "off" } });
-	const { result: invites } = useList<Invite>({ resource: "invites", pagination: { mode: "off" } });
+	const { records: users } = useResourceList<User>({ resource: "users" });
+	const { records: invites } = useResourceList<Invite>({ resource: "invites" });
 
-	const seatsUsed = users.data.filter((user) => !user.removedAt).length + invites.data.length;
+	const seatsUsed = users.filter((user) => !user.removedAt).length + invites.length;
 
 	return (
 		<Stack gap="lg">
@@ -72,7 +77,7 @@ export default function BillingPage() {
 			)}
 
 			<Panel title="Invoices" bodyPadding={0}>
-				<InvoicesTable invoices={invoices.data} statusLabels={statusLabels} fetching={query.isFetching} />
+				<InvoicesTable invoices={invoices} statusLabels={statusLabels} fetching={query.isFetching} />
 			</Panel>
 		</Stack>
 	);

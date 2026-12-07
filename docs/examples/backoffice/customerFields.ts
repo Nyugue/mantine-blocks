@@ -11,25 +11,28 @@ const planOptions = Object.entries(plans).map(([value, { label }]) => ({ value, 
 const countryOptions = countries.map((code) => ({ value: code, label: regions.of(code) ?? code }));
 
 export const customerFields: FieldDefinition[] = [
-	{ name: "name", label: "Customer", type: "text", sortable: true },
-	{ name: "email", label: "Billing email", type: "text" },
-	{ name: "status", label: "Status", type: "enum", options: statusOptions, statusNamespace: "customer" },
-	{ name: "plan", label: "Plan", type: "enum", options: planOptions },
-	{ name: "mrr", label: "MRR", type: "money", currency: "EUR", sortable: true },
-	{ name: "seats", label: "Seats", type: "number", sortable: true },
-	{ name: "country", label: "Country", type: "enum", options: countryOptions },
-	{ name: "ownerId", label: "Owner", type: "relation", resource: "staff" },
-	{ name: "lastSeenAt", label: "Last seen", type: "datetime", sortable: true },
-	{ name: "createdAt", label: "Customer since", type: "datetime", sortable: true },
+	{ name: "name", label: "Customer", type: "text", sortable: true, required: true, filterable: true },
+	{ name: "email", label: "Billing email", type: "text", required: true, filterable: true },
+	{
+		name: "status",
+		label: "Status",
+		type: "enum",
+		options: statusOptions,
+		statusNamespace: "customer",
+		filterable: true,
+	},
+	{ name: "plan", label: "Plan", type: "enum", options: planOptions, required: true, filterable: true },
+	{ name: "mrr", label: "MRR", type: "money", currency: "EUR", sortable: true, filterable: true },
+	{ name: "seats", label: "Seats", type: "number", sortable: true, required: true, filterable: true },
+	{ name: "country", label: "Country", type: "enum", options: countryOptions, required: true, filterable: true },
+	{ name: "ownerId", label: "Owner", type: "relation", resource: "staff", required: true, filterable: true },
+	{ name: "lastSeenAt", label: "Last seen", type: "datetime", sortable: true, filterable: true },
+	{ name: "createdAt", label: "Customer since", type: "datetime", sortable: true, filterable: true },
 ];
 
 export const customerSchema = z.object({
-	name: z.string().trim().min(1, "Enter the company name"),
 	email: z.email("Enter a billing email"),
-	country: z.string("Pick a country"),
-	plan: z.enum(["starter", "team", "business"], "Pick a plan"),
-	seats: z.number("Enter the number of seats").int().min(1, "Keep at least 1 seat"),
-	ownerId: z.string("Pick an owner"),
+	seats: z.number().int().min(1, "Keep at least 1 seat"),
 });
 
 export const customerSections = [

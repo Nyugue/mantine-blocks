@@ -49,29 +49,29 @@ export interface SignInCardProps extends BoxProps, ElementProps<"form", "onSubmi
 	/** An error from elsewhere, such as a single sign-on that failed */
 	error?: ReactNode;
 	/** @default "Email" */
-	emailLabel?: ReactNode;
+	emailLabel?: string;
 	/** @default "name@company.com" */
 	emailPlaceholder?: string;
 	/** @default "Enter an email address like name@company.com" */
 	invalidEmailMessage?: ReactNode;
 	/** @default "Password" */
-	passwordLabel?: ReactNode;
+	passwordLabel?: string;
 	/** Button of the password method @default "Sign in" */
-	signInLabel?: ReactNode;
+	signInLabel?: string;
 	/** Button of the link method @default "Email me a sign-in link" */
-	sendLinkLabel?: ReactNode;
+	sendLinkLabel?: string;
 	/** Switches to the password method @default "Use a password instead" */
-	usePasswordLabel?: ReactNode;
+	usePasswordLabel?: string;
 	/** Switches to the link method @default "Email me a link instead" */
-	useLinkLabel?: ReactNode;
+	useLinkLabel?: string;
 	/** @default "Forgot password?" */
-	forgotPasswordLabel?: ReactNode;
+	forgotPasswordLabel?: string;
 	/** @default "Create an account" */
-	signUpLabel?: ReactNode;
+	signUpLabel?: string;
 	/** @default "Continue with SSO" */
-	ssoLabel?: ReactNode;
+	ssoLabel?: string;
 	/** Between the single sign-on button and the email @default "or" */
-	orLabel?: ReactNode;
+	orLabel?: string;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }

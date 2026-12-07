@@ -10,9 +10,9 @@ export interface SelectionBarProps extends Omit<ActionBarProps, "opened" | "onCl
 	/** The bulk actions */
 	children?: ReactNode;
 	/** Says how many are selected @default (count, formatted) => `${formatted} selected` */
-	countLabel?: (count: number, formatted: string) => ReactNode;
+	countLabel?: (count: number, formatted: string) => string;
 	/** Offers to select the records on every page, once the whole page is selected @default (total, formatted) => `Select all ${formatted}` */
-	selectAllLabel?: (total: number, formatted: string) => ReactNode;
+	selectAllLabel?: (total: number, formatted: string) => string;
 	/** Accessible name of the close button, which clears the selection @default "Clear selection" */
 	clearLabel?: string;
 }

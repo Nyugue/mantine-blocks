@@ -22,13 +22,13 @@ export interface AutosaveStatusProps extends BoxProps, ElementProps<"div"> {
 	/** Adds a retry button to the failed state */
 	onRetry?: () => void;
 	/** @default "Saving…" */
-	savingLabel?: ReactNode;
+	savingLabel?: string;
 	/** @default "Saved" */
-	savedLabel?: ReactNode;
+	savedLabel?: string;
 	/** @default "Couldn't save" */
-	failedLabel?: ReactNode;
+	failedLabel?: string;
 	/** @default "Retry" */
-	retryLabel?: ReactNode;
+	retryLabel?: string;
 }
 
 export type AutosaveStatusFactory = Factory<{

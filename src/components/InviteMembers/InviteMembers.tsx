@@ -35,25 +35,25 @@ export interface InviteMembersProps {
 	/** @default "Invite members" */
 	title?: ReactNode;
 	/** @default "Email addresses" */
-	emailsLabel?: ReactNode;
+	emailsLabel?: string;
 	/** @default "Paste a list, or press Enter after each address" */
 	emailsDescription?: ReactNode;
 	/** @default "name@company.com" */
 	emailsPlaceholder?: string;
 	/** @default "Role" */
-	roleLabel?: ReactNode;
+	roleLabel?: string;
 	/** @default (emails) => `${emails.join(", ")} ${emails.length === 1 ? "isn't an email address" : "aren't email addresses"}.` */
-	invalidEmailsLabel?: (emails: string[]) => ReactNode;
+	invalidEmailsLabel?: (emails: string[]) => string;
 	/** @default (emails) => `${emails.join(", ")} ${emails.length === 1 ? "is" : "are"} already in the workspace or invited.` */
-	existingEmailsLabel?: (emails: string[]) => ReactNode;
+	existingEmailsLabel?: (emails: string[]) => string;
 	/** @default (left, total, formattedLeft, formattedTotal) => `You'll have ${formattedLeft} of ${formattedTotal} seats left.` */
-	seatsLeftLabel?: (left: number, total: number, formattedLeft: string, formattedTotal: string) => ReactNode;
+	seatsLeftLabel?: (left: number, total: number, formattedLeft: string, formattedTotal: string) => string;
 	/** @default (count, formatted) => `That's ${formatted} more than your plan has. Remove some addresses or add seats.` */
-	overSeatsLabel?: (count: number, formatted: string) => ReactNode;
+	overSeatsLabel?: (count: number, formatted: string) => string;
 	/** @default (count, formatted) => count === 0 ? "Send invites" : count === 1 ? "Send 1 invite" : `Send ${formatted} invites` */
-	submitLabel?: (count: number, formatted: string) => ReactNode;
+	submitLabel?: (count: number, formatted: string) => string;
 	/** @default "Cancel" */
-	cancelLabel?: ReactNode;
+	cancelLabel?: string;
 	/** Shown when `onSubmit` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
