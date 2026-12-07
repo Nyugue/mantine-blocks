@@ -27,9 +27,10 @@ import {
 	Panel,
 	Position,
 	ReactFlow,
+	useNodesInitialized,
 	useReactFlow,
 } from "@xyflow/react";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { humanize } from "../../core/filters";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import classes from "./StepGraph.module.css";
@@ -273,6 +274,35 @@ function Step({ data }: NodeProps<Node<StepData>>) {
 const nodeTypes = { step: Step };
 const edgeTypes = { route: Route };
 const fitOptions = { padding: 0.08, maxZoom: 1 };
+const readableZoom = 0.6;
+const edgeSpace = 16;
+
+function OpenAtStart({ direction }: { direction: "down" | "right" }) {
+	const { getNodes, getNodesBounds, setViewport } = useReactFlow();
+	const marker = useRef<HTMLSpanElement>(null);
+	const measured = useNodesInitialized();
+
+	useEffect(() => {
+		const pane = marker.current?.closest(".react-flow");
+
+		if (!measured || !pane) return;
+
+		const { clientWidth: width, clientHeight: height } = pane;
+		const bounds = getNodesBounds(getNodes());
+		const fit = Math.min(width / bounds.width, height / bounds.height) * (1 - 2 * fitOptions.padding);
+		const zoom = Math.min(fitOptions.maxZoom, Math.max(readableZoom, fit));
+		const along = (size: number, start: number, length: number, leads: boolean) =>
+			length * zoom > size && leads ? edgeSpace - start * zoom : (size - length * zoom) / 2 - start * zoom;
+
+		void setViewport({
+			x: along(width, bounds.x, bounds.width, direction === "right"),
+			y: along(height, bounds.y, bounds.height, direction === "down"),
+			zoom,
+		});
+	}, [measured, direction, getNodes, getNodesBounds, setViewport]);
+
+	return <span ref={marker} hidden />;
+}
 
 function ZoomControls({ labels, ...others }: { labels: { in: string; out: string; fit: string } }) {
 	const { zoomIn, zoomOut, fitView } = useReactFlow();
@@ -397,8 +427,6 @@ export const StepGraph = factory<StepGraphFactory>((_props) => {
 				edges={flowEdges}
 				nodeTypes={nodeTypes}
 				edgeTypes={edgeTypes}
-				fitView
-				fitViewOptions={fitOptions}
 				minZoom={0.2}
 				maxZoom={2}
 				nodesDraggable={false}
@@ -411,6 +439,7 @@ export const StepGraph = factory<StepGraphFactory>((_props) => {
 				preventScrolling={false}
 				{...getStyles("flow")}
 			>
+				<OpenAtStart direction={direction} />
 				{withControls && (
 					<ZoomControls labels={{ in: zoomInLabel, out: zoomOutLabel, fit: fitLabel }} {...getStyles("controls")} />
 				)}

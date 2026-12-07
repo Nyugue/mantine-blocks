@@ -188,9 +188,25 @@ const dayPickers = [
 ];
 
 const dayPicker = {
-	defaultProps: { withCellSpacing: false },
-	styles: (_theme: unknown, props: { weekend?: boolean; selected?: boolean; outside?: boolean }) => ({
-		day: props.weekend && !props.selected && !props.outside ? { color: "var(--mantine-color-dimmed)" } : {},
+	defaultProps: {
+		withCellSpacing: false,
+		ariaLabels: {
+			previousMonth: "Previous month",
+			nextMonth: "Next month",
+			previousYear: "Previous year",
+			nextYear: "Next year",
+			previousDecade: "Previous decade",
+			nextDecade: "Next decade",
+		},
+	},
+	styles: (
+		_theme: unknown,
+		props: { weekend?: boolean; selected?: boolean; inRange?: boolean; outside?: boolean },
+	) => ({
+		day:
+			props.weekend && !props.selected && !props.outside
+				? { color: props.inRange ? "var(--mantine-color-text)" : "var(--mantine-color-dimmed)" }
+				: {},
 	}),
 };
 
@@ -278,6 +294,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
 				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
+				InputClearButton: { defaultProps: { "aria-label": "Clear" } },
 				CodeHighlightControl: { defaultProps: { size: "md" } },
 				NumberInput: NumberInput.extend({ styles: { input: tabularStyle } }),
 				...Object.fromEntries(dayPickers.map((name) => [name, dayPicker])),
@@ -297,6 +314,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 }
 
 const readableText = {
+	"--mantine-color-placeholder": "var(--mantine-color-dimmed)",
 	"--mantine-color-dimmed": "color-mix(in srgb, var(--mantine-color-gray-6), var(--mantine-color-gray-7))",
 	...Object.fromEntries(
 		["info", "success", "warning", "danger"].map((tone) => [
@@ -312,5 +330,13 @@ export const cssVariablesResolver: CSSVariablesResolver = ({ other }) => {
 		...(other.borderColor && { "--mantine-color-default-border": other.borderColor[scheme] }),
 	});
 
-	return { variables: {}, light: { ...readableText, ...variables("light") }, dark: variables("dark") };
+	return {
+		variables: {},
+		light: { ...readableText, ...variables("light") },
+		dark: {
+			"--mantine-color-placeholder": "var(--mantine-color-dimmed)",
+			"--mantine-color-dimmed": "color-mix(in srgb, var(--mantine-color-dark-2), var(--mantine-color-dark-1))",
+			...variables("dark"),
+		},
+	};
 };

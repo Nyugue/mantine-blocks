@@ -20,6 +20,7 @@ import { useUncontrolled } from "@mantine/hooks";
 import { IconCheck, IconMinus } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { useAsyncAction } from "../../shared/asyncAction";
+import classes from "./PricingTable.module.css";
 
 export interface PricingPlan {
 	id: string;
@@ -122,85 +123,85 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 							key={plan.id}
 							withBorder
 							padding="lg"
+							className={classes.plan}
+							data-with-action={onSelect ? true : undefined}
 							style={plan.featured ? { borderColor: "var(--mantine-primary-color-filled)" } : undefined}
 						>
-							<Stack gap="md" h="100%">
+							<div>
+								<Group gap="xs" justify="space-between" wrap="nowrap">
+									<Title order={3} size="h4">
+										{plan.name}
+									</Title>
+									{plan.badge && <Badge variant="light">{plan.badge}</Badge>}
+								</Group>
+								{plan.description && (
+									<Text size="sm" c="dimmed" mt={4}>
+										{plan.description}
+									</Text>
+								)}
+							</div>
+
+							<Group gap="xs" align="baseline">
+								<Text fz={32} fw={700} lh={1}>
+									{at(plan.price, shownInterval)}
+								</Text>
+								{period && (
+									<Text size="sm" c="dimmed">
+										{period}
+									</Text>
+								)}
+							</Group>
+
+							<List spacing={6} size="sm" center pl={0}>
+								{plan.features.map((feature) => {
+									const { label, included = true } = typeof feature === "string" ? { label: feature } : feature;
+
+									return (
+										<List.Item
+											key={label}
+											c={included ? undefined : "dimmed"}
+											icon={
+												<ThemeIcon size={18} radius="xl" variant="light" color={included ? "success" : "neutral"}>
+													{included ? <IconCheck size={12} aria-hidden /> : <IconMinus size={12} aria-hidden />}
+												</ThemeIcon>
+											}
+										>
+											{label}
+										</List.Item>
+									);
+								})}
+							</List>
+
+							{onSelect && current && (
+								<Group gap={6} justify="center" mih={36} c="dimmed">
+									<IconCheck size={16} aria-hidden />
+									<Text size="sm" fw={500}>
+										{currentLabel}
+									</Text>
+								</Group>
+							)}
+
+							{onSelect && !current && (
 								<div>
-									<Group gap="xs" justify="space-between" wrap="nowrap">
-										<Title order={3} size="h4">
-											{plan.name}
-										</Title>
-										{plan.badge && <Badge variant="light">{plan.badge}</Badge>}
-									</Group>
-									{plan.description && (
-										<Text size="sm" c="dimmed" mt={4}>
-											{plan.description}
+									<Button
+										fullWidth
+										variant={plan.featured ? "filled" : "default"}
+										disabled={plan.disabledReason !== undefined || (pending && selectedId !== plan.id)}
+										loading={pending && selectedId === plan.id}
+										onClick={() => {
+											setSelectedId(plan.id);
+											run(() => onSelect(plan));
+										}}
+									>
+										{plan.actionLabel ?? selectLabel(plan.name)}
+									</Button>
+									{plan.disabledReason && (
+										<Text size="xs" c="dimmed" ta="center" mt={6}>
+											{plan.disabledReason}
 										</Text>
 									)}
 								</div>
-
-								<Group gap="xs" align="baseline">
-									<Text fz={32} fw={700} lh={1}>
-										{at(plan.price, shownInterval)}
-									</Text>
-									{period && (
-										<Text size="sm" c="dimmed">
-											{period}
-										</Text>
-									)}
-								</Group>
-
-								<List spacing={6} size="sm" center flex={1}>
-									{plan.features.map((feature) => {
-										const { label, included = true } = typeof feature === "string" ? { label: feature } : feature;
-
-										return (
-											<List.Item
-												key={label}
-												c={included ? undefined : "dimmed"}
-												icon={
-													<ThemeIcon size={18} radius="xl" variant="light" color={included ? "success" : "neutral"}>
-														{included ? <IconCheck size={12} aria-hidden /> : <IconMinus size={12} aria-hidden />}
-													</ThemeIcon>
-												}
-											>
-												{label}
-											</List.Item>
-										);
-									})}
-								</List>
-
-								{onSelect && current && (
-									<Group gap={6} justify="center" mih={36} c="dimmed">
-										<IconCheck size={16} aria-hidden />
-										<Text size="sm" fw={500}>
-											{currentLabel}
-										</Text>
-									</Group>
-								)}
-
-								{onSelect && !current && (
-									<div>
-										<Button
-											fullWidth
-											variant={plan.featured ? "filled" : "default"}
-											disabled={plan.disabledReason !== undefined || (pending && selectedId !== plan.id)}
-											loading={pending && selectedId === plan.id}
-											onClick={() => {
-												setSelectedId(plan.id);
-												run(() => onSelect(plan));
-											}}
-										>
-											{plan.actionLabel ?? selectLabel(plan.name)}
-										</Button>
-										{plan.disabledReason && (
-											<Text size="xs" c="dimmed" ta="center" mt={6}>
-												{plan.disabledReason}
-											</Text>
-										)}
-									</div>
-								)}
-							</Stack>
+							)}
 						</Card>
 					);
 				})}

@@ -125,7 +125,7 @@ function Rows({ group, onChange, nested, fields, newCondition, blank, labels }: 
 		<Stack gap="xs">
 			{children.map((node, index) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: conditions have no identity beyond their position
-				<Group key={index} gap="xs" wrap="nowrap">
+				<Group key={index} gap="xs">
 					{connector(index)}
 
 					{"field" in node ? (
@@ -137,7 +137,7 @@ function Rows({ group, onChange, nested, fields, newCondition, blank, labels }: 
 							labels={labels}
 						/>
 					) : (
-						<Paper withBorder p="xs" flex={1} miw={0}>
+						<Paper withBorder p="xs" flex="1 1 14rem" miw={0}>
 							<Stack gap="xs">
 								<Rows
 									group={node}
@@ -198,7 +198,7 @@ function ConditionRow({
 				w="9rem"
 			/>
 
-			<Box flex={1} miw={0}>
+			<Box flex="1 1 8rem" miw={0}>
 				{field && (
 					<ConditionSlotContext value={{ condition, setCondition: onChange }}>
 						<FieldFilter field={field} variant="field" />

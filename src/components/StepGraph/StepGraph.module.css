@@ -4,6 +4,8 @@
 }
 
 .flow {
+	--xy-background-color: transparent;
+
 	flex: 1;
 	min-height: 0;
 }

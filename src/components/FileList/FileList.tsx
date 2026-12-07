@@ -6,6 +6,7 @@ import {
 	type Factory,
 	factory,
 	Group,
+	getSpacing,
 	Stack,
 	type StackProps,
 	Text,
@@ -113,6 +114,10 @@ export const FileList = factory<FileListFactory>((_props) => {
 	const before = shown[at - 1];
 	const after = at < 0 ? undefined : shown[at + 1];
 
+	const withSize = files.some(({ size }) => size !== undefined);
+	const withDate = files.some(({ date }) => date !== undefined);
+	const extras = [withSize, withDate, shown.length > 0, onRemove].filter(Boolean).length;
+
 	const list = (
 		<Stack {...(onUpload ? { gap: others.gap } : others)}>
 			{files.length === 0 && (
@@ -121,70 +126,87 @@ export const FileList = factory<FileListFactory>((_props) => {
 				</Text>
 			)}
 
-			{files.map((file) => {
-				const Icon = fileIcons[fileKind(file)];
+			{files.length > 0 && (
+				<div
+					className={classes.files}
+					style={{
+						rowGap: getSpacing(others.gap),
+						gridTemplateColumns: `auto minmax(0, 1fr)${" auto".repeat(extras)}`,
+					}}
+				>
+					{files.map((file) => {
+						const Icon = fileIcons[fileKind(file)];
 
-				return (
-					<Group key={file.id} gap="sm" wrap="nowrap">
-						<Icon size={18} color="var(--mantine-color-dimmed)" aria-hidden />
+						return (
+							<div key={file.id} className={classes.file}>
+								<Icon size={18} color="var(--mantine-color-dimmed)" aria-hidden />
 
-						<Group gap="xs" flex={1} miw={0} wrap="nowrap">
-							{file.url === undefined ? (
-								<Text size="sm" truncate>
-									{file.name}
-								</Text>
-							) : (
-								<Anchor component="button" type="button" size="sm" truncate onClick={() => setPreviewedId(file.id)}>
-									{file.name}
-								</Anchor>
-							)}
-							{file.badge}
-						</Group>
+								<Group gap="xs" miw={0} wrap="nowrap">
+									{file.url === undefined ? (
+										<Text size="sm" truncate>
+											{file.name}
+										</Text>
+									) : (
+										<Anchor component="button" type="button" size="sm" truncate onClick={() => setPreviewedId(file.id)}>
+											{file.name}
+										</Anchor>
+									)}
+									{file.badge}
+								</Group>
 
-						{file.size !== undefined && (
-							<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
-								{formatFileSize(file.size, locale)}
-							</Text>
-						)}
-						{file.date !== undefined && <DateText value={file.date} size="xs" c="dimmed" />}
+								{withSize && (
+									<Text size="xs" c="dimmed" ta="end" style={{ whiteSpace: "nowrap" }}>
+										{file.size !== undefined && formatFileSize(file.size, locale)}
+									</Text>
+								)}
 
-						{file.url !== undefined && (
-							<Tooltip label={downloadLabel}>
-								<ActionIcon
-									component="a"
-									href={file.url}
-									download={file.name}
-									target="_blank"
-									rel="noreferrer"
-									variant="subtle"
-									color="gray"
-									aria-label={`${downloadLabel} ${file.name}`}
-								>
-									<IconDownload size="1em" aria-hidden />
-								</ActionIcon>
-							</Tooltip>
-						)}
+								{withDate && (
+									<div>{file.date !== undefined && <DateText value={file.date} size="xs" c="dimmed" />}</div>
+								)}
 
-						{onRemove && (
-							<Tooltip label={removeLabel(file.name)}>
-								<ActionIcon
-									variant="subtle"
-									color="gray"
-									aria-label={removeLabel(file.name)}
-									loading={pending && removingId === file.id}
-									disabled={pending}
-									onClick={() => {
-										setRemovingId(file.id);
-										run(() => onRemove(file));
-									}}
-								>
-									<IconTrash size="1em" aria-hidden />
-								</ActionIcon>
-							</Tooltip>
-						)}
-					</Group>
-				);
-			})}
+								{shown.length > 0 && (
+									<div>
+										{file.url !== undefined && (
+											<Tooltip label={downloadLabel}>
+												<ActionIcon
+													component="a"
+													href={file.url}
+													download={file.name}
+													target="_blank"
+													rel="noreferrer"
+													variant="subtle"
+													color="gray"
+													aria-label={`${downloadLabel} ${file.name}`}
+												>
+													<IconDownload size="1em" aria-hidden />
+												</ActionIcon>
+											</Tooltip>
+										)}
+									</div>
+								)}
+
+								{onRemove && (
+									<Tooltip label={removeLabel(file.name)}>
+										<ActionIcon
+											variant="subtle"
+											color="gray"
+											aria-label={removeLabel(file.name)}
+											loading={pending && removingId === file.id}
+											disabled={pending}
+											onClick={() => {
+												setRemovingId(file.id);
+												run(() => onRemove(file));
+											}}
+										>
+											<IconTrash size="1em" aria-hidden />
+										</ActionIcon>
+									</Tooltip>
+								)}
+							</div>
+						);
+					})}
+				</div>
+			)}
 
 			{failure && (
 				<Text size="sm" c="danger" role="alert">

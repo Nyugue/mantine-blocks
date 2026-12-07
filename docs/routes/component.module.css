@@ -1,4 +1,5 @@
 .root {
+	min-width: 0;
 	--docs-inline-spacing: 50px;
 	--docs-content-max-width: 994px;
 
@@ -16,6 +17,10 @@
 	padding-inline: var(--docs-inline-spacing);
 	padding-top: var(--mantine-spacing-xl);
 	padding-bottom: calc(var(--mantine-spacing-xl) * 1.5);
+
+	h1 {
+		overflow-wrap: anywhere;
+	}
 }
 
 .tabsList {
@@ -29,6 +34,7 @@
 
 .main {
 	width: 100%;
+	min-width: 0;
 	max-width: var(--docs-content-max-width);
 	padding-inline: var(--docs-inline-spacing) 0;
 	padding-top: var(--mantine-spacing-xl);

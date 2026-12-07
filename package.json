@@ -66,6 +66,7 @@
 		"react-dom": "^19.0.0"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@babel/core": "^7.29.13",
 		"@biomejs/biome": "2.6.9",
 		"@mantine/charts": "9.8.2",
@@ -100,6 +101,7 @@
 		"mantine-docgen-script": "^3.0.0",
 		"marked": "^18.3.0",
 		"nuqs": "2.10.3",
+		"playwright": "1.49.1",
 		"postcss": "^8.5.34",
 		"postcss-modules": "^9.1.4",
 		"postcss-preset-mantine": "^1.18.0",

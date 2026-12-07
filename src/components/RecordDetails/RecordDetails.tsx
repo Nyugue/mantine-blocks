@@ -34,7 +34,9 @@ function RecordDetailsItem({ label, children }: RecordDetailsItemProps) {
 	return (
 		<DataList.Item>
 			<DataList.ItemLabel>{label}</DataList.ItemLabel>
-			<DataList.ItemValue>{children}</DataList.ItemValue>
+			<DataList.ItemValue miw={0} style={{ overflowWrap: "anywhere" }}>
+				{children}
+			</DataList.ItemValue>
 		</DataList.Item>
 	);
 }

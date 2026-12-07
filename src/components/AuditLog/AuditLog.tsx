@@ -1,4 +1,4 @@
-import { ActionIcon, Box, type Factory, factory, Text, useProps } from "@mantine/core";
+import { ActionIcon, Box, type Factory, factory, Text, useProps, VisuallyHidden } from "@mantine/core";
 import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { type DateLike, formatNumber } from "../../core/format";
@@ -38,6 +38,8 @@ export type AuditLogProps = Omit<
 	targetLabel?: string;
 	/** @default "Source" */
 	sourceLabel?: string;
+	/** Accessible name of the column that opens a row on its changes @default "Changes" */
+	changesLabel?: string;
 	/** Accessible name of the button that opens a row on its changes @default (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` */
 	showChangesLabel?: (count: number, formatted: string) => string;
 };
@@ -53,6 +55,7 @@ const defaultProps = {
 	actionLabel: "Action",
 	targetLabel: "Target",
 	sourceLabel: "Source",
+	changesLabel: "Changes",
 	showChangesLabel: (count: number, formatted: string) =>
 		count === 1 ? "Show the change" : `Show ${formatted} changes`,
 } satisfies Partial<AuditLogProps>;
@@ -62,8 +65,17 @@ const changeCount = (event: AuditEvent) => event.changes?.length ?? 0;
 export const AuditLog = factory<AuditLogFactory>((_props) => {
 	"use memo";
 
-	const { events, dateLabel, actorLabel, actionLabel, targetLabel, sourceLabel, showChangesLabel, ...others } =
-		useProps("AuditLog", defaultProps, _props);
+	const {
+		events,
+		dateLabel,
+		actorLabel,
+		actionLabel,
+		targetLabel,
+		sourceLabel,
+		changesLabel,
+		showChangesLabel,
+		...others
+	} = useProps("AuditLog", defaultProps, _props);
 	const [{ locale }] = useFormatSettings();
 	const [expanded, setExpanded] = useState<unknown[]>([]);
 
@@ -77,7 +89,7 @@ export const AuditLog = factory<AuditLogFactory>((_props) => {
 			columns={[
 				{
 					accessor: "changes",
-					title: "",
+					title: <VisuallyHidden>{changesLabel}</VisuallyHidden>,
 					hidden: events.every((event) => changeCount(event) === 0),
 					render: (event) => {
 						const count = changeCount(event);

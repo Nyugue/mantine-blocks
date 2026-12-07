@@ -12,3 +12,15 @@
 		outline-color: var(--mantine-color-danger-filled);
 	}
 }
+
+.files {
+	display: grid;
+	column-gap: var(--mantine-spacing-sm);
+}
+
+.file {
+	display: grid;
+	grid-template-columns: subgrid;
+	grid-column: 1 / -1;
+	align-items: center;
+}

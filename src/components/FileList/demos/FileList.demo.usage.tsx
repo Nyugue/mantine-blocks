@@ -33,7 +33,7 @@ const contractFiles: FileListItem[] = [
     url: "/files/signature.svg",
     size: 412,
     date: "2026-11-28",
-    badge: <StatusBadge namespace="invoice" value="paid" size="xs">Signed</StatusBadge>,
+    badge: <StatusBadge namespace="invoice" value="paid">Signed</StatusBadge>,
   },
   { id: 2, name: "terms.csv", url: "/files/terms.csv", size: 26, date: "2026-11-30" },
   { id: 3, name: "scan-pending.pdf", size: 1_240_000 },
@@ -54,7 +54,7 @@ const contractFiles: FileListItem[] = [
 		size: 412,
 		date: "2026-11-28",
 		badge: (
-			<StatusBadge namespace="invoice" value="paid" size="xs">
+			<StatusBadge namespace="invoice" value="paid">
 				Signed
 			</StatusBadge>
 		),

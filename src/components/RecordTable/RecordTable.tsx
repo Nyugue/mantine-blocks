@@ -73,10 +73,12 @@ export type RowAction = RowActionBase &
 export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns" | "groups"> & {
 	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. `href` links each cell. */
 	columns: RecordTableColumn<Row>[];
-	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. Their column shows while a row has one. */
+	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. Their column shows while a row has one, and stays in view when the table scrolls sideways. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
 	/** How many of a row's actions fit as buttons. Past it, the last button opens a menu of the rest. @default 3 */
 	inlineRowActions?: number;
+	/** Accessible name of the actions column @default "Actions" */
+	actionsLabel?: string;
 	/** Accessible name of the button that opens the menu of the rest @default "More actions" */
 	moreActionsLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
@@ -94,6 +96,7 @@ export type RecordTableFactory = Factory<{
 const defaultProps = {
 	defaultColumnProps: { noWrap: true },
 	inlineRowActions: 3,
+	actionsLabel: "Actions",
 	moreActionsLabel: "More actions",
 	errorMessage: "That didn't work. Try again.",
 	noMatchText: "Nothing matches these filters",
@@ -227,6 +230,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		columns,
 		rowActions,
 		inlineRowActions,
+		actionsLabel,
 		moreActionsLabel,
 		errorMessage,
 		storeColumnsKey,
@@ -309,6 +313,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	return (
 		<DataTable<Row>
+			pinLastColumn={withActions}
 			{...(others as object)}
 			minHeight={minHeight}
 			noRecordsText={noRecordsText}
@@ -316,7 +321,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				...layout.effectiveColumns,
 				{
 					accessor: "rowActions",
-					title: "",
+					title: <VisuallyHidden>{actionsLabel}</VisuallyHidden>,
 					textAlign: "right",
 					hidden: !withActions,
 					render: (record) => {
