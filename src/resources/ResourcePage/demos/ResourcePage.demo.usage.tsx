@@ -1,9 +1,9 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { RecordDetails } from "../../../components/RecordDetails/RecordDetails";
-import { RecordPage } from "../RecordPage";
+import { ResourcePage } from "../ResourcePage";
 
 const code = `
-import { defineResource, RecordDetails, RecordPage } from "mantine-blocks";
+import { defineResource, RecordDetails, ResourcePage } from "mantine-blocks";
 
 const staff = defineResource<Member>({
   name: "staff",
@@ -26,18 +26,18 @@ const staff = defineResource<Member>({
 
 function Demo() {
   return (
-    <RecordPage resource="staff" id="stf_3">
+    <ResourcePage resource="staff" id="stf_3">
       <RecordDetails fields={["email", "team"]} />
-    </RecordPage>
+    </ResourcePage>
   );
 }
 `;
 
 function Demo() {
 	return (
-		<RecordPage resource="staff" id="stf_3">
+		<ResourcePage resource="staff" id="stf_3">
 			<RecordDetails fields={["email", "team"]} />
-		</RecordPage>
+		</ResourcePage>
 	);
 }
 

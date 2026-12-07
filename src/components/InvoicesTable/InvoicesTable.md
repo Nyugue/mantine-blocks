@@ -24,7 +24,7 @@ import { InvoicesTable } from "mantine-blocks";
 | `invoices`        | `Invoice[]`                  | required                               |                                                                 |
 | `numberLabel`     | `string`                     | `"Invoice"`                            |                                                                 |
 | `statusLabel`     | `string`                     | `"Status"`                             |                                                                 |
-| `statusLabels`    | `Record<string, string>`     | `the status itself`                    | Shown in the status badges, by status                           |
+| `statusLabels`    | `Record<string, string>`     | `the status in words`                  | Shown in the status badges, by status                           |
 | `statusNamespace` | `string`                     | `"invoice"`                            | Colours come from `BlocksProvider`'s `statuses` under this name |
 
 <!-- props:end -->

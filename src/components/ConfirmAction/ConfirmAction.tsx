@@ -15,7 +15,7 @@ import {
 import { schemaResolver, useForm } from "@mantine/form";
 import { useUncontrolled } from "@mantine/hooks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
 import { fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
 import type { Tone } from "../../theme/createTheme";
@@ -170,7 +170,7 @@ function ConfirmContent({
 						<Input
 							key={field.name}
 							field={field}
-							label={field.label}
+							label={fieldLabel(field)}
 							value={value}
 							onChange={onChange}
 							error={error}

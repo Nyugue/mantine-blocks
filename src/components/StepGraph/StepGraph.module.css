@@ -1,0 +1,48 @@
+.root {
+	display: flex;
+	flex-direction: column;
+}
+
+.flow {
+	flex: 1;
+	min-height: 0;
+}
+
+.shape {
+	fill: color-mix(in srgb, var(--step-color, transparent) 14%, var(--mantine-color-body));
+	stroke: var(--step-color, var(--mantine-color-default-border));
+	stroke-width: 1.5;
+}
+
+.node {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+	border-radius: var(--mantine-radius-default);
+	font-size: var(--mantine-font-size-sm);
+	font-weight: 500;
+	line-height: 1.3;
+	text-align: center;
+	overflow-wrap: anywhere;
+	pointer-events: all;
+
+	&:where([data-type="condition"]) {
+		padding-inline: calc(var(--mantine-spacing-xl) * 1.5);
+	}
+
+	&:where([data-type="wait"]) {
+		padding-inline: var(--mantine-spacing-xl);
+	}
+
+	&:where(button):focus-visible {
+		outline: calc(0.125rem * var(--mantine-scale)) solid var(--mantine-primary-color-filled);
+		outline-offset: calc(0.125rem * var(--mantine-scale));
+	}
+}
+
+.controls {
+	display: flex;
+}

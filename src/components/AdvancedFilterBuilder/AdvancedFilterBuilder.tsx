@@ -12,7 +12,13 @@ import {
 	useProps,
 } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
-import type { FieldDefinition, FilterCondition, FilterGroup, FilterNode } from "../../core/filters";
+import {
+	type FieldDefinition,
+	type FilterCondition,
+	type FilterGroup,
+	type FilterNode,
+	fieldLabel,
+} from "../../core/filters";
 import { FieldFilter, filterOf, useFieldTypes } from "../../shared/fieldTypes";
 import { ConditionSlotContext, useFilterScope } from "../../shared/filterScope";
 
@@ -181,7 +187,7 @@ function ConditionRow({
 		<>
 			<Select
 				aria-label={labels.fieldLabel}
-				data={fields.map(({ name, label }) => ({ value: name, label }))}
+				data={fields.map((field) => ({ value: field.name, label: fieldLabel(field) }))}
 				value={condition.field}
 				onChange={(next) => {
 					const nextField = fields.find((candidate) => candidate.name === next);

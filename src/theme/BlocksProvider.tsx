@@ -5,6 +5,7 @@ import {
 	type MantineProviderProps,
 	type MantineThemeOverride,
 } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
 import { QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
 import {
 	createContext,
@@ -140,6 +141,7 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 						<ActionStoreContext value={actions}>
 							<QueryClientProvider client={outerClient ?? ownClient}>
 								<ResourceProvider resources={resources} can={can}>
+									<Notifications />
 									{children}
 								</ResourceProvider>
 							</QueryClientProvider>

@@ -1,4 +1,5 @@
 import { type Factory, genericFactory, useProps } from "@mantine/core";
+import { notifications } from "@mantine/notifications";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode, Ref } from "react";
 import { AsyncState } from "../../components/AsyncState/AsyncState";
@@ -20,6 +21,8 @@ export interface ResourceFormProps<S extends StandardSchema = never>
 	/** Runs with the saved record, such as to open its page */
 	// biome-ignore lint/suspicious/noExplicitAny: a record of any resource
 	onSaved?: (record: any) => void;
+	/** Shown in a toast once the record is saved */
+	savedMessage?: string;
 	/** When the record to edit doesn't load @default "This didn't load" */
 	errorTitle?: ReactNode;
 	/** @default "Retry" */
@@ -40,7 +43,7 @@ export const ResourceForm = genericFactory<ResourceFormFactory>(
 	<S extends StandardSchema>(_props: ResourceFormProps<S>) => {
 		"use memo";
 
-		const { resource, id, fields, defaultValues, onSaved, errorTitle, retryLabel, ...others } = useProps(
+		const { resource, id, fields, defaultValues, onSaved, savedMessage, errorTitle, retryLabel, ...others } = useProps(
 			"ResourceForm",
 			null,
 			_props,
@@ -61,6 +64,7 @@ export const ResourceForm = genericFactory<ResourceFormFactory>(
 				: await data?.create?.(values as object, { params });
 
 			await refetch([name]);
+			if (savedMessage !== undefined) notifications.show({ message: savedMessage });
 			onSaved?.(record);
 		};
 

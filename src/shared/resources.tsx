@@ -60,6 +60,9 @@ export type ResourceAction<Row> = ResourceActionBase<Row> &
 				defaultValues?: Record<string, unknown> | ((record: Row) => Record<string, unknown>);
 				/** Other resources it changes, which refetch too */
 				invalidates?: string[];
+				/** Shown in a toast once it's done */
+				// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
+				successMessage?: string | ((record: Row, values: Record<string, any>) => string);
 				href?: never;
 				target?: never;
 		  }
@@ -74,6 +77,7 @@ export type ResourceAction<Row> = ResourceActionBase<Row> &
 				schema?: never;
 				defaultValues?: never;
 				invalidates?: never;
+				successMessage?: never;
 		  }
 	);
 

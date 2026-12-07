@@ -6,8 +6,8 @@ import {
 	DateText,
 	InvoicesTable,
 	RecordDetails,
-	RecordPage,
 	RelativeTime,
+	ResourcePage,
 	useResourceList,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
@@ -23,7 +23,7 @@ export default function CustomerPage() {
 	const { id = "" } = useParams();
 
 	return (
-		<RecordPage<Customer>
+		<ResourcePage<Customer>
 			resource="customers"
 			id={id}
 			errorTitle="Couldn't load this customer"
@@ -34,7 +34,7 @@ export default function CustomerPage() {
 			)}
 		>
 			{(customer) => <CustomerDetails customer={customer} />}
-		</RecordPage>
+		</ResourcePage>
 	);
 }
 

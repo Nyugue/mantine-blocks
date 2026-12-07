@@ -1,9 +1,9 @@
-# RecordPage
+# ResourcePage
 
 <!-- description: A record's page from its resource: it loads the record, shows the error or that there's none, and heads your content with the title, status badge, id and actions the definition gives -->
 
 ```tsx
-import { RecordPage } from "mantine-blocks";
+import { ResourcePage } from "mantine-blocks";
 ```
 
 ## Usage
@@ -31,7 +31,7 @@ function CustomerHeader({ id }: { id: string }) {
 
 <!-- props:start -->
 
-<!-- Generated from RecordPage.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+<!-- Generated from ResourcePage.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
 | Prop             | Type                                        | Default              | Description                                                                                                                                       |
 | ---------------- | ------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -131,7 +131,7 @@ function CustomerHeader({ id }: { id: string }) {
 | `toSorted`             | `T[]`                               | Returns a copy of an array with its elements sorted.                                                                                                                                                                                        |
 | `toSpliced`            | `T[]`                               | Copies an array and removes elements and, if necessary, inserts new elements in their place. Returns the copied array. Copies an array and removes elements while returning the remaining elements.                                         |
 | `with`                 | `T[]`                               | Copies an array, then overwrites the value at the provided index with the given value. If the index is negative, then it replaces from the end of the array.                                                                                |
-| `__@iterator@17090`    | `ArrayIterator<T>`                  | Iterator                                                                                                                                                                                                                                    |
-| `__@unscopables@17093` | `{ [K in keyof any[]]?: boolean; }` | Is an object whose properties have the value 'true' when they will be absent when used in a 'with' statement.                                                                                                                               |
+| `__@iterator@18406`    | `ArrayIterator<T>`                  | Iterator                                                                                                                                                                                                                                    |
+| `__@unscopables@18409` | `{ [K in keyof any[]]?: boolean; }` | Is an object whose properties have the value 'true' when they will be absent when used in a 'with' statement.                                                                                                                               |
 
 <!-- api:useResourceActions:end -->

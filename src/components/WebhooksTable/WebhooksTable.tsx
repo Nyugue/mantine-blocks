@@ -1,0 +1,246 @@
+import {
+	Code,
+	type Factory,
+	factory,
+	Group,
+	Popover,
+	Stack,
+	Switch,
+	Text,
+	UnstyledButton,
+	useProps,
+} from "@mantine/core";
+import { IconTrash } from "@tabler/icons-react";
+import type { DataTableProps } from "mantine-datatable";
+import type { ReactNode } from "react";
+import { type DateLike, tabularStyle } from "../../core/format";
+import { RecordTable } from "../RecordTable/RecordTable";
+import { RelativeTime } from "../RelativeTime/RelativeTime";
+import { StatusBadge } from "../StatusBadge/StatusBadge";
+import { TruncatedText } from "../TruncatedText/TruncatedText";
+
+export interface WebhookEndpoint {
+	id: string | number;
+	url: string;
+	/** Shown over the URL, to tell endpoints apart */
+	name?: string;
+	/** The event types it receives, shown as they are. None means every event. */
+	events: string[];
+	enabled: boolean;
+	lastDeliveryAt?: DateLike | null;
+	/** How its last delivery went, coloured through `statusNamespace` */
+	lastStatus?: string;
+}
+
+export interface WebhooksTableProps
+	extends Pick<
+		DataTableProps<WebhookEndpoint>,
+		| "withTableBorder"
+		| "borderRadius"
+		| "striped"
+		| "highlightOnHover"
+		| "fetching"
+		| "minHeight"
+		| "noRecordsText"
+		| "onRowClick"
+	> {
+	endpoints: WebhookEndpoint[];
+	/** Makes the enabled column a switch. It may be async. */
+	onToggle?: (endpoint: WebhookEndpoint, enabled: boolean) => unknown;
+	/** Adds a button to remove an endpoint, which asks first and may be async */
+	onRemove?: (endpoint: WebhookEndpoint) => unknown;
+	/** Colours of `lastStatus` come from `BlocksProvider`'s `statuses` under this name @default "delivery" */
+	statusNamespace?: string;
+	/** Shown in the status badges, by status @default the status in words */
+	statusLabels?: Record<string, string>;
+	/** @default "Endpoint" */
+	endpointLabel?: string;
+	/** @default "Events" */
+	eventsLabel?: string;
+	/** For an endpoint with no event types @default "All events" */
+	allEventsLabel?: string;
+	/** How many event types a row shows before it counts the rest @default 3 */
+	maxEvents?: number;
+	/** Names the button that shows the rest @default (count) => `${count} more events` */
+	moreEventsLabel?: (count: number) => string;
+	/** @default "Last delivery" */
+	lastDeliveryLabel?: string;
+	/** For an endpoint that never received anything @default "Never" */
+	neverLabel?: string;
+	/** @default "Enabled" */
+	enabledLabel?: string;
+	/** For an endpoint that is off, when there is no switch @default "Disabled" */
+	disabledLabel?: string;
+	/** Names the button and its confirmation @default (url) => `Remove ${url}` */
+	removeLabel?: (url: string) => string;
+	/** @default "It stops receiving events straight away." */
+	removeConsequence?: ReactNode;
+	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
+}
+
+export type WebhooksTableFactory = Factory<{
+	props: WebhooksTableProps;
+	ref: HTMLTableElement;
+}>;
+
+const defaultProps = {
+	statusNamespace: "delivery",
+	endpointLabel: "Endpoint",
+	eventsLabel: "Events",
+	allEventsLabel: "All events",
+	maxEvents: 3,
+	moreEventsLabel: (count: number) => `${count} more events`,
+	lastDeliveryLabel: "Last delivery",
+	neverLabel: "Never",
+	enabledLabel: "Enabled",
+	disabledLabel: "Disabled",
+	removeLabel: (url: string) => `Remove ${url}`,
+	removeConsequence: "It stops receiving events straight away.",
+	errorMessage: "That didn't work. Try again.",
+} satisfies Partial<WebhooksTableProps>;
+
+const noLabels: Record<string, string> = {};
+
+export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
+	"use memo";
+
+	const {
+		endpoints,
+		onToggle,
+		onRemove,
+		statusNamespace,
+		statusLabels = noLabels,
+		endpointLabel,
+		eventsLabel,
+		allEventsLabel,
+		maxEvents,
+		moreEventsLabel,
+		lastDeliveryLabel,
+		neverLabel,
+		enabledLabel,
+		disabledLabel,
+		removeLabel,
+		removeConsequence,
+		errorMessage,
+		...others
+	} = useProps("WebhooksTable", defaultProps, _props);
+
+	return (
+		<RecordTable<WebhookEndpoint>
+			records={endpoints}
+			errorMessage={errorMessage}
+			{...(others as object)}
+			columns={[
+				{
+					accessor: "url",
+					title: endpointLabel,
+					render: (endpoint) => (
+						<div>
+							{endpoint.name && (
+								<Text size="sm" fw={500}>
+									{endpoint.name}
+								</Text>
+							)}
+							<TruncatedText
+								value={endpoint.url}
+								size={endpoint.name ? "xs" : "sm"}
+								c={endpoint.name ? "dimmed" : undefined}
+								ff="monospace"
+							/>
+						</div>
+					),
+				},
+				{
+					accessor: "events",
+					title: eventsLabel,
+					noWrap: false,
+					render: (endpoint) =>
+						endpoint.events.length === 0 ? (
+							<Text size="sm" c="dimmed">
+								{allEventsLabel}
+							</Text>
+						) : (
+							<Group gap={4}>
+								{endpoint.events.slice(0, maxEvents).map((event) => (
+									<Code key={event}>{event}</Code>
+								))}
+								{endpoint.events.length > maxEvents && (
+									<Popover withArrow shadow="md">
+										<Popover.Target>
+											<UnstyledButton
+												fz="xs"
+												c="dimmed"
+												px={4}
+												mih={24}
+												style={tabularStyle}
+												aria-label={moreEventsLabel(endpoint.events.length - maxEvents)}
+												onClick={(event) => event.stopPropagation()}
+											>
+												+{endpoint.events.length - maxEvents}
+											</UnstyledButton>
+										</Popover.Target>
+										<Popover.Dropdown>
+											<Stack gap={4} align="flex-start">
+												{endpoint.events.slice(maxEvents).map((event) => (
+													<Code key={event}>{event}</Code>
+												))}
+											</Stack>
+										</Popover.Dropdown>
+									</Popover>
+								)}
+							</Group>
+						),
+				},
+				{
+					accessor: "lastDeliveryAt",
+					title: lastDeliveryLabel,
+					hidden: !endpoints.some((endpoint) => endpoint.lastDeliveryAt != null),
+					render: (endpoint) =>
+						endpoint.lastDeliveryAt ? (
+							<Group gap="xs" wrap="nowrap" miw="max-content">
+								{endpoint.lastStatus !== undefined && (
+									<StatusBadge namespace={statusNamespace} value={endpoint.lastStatus}>
+										{statusLabels[endpoint.lastStatus]}
+									</StatusBadge>
+								)}
+								<RelativeTime value={endpoint.lastDeliveryAt} size="sm" />
+							</Group>
+						) : (
+							<Text size="sm" c="dimmed">
+								{neverLabel}
+							</Text>
+						),
+				},
+				{
+					accessor: "enabled",
+					title: enabledLabel,
+					render: (endpoint) =>
+						onToggle ? (
+							<Switch
+								aria-label={`${enabledLabel}: ${endpoint.name ?? endpoint.url}`}
+								checked={endpoint.enabled}
+								onChange={(event) => void onToggle(endpoint, event.currentTarget.checked)}
+								onClick={(event) => event.stopPropagation()}
+							/>
+						) : (
+							<Text size="sm" c={endpoint.enabled ? undefined : "dimmed"}>
+								{endpoint.enabled ? enabledLabel : disabledLabel}
+							</Text>
+						),
+				},
+			]}
+			rowActions={(endpoint) => [
+				onRemove && {
+					label: removeLabel(endpoint.name ?? endpoint.url),
+					icon: <IconTrash size="1em" aria-hidden />,
+					tone: "danger",
+					confirm: removeConsequence,
+					run: () => onRemove(endpoint),
+				},
+			]}
+		/>
+	);
+});
+
+WebhooksTable.displayName = "mantine-blocks/WebhooksTable";

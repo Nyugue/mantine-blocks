@@ -46,9 +46,9 @@ export const customers = defineResource<Customer>({
 | `title`         | The field that names a record, in `ResourceLink`, `ResourceSelect`, relation fields and pasted ids. Search looks in it when there's no `search`                                                                        |
 | `search`        | Fields that search text looks in with `contains`, or a function from the text to a condition, for a backend with its own search                                                                                        |
 | `idPattern`     | How the resource's ids start, such as `cus_`, or a regular expression they match, so `ResourceLink` and `ResourcePalette` find a record from its id alone                                                              |
-| `status`        | The field a `RecordPage` shows as its badge                                                                                                                                                                            |
+| `status`        | The field a `ResourcePage` shows as its badge                                                                                                                                                                          |
 | `show`          | A record's page, which `ResourceLink`, `ResourcePalette` and a `ResourceTable`'s `id` column link to. It gets the record too once there is one, for a page whose address needs more than the id: `(id, record) => ...` |
-| `fields`        | What its lists filter and show, `RecordDetails` names inside a `RecordPage`, and `ResourceForm` edits when it isn't given any                                                                                          |
+| `fields`        | What its lists filter and show, `RecordDetails` names inside a `ResourcePage`, and `ResourceForm` edits when it isn't given any                                                                                        |
 | `data`          | Where its records come from: see below                                                                                                                                                                                 |
 | `actions`       | Its commands and links by name: see below                                                                                                                                                                              |
 | `params`        | Passed to `data` with each request                                                                                                                                                                                     |
@@ -96,6 +96,7 @@ const customers = defineResource({
 			tone: "danger",
 			confirm: (customer) => `${customer.name} loses access at the end of the period.`,
 			invalidates: ["auditEvents"],
+			successMessage: "Subscription canceled",
 			run: (customer) => api.customers.cancel(customer.id),
 		},
 	},
@@ -109,12 +110,12 @@ A table's rows and a record's page pick actions by name:
 ```tsx
 <ResourceTable resource="customers" columns={["id", "name", "status"]} rowActions={["edit", "extendTrial"]} />;
 
-<RecordPage resource="customers" id={id} actions={["edit", "extendTrial", "cancel"]}>
+<ResourcePage resource="customers" id={id} actions={["edit", "extendTrial", "cancel"]}>
 	<RecordDetails fields={["email", "country", "ownerId"]} />
-</RecordPage>;
+</ResourcePage>;
 ```
 
-Once an action's `run` settles, what the blocks show of its resource refetches, and of each resource in `invalidates`. `ResourcePalette` lists a pasted id's record with its actions, and asks before it runs one.
+Once an action's `run` settles, what the blocks show of its resource refetches, and of each resource in `invalidates`. Its `successMessage`, a string or a function of the record and the values, then shows in a toast, as a `ResourceForm`'s `savedMessage` does. `BlocksProvider` renders Mantine's `Notifications`, so `notifications.show` from `@mantine/notifications` shows your own toasts in the same place, and `color: "danger"` makes one an error. `ResourcePalette` lists a pasted id's record with its actions, and asks before it runs one.
 
 ### Tables
 
@@ -126,7 +127,7 @@ const customers = defineResource<Customer>({
 	fields: [
 		{ name: "name", label: "Customer", type: "text", sortable: true, filterable: true },
 		{ name: "email", label: "Billing email", type: "text" },
-		{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true },
+		{ name: "status", type: "enum", options: statuses, filterable: true },
 	],
 	data: { list, get },
 });
@@ -136,11 +137,13 @@ const customers = defineResource<Customer>({
 
 `toolbar` adds to the end of the bar, such as the count or an `ExportDialog`, and `selectionActions` lets rows be selected and shows your bulk actions once some are. Both get the table's controls: its columns, selection, total and `fetchMatching`.
 
+A field without a `label` takes its name in words: `billingEmail` reads "Billing email", `createdAt` "Created date" and `ownerId` "Owner".
+
 Inside a `ViewScope`, the table reads the scope's filters instead, for a page that lays out its own `FilterBar` or saved views.
 
 ### Record pages
 
-`RecordPage` loads a record and heads your content with what the definition gives: the `title` field, the `status` field as a badge, the id and the actions. Its children are the page, or a function of the record.
+`ResourcePage` loads a record and heads your content with what the definition gives: the `title` field, the `status` field as a badge, the id and the actions. Its children are the page, or a function of the record.
 
 For a page of your own, `useResourceRecord({ resource, id })` loads a record through `data.get`, `useResourceActions({ resource, record })` gives a `PageHeader` its actions, and `useResourceList({ resource, where, sort })` loads records outside a table. A page built on them stays current.
 
@@ -152,9 +155,7 @@ A relation field that names a registered `resource` loads that resource's record
 import { FilterBar, FilterScope } from "mantine-blocks";
 import type { FieldDefinition } from "mantine-blocks/core";
 
-const fields: FieldDefinition[] = [
-	{ name: "ownerId", label: "Owner", type: "relation", resource: "staff", filterable: true },
-];
+const fields: FieldDefinition[] = [{ name: "ownerId", type: "relation", resource: "staff", filterable: true }];
 
 <FilterScope fields={fields}>
 	<FilterBar />
@@ -187,7 +188,7 @@ An action is hidden while the check loads, disabled with the `reason` when `can`
 const customers = defineResource({
 	name: "customers",
 	fields: [
-		{ name: "name", label: "Name", type: "text", required: true },
+		{ name: "name", type: "text", required: true },
 		{ name: "iban", label: "IBAN", type: "iban", required: true },
 		{ name: "seats", label: "Seats", type: "number" },
 	],

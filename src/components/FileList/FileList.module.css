@@ -1,0 +1,14 @@
+.dropzone {
+	position: relative;
+	border-radius: var(--mantine-radius-default);
+	outline: calc(0.125rem * var(--mantine-scale)) dashed transparent;
+	outline-offset: var(--mantine-spacing-xs);
+
+	&:where([data-accept]) {
+		outline-color: var(--mantine-primary-color-filled);
+	}
+
+	&:where([data-reject]) {
+		outline-color: var(--mantine-color-danger-filled);
+	}
+}

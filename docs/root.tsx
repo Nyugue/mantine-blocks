@@ -1,7 +1,10 @@
 import "@mantine/core/styles.css";
 import "@mantine/charts/styles.css";
 import "@mantine/dates/styles.css";
+import "@mantine/dropzone/styles.css";
+import "@mantine/notifications/styles.css";
 import "@mantine/spotlight/styles.css";
+import "@xyflow/react/base.css";
 import "mantine-datatable/styles.css";
 
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
@@ -15,6 +18,9 @@ const statuses = {
 	invoice: { draft: "neutral", sent: "info", paid: "success", due: "warning", overdue: "danger" },
 	member: { active: "success", invited: "info", suspended: "neutral" },
 	order: { pending: "warning", paid: "success", canceled: "neutral" },
+	step: { completed: "success", running: "info", failed: "danger" },
+	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger", canceled: "neutral" },
+	delivery: { succeeded: "success", failed: "danger", pending: "info" },
 	customer: { trialing: "info", active: "success", past_due: "warning", canceled: "neutral" },
 	issue: {
 		backlog: "neutral",

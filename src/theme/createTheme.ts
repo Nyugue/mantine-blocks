@@ -30,10 +30,12 @@ import {
 	Tabs,
 	virtualColor,
 } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
 import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
 import appShellClasses from "./AppShell.module.css";
 import { MANTINE_HUES } from "./palettes/mantine";
+import toastClasses from "./Toast.module.css";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -269,6 +271,10 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				// Little trick to force autoContrast
 				Badge: Badge.extend({ defaultProps: { color: "primary" } }),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
+				Notifications: Notifications.extend({
+					classNames: toastClasses,
+					defaultProps: { position: "bottom-center", limit: 3, autoClose: 5000 },
+				}),
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
 				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
@@ -290,11 +296,21 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 	);
 }
 
+const readableText = {
+	"--mantine-color-dimmed": "color-mix(in srgb, var(--mantine-color-gray-6), var(--mantine-color-gray-7))",
+	...Object.fromEntries(
+		["info", "success", "warning", "danger"].map((tone) => [
+			`--mantine-color-${tone}-text`,
+			`var(--mantine-color-${tone}-9)`,
+		]),
+	),
+};
+
 export const cssVariablesResolver: CSSVariablesResolver = ({ other }) => {
 	const variables = (scheme: "light" | "dark") => ({
 		...(other.pageBackground && { "--mantine-color-body": other.pageBackground[scheme] }),
 		...(other.borderColor && { "--mantine-color-default-border": other.borderColor[scheme] }),
 	});
 
-	return { variables: {}, light: variables("light"), dark: variables("dark") };
+	return { variables: {}, light: { ...readableText, ...variables("light") }, dark: variables("dark") };
 };

@@ -42,12 +42,26 @@
 }
 
 .editor {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	row-gap: var(--mantine-spacing-xs);
 	min-inline-size: 0;
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
 
+.editor > :first-child {
+	flex: 1;
+	min-width: 6rem;
+}
+
 .editor > [role="status"]:not(:empty) {
-	margin-top: var(--mantine-spacing-xs);
+	margin-inline-start: var(--mantine-spacing-xs);
+}
+
+.editor[data-failed] > [role="status"] {
+	flex-basis: 100%;
+	margin-inline-start: 0;
 }

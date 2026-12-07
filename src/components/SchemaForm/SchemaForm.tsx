@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
 import { type ReactNode, type Ref, useState } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
 import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 import { type FieldErrorMessages, fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
@@ -160,7 +160,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 			<Input
 				key={name}
 				field={field}
-				label={field.label}
+				label={fieldLabel(field)}
 				value={value}
 				onChange={onChange}
 				error={error}

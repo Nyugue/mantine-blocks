@@ -1,11 +1,12 @@
 import { Badge, type BadgeProps, type ElementProps, type Factory, factory, useProps } from "@mantine/core";
 import type { ReactNode } from "react";
+import { humanize } from "../../core/filters";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 
 export interface StatusBadgeProps extends Omit<BadgeProps, "color">, ElementProps<"div", "color"> {
 	/** Group of statuses in `BlocksProvider`'s `statuses`, such as an entity */
 	namespace: string;
-	/** Shown when there are no children. Neutral when its namespace lacks it. */
+	/** Shown in words when there are no children: "timed_out" reads "Timed out". Neutral when its namespace lacks it. */
 	value: string | number;
 	/** The label, such as a translated name, in place of `value` */
 	children?: ReactNode;
@@ -32,7 +33,7 @@ export const StatusBadge = factory<StatusBadgeFactory>((_props) => {
 
 	return (
 		<Badge color={color ?? "neutral"} {...others}>
-			{children ?? value}
+			{children ?? humanize(String(value))}
 		</Badge>
 	);
 });

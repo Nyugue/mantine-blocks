@@ -11,7 +11,7 @@ import {
 } from "@mantine/core";
 import { IconPencil } from "@tabler/icons-react";
 import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { TextDisplay, useFieldTypes } from "../../shared/fieldTypes";
 import { AutosaveStatus } from "../AutosaveStatus/AutosaveStatus";
 import classes from "./InlineEdit.module.css";
@@ -163,7 +163,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 					{display}
 					<UnstyledButton
 						ref={displayRef}
-						aria-label={editLabel(field.label)}
+						aria-label={editLabel(fieldLabel(field))}
 						aria-describedby={`${id}-value`}
 						onClick={open}
 						{...getStyles("trigger")}
@@ -175,6 +175,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 				<fieldset
 					ref={editorRef}
 					disabled={pending}
+					data-failed={failure ? true : undefined}
 					{...getStyles("editor")}
 					onKeyDown={(event) => {
 						if (event.nativeEvent.isComposing) return;
@@ -196,7 +197,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 				>
 					<Input
 						field={field}
-						aria-label={field.label}
+						aria-label={fieldLabel(field)}
 						value={draft}
 						onChange={(next) => {
 							setDraft(next);

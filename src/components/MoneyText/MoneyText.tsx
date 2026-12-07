@@ -31,7 +31,7 @@ export const MoneyText = factory<MoneyTextFactory>((_props) => {
 	);
 
 	return (
-		<Text component="span" inherit style={[tabularStyle, style]} {...others}>
+		<Text component="span" inherit={others.size === undefined} style={[tabularStyle, style]} {...others}>
 			{formatMoney(amount, currency ?? settings.currency, locale ?? settings.locale, {
 				compact,
 				wholeUnits,

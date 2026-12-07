@@ -1,3 +1,4 @@
+import { notifications } from "@mantine/notifications";
 import { useQueries } from "@tanstack/react-query";
 import { type ReactNode, use } from "react";
 import type { PageAction } from "../components/PageHeader/PageHeader.js";
@@ -78,6 +79,13 @@ export function actionsOf<Row>(
 				run: async (values) => {
 					await action.run(record, values);
 					await refetch([definition.name, ...(action.invalidates ?? [])]);
+
+					const { successMessage } = action;
+
+					if (successMessage !== undefined)
+						notifications.show({
+							message: typeof successMessage === "function" ? successMessage(record, values) : successMessage,
+						});
 				},
 			},
 		];

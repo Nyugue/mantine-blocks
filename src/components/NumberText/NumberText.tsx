@@ -25,7 +25,7 @@ export const NumberText = factory<NumberTextFactory>((_props) => {
 	const { value, compact, decimals, locale, style, ...others } = useProps("NumberText", null, _props);
 
 	return (
-		<Text component="span" inherit style={[tabularStyle, style]} {...others}>
+		<Text component="span" inherit={others.size === undefined} style={[tabularStyle, style]} {...others}>
 			{formatNumber(value, { compact, decimals, locale: locale ?? settings.locale })}
 		</Text>
 	);

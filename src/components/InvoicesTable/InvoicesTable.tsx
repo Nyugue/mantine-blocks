@@ -24,7 +24,7 @@ export interface InvoicesTableProps
 	invoices: Invoice[];
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "invoice" */
 	statusNamespace?: string;
-	/** Shown in the status badges, by status @default the status itself */
+	/** Shown in the status badges, by status @default the status in words */
 	statusLabels?: Record<string, string>;
 	/** @default "Invoice" */
 	numberLabel?: string;

@@ -13,7 +13,7 @@ import {
 import { IconDots } from "@tabler/icons-react";
 import { DataTable, type DataTableColumn, type DataTableProps, useDataTableColumns } from "mantine-datatable";
 import { type ReactNode, type Ref, useState } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
 import { displayColumn } from "../../datatable/fieldColumn";
 import { type ActionForm, asks } from "../../shared/actions";
@@ -245,13 +245,13 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const withActions = (others.records ?? []).some((record) => actionsOf(record).length > 0);
 
 	const shown = ({ type, options, currency, statusNamespace, ...column }: RecordTableColumn<Row>) => {
-		if (type === undefined) return column as DataTableColumn<Row>;
-
 		const name = String(column.accessor);
-		const label = typeof column.title === "string" ? column.title : name;
+		const title = column.title ?? fieldLabel({ name });
+
+		if (type === undefined) return { ...column, title } as DataTableColumn<Row>;
+
 		const field: FieldDefinition = {
 			name,
-			label,
 			type,
 			options,
 			statusNamespace,
@@ -261,6 +261,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		return {
 			...displayColumn(field, fieldType(type), typeof currency === "function" ? currency : undefined),
 			...column,
+			title,
 		} as DataTableColumn<Row>;
 	};
 

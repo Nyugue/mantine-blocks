@@ -1,0 +1,39 @@
+# WebhooksTable
+
+<!-- description: The endpoints an app sends events to, each with its events, its last delivery and a switch -->
+
+```tsx
+import { WebhooksTable } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from WebhooksTable.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop                | Type                                                       | Default                                      | Description                                                                     |
+| ------------------- | ---------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------- |
+| `allEventsLabel`    | `string`                                                   | `"All events"`                               | For an endpoint with no event types                                             |
+| `disabledLabel`     | `string`                                                   | `"Disabled"`                                 | For an endpoint that is off, when there is no switch                            |
+| `enabledLabel`      | `string`                                                   | `"Enabled"`                                  |                                                                                 |
+| `endpointLabel`     | `string`                                                   | `"Endpoint"`                                 |                                                                                 |
+| `endpoints`         | `WebhookEndpoint[]`                                        | required                                     |                                                                                 |
+| `errorMessage`      | `React.ReactNode`                                          | `"That didn't work. Try again."`             | Shown when an action throws something other than an Error                       |
+| `eventsLabel`       | `string`                                                   | `"Events"`                                   |                                                                                 |
+| `lastDeliveryLabel` | `string`                                                   | `"Last delivery"`                            |                                                                                 |
+| `maxEvents`         | `number`                                                   | `3`                                          | How many event types a row shows before it counts the rest                      |
+| `moreEventsLabel`   | `(count: number) => string`                                | `` (count) => `${count} more events` ``      | Names the button that shows the rest                                            |
+| `neverLabel`        | `string`                                                   | `"Never"`                                    | For an endpoint that never received anything                                    |
+| `onRemove`          | `(endpoint: WebhookEndpoint) => unknown`                   |                                              | Adds a button to remove an endpoint, which asks first and may be async          |
+| `onToggle`          | `(endpoint: WebhookEndpoint, enabled: boolean) => unknown` |                                              | Makes the enabled column a switch. It may be async.                             |
+| `removeConsequence` | `React.ReactNode`                                          | `"It stops receiving events straight away."` |                                                                                 |
+| `removeLabel`       | `(url: string) => string`                                  | `` (url) => `Remove ${url}` ``               | Names the button and its confirmation                                           |
+| `statusLabels`      | `Record<string, string>`                                   | `the status in words`                        | Shown in the status badges, by status                                           |
+| `statusNamespace`   | `string`                                                   | `"delivery"`                                 | Colours of `lastStatus` come from `BlocksProvider`'s `statuses` under this name |
+
+<!-- props:end -->

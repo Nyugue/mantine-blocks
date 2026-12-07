@@ -64,7 +64,7 @@
 .navbar {
 	position: sticky;
 	top: var(--docs-header-height);
-	flex: 0 0 200px;
+	flex: 0 0 250px;
 	height: calc(100vh - var(--docs-header-height));
 	border-inline-end: 1px solid var(--docs-border);
 }

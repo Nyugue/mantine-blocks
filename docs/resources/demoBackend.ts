@@ -58,6 +58,7 @@ export const staffResource = defineResource<(typeof staff)[number]>({
 		changeTeam: {
 			label: "Change team",
 			fields: ["team"],
+			successMessage: ({ name }, { team }) => `${name} moved to ${team}`,
 			run: ({ id }, { team }) => collection.update(id, { team }),
 		},
 	},

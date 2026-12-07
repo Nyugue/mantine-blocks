@@ -149,7 +149,7 @@ export function formatFileSize(bytes: number | Empty, locale?: string) {
 	return new Intl.NumberFormat(locale, {
 		style: "unit",
 		unit: fileSizeUnits[exponent],
-		unitDisplay: "short",
+		unitDisplay: exponent === 0 ? "long" : "short",
 		maximumFractionDigits: value < 10 && exponent > 0 ? 1 : 0,
 	}).format(value);
 }
@@ -174,6 +174,30 @@ export function formatDuration(minutes: number | Empty, locale?: string) {
 
 	return new Intl.DurationFormat(locale, { style: "narrow" }).format(
 		days > 0 ? { days, hours } : hours > 0 ? { hours, minutes: total % 60 } : { minutes: total },
+	);
+}
+
+/** How long something ran: milliseconds under a second, then seconds, then minutes and seconds */
+export function formatElapsed(milliseconds: number | Empty, locale?: string) {
+	if (!isNumber(milliseconds)) return emptyValue;
+
+	const unit = (value: number, name: "millisecond" | "second", digits = 0) =>
+		new Intl.NumberFormat(locale, {
+			style: "unit",
+			unit: name,
+			unitDisplay: "short",
+			maximumFractionDigits: digits,
+		}).format(value);
+
+	if (milliseconds < 1000) return unit(Math.round(milliseconds), "millisecond");
+	if (milliseconds < 60_000) return unit(milliseconds / 1000, "second", milliseconds < 10_000 ? 1 : 0);
+
+	const seconds = Math.round(milliseconds / 1000);
+	const hours = Math.floor(seconds / 3600);
+	const minutes = Math.floor((seconds % 3600) / 60);
+
+	return new Intl.DurationFormat(locale, { style: "narrow" }).format(
+		hours > 0 ? { hours, minutes } : { minutes, seconds: seconds % 60 },
 	);
 }
 

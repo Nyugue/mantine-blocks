@@ -39,6 +39,7 @@ export const resources = [
 				confirm: (customer) => `${customer.name} keeps access until the end of the period, then loses it.`,
 				disabledReason: (customer) => customer.status === "canceled" && "It's already canceled",
 				invalidates: ["auditEvents"],
+				successMessage: "Subscription canceled",
 				run: (customer) => change(customer, "subscription.canceled", { status: "canceled", mrr: 0, trialEndsAt: null }),
 			},
 			extendTrial: {
@@ -48,6 +49,7 @@ export const resources = [
 				invalidates: ["auditEvents"],
 				fields: [{ name: "days", label: "Days to add", type: "number" }],
 				defaultValues: { days: 14 },
+				successMessage: (_customer, { days }) => `Trial extended by ${days} days`,
 				run: (customer, { days }) =>
 					change(customer, "trial.extended", {
 						trialEndsAt: new Date(Date.parse(customer.trialEndsAt ?? "") + days * day).toISOString(),
@@ -57,6 +59,7 @@ export const resources = [
 				label: "Send statement",
 				icon: <IconSend size="1em" />,
 				invalidates: ["auditEvents"],
+				successMessage: "Statement sent",
 				run: (customer) => change(customer, "statement.sent", { lastStatementAt: new Date().toISOString() }),
 			},
 		},

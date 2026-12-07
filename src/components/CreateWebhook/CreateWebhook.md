@@ -1,0 +1,39 @@
+# CreateWebhook
+
+<!-- description: A dialog that adds a webhook endpoint from its URL and events, and shows its signing secret once -->
+
+```tsx
+import { CreateWebhook } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from CreateWebhook.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop                | Type                                                                                                                                 | Default                                  | Description                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cancelLabel`       | `string`                                                                                                                             | `"Cancel"`                               |                                                                                                                                                                 |
+| `children`          | `ReactElement<{ onClick?: ((event: MouseEvent<Element, MouseEvent>) => void); }, string \| JSXElementConstructor<any>> \| undefined` |                                          | The trigger, usually a button, which opens the dialog on click                                                                                                  |
+| `closeLabel`        | `string`                                                                                                                             | `"Close"`                                | Names the dialog's close button                                                                                                                                 |
+| `createdTitle`      | `React.ReactNode`                                                                                                                    | `"Copy the signing secret"`              | Title once the endpoint exists with a secret                                                                                                                    |
+| `createLabel`       | `string`                                                                                                                             | `"Add endpoint"`                         |                                                                                                                                                                 |
+| `disabledReason`    | `React.ReactNode`                                                                                                                    |                                          | Disables the trigger and shows why                                                                                                                              |
+| `doneLabel`         | `string`                                                                                                                             | `"Done"`                                 |                                                                                                                                                                 |
+| `errorMessage`      | `React.ReactNode`                                                                                                                    | `"That didn't work. Try again."`         | Shown when `onCreate` throws something other than an Error                                                                                                      |
+| `eventsLabel`       | `string`                                                                                                                             | `"Events to send"`                       |                                                                                                                                                                 |
+| `eventTypes`        | `WebhookEventType[]`                                                                                                                 | required                                 | What an endpoint can subscribe to                                                                                                                               |
+| `onCreate`          | `(draft: { url: string; events: string[]; }) => unknown`                                                                             | required                                 | Creates the endpoint. When it returns a signing `secret`, the dialog shows it once. It may be async: the dialog stays pending and shows the error if it throws. |
+| `secretLabel`       | `string`                                                                                                                             | `"Signing secret"`                       |                                                                                                                                                                 |
+| `secretWarning`     | `React.ReactNode`                                                                                                                    | `"Copy it now. You won't see it again."` |                                                                                                                                                                 |
+| `title`             | `React.ReactNode`                                                                                                                    | `"Add an endpoint"`                      |                                                                                                                                                                 |
+| `urlInvalidMessage` | `React.ReactNode`                                                                                                                    | `"Enter an https:// address"`            |                                                                                                                                                                 |
+| `urlLabel`          | `string`                                                                                                                             | `"Endpoint URL"`                         |                                                                                                                                                                 |
+| `urlPlaceholder`    | `string`                                                                                                                             | `"https://example.com/webhooks"`         |                                                                                                                                                                 |
+
+<!-- props:end -->

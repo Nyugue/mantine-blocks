@@ -20,12 +20,18 @@ export type FieldType =
 	| "siren"
 	| "siret"
 	| "address"
-	| "duration";
+	| "duration"
+	| "longtext"
+	| "multienum"
+	| "tags"
+	| "json"
+	| "color";
 
 export interface FieldDefinition {
 	/** The record's key, or a dot path such as "customer.region" */
 	name: string;
-	label: string;
+	/** @default the name in words: "billingEmail" reads "Billing email", "createdAt" "Created date" and "ownerId" "Owner" */
+	label?: string;
 	type: FieldType | (string & {});
 	/** The choices of an enum or a relation */
 	options?: { value: string; label: string }[];
@@ -87,7 +93,42 @@ export const fieldOperators: Record<FieldType, FilterOperator[]> = {
 	siret: ["is", "isNot"],
 	address: ["contains"],
 	duration: ["is", "greaterThan", "lessThan", "between"],
+	longtext: ["contains"],
+	multienum: ["isAnyOf", "isNoneOf"],
+	tags: [],
+	json: [],
+	color: [],
 };
+
+const wordsOf = (name: string) =>
+	name
+		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+		.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+		.split(/[\s._-]+/)
+		.filter(Boolean)
+		.map((word) => (/^[A-Z0-9]{2,}$/.test(word) ? word : word.toLowerCase()));
+
+const sentence = (words: string[]) => {
+	const text = words.join(" ");
+
+	return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/** A technical value in words: "timed_out" reads "Timed out" and "billingEmail" "Billing email" */
+export const humanize = (value: string) => sentence(wordsOf(value));
+
+/** A field's label, or its name in words with a trailing "at" read as "date" and a trailing "id" left out */
+export function fieldLabel({ name, label }: Pick<FieldDefinition, "name" | "label">) {
+	if (label !== undefined) return label;
+
+	const words = wordsOf(name);
+	const last = words.at(-1);
+
+	if (words.length > 1 && last === "at") words[words.length - 1] = "date";
+	if (words.length > 1 && last === "id") words.pop();
+
+	return sentence(words);
+}
 
 export const isEmptyGroup = (node: FilterNode) =>
 	("and" in node && node.and.length === 0) || ("or" in node && node.or.length === 0);

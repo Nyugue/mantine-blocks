@@ -25,6 +25,7 @@ export default function CustomerFormPage() {
 				sections={customerSections}
 				defaultValues={newCustomer}
 				submitLabel="Create customer"
+				savedMessage="Customer saved"
 				onSaved={(customer) => navigate(customerPage(String(customer.id)))}
 			/>
 		</Stack>

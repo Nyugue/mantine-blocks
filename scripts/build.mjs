@@ -1,15 +1,6 @@
 // Builds the package the way Mantine builds its own packages. Adapted from mantinedev/mantine scripts/build (MIT)
 import { execFileSync } from "node:child_process";
-import {
-	copyFileSync,
-	existsSync,
-	globSync,
-	mkdirSync,
-	readFileSync,
-	renameSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { copyFileSync, existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join } from "node:path";
 import babel from "@rolldown/plugin-babel";
@@ -63,7 +54,9 @@ if (existsSync("dist/esm/node_modules")) {
 	throw new Error("A dependency was bundled into dist/esm/node_modules. Add it to peerDependencies or dependencies.");
 }
 
-renameSync("dist/esm/index.css", "dist/styles.css");
+const flowStyles = readFileSync(require.resolve("@xyflow/react/base.css"), "utf8");
+writeFileSync("dist/styles.css", flowStyles + readFileSync("dist/esm/index.css", "utf8"));
+rmSync("dist/esm/index.css");
 rmSync("dist/cjs/index.css", { force: true });
 writeFileSync("dist/styles.layer.css", `@layer ${layer} {${readFileSync("dist/styles.css", "utf8")}}`);
 

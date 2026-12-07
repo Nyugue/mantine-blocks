@@ -1,14 +1,14 @@
 import { DataList, type DataListProps, type Factory, factory, useProps } from "@mantine/core";
 import { type ReactNode, use } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
 import { blank, TextDisplay, useFieldTypes } from "../../shared/fieldTypes";
 import { RecordContext } from "../../shared/record";
 
 export interface RecordDetailsProps extends DataListProps {
-	/** The record whose `fields` it shows @default the page's record, inside a RecordPage */
+	/** The record whose `fields` it shows @default the page's record, inside a ResourcePage */
 	record?: unknown;
-	/** Each shown as its type shows a value, such as "money" with `MoneyText`. Inside a `RecordPage`, a name stands for that field of its resource. A field the record has no value for is left out. */
+	/** Each shown as its type shows a value, such as "money" with `MoneyText`. Inside a `ResourcePage`, a name stands for that field of its resource. A field the record has no value for is left out. */
 	fields?: (FieldDefinition | string)[];
 	/** Items after the fields, each a `RecordDetails.Item` */
 	children?: ReactNode;
@@ -59,7 +59,7 @@ export const RecordDetails = factory<RecordDetailsFactory>((_props) => {
 				const Display = fieldType(field.type)?.display ?? TextDisplay;
 
 				return empty(value) ? null : (
-					<RecordDetailsItem key={field.name} label={field.label}>
+					<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
 						<Display value={value} field={field} />
 					</RecordDetailsItem>
 				);

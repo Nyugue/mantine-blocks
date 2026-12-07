@@ -1,5 +1,19 @@
-import { Group, NumberInput, Select, TextInput, useProps } from "@mantine/core";
-import { type ComponentType, type ReactNode, useCallback } from "react";
+import {
+	Badge,
+	Code,
+	ColorInput,
+	ColorSwatch,
+	Group,
+	JsonInput,
+	MultiSelect,
+	NumberInput,
+	Select,
+	TagsInput,
+	Textarea,
+	TextInput,
+	useProps,
+} from "@mantine/core";
+import { type ComponentType, type ReactNode, useCallback, useState } from "react";
 import { AddressFilter } from "../components/AddressFilter/AddressFilter";
 import { AddressInput, type AddressValue } from "../components/AddressInput/AddressInput";
 import { BooleanFilter } from "../components/BooleanFilter/BooleanFilter";
@@ -35,7 +49,7 @@ import { TimezoneSelect } from "../components/TimezoneSelect/TimezoneSelect";
 import { TruncatedText } from "../components/TruncatedText/TruncatedText";
 import { VatNumberFilter } from "../components/VatNumberFilter/VatNumberFilter";
 import { VatNumberInput } from "../components/VatNumberInput/VatNumberInput";
-import { type FieldDefinition, type FilterOperator, fieldOperators } from "../core/filters";
+import { type FieldDefinition, type FilterOperator, fieldLabel, fieldOperators, humanize } from "../core/filters";
 import { type DateLike, emptyValue, formatDuration } from "../core/format";
 import {
 	formatIban,
@@ -107,7 +121,7 @@ function MoneyDisplay({ value, field }: FieldDisplayProps) {
 
 export function OptionDisplay({ value, field }: FieldDisplayProps) {
 	const values = (Array.isArray(value) ? value : [value]).filter((item) => !blank(item)).map(String);
-	const labelOf = (item: string) => field.options?.find((option) => option.value === item)?.label ?? item;
+	const labelOf = (item: string) => field.options?.find((option) => option.value === item)?.label ?? humanize(item);
 	const { statusNamespace } = field;
 
 	if (values.length === 0) return emptyValue;
@@ -309,6 +323,106 @@ function OptionFieldInput(props: FieldInputProps) {
 	);
 }
 
+function LongTextFieldInput(props: FieldInputProps) {
+	return (
+		<Textarea
+			{...inputProps(props)}
+			autosize
+			minRows={3}
+			maxRows={12}
+			value={text(props.value)}
+			onChange={(event) => props.onChange(event.currentTarget.value)}
+		/>
+	);
+}
+
+const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item) => !blank(item)).map(String) : []);
+
+function MultiOptionFieldInput(props: FieldInputProps) {
+	return (
+		<MultiSelect
+			{...inputProps(props)}
+			data={props.field.options ?? []}
+			value={strings(props.value)}
+			onChange={props.onChange}
+		/>
+	);
+}
+
+function TagsFieldInput(props: FieldInputProps) {
+	return <TagsInput {...inputProps(props)} value={strings(props.value)} onChange={props.onChange} />;
+}
+
+function TagsDisplay({ value }: FieldDisplayProps) {
+	const tags = strings(value);
+
+	if (tags.length === 0) return emptyValue;
+
+	return (
+		<Group gap={4} wrap="nowrap" miw="max-content">
+			{tags.map((tag) => (
+				<Badge key={tag} variant="light" color="neutral" tt="none" fw={500}>
+					{tag}
+				</Badge>
+			))}
+		</Group>
+	);
+}
+
+function parsed(source: string) {
+	try {
+		return { value: JSON.parse(source) as unknown };
+	} catch {
+		return null;
+	}
+}
+
+function JsonFieldInput(props: FieldInputProps) {
+	const [draft, setDraft] = useState<string | null>(null);
+	const saved = blank(props.value) ? "" : JSON.stringify(props.value, null, 2);
+
+	return (
+		<JsonInput
+			{...inputProps(props)}
+			autosize
+			minRows={3}
+			maxRows={16}
+			value={draft ?? saved}
+			error={props.error ?? (draft !== null && draft.trim() !== "" && parsed(draft) === null)}
+			onChange={(next) => {
+				setDraft(next);
+
+				if (next.trim() === "") return props.onChange(null);
+
+				const result = parsed(next);
+
+				if (result) props.onChange(result.value);
+			}}
+		/>
+	);
+}
+
+function JsonDisplay({ value }: FieldDisplayProps) {
+	return blank(value) ? emptyValue : <Code style={{ whiteSpace: "nowrap" }}>{JSON.stringify(value)}</Code>;
+}
+
+function ColorFieldInput(props: FieldInputProps) {
+	return <ColorInput {...inputProps(props)} value={text(props.value)} onChangeEnd={props.onChange} />;
+}
+
+function ColorDisplay({ value }: FieldDisplayProps) {
+	const colour = text(value);
+
+	if (colour === "") return emptyValue;
+
+	return (
+		<Group gap="xs" wrap="nowrap">
+			<ColorSwatch color={colour} size={14} />
+			<Code>{colour}</Code>
+		</Group>
+	);
+}
+
 export function PlainRelationInput(props: FieldInputProps) {
 	const options = entities(props.field.options) ?? [];
 
@@ -456,6 +570,34 @@ export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		sortDirection: "desc",
 		textAlign: "right",
 	},
+	longtext: {
+		operators: fieldOperators.longtext,
+		filter: TextFilter,
+		display: TextDisplay,
+		input: LongTextFieldInput,
+	},
+	multienum: {
+		operators: fieldOperators.multienum,
+		filter: EnumFilter,
+		display: OptionDisplay,
+		input: MultiOptionFieldInput,
+	},
+	tags: {
+		operators: fieldOperators.tags,
+		display: TagsDisplay,
+		input: TagsFieldInput,
+	},
+	json: {
+		operators: fieldOperators.json,
+		display: JsonDisplay,
+		input: JsonFieldInput,
+	},
+	color: {
+		operators: fieldOperators.color,
+		display: ColorDisplay,
+		input: ColorFieldInput,
+		validate: (value) => typeof CSS === "undefined" || CSS.supports("color", String(value)),
+	},
 	date: {
 		operators: fieldOperators.date,
 		filter: DateFilter,
@@ -532,7 +674,7 @@ export function FieldFilter({ field, variant }: { field: FieldDefinition; varian
 	return (
 		<Filter
 			field={field.name}
-			label={field.label}
+			label={fieldLabel(field)}
 			variant={variant}
 			operators={type.operators}
 			options={field.options}

@@ -10,7 +10,7 @@ import { type RecordId, useResourceDefinition } from "../../shared/resources";
 import { useResourceActions } from "../resourceActions";
 import { titleOf, useResourceRecord } from "../resourceRecord";
 
-export interface RecordPageProps<Row = unknown> extends Omit<StackProps, "children" | "title" | "resource" | "id"> {
+export interface ResourcePageProps<Row = unknown> extends Omit<StackProps, "children" | "title" | "resource" | "id"> {
 	/** The name the resource is registered under. Its `title` field names the page, its `status` field is the badge, and its `actions` are the header's. */
 	resource: string;
 	/** The record's id, loaded through the resource's `data.get` */
@@ -35,15 +35,15 @@ export interface RecordPageProps<Row = unknown> extends Omit<StackProps, "childr
 	retryLabel?: string;
 }
 
-export type RecordPageFactory = Factory<{
-	props: RecordPageProps;
+export type ResourcePageFactory = Factory<{
+	props: ResourcePageProps;
 	ref: HTMLDivElement;
-	signature: <Row>(props: RecordPageProps<Row> & { ref?: Ref<HTMLDivElement> }) => React.JSX.Element;
+	signature: <Row>(props: ResourcePageProps<Row> & { ref?: Ref<HTMLDivElement> }) => React.JSX.Element;
 }>;
 
-const defaultProps = { gap: "lg" } satisfies Partial<RecordPageProps>;
+const defaultProps = { gap: "lg" } satisfies Partial<ResourcePageProps>;
 
-export const RecordPage = genericFactory<RecordPageFactory>(<Row,>(_props: RecordPageProps<Row>) => {
+export const ResourcePage = genericFactory<ResourcePageFactory>(<Row,>(_props: ResourcePageProps<Row>) => {
 	"use memo";
 
 	const {
@@ -59,7 +59,7 @@ export const RecordPage = genericFactory<RecordPageFactory>(<Row,>(_props: Recor
 		errorTitle,
 		retryLabel,
 		...others
-	} = useProps("RecordPage", defaultProps, _props);
+	} = useProps("ResourcePage", defaultProps, _props);
 
 	const definition = useResourceDefinition<Row>(resource);
 	const fieldType = useFieldTypes();
@@ -105,4 +105,4 @@ export const RecordPage = genericFactory<RecordPageFactory>(<Row,>(_props: Recor
 	);
 });
 
-RecordPage.displayName = "mantine-blocks/RecordPage";
+ResourcePage.displayName = "mantine-blocks/ResourcePage";

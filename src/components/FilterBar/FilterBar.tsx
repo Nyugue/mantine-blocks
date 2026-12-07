@@ -2,7 +2,7 @@ import { Button, ComboboxPopover, type Factory, factory, Group, Popover, TextInp
 import { useDebouncedCallback } from "@mantine/hooks";
 import { IconAdjustmentsHorizontal, IconPlus, IconSearch } from "@tabler/icons-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
-import { conditionOf } from "../../core/filters";
+import { conditionOf, fieldLabel } from "../../core/filters";
 import { useShortcut } from "../../hooks/useShortcut";
 import { FieldFilter, filterOf, useFieldTypes } from "../../shared/fieldTypes";
 import { FilterScopeContext, type Scope, useFilterScope } from "../../shared/filterScope";
@@ -150,7 +150,9 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 
 			{fields.some((field) => !shown(field.name)) && (
 				<ComboboxPopover
-					data={fields.filter((field) => !shown(field.name)).map(({ name, label }) => ({ value: name, label }))}
+					data={fields
+						.filter((field) => !shown(field.name))
+						.map((field) => ({ value: field.name, label: fieldLabel(field) }))}
 					value={null}
 					onOptionSubmit={setAdded}
 					comboboxProps={{ returnFocus: false }}

@@ -29,7 +29,7 @@ export const DateText = factory<DateTextFactory>((_props) => {
 	const { value, format, locale, timeZone, style, ...others } = useProps("DateText", defaultProps, _props);
 
 	return (
-		<Text component="span" inherit style={[tabularStyle, style]} {...others}>
+		<Text component="span" inherit={others.size === undefined} style={[tabularStyle, style]} {...others}>
 			{formatDate(value, format, locale ?? settings.locale, timeZone ?? settings.timeZone, settings)}
 		</Text>
 	);

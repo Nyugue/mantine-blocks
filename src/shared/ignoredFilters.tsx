@@ -1,13 +1,16 @@
 import { Text } from "@mantine/core";
 import { IconFilterOff } from "@tabler/icons-react";
 import type { CSSProperties, ReactNode } from "react";
+import { fieldLabel } from "../core/filters";
 import { useFormatSettings } from "../theme/BlocksProvider";
 import { type Scope, useFilterScope } from "./filterScope";
 
 function labelOf(scope: Scope | null, name: string): string {
-	if (!scope) return name;
+	if (!scope) return fieldLabel({ name });
 
-	return scope.fields.find((field) => field.name === name)?.label ?? labelOf(scope.parent, name);
+	const field = scope.fields.find((candidate) => candidate.name === name);
+
+	return field ? fieldLabel(field) : labelOf(scope.parent, name);
 }
 
 export const ignoredLabelDefault = (fields: string) => `Not filtered by ${fields}`;

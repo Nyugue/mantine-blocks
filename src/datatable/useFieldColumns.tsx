@@ -1,6 +1,6 @@
 import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import { use } from "react";
-import { conditionOf } from "../core/filters";
+import { conditionOf, fieldLabel } from "../core/filters";
 import type { FieldPath } from "../core/path";
 import { FieldFilter, filterOf, useFieldTypes } from "../shared/fieldTypes";
 import { useFilterScope } from "../shared/filterScope";
@@ -48,7 +48,7 @@ export function useFieldColumns<Row>(
 
 		return {
 			accessor: name,
-			title: field.label,
+			title: fieldLabel(field),
 			sortable: field.sortable,
 			...displayColumn<Row>(field, type),
 			filter: filterOf(field, type) && (

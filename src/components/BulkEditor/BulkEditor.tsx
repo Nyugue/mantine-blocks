@@ -14,6 +14,7 @@ import {
 } from "@mantine/core";
 import { IconArrowRight } from "@tabler/icons-react";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { fieldLabel as labelOf } from "../../core/filters";
 import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
 import type { RecordSelection, SelectionTarget } from "../../hooks/useRecordSelection";
@@ -156,7 +157,7 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 					<Group grow align="flex-start">
 						<Select
 							label={fieldLabel}
-							data={choices.map((choice) => ({ value: choice.name, label: choice.label }))}
+							data={choices.map((choice) => ({ value: choice.name, label: labelOf(choice) }))}
 							value={name}
 							allowDeselect={false}
 							onChange={(next) => {

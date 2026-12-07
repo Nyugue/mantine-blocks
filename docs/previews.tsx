@@ -1,5 +1,19 @@
 import { BarChart } from "@mantine/charts";
-import { Button, DataList, Group, Menu, Stack, Switch, Text, TextInput } from "@mantine/core";
+import {
+	Button,
+	ColorInput,
+	DataList,
+	Group,
+	JsonInput,
+	Menu,
+	MultiSelect,
+	Stack,
+	Switch,
+	TagsInput,
+	Text,
+	Textarea,
+	TextInput,
+} from "@mantine/core";
 import {
 	IconBuildingStore,
 	IconCircleDot,
@@ -39,6 +53,7 @@ import {
 	CopyField,
 	CountrySelect,
 	CreateApiKey,
+	CreateWebhook,
 	CurrencySelect,
 	Dashboard,
 	DateFilter,
@@ -48,6 +63,8 @@ import {
 	defineResource,
 	EnumFilter,
 	ExportDialog,
+	FileList,
+	FilePreview,
 	FilterBar,
 	FilterScope,
 	FilterSidebar,
@@ -70,17 +87,20 @@ import {
 	PercentDelta,
 	PermissionGate,
 	PermissionMatrix,
+	PricingTable,
 	RecordDetails,
 	RecordDrawer,
-	RecordPage,
 	RecordTable,
 	RelationFilter,
 	ResourceLink,
 	ResourceMultiSelect,
+	ResourcePage,
 	ResourcePalette,
 	ResourceProvider,
 	ResourceSelect,
 	ResourceTable,
+	RunAttempts,
+	RunsTable,
 	SaveBar,
 	SavedViews,
 	SchemaForm,
@@ -99,6 +119,7 @@ import {
 	StatusBadge,
 	StatusMenu,
 	StepFlow,
+	StepGraph,
 	SystemBanner,
 	TenantSwitcher,
 	TextFilter,
@@ -111,6 +132,9 @@ import {
 	useShortcutScope,
 	VatNumberInput,
 	ViewScope,
+	WebhookDeliveries,
+	WebhooksTable,
+	WorkflowGraph,
 } from "mantine-blocks";
 import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
 import type { ReactNode } from "react";
@@ -989,6 +1013,181 @@ const componentPreviews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
+	WebhooksTable: (
+		<Zoom factor={0.5}>
+			<WebhooksTable
+				withTableBorder
+				endpoints={[
+					{ id: 1, url: "https://hooks.acme.example/accounting", events: ["invoice.paid"], enabled: true },
+					{ id: 2, url: "https://crm.acme.example/customers", events: ["customer.created"], enabled: false },
+				]}
+				onToggle={noop}
+			/>
+		</Zoom>
+	),
+	CreateWebhook: (
+		<CreateWebhook eventTypes={[]} onCreate={noop}>
+			<Button leftSection={<IconPlus size="1em" />}>Add endpoint</Button>
+		</CreateWebhook>
+	),
+	WebhookDeliveries: (
+		<Zoom factor={0.5}>
+			<WebhookDeliveries
+				withTableBorder
+				deliveries={[
+					{
+						id: 1,
+						event: "invoice.paid",
+						status: "succeeded",
+						responseStatus: 200,
+						duration: 184,
+						at: "2026-12-07T09:11:00Z",
+					},
+					{
+						id: 2,
+						event: "invoice.paid",
+						status: "failed",
+						responseStatus: 503,
+						duration: 30000,
+						at: "2026-12-07T09:12:00Z",
+					},
+				]}
+				onReplay={noop}
+			/>
+		</Zoom>
+	),
+	PricingTable: (
+		<Zoom factor={0.4}>
+			<PricingTable
+				w={560}
+				cols={2}
+				plans={[
+					{ id: "starter", name: "Starter", price: "Free", features: ["3 members", "1 project"] },
+					{
+						id: "team",
+						name: "Team",
+						price: "€29",
+						period: "per month",
+						featured: true,
+						features: ["Unlimited members", "Audit log"],
+					},
+				]}
+				onSelect={noop}
+			/>
+		</Zoom>
+	),
+	RunsTable: (
+		<Zoom factor={0.5}>
+			<RunsTable
+				withTableBorder
+				runs={[
+					{
+						id: 1,
+						name: "Send reminders",
+						status: "running",
+						attempt: 1,
+						maxAttempts: 3,
+						startedAt: "2026-12-07T09:13:00Z",
+					},
+					{
+						id: 2,
+						name: "Export invoices",
+						status: "failed",
+						attempt: 3,
+						maxAttempts: 3,
+						startedAt: "2026-12-07T09:14:00Z",
+						duration: 92400,
+					},
+					{
+						id: 3,
+						name: "Rebuild search index",
+						status: "succeeded",
+						attempt: 1,
+						maxAttempts: 3,
+						startedAt: "2026-12-07T09:15:00Z",
+						duration: 4180,
+					},
+				]}
+				onRetry={noop}
+			/>
+		</Zoom>
+	),
+	RunAttempts: (
+		<Zoom factor={0.7}>
+			<RunAttempts
+				attempts={[
+					{ number: 1, status: "failed", startedAt: "2026-12-07T09:16:00Z", duration: 30000 },
+					{ number: 2, status: "succeeded", startedAt: "2026-12-07T09:17:00Z", duration: 4180 },
+				]}
+			/>
+		</Zoom>
+	),
+	FileList: (
+		<Zoom factor={0.75}>
+			<FileList
+				w={340}
+				files={[
+					{ id: 1, name: "contract.pdf", url: "#", size: 482_000 },
+					{ id: 2, name: "id-card.png", url: "#", size: 1_240_000 },
+				]}
+				onUpload={noop}
+			/>
+		</Zoom>
+	),
+	FilePreview: (
+		<Frame scale={0.45}>
+			<FilePreview
+				file={{
+					name: "signature.svg",
+					url: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120"><rect width="320" height="120" fill="#f1f3f5"/><path d="M30 80 C60 20 90 100 120 60 S180 30 210 70 250 90 290 40" fill="none" stroke="#364fc7" stroke-width="4" stroke-linecap="round"/></svg>')}`,
+				}}
+				onClose={noop}
+				size="md"
+				{...inFrame}
+			/>
+		</Frame>
+	),
+	StepGraph: (
+		<Zoom factor={0.5}>
+			<StepGraph
+				h={260}
+				statusNamespace="step"
+				nodes={[
+					{ id: "charge", label: "Charge the card", status: "completed" },
+					{ id: "paid", label: "Paid?", type: "condition", status: "running" },
+					{ id: "receipt", label: "Send the receipt" },
+					{ id: "retry", label: "Retry", type: "wait" },
+				]}
+				edges={[
+					{ from: "charge", to: "paid" },
+					{ from: "paid", to: "receipt", label: "yes", traversed: false },
+					{ from: "paid", to: "retry", label: "no", traversed: false },
+				]}
+			/>
+		</Zoom>
+	),
+
+	WorkflowGraph: (
+		<Zoom factor={0.5}>
+			<WorkflowGraph
+				h={260}
+				definition={{
+					startAt: "ChargeCard",
+					states: {
+						ChargeCard: { type: "task", next: "IsPaid" },
+						IsPaid: { type: "choice", choices: [{ next: "SendReceipt" }], default: "Retry" },
+						SendReceipt: { type: "task", end: true },
+						Retry: { type: "wait", next: "ChargeCard" },
+					},
+				}}
+				executions={[
+					{ state: "ChargeCard", status: "completed" },
+					{ state: "IsPaid", status: "running" },
+				]}
+			/>
+		</Zoom>
+	),
+
 	"resources/ResourcePalette": (
 		<ResourceProvider resources={linkedResources}>
 			<Frame scale={0.45}>
@@ -1015,11 +1214,11 @@ const componentPreviews: Record<string, ReactNode> = {
 		</ResourceProvider>
 	),
 	"resources/ResourceForm": schemaForm,
-	"resources/RecordPage": (
+	"resources/ResourcePage": (
 		<Zoom factor={0.6}>
-			<RecordPage resource="staff" id="stf_3">
+			<ResourcePage resource="staff" id="stf_3">
 				<RecordDetails fields={["email", "team"]} />
-			</RecordPage>
+			</ResourcePage>
 		</Zoom>
 	),
 	"resources/ResourceSelect": <ResourceSelect resource="staff" label="Owner" defaultValue="stf_1" w="100%" />,
@@ -1068,6 +1267,15 @@ const componentPreviews: Record<string, ReactNode> = {
 			<BooleanFilter field="blocked" label="Blocked" variant="chip" />
 		</Scope>
 	),
+	"fields/longtext": (
+		<Textarea label="Notes" defaultValue={"Asked for a quote by email.\nCall back on Monday."} w="100%" />
+	),
+	"fields/multienum": (
+		<MultiSelect label="Channels" data={["Email", "SMS", "Post"]} defaultValue={["Email", "SMS"]} w="100%" />
+	),
+	"fields/tags": <TagsInput label="Labels" defaultValue={["vip", "renewal"]} w="100%" />,
+	"fields/json": <JsonInput label="Metadata" defaultValue={'{\n  "source": "import"\n}'} autosize w="100%" />,
+	"fields/color": <ColorInput label="Brand colour" defaultValue="#364fc7" w="100%" />,
 	"fields/country": <CountrySelect label="Country" defaultValue="FR" withFlags w="100%" />,
 	"fields/currency": <CurrencySelect label="Currency" defaultValue="EUR" w="100%" />,
 	"fields/language": <LanguageSelect label="Language" defaultValue="fr" w="100%" />,
