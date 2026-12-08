@@ -16,7 +16,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ period: DateRange | null }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { period: null as DateRange | null },
     validate: { period: (value) => (value ? null : "Choose a period") },
   });
@@ -27,7 +26,6 @@ function Demo() {
         <DateRangeInput
           label="Period"
           placeholder="Pick a period"
-          key={form.key("period")}
           {...form.getInputProps("period")}
         />
         <Button type="submit">Save</Button>
@@ -42,7 +40,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ period: DateRange | null }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { period: null as DateRange | null },
 		validate: { period: (value) => (value ? null : "Choose a period") },
 	});
@@ -50,12 +47,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<DateRangeInput
-					label="Period"
-					placeholder="Pick a period"
-					key={form.key("period")}
-					{...form.getInputProps("period")}
-				/>
+				<DateRangeInput label="Period" placeholder="Pick a period" {...form.getInputProps("period")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

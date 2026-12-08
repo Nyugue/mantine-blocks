@@ -85,6 +85,8 @@ export interface FieldInputProps {
 	error?: ReactNode;
 	/** Marks the label of a field a form requires */
 	required?: boolean;
+	/** Lets `form.focusInput` and `FormErrorSummary` find the input */
+	"data-path"?: string;
 }
 
 export interface FieldTypeDefinition {
@@ -222,11 +224,12 @@ function DurationDisplay({ value }: FieldDisplayProps) {
 	return formatDuration(typeof value === "number" ? value : null, locale);
 }
 
-const inputProps = ({ label, "aria-label": ariaLabel, error, required }: FieldInputProps) => ({
+const inputProps = ({ label, "aria-label": ariaLabel, error, required, "data-path": path }: FieldInputProps) => ({
 	label,
 	"aria-label": ariaLabel,
 	error,
 	withAsterisk: required,
+	"data-path": path,
 });
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");

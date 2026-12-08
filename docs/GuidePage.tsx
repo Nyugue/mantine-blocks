@@ -7,7 +7,7 @@ import { TableOfContents } from "./TableOfContents";
 
 interface GuidePageProps {
 	title: string;
-	description: string;
+	description?: string;
 	blocks: ReturnType<typeof markdownBlocks>;
 	intro?: ReactNode;
 	children?: ReactNode;
@@ -16,12 +16,14 @@ interface GuidePageProps {
 export function GuidePage({ title, description, blocks, intro, children }: GuidePageProps) {
 	return (
 		<div className={classes.layout}>
-			<Stack className={classes.root} gap={48}>
+			<Stack className={classes.root} gap={32}>
 				<div>
 					<Title>{title}</Title>
-					<Text size="lg" c="dimmed" mt="xs">
-						{description}
-					</Text>
+					{description && (
+						<Text size="lg" c="dimmed" mt="xs">
+							{description}
+						</Text>
+					)}
 				</div>
 
 				{intro}

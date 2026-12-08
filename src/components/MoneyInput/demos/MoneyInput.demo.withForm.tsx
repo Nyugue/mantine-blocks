@@ -14,7 +14,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ amount: number | null }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { amount: null as number | null },
     validate: { amount: (value) => (value ? null : "Enter an amount") },
   });
@@ -22,7 +21,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <MoneyInput label="Refund" key={form.key("amount")} {...form.getInputProps("amount")} />
+        <MoneyInput label="Refund" {...form.getInputProps("amount")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -35,7 +34,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ amount: number | null }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { amount: null as number | null },
 		validate: { amount: (value) => (value ? null : "Enter an amount") },
 	});
@@ -43,7 +41,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<MoneyInput label="Refund" key={form.key("amount")} {...form.getInputProps("amount")} />
+				<MoneyInput label="Refund" {...form.getInputProps("amount")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

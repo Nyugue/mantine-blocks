@@ -212,11 +212,8 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 							</Stack>
 						) : (
 							(userMenu || devTools) && (
-								<Group gap="sm" px="xs" wrap="nowrap">
-									{userMenu && <UserMenu position="right-end" {...userMenu} />}
-									<Text size="sm" fw={500} truncate flex={1}>
-										{userMenu?.user.name}
-									</Text>
+								<Group gap="sm" wrap="nowrap">
+									{userMenu && <UserMenu position="top-start" withName {...userMenu} />}
 									{devTools}
 								</Group>
 							)

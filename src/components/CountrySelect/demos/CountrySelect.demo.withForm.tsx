@@ -14,7 +14,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ country: string | null }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { country: null as string | null },
     validate: { country: isNotEmpty("Choose a country") },
   });
@@ -22,7 +21,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <CountrySelect label="Country" key={form.key("country")} {...form.getInputProps("country")} />
+        <CountrySelect label="Country" {...form.getInputProps("country")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -35,7 +34,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ country: string | null }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { country: null as string | null },
 		validate: { country: isNotEmpty("Choose a country") },
 	});
@@ -43,7 +41,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<CountrySelect label="Country" key={form.key("country")} {...form.getInputProps("country")} />
+				<CountrySelect label="Country" {...form.getInputProps("country")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

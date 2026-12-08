@@ -1,5 +1,4 @@
 import {
-	Accordion,
 	ActionIcon,
 	Anchor,
 	AppShell,
@@ -10,24 +9,13 @@ import {
 	type CSSVariablesResolver,
 	colorsTuple,
 	DEFAULT_THEME,
-	Divider,
-	Fieldset,
-	HoverCard,
-	Input,
-	Kbd,
 	type MantineRadius,
 	type MantineThemeOverride,
-	Menu,
 	mergeThemeOverrides,
-	Notification,
 	NumberInput,
-	Pagination,
-	Paper,
-	Popover,
 	Radio,
 	rem,
 	Table,
-	Tabs,
 	virtualColor,
 } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
@@ -35,7 +23,6 @@ import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
 import appShellClasses from "./AppShell.module.css";
 import { MANTINE_HUES } from "./palettes/mantine";
-import toastClasses from "./Toast.module.css";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -210,39 +197,6 @@ const dayPicker = {
 	}),
 };
 
-const border = "var(--mantine-color-default-border)";
-const borderShades = { "--mantine-color-gray-4": border, "--mantine-color-dark-4": border };
-
-const borders: MantineThemeOverride = {
-	components: {
-		Input: Input.extend({
-			styles: (_theme, props) => ({
-				wrapper:
-					!props.error && !props.success && (props.variant ?? "default") === "default" ? { "--input-bd": border } : {},
-			}),
-		}),
-		Checkbox: Checkbox.extend({ styles: { input: borderShades } }),
-		CheckboxIndicator: Checkbox.Indicator.extend({ styles: { indicator: borderShades } }),
-		Radio: Radio.extend({ styles: { radio: borderShades } }),
-		RadioIndicator: Radio.Indicator.extend({ styles: { indicator: borderShades } }),
-		Pagination: Pagination.extend({ styles: { control: borderShades } }),
-		Fieldset: Fieldset.extend({ styles: { root: { borderColor: border } } }),
-		CheckboxCard: Checkbox.Card.extend({ styles: { card: { borderColor: border } } }),
-		RadioCard: Radio.Card.extend({ styles: { card: { borderColor: border } } }),
-		Notification: Notification.extend({ styles: { root: { borderColor: border } } }),
-		Kbd: Kbd.extend({ styles: { root: { borderColor: border } } }),
-		Divider: Divider.extend({ defaultProps: { color: border } }),
-		Table: Table.extend({ defaultProps: { borderColor: border } }),
-		Popover: Popover.extend({ styles: { dropdown: { "--popover-border-color": border } } }),
-		Menu: Menu.extend({ styles: { dropdown: { "--popover-border-color": border } } }),
-		HoverCard: HoverCard.extend({ styles: { dropdown: { "--popover-border-color": border } } }),
-		Paper: Paper.extend({ styles: { root: { "--paper-border-color": border } } }),
-		Card: Card.extend({ styles: { section: { "--border-color": border } } }),
-		Accordion: Accordion.extend({ styles: { item: { "--item-border-color": border } } }),
-		Tabs: Tabs.extend({ styles: { root: { "--tab-border-color": border } } }),
-	},
-};
-
 function bothSchemes(color: SchemeColor, darkReference: string) {
 	return typeof color === "string" ? { light: color, dark: withLightnessOf(color, darkReference) } : color;
 }
@@ -263,10 +217,10 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 	}: ThemeOptions<H> = {},
 	override: MantineThemeOverride = {},
 ): MantineThemeOverride {
+	const page = pageBackground && bothSchemes(pageBackground, dark[8]);
+
 	return mergeThemeOverrides(
 		{
-			autoContrast: true,
-			cursorType: "pointer",
 			respectReducedMotion: true,
 			primaryColor: "primary",
 			primaryShade: filledShade,
@@ -284,9 +238,8 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				),
 			},
 			components: {
-				// Little trick to force autoContrast
 				Badge: Badge.extend({
-					defaultProps: { color: "primary", tt: "none", fw: 500 },
+					defaultProps: { tt: "none", fw: 500 },
 					styles: { root: { letterSpacing: 0 } },
 					vars: (_theme, { size }) => ({
 						root: {
@@ -299,8 +252,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				}),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
 				Notifications: Notifications.extend({
-					classNames: toastClasses,
-					defaultProps: { position: "bottom-center", limit: 3, autoClose: 5000 },
+					defaultProps: { presentation: "snackbar", limit: 3, autoClose: 5000 },
 				}),
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
@@ -313,13 +265,12 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				...(buttonShadow && { Button: Button.extend({ styles: { root: { boxShadow: buttonShadow } } }) }),
 				...(cardShadow && { Card: Card.extend({ defaultProps: { shadow: cardShadow } }) }),
 			},
+			...(page && { surfaces: { light: { page: page.light }, dark: { page: page.dark } } }),
 			other: {
-				...(pageBackground && { pageBackground: bothSchemes(pageBackground, dark[7]) }),
-				...(borderColor && { borderColor: bothSchemes(borderColor, dark[4]) }),
+				...(borderColor && { borderColor: bothSchemes(borderColor, dark[5]) }),
 			},
 		},
 		densities[density],
-		borderColor ? borders : {},
 		override,
 	);
 }
@@ -336,13 +287,18 @@ const readableText = {
 };
 
 export const cssVariablesResolver: CSSVariablesResolver = ({ other }) => {
-	const variables = (scheme: "light" | "dark") => ({
-		...(other.pageBackground && { "--mantine-color-body": other.pageBackground[scheme] }),
-		...(other.borderColor && { "--mantine-color-default-border": other.borderColor[scheme] }),
-	});
+	const variables = (scheme: "light" | "dark") =>
+		other.borderColor && {
+			"--mantine-color-border": other.borderColor[scheme],
+			"--mantine-color-border-input": other.borderColor[scheme],
+			"--mantine-color-default-border": other.borderColor[scheme],
+		};
 
 	return {
-		variables: {},
+		variables: {
+			"--mantine-datatable-border-color-light": "var(--mantine-color-border)",
+			"--mantine-datatable-border-color-dark": "var(--mantine-color-border)",
+		},
 		light: { ...readableText, ...variables("light") },
 		dark: {
 			"--mantine-color-placeholder": "var(--mantine-color-dimmed)",

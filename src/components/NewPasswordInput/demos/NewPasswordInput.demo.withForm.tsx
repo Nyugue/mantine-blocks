@@ -25,7 +25,6 @@ function Demo() {
   const [saved, setSaved] = useState(false);
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { password: "" },
     validate: { password: (value) => (rules.every((rule) => rule.test(value)) ? null : "Choose a stronger password") },
   });
@@ -35,7 +34,6 @@ function Demo() {
       <Stack>
         <NewPasswordInput
           label="New password"
-          key={form.key("password")}
           {...form.getInputProps("password")}
           rules={rules}
         />
@@ -60,7 +58,6 @@ function Demo() {
 	const [saved, setSaved] = useState(false);
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { password: "" },
 		validate: { password: (value) => (rules.every((rule) => rule.test(value)) ? null : "Choose a stronger password") },
 	});
@@ -68,12 +65,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(() => setSaved(true))}>
 			<Stack>
-				<NewPasswordInput
-					label="New password"
-					key={form.key("password")}
-					{...form.getInputProps("password")}
-					rules={rules}
-				/>
+				<NewPasswordInput label="New password" {...form.getInputProps("password")} rules={rules} />
 				<Button type="submit">Save</Button>
 				{saved && <Text size="sm">Password changed</Text>}
 			</Stack>

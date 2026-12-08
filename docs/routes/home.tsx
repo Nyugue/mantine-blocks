@@ -3,7 +3,8 @@ import { GuidePage } from "../GuidePage";
 import guideSource from "../getting-started.md?raw";
 import { markdownBlocks } from "../pages";
 
-const description = "Ready-made React 19 and Mantine 9 components to quickly bootstrap your next internal app";
+const description =
+	"Ready-made React 19 and Mantine 9 components to quickly bootstrap modern and coherent internal apps";
 
 const guide = markdownBlocks(guideSource);
 

@@ -2,7 +2,7 @@ Move an existing Mantine app to the blocks one layer at a time, and ship after e
 
 ## 1. Provider
 
-The blocks need Mantine 9 and React 19. Switch to `BlocksProvider` as [getting started](.) shows, then give it what the blocks read from it:
+The blocks need Mantine 10 and React 19. Switch to `BlocksProvider` as [getting started](.) shows, then give it what the blocks read from it:
 
 ```tsx
 import { BlocksProvider } from "mantine-blocks";

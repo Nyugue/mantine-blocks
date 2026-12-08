@@ -1,14 +1,11 @@
 import {
-	Avatar,
-	Box,
 	type BoxProps,
 	type ElementProps,
 	type Factory,
 	factory,
-	Group,
 	type MantineColor,
 	type MantineSize,
-	Text,
+	Persona,
 	useProps,
 } from "@mantine/core";
 
@@ -43,19 +40,14 @@ export const UserChip = factory<UserChipFactory>((_props) => {
 	const { user, size, withEmail, ...others } = useProps("UserChip", defaultProps, _props);
 
 	return (
-		<Group gap="xs" wrap="nowrap" miw={0} {...others}>
-			<Avatar src={user.avatarUrl} name={user.name} color={user.color ?? "initials"} size={size} />
-			<Box miw={0}>
-				<Text size="sm" fw={500} truncate>
-					{user.name}
-				</Text>
-				{withEmail && user.email && (
-					<Text size="xs" c="dimmed" truncate>
-						{user.email}
-					</Text>
-				)}
-			</Box>
-		</Group>
+		<Persona
+			name={user.name}
+			secondaryText={withEmail ? user.email : undefined}
+			avatar={{ src: user.avatarUrl, color: user.color ?? "initials" }}
+			size={size}
+			miw={0}
+			{...others}
+		/>
 	);
 });
 

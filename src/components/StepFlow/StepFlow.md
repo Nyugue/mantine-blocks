@@ -21,11 +21,11 @@ import { StepFlow } from "mantine-blocks";
 | `active`         | `number`                   |                                  | Index of the current step, which reaches the number of steps once finished                                                                              |
 | `backLabel`      | `string`                   | `"Back"`                         |                                                                                                                                                         |
 | `children`       | `React.ReactNode`          | required                         | `StepFlow.Step` elements, each with a `label`, its fields and an `onNext` that returns `false` to keep it, then an optional `StepFlow.Completed`        |
-| `defaultActive`  | `number`                   | `0`                              |                                                                                                                                                         |
+| `defaultActive`  | `number`                   | `0`                              | Uncontrolled index of the active step initial value                                                                                                     |
 | `errorMessage`   | `React.ReactNode`          | `"That didn't work. Try again."` | Shown when a step or the finish throws something other than an `Error`                                                                                  |
 | `finishLabel`    | `string`                   | `"Finish"`                       |                                                                                                                                                         |
 | `nextLabel`      | `string`                   | `"Next"`                         |                                                                                                                                                         |
-| `onActiveChange` | `(active: number) => void` |                                  |                                                                                                                                                         |
+| `onActiveChange` | `(active: number) => void` |                                  | Called when the active step index changes                                                                                                               |
 | `onFinish`       | `() => unknown`            | required                         | Runs on Finish, after the last step's `onNext`. The flow stays pending while it runs, shows the error if it throws, then moves to `StepFlow.Completed`. |
 
 <!-- props:end -->

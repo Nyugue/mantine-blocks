@@ -151,6 +151,7 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 				onClose={close}
 				title={secret === null ? title : createdTitle}
 				size="lg"
+				closeOnClickOutside={false}
 				closeButtonProps={{ "aria-label": closeLabel }}
 			>
 				{secret === null ? (

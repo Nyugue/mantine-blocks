@@ -14,7 +14,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ address: AddressValue }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { address: { line1: "", line2: "", postalCode: "", city: "", country: "FR" } },
     validate: {
       address: (value) =>
@@ -25,7 +24,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <AddressInput label="Billing address" key={form.key("address")} {...form.getInputProps("address")} />
+        <AddressInput label="Billing address" {...form.getInputProps("address")} />
         <Button type="submit">Save</Button>
         {submitted && <Code block>{JSON.stringify(submitted, null, 2)}</Code>}
       </Stack>
@@ -38,7 +37,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ address: AddressValue }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { address: { line1: "", line2: "", postalCode: "", city: "", country: "FR" } },
 		validate: {
 			address: (value) =>
@@ -49,7 +47,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<AddressInput label="Billing address" key={form.key("address")} {...form.getInputProps("address")} />
+				<AddressInput label="Billing address" {...form.getInputProps("address")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code block>{JSON.stringify(submitted, null, 2)}</Code>}
 			</Stack>

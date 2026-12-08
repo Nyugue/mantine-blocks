@@ -14,7 +14,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ language: string | null }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { language: null as string | null },
     validate: { language: isNotEmpty("Choose a language") },
   });
@@ -22,7 +21,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <LanguageSelect label="Language" key={form.key("language")} {...form.getInputProps("language")} />
+        <LanguageSelect label="Language" {...form.getInputProps("language")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -35,7 +34,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ language: string | null }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { language: null as string | null },
 		validate: { language: isNotEmpty("Choose a language") },
 	});
@@ -43,7 +41,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<LanguageSelect label="Language" key={form.key("language")} {...form.getInputProps("language")} />
+				<LanguageSelect label="Language" {...form.getInputProps("language")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

@@ -32,7 +32,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<string[]>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { reviewers: [] as EntityOption[] },
     validate: { reviewers: (value) => (value.length > 0 ? null : "Add at least one reviewer") },
   });
@@ -44,7 +43,6 @@ function Demo() {
           label="Reviewers"
           search={searchPeople}
           recents={people}
-          key={form.key("reviewers")}
           {...form.getInputProps("reviewers")}
         />
         <Button type="submit">Save</Button>
@@ -76,7 +74,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<string[]>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { reviewers: [] as EntityOption[] },
 		validate: { reviewers: (value) => (value.length > 0 ? null : "Add at least one reviewer") },
 	});
@@ -88,7 +85,6 @@ function Demo() {
 					label="Reviewers"
 					search={searchPeople}
 					recents={people}
-					key={form.key("reviewers")}
 					{...form.getInputProps("reviewers")}
 				/>
 				<Button type="submit">Save</Button>

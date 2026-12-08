@@ -128,25 +128,28 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 
 	useUnsavedChangesGuard(action === "create" && form.isDirty());
 
-	const submit = form.onSubmit(async (values) => {
-		setFailure(null);
+	const submit = form.onSubmit(
+		async (values) => {
+			setFailure(null);
 
-		const result = await schema?.["~standard"].validate(values);
+			const result = await schema?.["~standard"].validate(values);
 
-		if (result?.issues) return;
+			if (result?.issues) return;
 
-		const saved = { ...values, ...(result?.value as object) } as SchemaFormValues<S>;
+			const saved = { ...values, ...(result?.value as object) } as SchemaFormValues<S>;
 
-		try {
-			await onSubmit(saved);
-			form.resetDirty(values);
-		} catch (error) {
-			const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };
+			try {
+				await onSubmit(saved);
+				form.resetDirty(values);
+			} catch (error) {
+				const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };
 
-			if (errors) form.setErrors(errors);
-			setFailure(error instanceof Error ? error.message : errorMessage);
-		}
-	});
+				if (errors) form.setErrors(errors);
+				setFailure(error instanceof Error ? error.message : errorMessage);
+			}
+		},
+		(errors) => form.focusInput(Object.keys(errors)[0] ?? ""),
+	);
 
 	const input = (name: string) => {
 		const field = fields.find((candidate) => candidate.name === name);
@@ -164,6 +167,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 				value={value}
 				onChange={onChange}
 				error={error}
+				data-path={name}
 				required={field.required}
 			/>
 		);

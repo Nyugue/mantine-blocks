@@ -66,7 +66,7 @@ function Demo() {
         </FormSection>
 
         <SaveBar
-          dirty={form.isDirty()}
+          dirty={form.useDirty()}
           saving={form.submitting}
           error={error}
           onDiscard={() => {
@@ -135,7 +135,7 @@ function Demo() {
 				</FormSection>
 
 				<SaveBar
-					dirty={form.isDirty()}
+					dirty={form.useDirty()}
 					saving={form.submitting}
 					error={error}
 					onDiscard={() => {

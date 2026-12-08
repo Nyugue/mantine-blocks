@@ -14,7 +14,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ timeZone: string | null }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { timeZone: null as string | null },
     validate: { timeZone: isNotEmpty("Choose a time zone") },
   });
@@ -22,7 +21,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <TimezoneSelect label="Time zone" key={form.key("timeZone")} {...form.getInputProps("timeZone")} />
+        <TimezoneSelect label="Time zone" {...form.getInputProps("timeZone")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -35,7 +34,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ timeZone: string | null }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { timeZone: null as string | null },
 		validate: { timeZone: isNotEmpty("Choose a time zone") },
 	});
@@ -43,7 +41,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<TimezoneSelect label="Time zone" key={form.key("timeZone")} {...form.getInputProps("timeZone")} />
+				<TimezoneSelect label="Time zone" {...form.getInputProps("timeZone")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

@@ -41,7 +41,7 @@ Every block comes from `mantine-blocks`, and formatters and the filter model als
 
 ### Existing Mantine project
 
-1. Add the package: `pnpm add mantine-blocks`. The blocks need Mantine 9 and React 19.
+1. Add the package: `pnpm add mantine-blocks`. The blocks need Mantine 10 and React 19.
 2. Import `mantine-blocks/styles.layer.css` after Mantine's stylesheets. If you import Mantine's styles without layers (`@mantine/core/styles.css`), import `mantine-blocks/styles.css` after them instead.
 3. Replace `MantineProvider` with `BlocksProvider`, and move your theme to `override`. Other props stay as they are.
 

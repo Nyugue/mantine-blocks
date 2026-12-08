@@ -28,7 +28,7 @@ const focusable = "input:not([type='hidden']), select, textarea, button, [tabind
 function findField(scope: ParentNode, path: string) {
 	const escaped = CSS.escape(path);
 	const target =
-		scope.querySelector<HTMLElement>(`[data-path="${escaped}"]`) ??
+		scope.querySelector<HTMLElement>(`[data-path="${escaped}"], [data-path$="-${escaped}"]`) ??
 		scope.querySelector<HTMLElement>(`[name="${escaped}"]:not([type='hidden'])`) ??
 		scope.querySelector<HTMLElement>(`#${escaped}`);
 

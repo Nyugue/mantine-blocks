@@ -23,6 +23,7 @@ import { useAsyncAction } from "../../shared/asyncAction";
 import { useShortcutsDialog } from "../../shared/shortcuts";
 import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import { UserChip, type UserChipUser } from "../UserChip/UserChip";
+import classes from "./UserMenu.module.css";
 
 export interface UserMenuProps extends Omit<MenuProps, "children"> {
 	/** The signed-in user, shown as the menu's avatar and at its top */
@@ -31,6 +32,8 @@ export interface UserMenuProps extends Omit<MenuProps, "children"> {
 	children?: ReactNode;
 	/** Adds a sign-out item. The menu stays open while it runs and shows the error if it throws. */
 	onSignOut?: () => unknown;
+	/** Shows the name beside the avatar, in a button as wide as its container */
+	withName?: boolean;
 	/** Shows a light, dark and system theme switch @default true */
 	withColorScheme?: boolean;
 	/** Accessible name of the avatar button @default (user) => `Account menu for ${user.name}` */
@@ -74,6 +77,7 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 		user,
 		children,
 		onSignOut,
+		withName,
 		withColorScheme,
 		targetLabel,
 		colorSchemeLabel,
@@ -120,9 +124,15 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 	return (
 		<Menu position="bottom-end" opened={opened} onChange={setOpened} {...others}>
 			<Menu.Target>
-				<UnstyledButton aria-label={targetLabel(user)} bdrs="xl">
-					<Avatar src={user.avatarUrl} name={user.name} color={user.color ?? "initials"} />
-				</UnstyledButton>
+				{withName ? (
+					<UnstyledButton aria-label={targetLabel(user)} className={classes.named}>
+						<UserChip user={user} size="md" />
+					</UnstyledButton>
+				) : (
+					<UnstyledButton aria-label={targetLabel(user)} bdrs="xl">
+						<Avatar src={user.avatarUrl} name={user.name} color={user.color ?? "initials"} />
+					</UnstyledButton>
+				)}
 			</Menu.Target>
 
 			<Menu.Dropdown>

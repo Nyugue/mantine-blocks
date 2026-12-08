@@ -30,5 +30,6 @@ import { UserMenu } from "mantine-blocks";
 | `targetLabel`      | `(user: UserChipUser) => string` | `` (user) => `Account menu for ${user.name}` `` | Accessible name of the avatar button                                                      |
 | `user`             | `UserChipUser`                   | required                                        | The signed-in user, shown as the menu's avatar and at its top                             |
 | `withColorScheme`  | `boolean`                        | `true`                                          | Shows a light, dark and system theme switch                                               |
+| `withName`         | `boolean`                        |                                                 | Shows the name beside the avatar, in a button as wide as its container                    |
 
 <!-- props:end -->

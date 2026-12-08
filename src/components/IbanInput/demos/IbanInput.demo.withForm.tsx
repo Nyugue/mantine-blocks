@@ -16,7 +16,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ iban: string }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { iban: "" },
     validate: { iban: (value) => (isValidIban(value) ? null : "Enter a valid IBAN") },
   });
@@ -24,7 +23,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <IbanInput label="IBAN" key={form.key("iban")} {...form.getInputProps("iban")} />
+        <IbanInput label="IBAN" {...form.getInputProps("iban")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -37,7 +36,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ iban: string }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { iban: "" },
 		validate: { iban: (value) => (isValidIban(value) ? null : "Enter a valid IBAN") },
 	});
@@ -45,7 +43,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<IbanInput label="IBAN" key={form.key("iban")} {...form.getInputProps("iban")} />
+				<IbanInput label="IBAN" {...form.getInputProps("iban")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

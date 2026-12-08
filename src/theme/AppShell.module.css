@@ -1,11 +1,11 @@
 .root[data-variant="inset"] .navbar {
-	background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+	background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-surface-sunken));
 	border-inline-end: 0;
 }
 
 .root[data-variant="inset"] {
 	@mixin larger-than $mantine-breakpoint-sm {
-		background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8));
+		background-color: light-dark(var(--mantine-color-gray-0), var(--mantine-color-surface-sunken));
 
 		&:not([data-mode="static"]) {
 			display: flow-root;

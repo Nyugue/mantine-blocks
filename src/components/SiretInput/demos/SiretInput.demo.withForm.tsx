@@ -16,7 +16,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ siret: string }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { siret: "" },
     validate: { siret: (value) => (isValidSiret(value) ? null : "Enter a valid SIRET") },
   });
@@ -24,7 +23,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <SiretInput label="SIRET" key={form.key("siret")} {...form.getInputProps("siret")} />
+        <SiretInput label="SIRET" {...form.getInputProps("siret")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -37,7 +36,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ siret: string }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { siret: "" },
 		validate: { siret: (value) => (isValidSiret(value) ? null : "Enter a valid SIRET") },
 	});
@@ -45,7 +43,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<SiretInput label="SIRET" key={form.key("siret")} {...form.getInputProps("siret")} />
+				<SiretInput label="SIRET" {...form.getInputProps("siret")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

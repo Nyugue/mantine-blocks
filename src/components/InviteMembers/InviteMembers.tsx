@@ -146,7 +146,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 	return (
 		<>
 			{withTrigger(children, open)}
-			<Modal opened={opened} onClose={close} title={title}>
+			<Modal opened={opened} onClose={close} title={title} closeOnClickOutside={false}>
 				<Stack gap="md">
 					<TagsInput
 						data-autofocus

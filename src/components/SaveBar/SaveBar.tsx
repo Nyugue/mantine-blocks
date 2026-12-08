@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 
 export interface SaveBarProps extends Omit<ActionBarProps, "opened" | "onClose" | "children"> {
-	/** Whether the values differ from the saved ones, such as `form.isDirty()`. Closing or reloading the page asks first while it's true. */
+	/** Whether the values differ from the saved ones, such as `form.useDirty()`. Closing or reloading the page asks first while it's true. */
 	dirty: boolean;
 	/** While the save runs, such as `form.submitting`. Shows Save as loading. */
 	saving?: boolean;

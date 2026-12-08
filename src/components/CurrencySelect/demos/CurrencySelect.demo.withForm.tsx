@@ -14,7 +14,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ currency: string | null }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { currency: null as string | null },
     validate: { currency: isNotEmpty("Choose a currency") },
   });
@@ -22,7 +21,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <CurrencySelect label="Currency" key={form.key("currency")} {...form.getInputProps("currency")} />
+        <CurrencySelect label="Currency" {...form.getInputProps("currency")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -35,7 +34,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ currency: string | null }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { currency: null as string | null },
 		validate: { currency: isNotEmpty("Choose a currency") },
 	});
@@ -43,7 +41,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<CurrencySelect label="Currency" key={form.key("currency")} {...form.getInputProps("currency")} />
+				<CurrencySelect label="Currency" {...form.getInputProps("currency")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

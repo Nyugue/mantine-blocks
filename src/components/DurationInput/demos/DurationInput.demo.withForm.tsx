@@ -14,7 +14,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ escalateAfter: number | null }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { escalateAfter: null as number | null },
     validate: { escalateAfter: (value) => (value ? null : "Enter a delay") },
   });
@@ -24,7 +23,6 @@ function Demo() {
       <Stack>
         <DurationInput
           label="Escalate after"
-          key={form.key("escalateAfter")}
           {...form.getInputProps("escalateAfter")}
         />
         <Button type="submit">Save</Button>
@@ -39,7 +37,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ escalateAfter: number | null }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { escalateAfter: null as number | null },
 		validate: { escalateAfter: (value) => (value ? null : "Enter a delay") },
 	});
@@ -47,11 +44,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<DurationInput
-					label="Escalate after"
-					key={form.key("escalateAfter")}
-					{...form.getInputProps("escalateAfter")}
-				/>
+				<DurationInput label="Escalate after" {...form.getInputProps("escalateAfter")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

@@ -174,6 +174,7 @@ function ConfirmContent({
 							value={value}
 							onChange={onChange}
 							error={error}
+							data-path={field.name}
 							required={field.required}
 						/>
 					);

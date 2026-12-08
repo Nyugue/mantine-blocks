@@ -32,7 +32,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<string>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { customer: null as EntityOption | null },
     validate: { customer: isNotEmpty("Choose a customer") },
   });
@@ -43,7 +42,6 @@ function Demo() {
         <EntitySelect
           label="Customer"
           search={searchCustomers}
-          key={form.key("customer")}
           {...form.getInputProps("customer")}
         />
         <Button type="submit">Save</Button>
@@ -75,7 +73,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<string>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { customer: null as EntityOption | null },
 		validate: { customer: isNotEmpty("Choose a customer") },
 	});
@@ -83,12 +80,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit((values) => setSubmitted(values.customer?.id))}>
 			<Stack>
-				<EntitySelect
-					label="Customer"
-					search={searchCustomers}
-					key={form.key("customer")}
-					{...form.getInputProps("customer")}
-				/>
+				<EntitySelect label="Customer" search={searchCustomers} {...form.getInputProps("customer")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{submitted}</Code>}
 			</Stack>

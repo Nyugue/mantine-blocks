@@ -134,7 +134,13 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 	return (
 		<>
 			{withTrigger(children, open)}
-			<Modal opened={opened} onClose={close} title={secret === null ? title : createdTitle} size="lg">
+			<Modal
+				opened={opened}
+				onClose={close}
+				title={secret === null ? title : createdTitle}
+				size="lg"
+				closeOnClickOutside={false}
+			>
 				{secret === null ? (
 					<Stack gap="md">
 						<TextInput

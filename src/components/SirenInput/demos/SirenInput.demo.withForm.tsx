@@ -16,7 +16,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ siren: string }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { siren: "" },
     validate: { siren: (value) => (isValidSiren(value) ? null : "Enter a valid SIREN") },
   });
@@ -24,7 +23,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <SirenInput label="SIREN" key={form.key("siren")} {...form.getInputProps("siren")} />
+        <SirenInput label="SIREN" {...form.getInputProps("siren")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -37,7 +36,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ siren: string }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { siren: "" },
 		validate: { siren: (value) => (isValidSiren(value) ? null : "Enter a valid SIREN") },
 	});
@@ -45,7 +43,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<SirenInput label="SIREN" key={form.key("siren")} {...form.getInputProps("siren")} />
+				<SirenInput label="SIREN" {...form.getInputProps("siren")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>

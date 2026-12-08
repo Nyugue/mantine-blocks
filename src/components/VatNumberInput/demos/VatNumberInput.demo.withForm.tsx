@@ -16,7 +16,6 @@ function Demo() {
   const [submitted, setSubmitted] = useState<{ vatNumber: string }>();
 
   const form = useForm({
-    mode: "uncontrolled",
     initialValues: { vatNumber: "" },
     validate: { vatNumber: (value) => (isValidVatNumber(value) ? null : "Enter a valid VAT number") },
   });
@@ -24,7 +23,7 @@ function Demo() {
   return (
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
-        <VatNumberInput label="VAT number" key={form.key("vatNumber")} {...form.getInputProps("vatNumber")} />
+        <VatNumberInput label="VAT number" {...form.getInputProps("vatNumber")} />
         <Button type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
@@ -37,7 +36,6 @@ function Demo() {
 	const [submitted, setSubmitted] = useState<{ vatNumber: string }>();
 
 	const form = useForm({
-		mode: "uncontrolled",
 		initialValues: { vatNumber: "" },
 		validate: { vatNumber: (value) => (isValidVatNumber(value) ? null : "Enter a valid VAT number") },
 	});
@@ -45,7 +43,7 @@ function Demo() {
 	return (
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
-				<VatNumberInput label="VAT number" key={form.key("vatNumber")} {...form.getInputProps("vatNumber")} />
+				<VatNumberInput label="VAT number" {...form.getInputProps("vatNumber")} />
 				<Button type="submit">Save</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>
