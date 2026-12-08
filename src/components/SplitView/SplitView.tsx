@@ -57,7 +57,7 @@ export interface SplitViewProps<Item = unknown>
 	nextLabel?: string;
 	/** Describes the K and Up keys @default "Previous item" */
 	previousLabel?: string;
-	/** Heads these shortcuts in the shortcuts dialog */
+	/** Heads these shortcuts in the shortcuts dialog @default "List" */
 	shortcutsGroup?: string;
 }
 
@@ -74,6 +74,7 @@ const defaultProps = {
 	backLabel: "Back",
 	nextLabel: "Next item",
 	previousLabel: "Previous item",
+	shortcutsGroup: "List",
 } satisfies Partial<SplitViewProps>;
 
 const idOf = (item: unknown) => (item as { id: string | number }).id;

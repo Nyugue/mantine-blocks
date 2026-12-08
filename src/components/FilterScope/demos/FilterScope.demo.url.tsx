@@ -1,14 +1,13 @@
 import { Stack, Table } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
-import { useUrlFilterState } from "../../../nuqs/useUrlFilterState";
 import { useFilters } from "../../../shared/filterScope";
 import { EnumFilter } from "../../EnumFilter/EnumFilter";
 import { FilterScope } from "../FilterScope";
 
 const code = `
 import { Stack, Table } from "@mantine/core";
-import { EnumFilter, FilterScope, useFilters, useUrlFilterState } from "mantine-blocks";
+import { EnumFilter, FilterScope, useFilters } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
 
 const statuses = [
@@ -42,10 +41,8 @@ function IssueTable() {
 }
 
 function Demo() {
-  const urlState = useUrlFilterState("issues");
-
   return (
-    <FilterScope fields={fields} {...urlState}>
+    <FilterScope fields={fields} urlKey="issues">
       <Stack>
         <EnumFilter field="status" label="Status" options={statuses} />
         <IssueTable />
@@ -88,10 +85,8 @@ function IssueTable() {
 }
 
 function Demo() {
-	const urlState = useUrlFilterState("issues");
-
 	return (
-		<FilterScope fields={fields} {...urlState}>
+		<FilterScope fields={fields} urlKey="issues">
 			<Stack>
 				<EnumFilter field="status" label="Status" options={statuses} />
 				<IssueTable />

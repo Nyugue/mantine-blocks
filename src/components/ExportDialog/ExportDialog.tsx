@@ -7,12 +7,15 @@ import { readPath } from "../../core/path";
 import { columnTitle, useColumnLayout } from "../../datatable/columnLayout";
 import type { RecordSelection } from "../../hooks/useRecordSelection";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
 import { type FilterState, useFilterScope, useFilters } from "../../shared/filterScope";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
-export interface ExportDialogProps {
+export interface ExportDialogProps extends DialogStateProps {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
+	/** Accessible name of the close button @default "Close" */
+	closeLabel?: string;
 	/** From `useFieldColumns`: the file holds the columns the table shows, in its order */
 	dataTable: { columns: DataTableColumn<never>[]; storeColumnsKey?: string };
 	/** From `useRecordSelection` */
@@ -52,6 +55,7 @@ const defaultProps = {
 	columnsLabel: "Columns",
 	downloadLabel: "Download CSV",
 	cancelLabel: "Cancel",
+	closeLabel: "Close",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ExportDialogProps>;
 
@@ -97,7 +101,11 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 		columnsLabel,
 		downloadLabel,
 		cancelLabel,
+		closeLabel,
 		errorMessage,
+		opened: openedProp,
+		onOpen,
+		onClose,
 	} = useProps("ExportDialog", defaultProps, _props);
 
 	const scope = useFilterScope();
@@ -107,7 +115,7 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 
 	const layout = useColumnLayout(dataTable);
 
-	const [opened, setOpened] = useState(false);
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [allRows, setAllRows] = useState(false);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
@@ -157,6 +165,7 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 			{trigger}
 			<Modal
 				opened={opened}
+				closeButtonProps={{ "aria-label": closeLabel }}
 				onClose={close}
 				onExitTransitionEnd={reset}
 				centered

@@ -2,8 +2,9 @@ import { DataList, type DataListProps, type Factory, factory, useProps } from "@
 import { type ReactNode, use } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
-import { blank, TextDisplay, useFieldTypes } from "../../shared/fieldTypes";
+import { blank } from "../../shared/fieldTypes";
 import { RecordContext } from "../../shared/record";
+import { FieldValue } from "../FieldValue/FieldValue";
 
 export interface RecordDetailsProps extends DataListProps {
 	/** The record whose `fields` it shows @default the page's record, inside a ResourcePage */
@@ -47,7 +48,6 @@ export const RecordDetails = factory<RecordDetailsFactory>((_props) => {
 	"use memo";
 
 	const { record: ownRecord, fields = [], children, ...others } = useProps("RecordDetails", null, _props);
-	const fieldType = useFieldTypes();
 	const page = use(RecordContext);
 	const record = ownRecord ?? page?.record;
 	const known = fields.flatMap((field) =>
@@ -58,11 +58,9 @@ export const RecordDetails = factory<RecordDetailsFactory>((_props) => {
 		<DataList {...others}>
 			{known.map((field) => {
 				const value = readPath(record, field.name);
-				const Display = fieldType(field.type)?.display ?? TextDisplay;
-
 				return empty(value) ? null : (
 					<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
-						<Display value={value} field={field} />
+						<FieldValue {...field} value={value} />
 					</RecordDetailsItem>
 				);
 			})}

@@ -1,12 +1,11 @@
 import { type Factory, factory, Group, SegmentedControl, Stack, Text, useProps } from "@mantine/core";
 import { useInterval, useUncontrolled } from "@mantine/hooks";
 import { IconPlayerStop, IconRefresh } from "@tabler/icons-react";
-import type { DataTableProps } from "mantine-datatable";
 import { type ReactNode, useState } from "react";
 import { humanize } from "../../core/filters";
 import { type DateLike, emptyValue, formatElapsed, tabularStyle } from "../../core/format";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import { RecordTable } from "../RecordTable/RecordTable";
+import { RecordTable, type RecordTableProps } from "../RecordTable/RecordTable";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
 import { TruncatedText } from "../TruncatedText/TruncatedText";
 
@@ -25,18 +24,10 @@ export interface Run {
 	error?: string | null;
 }
 
-export interface RunsTableProps
-	extends Pick<
-		DataTableProps<Run>,
-		| "withTableBorder"
-		| "borderRadius"
-		| "striped"
-		| "highlightOnHover"
-		| "fetching"
-		| "minHeight"
-		| "noRecordsText"
-		| "onRowClick"
-	> {
+export type RunsTableProps = Omit<
+	RecordTableProps<Run>,
+	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
+> & {
 	runs: Run[];
 	/** Adds a retry button to runs whose status is in `retryStatuses`. It may be async. */
 	onRetry?: (run: Run) => unknown;
@@ -71,15 +62,15 @@ export interface RunsTableProps
 	startedLabel?: string;
 	/** @default "Time" */
 	durationLabel?: string;
-	/** @default "Retry" */
-	retryLabel?: string;
-	/** @default "Cancel" */
-	cancelLabel?: string;
+	/** @default (name) => `Retry ${name}` */
+	retryLabel?: (name: string) => string;
+	/** @default (name) => `Cancel ${name}` */
+	cancelLabel?: (name: string) => string;
 	/** @default "It stops where it is and won't be retried." */
 	cancelConsequence?: ReactNode;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
-}
+};
 
 export type RunsTableFactory = Factory<{
 	props: RunsTableProps;
@@ -98,8 +89,8 @@ const defaultProps = {
 	attemptLabel: "Attempt",
 	startedLabel: "Started",
 	durationLabel: "Time",
-	retryLabel: "Retry",
-	cancelLabel: "Cancel",
+	retryLabel: (name: string) => `Retry ${name}`,
+	cancelLabel: (name: string) => `Cancel ${name}`,
 	cancelConsequence: "It stops where it is and won't be retried.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<RunsTableProps>;
@@ -213,13 +204,13 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 			rowActions={(run) => [
 				onRetry &&
 					retryStatuses.includes(run.status) && {
-						label: retryLabel,
+						label: retryLabel(run.name),
 						icon: <IconRefresh size="1em" aria-hidden />,
 						run: () => onRetry(run),
 					},
 				onCancel &&
 					cancelStatuses.includes(run.status) && {
-						label: cancelLabel,
+						label: cancelLabel(run.name),
 						icon: <IconPlayerStop size="1em" aria-hidden />,
 						tone: "danger",
 						confirm: cancelConsequence,

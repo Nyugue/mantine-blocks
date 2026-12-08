@@ -20,7 +20,7 @@ export interface ApiScopesPickerProps extends BoxProps, ElementProps<"div", "onC
 	value?: ApiScopesValue;
 	defaultValue?: ApiScopesValue;
 	onChange?: (value: ApiScopesValue) => void;
-	disabled?: boolean;
+	readOnly?: boolean;
 	/** @default "No access" */
 	noneLabel?: string;
 	/** @default "Read" */
@@ -48,7 +48,7 @@ const noAccess: ApiScopesValue = {};
 export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 	"use memo";
 
-	const { scopes, value, defaultValue, onChange, disabled, noneLabel, readLabel, writeLabel, accessLabel, ...others } =
+	const { scopes, value, defaultValue, onChange, readOnly, noneLabel, readLabel, writeLabel, accessLabel, ...others } =
 		useProps("ApiScopesPicker", defaultProps, _props);
 
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noAccess, onChange });
@@ -75,7 +75,7 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 										<SegmentedControl
 											size="xs"
 											aria-label={accessLabel(scope.label)}
-											disabled={disabled}
+											readOnly={readOnly}
 											value={current[scope.key] ?? "none"}
 											onChange={(access) => setCurrent({ ...current, [scope.key]: access as ApiScopeAccess })}
 											data={[

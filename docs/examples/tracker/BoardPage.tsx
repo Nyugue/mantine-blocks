@@ -7,7 +7,6 @@ import {
 	type KanbanColumn,
 	useFilters,
 	useResourceList,
-	useUrlFilterState,
 } from "mantine-blocks";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { type Issue, type IssueStatus, priorities, statuses, type User } from "./data";
@@ -27,12 +26,11 @@ export function meta() {
 }
 
 export default function BoardPage() {
-	const filters = useUrlFilterState("board");
 	const { records: users } = useResourceList<User>({ resource: "users" });
 	const fields = useIssueFields(users);
 
 	return (
-		<FilterScope resource="issues" fields={Object.values(fields)} {...filters}>
+		<FilterScope resource="issues" fields={Object.values(fields)} urlKey="board">
 			<Board users={users} fields={fields} />
 		</FilterScope>
 	);

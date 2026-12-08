@@ -59,7 +59,8 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 	const {
 		fields,
-		map,
+		resource,
+		urlKey,
 		value,
 		defaultValue,
 		onChange,
@@ -108,7 +109,14 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 	}, [refreshInterval]);
 
 	return (
-		<FilterScope fields={fields} map={map} value={value} defaultValue={defaultValue} onChange={onChange}>
+		<FilterScope
+			fields={fields}
+			resource={resource}
+			urlKey={urlKey}
+			value={value}
+			defaultValue={defaultValue}
+			onChange={onChange}
+		>
 			<DashboardContext
 				value={{
 					register,

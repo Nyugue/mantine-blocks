@@ -60,6 +60,21 @@ rmSync("dist/esm/index.css");
 rmSync("dist/cjs/index.css", { force: true });
 writeFileSync("dist/styles.layer.css", `@layer ${layer} {${readFileSync("dist/styles.css", "utf8")}}`);
 
+const peerStyles = [
+	"@mantine/core",
+	"@mantine/dates",
+	"@mantine/charts",
+	"@mantine/code-highlight",
+	"@mantine/dropzone",
+	"@mantine/notifications",
+	"@mantine/spotlight",
+	"mantine-datatable",
+];
+writeFileSync(
+	"dist/all.layer.css",
+	`${peerStyles.map((name) => `@import "${name}/styles.layer.css";`).join("\n")}\n@import "./styles.layer.css";\n`,
+);
+
 mkdirSync("dist/styles", { recursive: true });
 for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {
 	const result = await postcss([

@@ -48,7 +48,7 @@ function Demo() {
             {payouts.map((payout) => (
               <Group key={payout.id} justify="space-between">
                 <DateText value={payout.arrives} />
-                <MoneyText amount={payout.amount} />
+                <MoneyText value={payout.amount} />
               </Group>
             ))}
           </Stack>
@@ -96,7 +96,7 @@ function Demo() {
 						{payouts.map((payout) => (
 							<Group key={payout.id} justify="space-between">
 								<DateText value={payout.arrives} />
-								<MoneyText amount={payout.amount} />
+								<MoneyText value={payout.amount} />
 							</Group>
 						))}
 					</Stack>

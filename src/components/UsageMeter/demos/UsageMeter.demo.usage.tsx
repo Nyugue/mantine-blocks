@@ -1,57 +1,29 @@
-import { Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { DateText } from "../../DateText/DateText";
-import { UsageMeter } from "../UsageMeter";
-
-const resetsAt = new Date(Date.now() + 12 * 86_400_000);
-
-function Demo() {
-	return (
-		<Stack gap="lg" maw={420}>
-			<UsageMeter label="Seats" used={7} limit={10} />
-			<UsageMeter
-				label="API calls this month"
-				used={9_240}
-				limit={10_000}
-				compact
-				description={
-					<>
-						Resets <DateText value={resetsAt} />
-					</>
-				}
-			/>
-			<UsageMeter label="Storage, in GB" used={54} limit={50} description="Uploads stop until you free space" />
-			<UsageMeter label="Projects" used={23} />
-		</Stack>
-	);
-}
+import { UsageMeter, type UsageMeterProps } from "../UsageMeter";
 
 const code = `
-import { Stack } from "@mantine/core";
-import { DateText, UsageMeter } from "mantine-blocks";
-
-const resetsAt = new Date(Date.now() + 12 * 86_400_000);
+import { UsageMeter } from "mantine-blocks";
 
 function Demo() {
-  return (
-    <Stack gap="lg" maw={420}>
-      <UsageMeter label="Seats" used={7} limit={10} />
-      <UsageMeter
-        label="API calls this month"
-        used={9_240}
-        limit={10_000}
-        compact
-        description={
-          <>
-            Resets <DateText value={resetsAt} />
-          </>
-        }
-      />
-      <UsageMeter label="Storage, in GB" used={54} limit={50} description="Uploads stop until you free space" />
-      <UsageMeter label="Projects" used={23} />
-    </Stack>
-  );
+  return <UsageMeter{{props}} />;
 }
 `;
 
-export const usage: MantineDemo = { type: "code", component: Demo, code };
+function Demo(props: Partial<UsageMeterProps>) {
+	return <UsageMeter label="API calls this month" used={9240} {...props} />;
+}
+
+export const usage: MantineDemo = {
+	type: "configurator",
+	component: Demo,
+	code,
+	maxWidth: 420,
+	controls: [
+		{ prop: "label", type: "string", initialValue: "API calls this month", libraryValue: null },
+		{ prop: "description", type: "string", initialValue: "", libraryValue: "" },
+		{ prop: "used", type: "number", initialValue: 9240, libraryValue: null, min: 0, max: 15000, step: 10 },
+		{ prop: "limit", type: "number", initialValue: 10000, libraryValue: null, min: 1000, max: 15000, step: 1000 },
+		{ prop: "warnAt", type: "number", initialValue: 0.8, libraryValue: 0.8, min: 0, max: 1, step: 0.1 },
+		{ prop: "compact", type: "boolean", initialValue: false, libraryValue: false },
+	],
+};

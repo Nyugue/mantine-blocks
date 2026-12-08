@@ -186,7 +186,7 @@ if (hookPages.length > 0) {
 				checker.getTypeArguments(type).map((item, index) => [code(`[${index}]`), code(typeText(item, declaration))]),
 			);
 		const properties = checker.getPropertiesOfType(type);
-		if (type.getCallSignatures().length > 0 || properties.length === 0)
+		if (type.getCallSignatures().length > 0 || properties.length === 0 || checker.isArrayType(type))
 			return `It returns ${code(declaration.type?.getText() ?? typeText(type, declaration))}.`;
 		return table(
 			["Field", "Type", "Description"],

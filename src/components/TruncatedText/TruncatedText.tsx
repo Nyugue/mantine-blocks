@@ -14,6 +14,7 @@ import {
 import { useElementSize, useMergedRef } from "@mantine/hooks";
 import { useEffect, useState } from "react";
 import { emptyValue } from "../../core/format";
+import classes from "./TruncatedText.module.css";
 
 export interface TruncatedTextProps extends BoxProps, ElementProps<"div", "color"> {
 	/** A dash without one */
@@ -96,6 +97,11 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 				>
 					{value}
 				</Text>
+				{mode === "end" && (
+					<Text {...textProps} miw="auto" className={classes.floor} aria-hidden>
+						{value.slice(0, 20)}
+					</Text>
+				)}
 				{shortened && (
 					<>
 						<Text {...textProps} aria-hidden style={{ gridArea: "1 / 1", whiteSpace: "nowrap", overflow: "hidden" }}>

@@ -25,6 +25,8 @@ export interface Customer {
 	trialEndsAt: string | null;
 	lastSeenAt: string | null;
 	lastStatementAt: string | null;
+	taxExempt: boolean;
+	taxCertificate: string | null;
 }
 
 export interface Invoice {
@@ -183,6 +185,8 @@ export function seedBackoffice(now = Date.now()) {
 			trialEndsAt: status === "trialing" ? new Date(createdAt + 14 * day).toISOString() : null,
 			lastSeenAt: status === "canceled" ? null : new Date(now - random.int(1, 20 * 24) * 60 * 60 * 1000).toISOString(),
 			lastStatementAt: null,
+			taxExempt: false,
+			taxCertificate: null,
 		};
 	});
 

@@ -1,0 +1,32 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-xs);
+	color: inherit;
+	text-decoration: none;
+}
+
+.root[data-link]:hover {
+	background-color: var(--mantine-color-hover);
+}
+
+.icon {
+	display: flex;
+	color: var(--mantine-color-dimmed);
+}
+
+.value {
+	font-size: var(--mantine-h2-font-size);
+	font-weight: var(--mantine-h2-font-weight);
+	line-height: var(--mantine-h2-line-height);
+	min-height: calc(var(--mantine-h2-font-size) * var(--mantine-h2-line-height));
+}
+
+.root[data-sparkline] .delta {
+	margin-block: calc(var(--mantine-spacing-xs) / -2);
+	text-align: end;
+}
+
+.root[data-sparkline] .deltaLabel {
+	display: block;
+}

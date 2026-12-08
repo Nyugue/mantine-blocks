@@ -31,7 +31,7 @@ import { SplitView } from "mantine-blocks";
 | `onChange`       | `(value: SplitViewValue) => void`                          |                     |                                                                         |
 | `previousLabel`  | `string`                                                   | `"Previous item"`   | Describes the K and Up keys                                             |
 | `renderItem`     | `(item: Item, state: { selected: boolean; }) => ReactNode` | required            | An item in the list, such as a `ListRow`                                |
-| `shortcutsGroup` | `string`                                                   |                     | Heads these shortcuts in the shortcuts dialog                           |
+| `shortcutsGroup` | `string`                                                   | `"List"`            | Heads these shortcuts in the shortcuts dialog                           |
 | `title`          | `React.ReactNode`                                          |                     | Heads the list, a level 2 heading                                       |
 | `value`          | `SplitViewValue`                                           |                     | The key of the selected item, `null` for none                           |
 | `withBorder`     | `boolean`                                                  | `true`              |                                                                         |

@@ -3,7 +3,7 @@ import type { MantineDemo } from "@mantinex/demo";
 import { IconSettings, IconUser } from "@tabler/icons-react";
 import { useState } from "react";
 import { ShortcutsDialog } from "../../ShortcutsDialog/ShortcutsDialog";
-import { UserMenu } from "../UserMenu";
+import { UserMenu, type UserMenuProps } from "../UserMenu";
 
 const code = `
 import { Group, Menu } from "@mantine/core";
@@ -26,8 +26,8 @@ function Demo() {
   };
 
   return (
-    <Group justify="flex-end">
-      <UserMenu user={user} onSignOut={signOut}>
+    <Group>
+      <UserMenu user={user} onSignOut={signOut}{{props}}>
         <Menu.Item leftSection={<IconUser size="1em" />}>Profile</Menu.Item>
         <Menu.Item leftSection={<IconSettings size="1em" />}>Settings</Menu.Item>
       </UserMenu>
@@ -39,7 +39,7 @@ function Demo() {
 
 const user = { name: "Ada Moreau", email: "ada@example.com" };
 
-function Demo() {
+function Demo(props: Partial<UserMenuProps>) {
 	const [failed, setFailed] = useState(false);
 
 	const signOut = async () => {
@@ -52,8 +52,8 @@ function Demo() {
 	};
 
 	return (
-		<Group justify="flex-end">
-			<UserMenu user={user} onSignOut={signOut}>
+		<Group>
+			<UserMenu user={user} onSignOut={signOut} {...props}>
 				<Menu.Item leftSection={<IconUser size="1em" />}>Profile</Menu.Item>
 				<Menu.Item leftSection={<IconSettings size="1em" />}>Settings</Menu.Item>
 			</UserMenu>
@@ -62,4 +62,12 @@ function Demo() {
 	);
 }
 
-export const usage: MantineDemo = { type: "code", component: Demo, code };
+export const usage: MantineDemo = {
+	type: "configurator",
+	component: Demo,
+	code,
+	controls: [
+		{ prop: "withName", type: "boolean", initialValue: false, libraryValue: false },
+		{ prop: "withColorScheme", type: "boolean", initialValue: true, libraryValue: true },
+	],
+};

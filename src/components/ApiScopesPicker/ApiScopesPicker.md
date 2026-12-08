@@ -20,10 +20,10 @@ import { ApiScopesPicker } from "mantine-blocks";
 | -------------- | --------------------------------- | ---------------------------------- | ----------------------------------------------------------------- |
 | `accessLabel`  | `(scope: string) => string`       | `` (scope) => `${scope} access` `` | Accessible name of a scope's choices                              |
 | `defaultValue` | `ApiScopesValue`                  |                                    |                                                                   |
-| `disabled`     | `boolean`                         |                                    |                                                                   |
 | `noneLabel`    | `string`                          | `"No access"`                      |                                                                   |
 | `onChange`     | `(value: ApiScopesValue) => void` |                                    |                                                                   |
 | `readLabel`    | `string`                          | `"Read"`                           |                                                                   |
+| `readOnly`     | `boolean`                         |                                    |                                                                   |
 | `scopes`       | `ApiScope[]`                      | required                           | The rows, grouped by `group` in the order the groups first appear |
 | `value`        | `ApiScopesValue`                  |                                    |                                                                   |
 | `writeLabel`   | `string`                          | `"Read and write"`                 |                                                                   |

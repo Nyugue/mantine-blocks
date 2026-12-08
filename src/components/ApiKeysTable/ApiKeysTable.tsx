@@ -1,18 +1,16 @@
 import { type Factory, factory, Text, useProps } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
-import type { DataTableProps } from "mantine-datatable";
 import type { ReactNode } from "react";
 import type { ApiKey, ApiScope } from "../../shared/apiKeys";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import { RecordTable } from "../RecordTable/RecordTable";
+import { RecordTable, type RecordTableProps } from "../RecordTable/RecordTable";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
 import { TruncatedText } from "../TruncatedText/TruncatedText";
 
-export interface ApiKeysTableProps
-	extends Pick<
-		DataTableProps<ApiKey>,
-		"withTableBorder" | "borderRadius" | "striped" | "highlightOnHover" | "fetching" | "minHeight" | "noRecordsText"
-	> {
+export type ApiKeysTableProps = Omit<
+	RecordTableProps<ApiKey>,
+	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
+> & {
 	keys: ApiKey[];
 	/** Names each scope a key has */
 	scopes: ApiScope[];
@@ -38,7 +36,7 @@ export interface ApiKeysTableProps
 	revokeConsequence?: ReactNode;
 	/** Shown when `onRevoke` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
-}
+};
 
 export type ApiKeysTableFactory = Factory<{
 	props: ApiKeysTableProps;

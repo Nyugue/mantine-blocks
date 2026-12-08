@@ -25,7 +25,7 @@ function Demo() {
                 <DateText value={payout.arrives} />
               </Table.Td>
               <Table.Td ta="end">
-                <MoneyText amount={payout.amount} />
+                <MoneyText value={payout.amount} />
               </Table.Td>
             </Table.Tr>
           ))}
@@ -61,7 +61,7 @@ function Demo() {
 								<DateText value={payout.arrives} />
 							</Table.Td>
 							<Table.Td ta="end">
-								<MoneyText amount={payout.amount} />
+								<MoneyText value={payout.amount} />
 							</Table.Td>
 						</Table.Tr>
 					))}

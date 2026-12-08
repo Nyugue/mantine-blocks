@@ -8,12 +8,12 @@ import {
 	Group,
 	Modal,
 	Stack,
-	Text,
 	TextInput,
 	useProps,
 } from "@mantine/core";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
 import { CopyField } from "../CopyField/CopyField";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 
@@ -24,7 +24,7 @@ export interface WebhookEventType {
 	description?: string;
 }
 
-export interface CreateWebhookProps {
+export interface CreateWebhookProps extends DialogStateProps {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** What an endpoint can subscribe to */
@@ -109,9 +109,12 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 		closeLabel,
 		doneLabel,
 		errorMessage,
+		opened: openedProp,
+		onOpen,
+		onClose,
 	} = useProps("CreateWebhook", defaultProps, _props);
 
-	const [opened, setOpened] = useState(false);
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [url, setUrl] = useState("");
 	const [events, setEvents] = useState<string[]>([]);
 	const [secret, setSecret] = useState<string | null>(null);
@@ -182,9 +185,9 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 						</Checkbox.Group>
 
 						{failure && (
-							<Text size="sm" c="danger" role="alert">
+							<Alert color="danger" variant="light">
 								{failure}
-							</Text>
+							</Alert>
 						)}
 
 						<Group justify="flex-end" gap="sm">

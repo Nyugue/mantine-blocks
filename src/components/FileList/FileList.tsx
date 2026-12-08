@@ -36,6 +36,8 @@ export interface FileListItem {
 	date?: DateLike;
 	/** After the name, such as a `StatusBadge` */
 	badge?: ReactNode;
+	/** Before the download, such as an `ActionIcon` that sends the file for signature */
+	actions?: ReactNode;
 }
 
 export interface FileListProps extends StackProps, ElementProps<"div", "children"> {
@@ -116,7 +118,8 @@ export const FileList = factory<FileListFactory>((_props) => {
 
 	const withSize = files.some(({ size }) => size !== undefined);
 	const withDate = files.some(({ date }) => date !== undefined);
-	const extras = [withSize, withDate, shown.length > 0, onRemove].filter(Boolean).length;
+	const withActions = files.some(({ actions }) => actions !== undefined);
+	const extras = [withSize, withDate, withActions, shown.length > 0, onRemove].filter(Boolean).length;
 
 	const list = (
 		<Stack {...(onUpload ? { gap: others.gap } : others)}>
@@ -154,14 +157,24 @@ export const FileList = factory<FileListFactory>((_props) => {
 									{file.badge}
 								</Group>
 
-								{withSize && (
-									<Text size="xs" c="dimmed" ta="end" style={{ whiteSpace: "nowrap" }}>
-										{file.size !== undefined && formatFileSize(file.size, locale)}
-									</Text>
+								{(withSize || withDate) && (
+									<div className={classes.meta}>
+										{withSize && (
+											<Text size="xs" c="dimmed" ta="end" style={{ whiteSpace: "nowrap" }}>
+												{file.size !== undefined && formatFileSize(file.size, locale)}
+											</Text>
+										)}
+
+										{withDate && (
+											<div>{file.date !== undefined && <DateText value={file.date} size="xs" c="dimmed" />}</div>
+										)}
+									</div>
 								)}
 
-								{withDate && (
-									<div>{file.date !== undefined && <DateText value={file.date} size="xs" c="dimmed" />}</div>
+								{withActions && (
+									<Group gap={4} wrap="nowrap" justify="flex-end">
+										{file.actions}
+									</Group>
 								)}
 
 								{shown.length > 0 && (
@@ -239,7 +252,7 @@ export const FileList = factory<FileListFactory>((_props) => {
 				onClose={() => setPreviewedId(null)}
 				onPrevious={before && (() => setPreviewedId(before.id))}
 				onNext={after && (() => setPreviewedId(after.id))}
-				position={shown.length > 1 ? `${at + 1} / ${shown.length}` : undefined}
+				position={shown.length > 1 ? { index: at, total: shown.length } : undefined}
 				downloadLabel={downloadLabel}
 			/>
 		</Stack>

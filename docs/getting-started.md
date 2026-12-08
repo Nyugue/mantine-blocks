@@ -3,22 +3,15 @@
 Install the package with its peers:
 
 ```bash
-pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/code-highlight @mantine/dates @mantine/dropzone @mantine/form @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
+pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/code-highlight @mantine/dates @mantine/dropzone @mantine/form @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
 ```
 
 Lists keep their filters, sort and page in the URL through [nuqs](https://nuqs.dev), so wrap your app in [its adapter for your router](https://nuqs.dev/docs/adapters).
 
-Import the stylesheets once, at the root of your app. Import the others first, so the blocks' CSS layer sits above them:
+Import the stylesheet once, at the root of your app. It holds the blocks' styles after those of Mantine and mantine-datatable, each in its CSS layer:
 
 ```tsx
-import "@mantine/core/styles.layer.css";
-import "@mantine/dates/styles.layer.css";
-import "@mantine/code-highlight/styles.layer.css";
-import "@mantine/dropzone/styles.layer.css";
-import "@mantine/notifications/styles.layer.css";
-import "@mantine/spotlight/styles.layer.css";
-import "mantine-datatable/styles.layer.css";
-import "mantine-blocks/styles.layer.css";
+import "mantine-blocks/all.layer.css";
 ```
 
 Wrap your app in `BlocksProvider`. It renders `MantineProvider` and passes on its props, such as `defaultColorScheme`, except `theme`: it builds that from the [theme options](#theming).
@@ -166,7 +159,7 @@ These blocks render their links through it:
 - `CommandPalette` places
 - `PageHeader` breadcrumbs
 - `RecordTable` columns and row actions with an `href`, and so those of `InvoicesTable`
-- `StatCard` and `ChartCard` with an `href`
+- `MetricCard` with an `href`
 - `SignInCard`'s sign-up and forgotten password links
 - `ResourceLink`
 

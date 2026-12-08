@@ -33,7 +33,7 @@ export interface WebhookDelivery {
 }
 
 export interface WebhookDeliveriesProps
-	extends Omit<SplitViewProps<WebhookDelivery>, "items" | "itemKey" | "renderItem" | "children" | "emptyList"> {
+	extends Omit<SplitViewProps<WebhookDelivery>, "items" | "itemKey" | "renderItem" | "children"> {
 	deliveries: WebhookDelivery[];
 	/** Adds a button that sends a delivery again. It may be async. */
 	onReplay?: (delivery: WebhookDelivery) => unknown;
@@ -61,8 +61,6 @@ export interface WebhookDeliveriesProps
 	replayLabel?: string;
 	/** Shown when `onReplay` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
-	/** In place of the list while there are no deliveries */
-	noDeliveries?: ReactNode;
 }
 
 export type WebhookDeliveriesFactory = Factory<{
@@ -105,7 +103,6 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 		sentLabel,
 		replayLabel,
 		errorMessage,
-		noDeliveries,
 		...others
 	} = useProps("WebhookDeliveries", defaultProps, _props);
 
@@ -121,7 +118,6 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 	return (
 		<SplitView<WebhookDelivery>
 			items={deliveries}
-			emptyList={noDeliveries}
 			{...others}
 			renderItem={(delivery) => (
 				<ListRow

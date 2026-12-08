@@ -1,7 +1,7 @@
 import { Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
-import { StepGraph, type StepGraphEdge, type StepGraphNode } from "../StepGraph";
+import { StepGraph, type StepGraphEdge, type StepGraphNode, type StepGraphProps } from "../StepGraph";
 
 const code = `
 import { Text } from "@mantine/core";
@@ -33,11 +33,10 @@ function Demo() {
 
   return (
     <>
-      <StepGraph
+      <StepGraph{{props}}
         nodes={nodes}
         edges={edges}
         statusNamespace="step"
-        withControls
         onNodeClick={(node) => setPicked(node.id)}
       />
       <Text size="sm" c="dimmed" ta="center">
@@ -66,7 +65,7 @@ const edges: StepGraphEdge[] = [
 	{ from: "receipt", to: "done", traversed: false },
 ];
 
-function Demo() {
+function Demo(props: Partial<StepGraphProps>) {
 	const [picked, setPicked] = useState<string | null>(null);
 
 	return (
@@ -75,8 +74,8 @@ function Demo() {
 				nodes={nodes}
 				edges={edges}
 				statusNamespace="step"
-				withControls
 				onNodeClick={(node) => setPicked(node.id)}
+				{...props}
 			/>
 			<Text size="sm" c="dimmed" ta="center">
 				{picked ? `Picked: ${picked}` : "Pick a step"}
@@ -85,4 +84,12 @@ function Demo() {
 	);
 }
 
-export const usage: MantineDemo = { type: "code", component: Demo, code };
+export const usage: MantineDemo = {
+	type: "configurator",
+	component: Demo,
+	code,
+	controls: [
+		{ prop: "direction", type: "segmented", initialValue: "down", libraryValue: "down", data: ["down", "right"] },
+		{ prop: "withControls", type: "boolean", initialValue: true, libraryValue: true },
+	],
+};

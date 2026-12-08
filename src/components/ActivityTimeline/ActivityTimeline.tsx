@@ -22,7 +22,8 @@ import classes from "./ActivityTimeline.module.css";
 export interface ActivityItem {
 	id: string | number;
 	at: DateLike;
-	actor: Actor;
+	/** Who did it, when that's known */
+	actor?: Actor;
 	/** What the actor did, after their name, such as "moved it from Todo to Done" */
 	title: ReactNode;
 	/** The bullet, such as the icon of what changed */
@@ -94,9 +95,13 @@ export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 							}
 						>
 							<Text size="sm" c="dimmed">
-								<Text span inherit c="var(--mantine-color-text)" fw={500}>
-									{item.actor.name}
-								</Text>{" "}
+								{item.actor && (
+									<>
+										<Text span inherit c="var(--mantine-color-text)" fw={500}>
+											{item.actor.name}
+										</Text>{" "}
+									</>
+								)}
 								{item.title}
 								{item.changes && item.changes.length > 0 ? (
 									<Changes

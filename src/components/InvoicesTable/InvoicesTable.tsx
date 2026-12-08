@@ -1,8 +1,7 @@
 import { type Factory, factory, useProps } from "@mantine/core";
 import { IconDownload } from "@tabler/icons-react";
-import type { DataTableProps } from "mantine-datatable";
 import type { DateLike } from "../../core/format";
-import { RecordTable } from "../RecordTable/RecordTable";
+import { RecordTable, type RecordTableProps } from "../RecordTable/RecordTable";
 
 export interface Invoice {
 	id: string | number;
@@ -16,11 +15,10 @@ export interface Invoice {
 	href?: string;
 }
 
-export interface InvoicesTableProps
-	extends Pick<
-		DataTableProps<Invoice>,
-		"withTableBorder" | "borderRadius" | "striped" | "highlightOnHover" | "fetching" | "minHeight" | "noRecordsText"
-	> {
+export type InvoicesTableProps = Omit<
+	RecordTableProps<Invoice>,
+	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
+> & {
 	invoices: Invoice[];
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "invoice" */
 	statusNamespace?: string;
@@ -36,7 +34,7 @@ export interface InvoicesTableProps
 	statusLabel?: string;
 	/** Names a download button, in its tooltip and to screen readers @default (number) => `Download ${number}` */
 	downloadLabel?: (number: string) => string;
-}
+};
 
 export type InvoicesTableFactory = Factory<{
 	props: InvoicesTableProps;

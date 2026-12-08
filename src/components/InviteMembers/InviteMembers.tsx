@@ -1,4 +1,5 @@
 import {
+	Alert,
 	Button,
 	type Factory,
 	factory,
@@ -14,14 +15,17 @@ import {
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { formatNumber } from "../../core/format";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
 import { isEmail } from "../../shared/email";
 import type { MemberRole } from "../../shared/members";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 
-export interface InviteMembersProps {
+export interface InviteMembersProps extends DialogStateProps {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
+	/** Accessible name of the close button @default "Close" */
+	closeLabel?: string;
 	roles: MemberRole[];
 	defaultRole: string;
 	/** Addresses already in the workspace or invited, which can't be invited again */
@@ -48,7 +52,7 @@ export interface InviteMembersProps {
 	existingEmailsLabel?: (emails: string[]) => string;
 	/** @default (left, total, formattedLeft, formattedTotal) => `You'll have ${formattedLeft} of ${formattedTotal} seats left.` */
 	seatsLeftLabel?: (left: number, total: number, formattedLeft: string, formattedTotal: string) => string;
-	/** @default (count, formatted) => `That's ${formatted} more than your plan has. Remove some addresses or add seats.` */
+	/** Shown when the invites exceed the seats left, with how many too many @default "That's 2 seats more than your plan has. Remove some addresses or add seats." */
 	overSeatsLabel?: (count: number, formatted: string) => string;
 	/** @default (count, formatted) => count === 0 ? "Send invites" : count === 1 ? "Send 1 invite" : `Send ${formatted} invites` */
 	submitLabel?: (count: number, formatted: string) => string;
@@ -79,6 +83,7 @@ const defaultProps = {
 	submitLabel: (count: number, formatted: string) =>
 		count === 0 ? "Send invites" : count === 1 ? "Send 1 invite" : `Send ${formatted} invites`,
 	cancelLabel: "Cancel",
+	closeLabel: "Close",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<InviteMembersProps>;
 
@@ -106,13 +111,17 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 		overSeatsLabel,
 		submitLabel,
 		cancelLabel,
+		closeLabel,
 		errorMessage,
+		opened: openedProp,
+		onOpen,
+		onClose,
 	} = useProps("InviteMembers", defaultProps, _props);
 
 	const [{ locale }] = useFormatSettings();
 	const format = (value: number) => formatNumber(value, { locale });
 
-	const [opened, setOpened] = useState(false);
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [emails, setEmails] = useState<string[]>([]);
 	const [role, setRole] = useState(defaultRole);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
@@ -146,7 +155,13 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 	return (
 		<>
 			{withTrigger(children, open)}
-			<Modal opened={opened} onClose={close} title={title} closeOnClickOutside={false}>
+			<Modal
+				opened={opened}
+				onClose={close}
+				title={title}
+				closeOnClickOutside={false}
+				closeButtonProps={{ "aria-label": closeLabel }}
+			>
 				<Stack gap="md">
 					<TagsInput
 						data-autofocus
@@ -201,9 +216,9 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 					)}
 
 					{failure && (
-						<Text size="sm" c="danger" role="alert">
+						<Alert color="danger" variant="light">
 							{failure}
-						</Text>
+						</Alert>
 					)}
 
 					<Group justify="flex-end" gap="sm">

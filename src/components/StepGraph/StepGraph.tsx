@@ -69,7 +69,7 @@ export interface StepGraphProps extends BoxProps, StylesApiProps<StepGraphFactor
 	nodeSize?: { width: number; height: number };
 	/** Makes each step a button */
 	onNodeClick?: (node: StepGraphNode) => void;
-	/** Buttons to zoom and to fit the graph in view, beside dragging to pan and pinching to zoom @default true */
+	/** Buttons to zoom and to fit the graph in view, with dragging to pan and pinching to zoom. Without them the graph stays still and shows whole. @default true */
 	withControls?: boolean;
 	/** @default "Zoom in" */
 	zoomInLabel?: string;
@@ -277,7 +277,7 @@ const fitOptions = { padding: 0.08, maxZoom: 1 };
 const readableZoom = 0.6;
 const edgeSpace = 16;
 
-function OpenAtStart({ direction }: { direction: "down" | "right" }) {
+function OpenAtStart({ direction, whole }: { direction: "down" | "right"; whole: boolean }) {
 	const { getNodes, getNodesBounds, setViewport } = useReactFlow();
 	const marker = useRef<HTMLSpanElement>(null);
 	const measured = useNodesInitialized();
@@ -290,7 +290,7 @@ function OpenAtStart({ direction }: { direction: "down" | "right" }) {
 		const { clientWidth: width, clientHeight: height } = pane;
 		const bounds = getNodesBounds(getNodes());
 		const fit = Math.min(width / bounds.width, height / bounds.height) * (1 - 2 * fitOptions.padding);
-		const zoom = Math.min(fitOptions.maxZoom, Math.max(readableZoom, fit));
+		const zoom = Math.min(fitOptions.maxZoom, whole ? fit : Math.max(readableZoom, fit));
 		const along = (size: number, start: number, length: number, leads: boolean) =>
 			length * zoom > size && leads ? edgeSpace - start * zoom : (size - length * zoom) / 2 - start * zoom;
 
@@ -299,7 +299,7 @@ function OpenAtStart({ direction }: { direction: "down" | "right" }) {
 			y: along(height, bounds.y, bounds.height, direction === "down"),
 			zoom,
 		});
-	}, [measured, direction, getNodes, getNodesBounds, setViewport]);
+	}, [measured, direction, whole, getNodes, getNodesBounds, setViewport]);
 
 	return <span ref={marker} hidden />;
 }
@@ -434,12 +434,14 @@ export const StepGraph = factory<StepGraphFactory>((_props) => {
 				nodesFocusable={false}
 				edgesFocusable={false}
 				elementsSelectable={false}
+				panOnDrag={withControls}
+				zoomOnPinch={withControls}
 				zoomOnScroll={false}
 				zoomOnDoubleClick={false}
 				preventScrolling={false}
 				{...getStyles("flow")}
 			>
-				<OpenAtStart direction={direction} />
+				<OpenAtStart direction={direction} whole={!withControls} />
 				{withControls && (
 					<ZoomControls labels={{ in: zoomInLabel, out: zoomOutLabel, fit: fitLabel }} {...getStyles("controls")} />
 				)}

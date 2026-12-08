@@ -113,7 +113,7 @@ import { DateRangePicker } from "mantine-blocks";
 | `clearLabel`  | `string`            | `"Clear"`                                                                        | Accessible name of the clear button                                |
 | `field`       | `string`            | required                                                                         | The record field it filters, such as "status" or "customer.region" |
 | `label`       | `string`            | required                                                                         |                                                                    |
-| `placeholder` | `string`            |                                                                                  |                                                                    |
+| `placeholder` | `string`            | `"Any date"`                                                                     | In the empty field                                                 |
 | `presets`     | `DateRangePreset[]` | `Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year` |                                                                    |
 
 <!-- props:DateFilter:end -->

@@ -8,6 +8,8 @@ export interface PercentDeltaProps extends Omit<TextProps, "children">, ElementP
 	value: number | null | undefined;
 	/** Which direction is good news, in the success tone @default "up" */
 	goodWhen?: "up" | "down";
+	/** A smaller change, up or down, reads as none: 0.005 for half a percent @default 0 */
+	threshold?: number;
 	/** Fixed number of fraction digits */
 	decimals?: number;
 	/** Replaces the provider's locale */
@@ -21,6 +23,7 @@ export type PercentDeltaFactory = Factory<{
 
 const defaultProps = {
 	goodWhen: "up",
+	threshold: 0,
 } satisfies Partial<PercentDeltaProps>;
 
 export const PercentDelta = factory<PercentDeltaFactory>((_props) => {
@@ -28,15 +31,19 @@ export const PercentDelta = factory<PercentDeltaFactory>((_props) => {
 
 	const [settings] = useFormatSettings();
 
-	const { value, goodWhen, decimals, locale, style, ...others } = useProps("PercentDelta", defaultProps, _props);
+	const { value, goodWhen, threshold, decimals, locale, style, ...others } = useProps(
+		"PercentDelta",
+		defaultProps,
+		_props,
+	);
 
-	const moved = value != null && Number.isFinite(value) && value !== 0;
+	const moved = value != null && Number.isFinite(value) && value !== 0 && Math.abs(value) >= threshold;
 	const Arrow = moved && value > 0 ? IconArrowUpRight : IconArrowDownRight;
 
 	return (
 		<Text
 			component="span"
-			inherit
+			inherit={others.size === undefined}
 			c={moved ? (value > 0 === (goodWhen === "up") ? "success" : "danger") : "dimmed"}
 			style={[tabularStyle, { whiteSpace: "nowrap" }, style]}
 			{...others}

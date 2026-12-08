@@ -76,11 +76,11 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	columns: RecordTableColumn<Row>[];
 	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. Their column shows while a row has one, and stays in view when the table scrolls sideways. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
-	/** How many of a row's actions fit as buttons. Past it, the last button opens a menu of the rest. @default 3 */
+	/** How many actions a row shows as buttons. When a row on the page has more, every row shows one menu of all its actions. @default 3 */
 	inlineRowActions?: number;
 	/** Accessible name of the actions column @default "Actions" */
 	actionsLabel?: string;
-	/** Accessible name of the button that opens the menu of the rest @default "More actions" */
+	/** Accessible name of the button that opens a row's menu @default "More actions" */
 	moreActionsLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
@@ -120,6 +120,17 @@ const placeholderProps = [
 	"style",
 	"height",
 	"noHeader",
+	"page",
+	"onPageChange",
+	"totalRecords",
+	"recordsPerPage",
+	"recordsPerPageOptions",
+	"onRecordsPerPageChange",
+	"recordsPerPageLabel",
+	"paginationText",
+	"paginationSize",
+	"paginationWithEdges",
+	"selectionColumnStyle",
 ] as const;
 
 const pick = (props: object, names: readonly string[]) =>
@@ -268,8 +279,19 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
 
-	const actionsOf = (record: Row) => rowActions?.(record).filter(isAction) ?? [];
-	const withActions = (others.records ?? []).some((record) => actionsOf(record).length > 0);
+	const actions = new Map(
+		(others.records ?? []).map((record) => [record, rowActions?.(record).filter(isAction) ?? []]),
+	);
+	const counts = [...actions.values()].map((list) => list.length);
+	const withActions = counts.some((count) => count > 0);
+	const folded = counts.some((count) => count > inlineRowActions);
+
+	const actionsColumn = {
+		accessor: "rowActions",
+		title: <VisuallyHidden>{actionsLabel}</VisuallyHidden>,
+		width: "0%",
+		cellsStyle: () => ({ paddingInline: "var(--mantine-spacing-xs)" }),
+	};
 
 	const shown = ({ type, options, currency, statusNamespace, ...column }: RecordTableColumn<Row>) => {
 		const name = String(column.accessor);
@@ -331,23 +353,32 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			<DataTable
 				{...(pick(others, placeholderProps) as object)}
 				aria-busy
+				noRecordsText=""
 				idAccessor="row"
 				records={placeholderRows}
-				columns={typed.map(({ accessor, title, width, textAlign, hidden }, column) => ({
-					accessor: String(accessor),
-					title,
-					width,
-					textAlign,
-					hidden,
-					render: ({ row }: { row: number }) => (
-						<Skeleton
-							height={12}
-							radius="xl"
-							width={`${45 + ((row * 3 + column * 5) % 7) * 7}%`}
-							display="inline-block"
-						/>
-					),
-				}))}
+				{...(others.selectedRecords && {
+					selectedRecords: [],
+					onSelectedRecordsChange: () => {},
+					isRecordSelectable: () => false,
+				})}
+				columns={[
+					...typed.map(({ accessor, title, width, textAlign, hidden }, column) => ({
+						accessor: String(accessor),
+						title,
+						width,
+						textAlign,
+						hidden,
+						render: ({ row }: { row: number }) => (
+							<Skeleton
+								height={12}
+								radius="xl"
+								width={`${45 + ((row * 3 + column * 5) % 7) * 7}%`}
+								display="inline-block"
+							/>
+						),
+					})),
+					{ ...actionsColumn, hidden: !rowActions, render: () => <Skeleton height={28} width={28} /> },
+				]}
 			/>
 		);
 
@@ -371,28 +402,21 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			columns={[
 				...layout.effectiveColumns,
 				{
-					accessor: "rowActions",
-					title: <VisuallyHidden>{actionsLabel}</VisuallyHidden>,
+					...actionsColumn,
 					textAlign: "right",
 					hidden: !withActions,
 					render: (record) => {
-						const actions = actionsOf(record);
-						const folded = actions.length > inlineRowActions;
-						const inline = folded ? actions.slice(0, Math.max(inlineRowActions - 1, 0)) : actions;
+						const own = actions.get(record) ?? [];
 
 						return (
-							// keeps the row's own click, such as expanding it, off the actions and their portals
-							<Group gap={4} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
-								{inline.map((action) => (
-									<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
-								))}
-								{folded && (
-									<RowActionsMenu
-										actions={actions.slice(inline.length)}
-										label={moreActionsLabel}
-										errorMessage={errorMessage}
-									/>
-								)}
+							<Group gap={2} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
+								{folded
+									? own.length > 0 && (
+											<RowActionsMenu actions={own} label={moreActionsLabel} errorMessage={errorMessage} />
+										)
+									: own.map((action) => (
+											<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
+										))}
 							</Group>
 						);
 					},

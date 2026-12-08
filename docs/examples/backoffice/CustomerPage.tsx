@@ -107,7 +107,7 @@ function CustomerDetails({ customer }: { customer: Customer }) {
 					<Title order={2} fz="sm" fw={500} c="dimmed">
 						Details
 					</Title>
-					<RecordDetails fields={["mrr", "country", "ownerId"]}>
+					<RecordDetails fields={["mrr", "country", "ownerId", "taxExempt", "taxCertificate"]}>
 						<RecordDetails.Item label="Billing email">
 							<CopyableText value={customer.email} />
 						</RecordDetails.Item>

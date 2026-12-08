@@ -6,6 +6,7 @@ import {
 	factory,
 	Group,
 	type MantineColor,
+	type MantineSize,
 	Text,
 	useProps,
 } from "@mantine/core";
@@ -24,6 +25,8 @@ export interface ActorChipProps extends BoxProps, ElementProps<"div"> {
 	actor: Actor;
 	/** Shown after the name, such as who the actor acted for */
 	children?: ReactNode;
+	/** Of the avatar and the name @default "sm" */
+	size?: MantineSize;
 	/** Accessible name of a system job's icon @default "System" */
 	systemLabel?: string;
 	/** Accessible name of an API key's icon @default "API key" */
@@ -36,6 +39,7 @@ export type ActorChipFactory = Factory<{
 }>;
 
 const defaultProps = {
+	size: "sm",
 	systemLabel: "System",
 	apiKeyLabel: "API key",
 } satisfies Partial<ActorChipProps>;
@@ -43,15 +47,15 @@ const defaultProps = {
 export const ActorChip = factory<ActorChipFactory>((_props) => {
 	"use memo";
 
-	const { actor, children, systemLabel, apiKeyLabel, ...others } = useProps("ActorChip", defaultProps, _props);
+	const { actor, children, size, systemLabel, apiKeyLabel, ...others } = useProps("ActorChip", defaultProps, _props);
 
 	return (
 		<Group gap="xs" wrap="nowrap" miw={0} {...others}>
 			{actor.type === "user" ? (
-				<Avatar name={actor.name} color={actor.color ?? "initials"} size="sm" />
+				<Avatar name={actor.name} color={actor.color ?? "initials"} size={size} />
 			) : (
 				<Avatar
-					size="sm"
+					size={size}
 					radius="sm"
 					color="neutral"
 					role="img"
@@ -60,7 +64,7 @@ export const ActorChip = factory<ActorChipFactory>((_props) => {
 					{actor.type === "system" ? <IconRobot size="1em" /> : <IconKey size="1em" />}
 				</Avatar>
 			)}
-			<Text size="sm" truncate>
+			<Text size={size} truncate>
 				<Text component="span" inherit fw={500} ff={actor.type === "system" ? "monospace" : undefined}>
 					{actor.name}
 				</Text>

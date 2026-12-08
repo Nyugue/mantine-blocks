@@ -19,13 +19,17 @@ import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
 import type { RecordSelection, SelectionTarget } from "../../hooks/useRecordSelection";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
-import { blank, TextDisplay, useFieldTypes } from "../../shared/fieldTypes";
+import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
+import { blank, useFieldTypes } from "../../shared/fieldTypes";
 import { useFilterScope } from "../../shared/filterScope";
 import { useFormatSettings } from "../../theme/BlocksProvider";
+import { FieldValue } from "../FieldValue/FieldValue";
 
-export interface BulkEditorProps<Row = unknown> {
+export interface BulkEditorProps<Row = unknown> extends DialogStateProps {
 	/** The trigger, usually a button, which opens the editor on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
+	/** Accessible name of the close button @default "Close" */
+	closeLabel?: string;
 	/** From `useRecordSelection` */
 	selection: Pick<RecordSelection<Row>, "count" | "props" | "target" | "clear">;
 	/** Names of the scope's fields it can change, each holding a single value */
@@ -66,6 +70,7 @@ const defaultProps = {
 	unchangedLabel: (count: number, formatted: string) =>
 		`${formatted} already ${count === 1 ? "has" : "have"} this value`,
 	moreLabel: (_: number, formatted: string) => `And ${formatted} more`,
+	closeLabel: "Close",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<BulkEditorProps>;
 
@@ -87,7 +92,11 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 		cancelLabel,
 		unchangedLabel,
 		moreLabel,
+		closeLabel,
 		errorMessage,
+		opened: openedProp,
+		onOpen,
+		onClose,
 	} = useProps("BulkEditor", defaultProps, _props);
 
 	const scope = useFilterScope();
@@ -95,7 +104,7 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const [{ locale }] = useFormatSettings();
 	const format = (count: number) => formatNumber(count, { locale });
 
-	const [opened, setOpened] = useState(false);
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [picked, setPicked] = useState<string | null>(null);
 	const [value, setValue] = useState<unknown>(null);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
@@ -105,7 +114,6 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const field = choices.find((candidate) => candidate.name === name);
 	const type = field && fieldType(field.type);
 	const Input = type?.input;
-	const Display = type?.display ?? TextDisplay;
 
 	const ready = !blank(value);
 	const records = selection.props.selectedRecords;
@@ -145,6 +153,7 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 			{trigger}
 			<Modal
 				opened={opened}
+				closeButtonProps={{ "aria-label": closeLabel }}
 				onClose={close}
 				onExitTransitionEnd={reset}
 				centered
@@ -185,10 +194,10 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 										<Table.Td>
 											<Group gap="xs" wrap="nowrap">
 												<Box c="dimmed" td="line-through">
-													<Display value={readPath(record, field.name)} field={field} />
+													<FieldValue {...field} value={readPath(record, field.name)} />
 												</Box>
 												<IconArrowRight size="1em" aria-hidden />
-												<Display value={value} field={field} />
+												<FieldValue {...field} value={value} />
 											</Group>
 										</Table.Td>
 									</Table.Tr>

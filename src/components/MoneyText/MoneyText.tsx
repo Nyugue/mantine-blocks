@@ -7,7 +7,7 @@ export interface MoneyTextProps
 		ElementProps<"span", "color" | "children">,
 		MoneyFormatOptions {
 	/** In the currency's minor unit, cents for USD */
-	amount: number | null | undefined;
+	value: number | null | undefined;
 	/** ISO 4217 code. Replaces the provider's currency. */
 	currency?: string;
 	/** Replaces the provider's locale */
@@ -24,7 +24,7 @@ export const MoneyText = factory<MoneyTextFactory>((_props) => {
 
 	const [settings] = useFormatSettings();
 
-	const { amount, currency, locale, compact, wholeUnits, decimals, style, ...others } = useProps(
+	const { value, currency, locale, compact, wholeUnits, decimals, style, ...others } = useProps(
 		"MoneyText",
 		null,
 		_props,
@@ -32,7 +32,7 @@ export const MoneyText = factory<MoneyTextFactory>((_props) => {
 
 	return (
 		<Text component="span" inherit={others.size === undefined} style={[tabularStyle, style]} {...others}>
-			{formatMoney(amount, currency ?? settings.currency, locale ?? settings.locale, {
+			{formatMoney(value, currency ?? settings.currency, locale ?? settings.locale, {
 				compact,
 				wholeUnits,
 				decimals,

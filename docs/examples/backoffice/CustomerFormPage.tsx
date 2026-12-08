@@ -23,6 +23,7 @@ export default function CustomerFormPage() {
 				id={id}
 				schema={customerSchema}
 				sections={customerSections}
+				columns={2}
 				defaultValues={newCustomer}
 				submitLabel="Create customer"
 				savedMessage="Customer saved"

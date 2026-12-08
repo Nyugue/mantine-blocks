@@ -271,7 +271,7 @@ export function OrderPage() {
 	return (
 		<Stack gap="lg">
 			<PageHeader
-				title={<MoneyText amount={order.total} />}
+				title={<MoneyText value={order.total} />}
 				status={<StatusBadge namespace="order" value={order.status} />}
 				description={<CopyableText value={order.id} size="xs" monospace />}
 				actions={[

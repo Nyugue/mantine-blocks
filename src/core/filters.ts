@@ -25,7 +25,9 @@ export type FieldType =
 	| "multienum"
 	| "tags"
 	| "json"
-	| "color";
+	| "color"
+	| "checkbox"
+	| "file";
 
 export interface FieldDefinition {
 	/** The record's key, or a dot path such as "customer.region" */
@@ -47,6 +49,21 @@ export interface FieldDefinition {
 	filterable?: boolean;
 	/** A form refuses to save without a value */
 	required?: boolean;
+	/** Under its input in a form, such as what the value is used for */
+	description?: string;
+	/** In its empty input in a form */
+	placeholder?: string;
+	/** A form shows it without letting it change */
+	disabled?: boolean;
+	/** The lowest number or the earliest date its input takes */
+	min?: number | string | Date;
+	/** The highest number or the latest date its input takes */
+	max?: number | string | Date;
+	/** The files a file input offers, such as "application/pdf" */
+	accept?: string;
+	/** A form shows, checks and saves it only while this returns true for its values */
+	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
+	visibleWhen?: (values: Record<string, any>) => boolean;
 }
 
 export type FilterOperator =
@@ -98,6 +115,8 @@ export const fieldOperators: Record<FieldType, FilterOperator[]> = {
 	tags: [],
 	json: [],
 	color: [],
+	checkbox: ["isTrue", "isFalse"],
+	file: [],
 };
 
 const wordsOf = (name: string) =>

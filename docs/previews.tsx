@@ -1,8 +1,9 @@
-import { BarChart } from "@mantine/charts";
 import {
 	Button,
+	Checkbox,
 	ColorInput,
 	DataList,
+	FileInput,
 	Group,
 	JsonInput,
 	Menu,
@@ -44,7 +45,6 @@ import {
 	AutosaveStatus,
 	BooleanFilter,
 	BulkEditor,
-	ChartCard,
 	ColumnsMenu,
 	CommandPalette,
 	CommentsThread,
@@ -63,11 +63,12 @@ import {
 	defineResource,
 	EnumFilter,
 	ExportDialog,
+	FieldInput,
+	FieldValue,
 	FileList,
 	FilePreview,
 	FilterBar,
 	FilterScope,
-	FilterSidebar,
 	FormErrorSummary,
 	FormSection,
 	IbanInput,
@@ -79,6 +80,8 @@ import {
 	LanguageSelect,
 	ListRow,
 	MembersTable,
+	MetricCard,
+	MetricsDashboard,
 	MoneyInput,
 	MoneyText,
 	NewPasswordInput,
@@ -94,6 +97,7 @@ import {
 	RecordTable,
 	RelationFilter,
 	ResourceLink,
+	ResourceListPage,
 	ResourceMultiSelect,
 	ResourcePage,
 	ResourcePalette,
@@ -117,7 +121,6 @@ import {
 	SirenInput,
 	SiretInput,
 	SplitView,
-	StatCard,
 	StatusBadge,
 	StatusMenu,
 	StepFlow,
@@ -397,7 +400,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				renderItem={(payout) => (
 					<Group justify="space-between">
 						<Text size="sm">{payout.customer}</Text>
-						<MoneyText amount={payout.amount} size="sm" />
+						<MoneyText value={payout.amount} size="sm" />
 					</Group>
 				)}
 			/>
@@ -408,12 +411,12 @@ const componentPreviews: Record<string, ReactNode> = {
 			<ListRow
 				label="Nova Studio"
 				description="Document mismatch"
-				rightSection={<MoneyText amount={296625} size="sm" />}
+				rightSection={<MoneyText value={296625} size="sm" />}
 			/>
 			<ListRow
 				label="Orbit Foods"
 				description="Proof of address"
-				rightSection={<MoneyText amount={48000} size="sm" />}
+				rightSection={<MoneyText value={48000} size="sm" />}
 			/>
 		</Stack>
 	),
@@ -444,11 +447,11 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	ScrollPane: (
 		<Zoom factor={0.8}>
-			<ScrollPane h={140} footer={<MoneyText amount={1186500} size="sm" fw={500} />}>
+			<ScrollPane h={140} footer={<MoneyText value={1186500} size="sm" fw={500} />}>
 				{["Acme Logistics", "Bluebird Studio", "Orbit Foods", "Kestrel Labs"].map((customer) => (
 					<Group key={customer} justify="space-between" px="md" py={6}>
 						<Text size="sm">{customer}</Text>
-						<MoneyText amount={296625} size="sm" />
+						<MoneyText value={296625} size="sm" />
 					</Group>
 				))}
 			</ScrollPane>
@@ -500,26 +503,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			</ViewScope>
 		</Zoom>
 	),
-	FilterSidebar: (
-		<Zoom factor={0.6}>
-			<Scope where={{ field: "status", operator: "isAnyOf", value: ["open"] }}>
-				<FilterSidebar />
-			</Scope>
-		</Zoom>
-	),
 
-	ChartCard: (
-		<Zoom factor={0.65}>
-			<ChartCard title="Signups" chartHeight={80}>
-				<BarChart
-					h={80}
-					data={weeklySignups}
-					dataKey="week"
-					series={[{ name: "count", label: "Signups", color: "info" }]}
-				/>
-			</ChartCard>
-		</Zoom>
-	),
 	Dashboard: (
 		<Zoom factor={0.7}>
 			<Dashboard
@@ -532,17 +516,46 @@ const componentPreviews: Record<string, ReactNode> = {
 			</Dashboard>
 		</Zoom>
 	),
+	FieldInput: (
+		<Zoom factor={0.8}>
+			<FieldInput type="money" label="Price" currency="EUR" value={129900} onChange={() => {}} />
+		</Zoom>
+	),
+	FieldValue: (
+		<Zoom factor={0.9}>
+			<FieldValue type="money" value={129900} currency="EUR" />
+		</Zoom>
+	),
+	MetricCard: (
+		<Zoom factor={0.8}>
+			<MetricCard
+				label="Signups"
+				data={weeklySignups}
+				series={[{ name: "count" }]}
+				sparkline
+				delta={0.042}
+				deltaLabel="vs last week"
+			/>
+		</Zoom>
+	),
+	MetricsDashboard: (
+		<Zoom factor={0.6}>
+			<MetricsDashboard
+				fields={fields}
+				toolbar={<EnumFilter field="status" label="Status" options={statuses} />}
+				metrics={[
+					{ name: "preview-revenue", label: "Revenue", format: "money", query: () => 1186500 },
+					{ name: "preview-orders", label: "Orders", query: () => 312 },
+				]}
+			/>
+		</Zoom>
+	),
 	UsageMeter: (
 		<Zoom factor={0.8}>
 			<Stack gap="md" w={260}>
 				<UsageMeter label="Seats" used={7} limit={10} />
 				<UsageMeter label="API calls" used={9240} limit={10000} compact />
 			</Stack>
-		</Zoom>
-	),
-	StatCard: (
-		<Zoom factor={0.8}>
-			<StatCard label="Revenue" value={<MoneyText amount={1186500} />} delta={0.042} deltaLabel="vs last month" />
 		</Zoom>
 	),
 
@@ -1267,6 +1280,16 @@ const componentPreviews: Record<string, ReactNode> = {
 	"resources/ResourceMultiSelect": (
 		<ResourceMultiSelect resource="staff" label="Reviewers" defaultValue={["stf_1", "stf_2"]} w="100%" />
 	),
+	"resources/ResourceListPage": (
+		<Zoom factor={0.5}>
+			<ResourceListPage
+				resource="staff"
+				columns={["name", "email", "team"]}
+				defaultView={{ pageSize: 4 }}
+				urlKey="preview-page"
+			/>
+		</Zoom>
+	),
 	"resources/ResourceTable": (
 		<Zoom factor={0.5}>
 			<ResourceTable
@@ -1309,6 +1332,8 @@ const componentPreviews: Record<string, ReactNode> = {
 			<BooleanFilter field="blocked" label="Blocked" variant="chip" />
 		</Scope>
 	),
+	"fields/checkbox": <Checkbox label="Email the customer" defaultChecked />,
+	"fields/file": <FileInput label="Contract" placeholder="Pick a PDF" accept="application/pdf" w="100%" />,
 	"fields/longtext": (
 		<Textarea label="Notes" defaultValue={"Asked for a quote by email.\nCall back on Monday."} w="100%" />
 	),

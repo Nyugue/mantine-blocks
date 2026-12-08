@@ -1,27 +1,26 @@
-import { BarChart } from "@mantine/charts";
 import { SimpleGrid } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { type FieldDefinition, type FilterNode, matchFilters, previousPeriod } from "../../../core/filters";
-import { percentChange } from "../../../core/format";
-import { useUrlFilterState } from "../../../nuqs/useUrlFilterState";
+import {
+	conditionOf,
+	type FieldDefinition,
+	type FilterNode,
+	matchFilters,
+	previousPeriod,
+} from "../../../core/filters";
 import { type FilterState, useFilters } from "../../../shared/filterScope";
-import { ChartCard } from "../../ChartCard/ChartCard";
 import { DateFilter } from "../../DateFilter/DateFilter";
 import { EnumFilter } from "../../EnumFilter/EnumFilter";
-import { MoneyText } from "../../MoneyText/MoneyText";
-import { NumberText } from "../../NumberText/NumberText";
-import { StatCard } from "../../StatCard/StatCard";
+import { MetricCard } from "../../MetricCard/MetricCard";
 import { Dashboard, useDashboardRefresh } from "../Dashboard";
 
 const code = `
-import { BarChart } from "@mantine/charts";
 import { SimpleGrid } from "@mantine/core";
-import { ChartCard, Dashboard, DateFilter, EnumFilter, type FilterState, MoneyText, NumberText, StatCard, useDashboardRefresh, useFilters, useUrlFilterState } from "mantine-blocks";
+import { Dashboard, DateFilter, EnumFilter, type FilterState, MetricCard, useDashboardRefresh, useFilters } from "mantine-blocks";
 import {
+  conditionOf,
   type FieldDefinition,
   type FilterNode,
   matchFilters,
-  percentChange,
   previousPeriod,
 } from "mantine-blocks/core";
 
@@ -74,61 +73,57 @@ const signups = [
 const refetch = () => new Promise((resolve) => setTimeout(resolve, 600));
 
 const revenueOf = (where: FilterNode | undefined) =>
-  orders.filter((order) => matchFilters(order, where)).reduce((sum, order) => sum + order.amount, 0);
+  orders.filter((order) => matchFilters({ ...order, period: order.paidAt }, where)).reduce((sum, order) => sum + order.amount, 0);
 
 function RevenueCard() {
-  const { where, ignored } = useFilters({ map: { period: "paidAt", region: "region" } });
+  const { where } = useFilters();
   const previous = previousPeriod(where);
   useDashboardRefresh(refetch);
 
   return (
-    <StatCard
+    <MetricCard
       label="Revenue"
-      value={<MoneyText amount={revenueOf(where)} currency="EUR" />}
-      delta={previous ? percentChange(revenueOf(where), revenueOf(previous)) : null}
+      data={revenueOf(where)}
+      format="money"
+      currency="EUR"
+      previous={previous && revenueOf(previous)}
       deltaLabel="vs previous period"
-      ignored={ignored}
     />
   );
 }
 
-const refundsOf = (where: FilterNode | undefined) => refunds.filter((refund) => matchFilters(refund, where)).length;
+const refundsOf = (where: FilterNode | undefined) => refunds.filter((refund) => matchFilters({ ...refund, period: refund.refundedAt }, where)).length;
 
 function RefundsCard() {
-  const { where, ignored } = useFilters({ map: { period: "refundedAt", region: "region" } });
+  const { where } = useFilters();
   const previous = previousPeriod(where);
   useDashboardRefresh(refetch);
 
   return (
-    <StatCard
+    <MetricCard
       label="Refunds"
-      value={<NumberText value={refundsOf(where)} />}
-      delta={previous ? percentChange(refundsOf(where), refundsOf(previous)) : null}
+      data={refundsOf(where)}
+      previous={previous && refundsOf(previous)}
       goodWhen="down"
       deltaLabel="vs previous period"
-      ignored={ignored}
     />
   );
 }
 
 function SignupsCard() {
-  const { where, ignored } = useFilters({ map: { period: "createdAt" } });
+  const period = conditionOf(useFilters().where, "period");
   useDashboardRefresh(refetch);
 
-  const data = signups.filter((day) => matchFilters(day, where)).reverse();
+  const data = signups.filter((day) => matchFilters({ period: day.createdAt }, period)).reverse();
 
   return (
-    <ChartCard title="Signups" ignored={ignored} empty={data.length === 0}>
-      <BarChart h={240} data={data} dataKey="createdAt" series={[{ name: "count", label: "Signups", color: "info" }]} />
-    </ChartCard>
+    <MetricCard label="Signups" description="Every region" type="bar" data={data} dataKey="createdAt" series={[{ name: "count" }]} />
   );
 }
 
 function Demo() {
-  const urlState = useUrlFilterState("overview", lastThirtyDays);
-
   return (
-    <Dashboard fields={fields} {...urlState}>
+    <Dashboard fields={fields} urlKey="overview" defaultValue={lastThirtyDays}>
       <Dashboard.Toolbar>
         <DateFilter field="period" label="Period" />
         <EnumFilter field="region" label="Region" options={regions} />
@@ -194,61 +189,67 @@ const signups = [
 const refetch = () => new Promise((resolve) => setTimeout(resolve, 600));
 
 const revenueOf = (where: FilterNode | undefined) =>
-	orders.filter((order) => matchFilters(order, where)).reduce((sum, order) => sum + order.amount, 0);
+	orders
+		.filter((order) => matchFilters({ ...order, period: order.paidAt }, where))
+		.reduce((sum, order) => sum + order.amount, 0);
 
 function RevenueCard() {
-	const { where, ignored } = useFilters({ map: { period: "paidAt", region: "region" } });
+	const { where } = useFilters();
 	const previous = previousPeriod(where);
 	useDashboardRefresh(refetch);
 
 	return (
-		<StatCard
+		<MetricCard
 			label="Revenue"
-			value={<MoneyText amount={revenueOf(where)} currency="EUR" />}
-			delta={previous ? percentChange(revenueOf(where), revenueOf(previous)) : null}
+			data={revenueOf(where)}
+			format="money"
+			currency="EUR"
+			previous={previous && revenueOf(previous)}
 			deltaLabel="vs previous period"
-			ignored={ignored}
 		/>
 	);
 }
 
-const refundsOf = (where: FilterNode | undefined) => refunds.filter((refund) => matchFilters(refund, where)).length;
+const refundsOf = (where: FilterNode | undefined) =>
+	refunds.filter((refund) => matchFilters({ ...refund, period: refund.refundedAt }, where)).length;
 
 function RefundsCard() {
-	const { where, ignored } = useFilters({ map: { period: "refundedAt", region: "region" } });
+	const { where } = useFilters();
 	const previous = previousPeriod(where);
 	useDashboardRefresh(refetch);
 
 	return (
-		<StatCard
+		<MetricCard
 			label="Refunds"
-			value={<NumberText value={refundsOf(where)} />}
-			delta={previous ? percentChange(refundsOf(where), refundsOf(previous)) : null}
+			data={refundsOf(where)}
+			previous={previous && refundsOf(previous)}
 			goodWhen="down"
 			deltaLabel="vs previous period"
-			ignored={ignored}
 		/>
 	);
 }
 
 function SignupsCard() {
-	const { where, ignored } = useFilters({ map: { period: "createdAt" } });
+	const period = conditionOf(useFilters().where, "period");
 	useDashboardRefresh(refetch);
 
-	const data = signups.filter((day) => matchFilters(day, where)).reverse();
+	const data = signups.filter((day) => matchFilters({ period: day.createdAt }, period)).reverse();
 
 	return (
-		<ChartCard title="Signups" ignored={ignored} empty={data.length === 0}>
-			<BarChart h={240} data={data} dataKey="createdAt" series={[{ name: "count", label: "Signups", color: "info" }]} />
-		</ChartCard>
+		<MetricCard
+			label="Signups"
+			description="Every region"
+			type="bar"
+			data={data}
+			dataKey="createdAt"
+			series={[{ name: "count" }]}
+		/>
 	);
 }
 
 function Demo() {
-	const urlState = useUrlFilterState("overview", lastThirtyDays);
-
 	return (
-		<Dashboard fields={fields} {...urlState}>
+		<Dashboard fields={fields} urlKey="overview" defaultValue={lastThirtyDays}>
 			<Dashboard.Toolbar>
 				<DateFilter field="period" label="Period" />
 				<EnumFilter field="region" label="Region" options={regions} />

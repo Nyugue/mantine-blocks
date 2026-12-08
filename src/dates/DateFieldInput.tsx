@@ -1,15 +1,15 @@
 import { DateInput } from "@mantine/dates";
-import type { FieldInputProps } from "../shared/fieldTypes.js";
+import { dateBound, inputProps } from "../shared/fieldInputProps.js";
+import type { FieldTypeInputProps } from "../shared/fieldTypes.js";
 
-export function DateFieldInput({ label, "aria-label": ariaLabel, value, onChange, error, required }: FieldInputProps) {
+export function DateFieldInput(props: FieldTypeInputProps) {
 	return (
 		<DateInput
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
-			withAsterisk={required}
-			value={typeof value === "string" || value instanceof Date ? value : null}
-			onChange={onChange}
+			{...inputProps(props)}
+			minDate={dateBound(props.field.min)}
+			maxDate={dateBound(props.field.max)}
+			value={dateBound(props.value) ?? null}
+			onChange={props.onChange}
 		/>
 	);
 }

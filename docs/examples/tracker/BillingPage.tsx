@@ -43,7 +43,7 @@ export default function BillingPage() {
 							<DataList.Item>
 								<DataList.ItemLabel>Price</DataList.ItemLabel>
 								<DataList.ItemValue>
-									<MoneyText amount={subscription.seatPrice * subscription.seats} currency={subscription.currency} /> a
+									<MoneyText value={subscription.seatPrice * subscription.seats} currency={subscription.currency} /> a
 									month
 								</DataList.ItemValue>
 							</DataList.Item>

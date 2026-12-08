@@ -4,6 +4,7 @@ import { AsyncState } from "../../components/AsyncState/AsyncState";
 import { ColumnsMenu } from "../../components/ColumnsMenu/ColumnsMenu";
 import { FilterBar, type FilterBarProps } from "../../components/FilterBar/FilterBar";
 import { RecordTable, type RecordTableProps, type RowAction } from "../../components/RecordTable/RecordTable";
+import { SavedViews, type SavedViewsProps } from "../../components/SavedViews/SavedViews";
 import { SelectionBar } from "../../components/SelectionBar/SelectionBar";
 import { ViewScope, type ViewScopeProps } from "../../components/ViewScope/ViewScope";
 import { type FieldColumn, useFieldColumns } from "../../datatable/useFieldColumns";
@@ -28,6 +29,8 @@ export interface ResourceTableControls<Row> {
 	fetchMatching: UseResourceTableResult<Row>["fetchMatching"];
 }
 
+type ViewsProps = Omit<SavedViewsProps, "view" | "dataTable">;
+
 export type ResourceTableProps<Row = unknown> = Omit<RecordTableProps<Row>, "columns" | "resource" | "rowActions"> & {
 	/** Names of the resource's `actions`, or a function from a record to its buttons, as for `RecordTable` */
 	rowActions?: string[] | RecordTableProps<Row>["rowActions"];
@@ -41,6 +44,8 @@ export type ResourceTableProps<Row = unknown> = Omit<RecordTableProps<Row>, "col
 	withFilterBar?: boolean;
 	/** Props of that `FilterBar`, such as `searchPlaceholder`. With `storeColumnsKey`, the bar ends with a `ColumnsMenu`. */
 	filterBarProps?: FilterBarProps;
+	/** Tabs of saved views above that `FilterBar`: a key, which keeps them in the browser's local storage, or `SavedViews`' props for views the app's backend keeps */
+	savedViews?: string | ViewsProps;
 	/** Shown at the end of that `FilterBar`, such as the count or an `ExportDialog`, as nodes or a function of the table's controls */
 	toolbar?: ReactNode | ((controls: ResourceTableControls<Row>) => ReactNode);
 	/** Lets rows be selected, and shows these actions in a `SelectionBar` once some are, such as a `BulkEditor` */
@@ -94,6 +99,7 @@ function ScopedTable<Row>({
 	retryLabel,
 	withFilterBar,
 	filterBarProps,
+	savedViews,
 	toolbar,
 	selectionActions,
 	...others
@@ -172,6 +178,9 @@ function ScopedTable<Row>({
 
 	return (
 		<Stack gap="md">
+			{savedViews && (
+				<SavedViews dataTable={table} {...(typeof savedViews === "string" ? { storageKey: savedViews } : savedViews)} />
+			)}
 			<FilterBar {...filterBarProps}>
 				{typeof toolbar === "function" ? toolbar(controls) : toolbar}
 				{storeColumnsKey && <ColumnsMenu dataTable={table} />}

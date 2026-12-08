@@ -21,6 +21,7 @@ import { ActorChip } from "mantine-blocks";
 | `actor`       | `Actor`           | required    | Who did it: a person, a system job or an API key      |
 | `apiKeyLabel` | `string`          | `"API key"` | Accessible name of an API key's icon                  |
 | `children`    | `React.ReactNode` |             | Shown after the name, such as who the actor acted for |
+| `size`        | `MantineSize`     | `"sm"`      | Of the avatar and the name                            |
 | `systemLabel` | `string`          | `"System"`  | Accessible name of a system job's icon                |
 
 <!-- props:end -->

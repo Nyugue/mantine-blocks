@@ -23,6 +23,8 @@ export interface InfiniteFeedProps<Item = unknown> {
 	loadMoreLabel?: string;
 	/** @default "Loading" */
 	loadingLabel?: string;
+	/** Shown in place of the feed while it has no items and nothing more comes */
+	emptyLabel?: ReactNode;
 	/** Shown at the end once nothing more comes */
 	endLabel?: string;
 	/** Shown when `onLoadMore` throws something other than an Error @default "That didn't work. Try again." */
@@ -55,6 +57,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 		onLoadMore,
 		loadMoreLabel,
 		loadingLabel,
+		emptyLabel,
 		endLabel,
 		errorMessage,
 	} = useProps("InfiniteFeed", defaultProps, _props);
@@ -122,6 +125,10 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 							{loadMoreLabel}
 						</Button>
 					</Stack>
+				) : items.length === 0 && emptyLabel ? (
+					<Text size="sm" c="dimmed" ta="center" py="lg">
+						{emptyLabel}
+					</Text>
 				) : (
 					endLabel && (
 						<Text size="sm" c="dimmed" ta="center">

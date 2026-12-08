@@ -1,6 +1,7 @@
 export * from "./ResourceForm/index.js";
 export * from "./ResourceGate/index.js";
 export * from "./ResourceLink/index.js";
+export * from "./ResourceListPage/index.js";
 export * from "./ResourceMultiSelect/index.js";
 export * from "./ResourcePage/index.js";
 export * from "./ResourcePalette/index.js";

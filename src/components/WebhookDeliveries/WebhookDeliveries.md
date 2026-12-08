@@ -25,12 +25,12 @@ import { WebhookDeliveries } from "mantine-blocks";
 | `deliveries`      | `WebhookDelivery[]`                      | required                         |                                                                         |
 | `durationLabel`   | `string`                                 | `"Time"`                         |                                                                         |
 | `emptyDetail`     | `React.ReactNode`                        |                                  | In place of the details while nothing is selected                       |
+| `emptyList`       | `React.ReactNode`                        |                                  | In place of the items while there are none                              |
 | `errorMessage`    | `React.ReactNode`                        | `"That didn't work. Try again."` | Shown when `onReplay` throws something other than an Error              |
 | `eventLabel`      | `string`                                 | `"Event"`                        |                                                                         |
 | `listWidth`       | `string \| number`                       | `320`                            |                                                                         |
 | `nextLabel`       | `string`                                 | `"Next item"`                    | Describes the J and Down keys in the shortcuts dialog                   |
 | `nextRetryLabel`  | `string`                                 | `"Next retry"`                   | Before the time of the next try                                         |
-| `noDeliveries`    | `React.ReactNode`                        |                                  | In place of the list while there are no deliveries                      |
 | `onChange`        | `(value: SplitViewValue) => void`        |                                  |                                                                         |
 | `onReplay`        | `(delivery: WebhookDelivery) => unknown` |                                  | Adds a button that sends a delivery again. It may be async.             |
 | `previousLabel`   | `string`                                 | `"Previous item"`                | Describes the K and Up keys                                             |
@@ -38,7 +38,7 @@ import { WebhookDeliveries } from "mantine-blocks";
 | `requestLabel`    | `string`                                 | `"Request"`                      | Heads what was sent                                                     |
 | `responseLabel`   | `string`                                 | `"Response"`                     | Heads the answer                                                        |
 | `sentLabel`       | `string`                                 | `"Sent"`                         |                                                                         |
-| `shortcutsGroup`  | `string`                                 |                                  | Heads these shortcuts in the shortcuts dialog                           |
+| `shortcutsGroup`  | `string`                                 | `"List"`                         | Heads these shortcuts in the shortcuts dialog                           |
 | `statusLabel`     | `string`                                 | `"Status"`                       |                                                                         |
 | `statusLabels`    | `Record<string, string>`                 | `the status in words`            | Shown in the status badges, by status                                   |
 | `statusNamespace` | `string`                                 | `"delivery"`                     | Colours come from `BlocksProvider`'s `statuses` under this name         |

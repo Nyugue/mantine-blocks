@@ -74,7 +74,7 @@ export const RelativeTime = factory<RelativeTimeFactory>((_props) => {
 			<Text
 				component="time"
 				dateTime={date.toISOString()}
-				inherit
+				inherit={others.size === undefined}
 				style={[tabularStyle, style]}
 				suppressHydrationWarning
 				{...others}

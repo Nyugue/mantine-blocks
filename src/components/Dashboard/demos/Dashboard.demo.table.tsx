@@ -1,7 +1,6 @@
 import { Table } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
-import { useUrlFilterState } from "../../../nuqs/useUrlFilterState";
 import { type FilterState, useFilters } from "../../../shared/filterScope";
 import { DateFilter } from "../../DateFilter/DateFilter";
 import { DateText } from "../../DateText/DateText";
@@ -13,7 +12,7 @@ import { Dashboard } from "../Dashboard";
 
 const code = `
 import { Table } from "@mantine/core";
-import { Dashboard, DateFilter, DateText, EnumFilter, FilterBar, FilterScope, type FilterState, MoneyText, useFilters, useUrlFilterState } from "mantine-blocks";
+import { Dashboard, DateFilter, DateText, EnumFilter, FilterBar, FilterScope, type FilterState, MoneyText, useFilters } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
 
 const regions = [
@@ -51,7 +50,7 @@ function OrdersTable() {
   const { search, where } = useFilters();
 
   const rows = orders.filter(
-    (order) => order.customer.toLowerCase().includes(search.toLowerCase()) && matchFilters(order, where),
+    (order) => order.customer.toLowerCase().includes(search.toLowerCase()) && matchFilters({ ...order, period: order.paidAt }, where),
   );
 
   return (
@@ -62,7 +61,7 @@ function OrdersTable() {
           order.customer,
           <DateText key="paidAt" value={order.paidAt} />,
           statuses.find((status) => status.value === order.status)?.label,
-          <MoneyText key="amount" amount={order.amount} currency="EUR" />,
+          <MoneyText key="amount" value={order.amount} currency="EUR" />,
         ]),
       }}
     />
@@ -70,17 +69,14 @@ function OrdersTable() {
 }
 
 function Demo() {
-  const salesState = useUrlFilterState("sales", lastThirtyDays);
-  const ordersState = useUrlFilterState("orders");
-
   return (
-    <Dashboard fields={dashboardFields} {...salesState}>
+    <Dashboard fields={dashboardFields} urlKey="sales" defaultValue={lastThirtyDays}>
       <Dashboard.Toolbar>
         <DateFilter field="period" label="Period" />
         <EnumFilter field="region" label="Region" options={regions} />
       </Dashboard.Toolbar>
 
-      <FilterScope fields={orderFields} map={{ period: "paidAt", region: "region" }} {...ordersState}>
+      <FilterScope fields={orderFields} urlKey="orders">
         <FilterBar searchPlaceholder="Search customers" />
         <OrdersTable />
       </FilterScope>
@@ -126,7 +122,9 @@ function OrdersTable() {
 	const { search, where } = useFilters();
 
 	const rows = orders.filter(
-		(order) => order.customer.toLowerCase().includes(search.toLowerCase()) && matchFilters(order, where),
+		(order) =>
+			order.customer.toLowerCase().includes(search.toLowerCase()) &&
+			matchFilters({ ...order, period: order.paidAt }, where),
 	);
 
 	return (
@@ -137,7 +135,7 @@ function OrdersTable() {
 					order.customer,
 					<DateText key="paidAt" value={order.paidAt} />,
 					statuses.find((status) => status.value === order.status)?.label,
-					<MoneyText key="amount" amount={order.amount} currency="EUR" />,
+					<MoneyText key="amount" value={order.amount} currency="EUR" />,
 				]),
 			}}
 		/>
@@ -145,17 +143,14 @@ function OrdersTable() {
 }
 
 function Demo() {
-	const salesState = useUrlFilterState("sales", lastThirtyDays);
-	const ordersState = useUrlFilterState("orders");
-
 	return (
-		<Dashboard fields={dashboardFields} {...salesState}>
+		<Dashboard fields={dashboardFields} urlKey="sales" defaultValue={lastThirtyDays}>
 			<Dashboard.Toolbar>
 				<DateFilter field="period" label="Period" />
 				<EnumFilter field="region" label="Region" options={regions} />
 			</Dashboard.Toolbar>
 
-			<FilterScope fields={orderFields} map={{ period: "paidAt", region: "region" }} {...ordersState}>
+			<FilterScope fields={orderFields} urlKey="orders">
 				<FilterBar searchPlaceholder="Search customers" />
 				<OrdersTable />
 			</FilterScope>

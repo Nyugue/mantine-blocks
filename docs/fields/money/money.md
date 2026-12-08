@@ -52,11 +52,11 @@ import { MoneyInput } from "mantine-blocks";
 
 | Prop         | Type             | Default  | Description                                      |
 | ------------ | ---------------- | -------- | ------------------------------------------------ |
-| `amount`     | `number \| null` | required | In the currency's minor unit, cents for USD      |
 | `compact`    | `boolean`        |          |                                                  |
 | `currency`   | `string`         |          | ISO 4217 code. Replaces the provider's currency. |
 | `decimals`   | `number`         |          | Fixed number of fraction digits                  |
 | `locale`     | `string`         |          | Replaces the provider's locale                   |
+| `value`      | `number \| null` | required | In the currency's minor unit, cents for USD      |
 | `wholeUnits` | `boolean`        |          |                                                  |
 
 <!-- props:MoneyText:end -->

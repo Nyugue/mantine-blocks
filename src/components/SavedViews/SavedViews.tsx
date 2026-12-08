@@ -20,13 +20,14 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
+import { useLocalStorage } from "@mantine/hooks";
 import { IconCheck, IconChevronDown, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
 import type { DataTableColumn } from "mantine-datatable";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, use, useState } from "react";
 import { type FilterNode, isEmptyGroup } from "../../core/filters";
 import { type ColumnLayout, useColumnLayout } from "../../datatable/columnLayout";
 import { useAsyncAction } from "../../shared/asyncAction";
-import type { ViewControls, ViewState } from "../../shared/viewState";
+import { ViewContext, type ViewControls, type ViewState } from "../../shared/viewState";
 import classes from "./SavedViews.module.css";
 
 export type { ColumnLayout };
@@ -44,13 +45,16 @@ export interface SavedView {
 export type SavedViewsStylesNames = "root" | "list" | "overflow";
 
 export interface SavedViewsProps extends BoxProps, StylesApiProps<SavedViewsFactory>, ElementProps<"div"> {
-	/** From `useViewState` or `useUrlViewState` */
-	view: Pick<ViewControls, "state" | "update" | "reset">;
+	/** From `useViewState` or `useUrlViewState`, in place of the `ViewScope` around it */
+	view?: Pick<ViewControls, "state" | "update" | "reset">;
 	/** From `useFieldColumns`, so views also keep the column layout */
 	dataTable?: { columns: DataTableColumn<never>[]; storeColumnsKey?: string };
-	views: SavedView[];
+	/** Keeps the views in the browser's local storage under this key, in place of `views`, `onSave` and `onDelete` */
+	storageKey?: string;
+	/** The views the app's backend keeps */
+	views?: SavedView[];
 	/** Saves a new view, or the one with this `id`, and returns its id. The form stays open while it runs and shows the error if it throws. */
-	onSave: (view: {
+	onSave?: (view: {
 		id?: SavedView["id"];
 		name: string;
 		state: SavedViewState;
@@ -102,6 +106,7 @@ const defaultProps = {
 } satisfies Partial<SavedViewsProps>;
 
 const noColumns: DataTableColumn<never>[] = [];
+const noViews: SavedView[] = [];
 
 const allTab = "mantine-blocks-all";
 const moreTab = "mantine-blocks-more";
@@ -143,11 +148,12 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 
 	const props = useProps("SavedViews", defaultProps, _props);
 	const {
-		view,
+		view: ownView,
 		dataTable,
-		views,
-		onSave,
-		onDelete,
+		storageKey,
+		views: appViews,
+		onSave: saveInApp,
+		onDelete: deleteInApp,
 		defaultLabel,
 		modifiedLabel,
 		viewsLabel,
@@ -181,6 +187,32 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 		attributes,
 		vars,
 	});
+
+	const scope = use(ViewContext);
+	const view = ownView ?? scope;
+
+	if (!view) throw new Error("SavedViews needs a ViewScope around it, or a view");
+
+	const [stored, setStored] = useLocalStorage<SavedView[]>({
+		key: storageKey ?? "mantine-blocks:saved-views",
+		defaultValue: noViews,
+	});
+	const views = appViews ?? stored;
+
+	const onSave: NonNullable<SavedViewsProps["onSave"]> =
+		saveInApp ??
+		(({ id = crypto.randomUUID(), name, state }) => {
+			setStored((saved) =>
+				saved.some((other) => other.id === id)
+					? saved.map((other) => (other.id === id ? { ...other, state } : other))
+					: [...saved, { id, name, state }],
+			);
+
+			return id;
+		});
+	const onDelete =
+		deleteInApp ??
+		(appViews ? undefined : (id: SavedView["id"]) => setStored((saved) => saved.filter((other) => other.id !== id)));
 
 	const layout = useColumnLayout({
 		columns: dataTable?.columns ?? noColumns,

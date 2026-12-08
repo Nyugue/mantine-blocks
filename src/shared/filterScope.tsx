@@ -21,11 +21,8 @@ export interface Scope {
 	state: FilterState;
 	setState: (state: FilterState) => void;
 	parent: Scope | null;
-	map?: Record<string, string>;
-	/** What the scopes around it set, in its own fields, which this one adds to */
+	/** What the scopes around it set, which this one adds to */
 	outer: FilterState;
-	/** Fields of the scopes around it that its map leaves out */
-	ignored: string[];
 }
 
 interface ConditionSlot {
@@ -73,44 +70,8 @@ export function useFieldCondition(field: string) {
 	return [scope ? conditionOf(scope.state.where, field) : undefined, setCondition] as const;
 }
 
-function rename(node: FilterNode, map: Record<string, string>, ignored: Set<string>): FilterNode | undefined {
-	if ("field" in node) {
-		const field = map[node.field];
-
-		if (field) return { ...node, field };
-
-		ignored.add(node.field);
-
-		return undefined;
-	}
-
-	const children = "and" in node ? node.and : node.or;
-	const renamed = children.map((child) => rename(child, map, ignored));
-	const kept = renamed.filter((child) => child !== undefined);
-
-	if ("or" in node) return kept.length === children.length ? { or: kept } : undefined;
-
-	return kept.length > 0 ? { and: kept } : undefined;
-}
-
-export function renameFilters(where: FilterNode | undefined, map: Record<string, string>) {
-	const ignored = new Set<string>();
-	const renamed = where && rename(where, map, ignored);
-
-	return { where: renamed, ignored: [...ignored] };
-}
-
-export function useFilters({ map }: { map?: Record<string, string> } = {}) {
+export function useFilters() {
 	const scope = use(FilterScopeContext);
 
-	return useMemo(() => {
-		const { search, where } = scope ? combine(scope.outer, scope.state) : emptyState;
-		const inherited = scope?.ignored ?? [];
-
-		if (!map) return { search, where, ignored: inherited };
-
-		const renamed = renameFilters(where, map);
-
-		return { search, where: renamed.where, ignored: [...new Set([...inherited, ...renamed.ignored])] };
-	}, [scope, map]);
+	return useMemo(() => (scope ? combine(scope.outer, scope.state) : emptyState), [scope]);
 }

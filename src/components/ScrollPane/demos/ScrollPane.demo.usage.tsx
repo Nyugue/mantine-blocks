@@ -21,14 +21,14 @@ function Demo() {
       footer={
         <Group justify="space-between">
           <Text size="sm" c="dimmed">Total</Text>
-          <MoneyText amount={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
+          <MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
         </Group>
       }{{props}}
     >
       {payments.map((payment) => (
         <Group key={payment.customer} justify="space-between" px="md" py="xs">
           <Text size="sm">{payment.customer}</Text>
-          <MoneyText amount={payment.amount} size="sm" />
+          <MoneyText value={payment.amount} size="sm" />
         </Group>
       ))}
     </ScrollPane>
@@ -63,7 +63,7 @@ function Demo(props: Partial<ScrollPaneProps>) {
 					<Text size="sm" c="dimmed">
 						Total
 					</Text>
-					<MoneyText amount={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
+					<MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
 				</Group>
 			}
 			{...props}
@@ -71,7 +71,7 @@ function Demo(props: Partial<ScrollPaneProps>) {
 			{payments.map((payment) => (
 				<Group key={payment.customer} justify="space-between" px="md" py="xs">
 					<Text size="sm">{payment.customer}</Text>
-					<MoneyText amount={payment.amount} size="sm" />
+					<MoneyText value={payment.amount} size="sm" />
 				</Group>
 			))}
 		</ScrollPane>

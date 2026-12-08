@@ -9,6 +9,7 @@ import { DateRangePicker } from "../DateRangePicker/DateRangePicker";
 export interface DateFilterProps extends Omit<FilterProps, "operatorLabel"> {
 	/** @default Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year */
 	presets?: DateRangePreset[];
+	/** In the empty field @default "Any date" */
 	placeholder?: string;
 }
 
@@ -18,6 +19,7 @@ export type DateFilterFactory = Factory<{
 
 const defaultProps = {
 	...filterDefaults,
+	placeholder: "Any date",
 } satisfies Partial<DateFilterProps>;
 
 export const DateFilter = factory<DateFilterFactory>((_props) => {

@@ -19,7 +19,7 @@ const changedFields: Record<string, { label: string; render?: (value: unknown, s
 	seats: { label: "Seats" },
 	status: { label: "Status", render: (value) => customerStatuses[value as CustomerStatus] },
 	plan: { label: "Plan", render: (value) => plans[value as Plan].label },
-	mrr: { label: "MRR", render: (value) => <MoneyText amount={Number(value)} currency="EUR" /> },
+	mrr: { label: "MRR", render: (value) => <MoneyText value={Number(value)} currency="EUR" /> },
 	trialEndsAt: { label: "Trial ends", render: (value) => <DateText value={String(value)} /> },
 	lastStatementAt: { label: "Last statement", render: (value) => <DateText value={String(value)} format="datetime" /> },
 	ownerId: { label: "Owner", render: (value, staff) => staff.find((member) => member.id === value)?.name },

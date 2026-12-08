@@ -1,5 +1,5 @@
 import type { MantineDemo } from "@mantinex/demo";
-import { type StateExecution, type WorkflowDefinition, WorkflowGraph } from "../WorkflowGraph";
+import { type StateExecution, type WorkflowDefinition, WorkflowGraph, type WorkflowGraphProps } from "../WorkflowGraph";
 
 const code = `
 import { type StateExecution, type WorkflowDefinition, WorkflowGraph } from "mantine-blocks";
@@ -33,7 +33,7 @@ const executions: StateExecution[] = [
 ];
 
 function Demo() {
-	return <WorkflowGraph definition={definition} executions={executions} withControls />;
+	return <WorkflowGraph definition={definition} executions={executions}{{props}} />;
 }
 `;
 
@@ -65,8 +65,16 @@ const executions: StateExecution[] = [
 	{ state: "SendReceipt", status: "running" },
 ];
 
-function Demo() {
-	return <WorkflowGraph definition={definition} executions={executions} withControls />;
+function Demo(props: Partial<WorkflowGraphProps>) {
+	return <WorkflowGraph definition={definition} executions={executions} {...props} />;
 }
 
-export const usage: MantineDemo = { type: "code", component: Demo, code };
+export const usage: MantineDemo = {
+	type: "configurator",
+	component: Demo,
+	code,
+	controls: [
+		{ prop: "direction", type: "segmented", initialValue: "down", libraryValue: "down", data: ["down", "right"] },
+		{ prop: "withControls", type: "boolean", initialValue: true, libraryValue: true },
+	],
+};

@@ -1,0 +1,11 @@
+.floor {
+	display: none;
+	grid-area: 1 / 1;
+	height: 0;
+	visibility: hidden;
+	white-space: nowrap;
+
+	:where(td) & {
+		display: block;
+	}
+}

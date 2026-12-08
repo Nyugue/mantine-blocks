@@ -20,6 +20,10 @@ import { StatusBadge } from "../StatusBadge/StatusBadge";
 export interface StatusMenuOption<Status extends string | number = string> {
 	value: Status;
 	label: string;
+	/** Names the move to it in the menu, such as "Approve", in place of its badge, and titles its confirmation */
+	action?: string;
+	/** Before the `action` */
+	icon?: ReactNode;
 	/** Asks for confirmation before moving to it, saying what moving does */
 	consequence?: ReactNode;
 	/** Asks for a reason before moving to it, which `onChange` receives */
@@ -134,10 +138,18 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 					<Menu.Target>{trigger}</Menu.Target>
 					<Menu.Dropdown>
 						{targets.map((option) => (
-							<Menu.Item key={option.value} closeMenuOnClick={false} disabled={pending} onClick={() => move(option)}>
-								<StatusBadge namespace={namespace} value={option.value}>
-									{option.label}
-								</StatusBadge>
+							<Menu.Item
+								key={option.value}
+								closeMenuOnClick={false}
+								disabled={pending}
+								leftSection={option.action && option.icon}
+								onClick={() => move(option)}
+							>
+								{option.action ?? (
+									<StatusBadge namespace={namespace} value={option.value}>
+										{option.label}
+									</StatusBadge>
+								)}
 							</Menu.Item>
 						))}
 						{failure && (
@@ -152,7 +164,7 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 					<ConfirmAction
 						opened={confirmOpened}
 						onClose={() => setConfirmOpened(false)}
-						label={confirmLabel(confirming.label)}
+						label={confirming.action ?? confirmLabel(confirming.label)}
 						consequence={confirming.consequence}
 						reason={confirming.reason}
 						tone={confirming.tone}

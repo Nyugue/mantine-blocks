@@ -20,6 +20,7 @@ import {
 import type { DateFormatOptions } from "../core/format";
 import type { Can } from "../shared/access";
 import { ActionStoreContext, createActionStore } from "../shared/actions";
+import type { ChartTypeDefinition } from "../shared/chartTypes";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
 import { type ResourceDefinition, ResourceProvider } from "../shared/resources";
 import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
@@ -35,6 +36,7 @@ export type Statuses = Record<
 const noStatuses: Statuses = {};
 
 const noFieldTypes: Record<string, FieldTypeDefinition> = {};
+const noChartTypes: Record<string, ChartTypeDefinition> = {};
 
 const noResources: ResourceDefinition[] = [];
 
@@ -70,6 +72,7 @@ const BlocksSettingsContext = createContext({
 	linkComponent: "a" as ElementType,
 	statuses: noStatuses,
 	fieldTypes: noFieldTypes,
+	chartTypes: noChartTypes,
 	formats: [{ currency: "EUR" }, () => {}] as FormatState,
 });
 
@@ -92,6 +95,8 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	statuses?: Statuses;
 	/** Field types of your own, or a built-in one replaced, which filter hosts, tables and forms pick from */
 	fieldTypes?: Record<string, FieldTypeDefinition>;
+	/** Chart types of your own, or a built-in one replaced, which `MetricsDashboard` picks from by a metric's `type` */
+	chartTypes?: Record<string, ChartTypeDefinition>;
 	/** Your resources, from `defineResource`, which blocks read by name or find from an id */
 	resources?: ResourceDefinition[];
 	/** Your access checks, sync or async, which `ResourceGate`, `useAccess` and a resource's `actions` ask as `{ resource, action, record }`. A refusal with a `reason` disables the action with it; one without hides it. Answers refetch with their resource. */
@@ -105,6 +110,7 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	linkComponent = "a",
 	statuses = noStatuses,
 	fieldTypes = noFieldTypes,
+	chartTypes = noChartTypes,
 	resources = noResources,
 	can,
 	defaultFormats,
@@ -125,8 +131,8 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const [actions] = useState(createActionStore);
 
 	const settings = useMemo(
-		() => ({ linkComponent, statuses, fieldTypes, formats: [formats, setFormats] as FormatState }),
-		[linkComponent, statuses, fieldTypes, formats],
+		() => ({ linkComponent, statuses, fieldTypes, chartTypes, formats: [formats, setFormats] as FormatState }),
+		[linkComponent, statuses, fieldTypes, chartTypes, formats],
 	);
 
 	return (

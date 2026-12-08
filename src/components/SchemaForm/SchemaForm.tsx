@@ -1,21 +1,24 @@
 import {
+	Alert,
 	Box,
 	type BoxProps,
 	Button,
+	type ButtonProps,
 	type ElementProps,
 	type Factory,
 	Group,
 	genericFactory,
+	SimpleGrid,
 	Stack,
-	Text,
 	useProps,
 } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
 import { type ReactNode, type Ref, useState } from "react";
-import { type FieldDefinition, fieldLabel } from "../../core/filters";
+import type { FieldDefinition } from "../../core/filters";
 import { readPath } from "../../core/path";
 import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 import { type FieldErrorMessages, fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
+import { FieldInput } from "../FieldInput/FieldInput";
 import { FormSection } from "../FormSection/FormSection";
 import { SaveBar } from "../SaveBar/SaveBar";
 
@@ -44,6 +47,10 @@ export interface SchemaFormProps<S extends StandardSchema = never>
 	fields: FieldDefinition[];
 	/** The groups of fields, each a `FormSection`. Only these fields are edited and saved. @default every field whose type has an input, in one group without a title */
 	sections?: SchemaFormSection[];
+	/** Lays the fields out side by side from the `sm` breakpoint up @default 1 */
+	columns?: number;
+	/** Names of the fields that take the whole row when there are several columns, such as a title or a long text */
+	fullWidth?: string[];
 	/** The saved record, or a new record's starting values. Change the form's `key` to start over from other values. */
 	defaultValues?: Record<string, unknown>;
 	/** Saves the values. Throw to keep the form with the message, and give the error `errors`, a message per field, to show them on their fields. */
@@ -52,6 +59,14 @@ export interface SchemaFormProps<S extends StandardSchema = never>
 	action?: "create" | "edit";
 	/** The submit button of a create form @default "Create" */
 	submitLabel?: string;
+	/** Props of that button, such as `color: "danger"` */
+	submitProps?: ButtonProps;
+	/** Adds a cancel button before a create form's submit button */
+	onCancel?: () => void;
+	/** @default "Cancel" */
+	cancelLabel?: string;
+	/** Above the fields, such as an `Alert` that says what saving does */
+	children?: ReactNode;
 	/** Shown when `onSubmit` throws something other than an Error @default "Couldn't save. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -66,7 +81,9 @@ export type SchemaFormFactory = Factory<{
 
 const defaultProps = {
 	action: "edit",
+	columns: 1,
 	submitLabel: "Create",
+	cancelLabel: "Cancel",
 	errorMessage: "Couldn't save. Try again.",
 	...fieldErrorDefaults,
 } satisfies Partial<SchemaFormProps>;
@@ -97,10 +114,16 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		schema,
 		fields,
 		sections,
+		columns,
+		fullWidth,
 		defaultValues,
 		onSubmit,
 		action,
 		submitLabel,
+		submitProps,
+		onCancel,
+		cancelLabel,
+		children,
 		errorMessage,
 		requiredError,
 		invalidError,
@@ -111,18 +134,21 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 	const edited = sections
 		? sections.flatMap((section) => section.fields)
 		: fields.filter((field) => fieldType(field.type)?.input).map((field) => field.name);
+	const shown = (values: Record<string, unknown>) =>
+		fields.filter((field) => edited.includes(field.name) && (field.visibleWhen?.(values) ?? true));
+
+	const kept = (values: Record<string, unknown>) =>
+		valuesOf(
+			values,
+			shown(values).map((field) => field.name),
+		);
 
 	const form = useForm({
 		mode: "controlled",
 		initialValues: valuesOf(defaultValues, edited),
 		validate: async (values) => ({
-			...fieldErrors(
-				fields.filter(({ name }) => edited.includes(name)),
-				values,
-				fieldType,
-				{ requiredError, invalidError },
-			),
-			...(schema && (await schemaResolver(schema)(values))),
+			...fieldErrors(shown(values), values, fieldType, { requiredError, invalidError }),
+			...(schema && (await schemaResolver(schema)(kept(values)))),
 		}),
 	});
 
@@ -132,11 +158,12 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		async (values) => {
 			setFailure(null);
 
-			const result = await schema?.["~standard"].validate(values);
+			const visibleValues = kept(values);
+			const result = await schema?.["~standard"].validate(visibleValues);
 
 			if (result?.issues) return;
 
-			const saved = { ...values, ...(result?.value as object) } as SchemaFormValues<S>;
+			const saved = { ...visibleValues, ...(result?.value as object) } as SchemaFormValues<S>;
 
 			try {
 				await onSubmit(saved);
@@ -151,51 +178,59 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		(errors) => form.focusInput(Object.keys(errors)[0] ?? ""),
 	);
 
-	const input = (name: string) => {
-		const field = fields.find((candidate) => candidate.name === name);
-		const Input = field && fieldType(field.type)?.input;
+	const visible = shown(form.values);
+	const grid = { cols: { base: 1, sm: columns }, spacing: "md" };
 
-		if (!field || !Input) return null;
+	const input = (name: string) => {
+		const field = visible.find((candidate) => candidate.name === name);
+		if (!field || !fieldType(field.type)?.input) return null;
 
 		const { value, onChange, error } = form.getInputProps(name);
 
-		return (
-			<Input
-				key={name}
-				field={field}
-				label={fieldLabel(field)}
-				value={value}
-				onChange={onChange}
-				error={error}
-				data-path={name}
-				required={field.required}
-			/>
+		const control = (
+			<FieldInput key={name} {...field} value={value} onChange={onChange} error={error} data-path={name} />
+		);
+
+		return fullWidth?.includes(name) ? (
+			<Box key={name} style={{ gridColumn: "1 / -1" }}>
+				{control}
+			</Box>
+		) : (
+			control
 		);
 	};
 
 	return (
 		<Box component="form" noValidate onSubmit={submit} {...others}>
+			{children && <Box mb="md">{children}</Box>}
 			{sections ? (
 				sections.map((section) => (
 					<FormSection key={section.fields.join()} title={section.title} description={section.description}>
-						{section.fields.map(input)}
+						<SimpleGrid {...grid}>{section.fields.map(input)}</SimpleGrid>
 					</FormSection>
 				))
 			) : (
-				<Stack gap="md">{edited.map(input)}</Stack>
+				<SimpleGrid {...grid}>{edited.map(input)}</SimpleGrid>
 			)}
 
 			{action === "create" ? (
-				<Group justify="flex-end" mt="xl">
+				<Stack gap="md" mt="xl">
 					{failure && (
-						<Text size="sm" fw={500} c="danger" role="alert">
+						<Alert color="danger" variant="light">
 							{failure}
-						</Text>
+						</Alert>
 					)}
-					<Button type="submit" loading={form.submitting}>
-						{submitLabel}
-					</Button>
-				</Group>
+					<Group justify="flex-end">
+						{onCancel && (
+							<Button variant="default" disabled={form.submitting} onClick={onCancel}>
+								{cancelLabel}
+							</Button>
+						)}
+						<Button type="submit" loading={form.submitting} {...submitProps}>
+							{submitLabel}
+						</Button>
+					</Group>
+				</Stack>
 			) : (
 				<SaveBar
 					dirty={form.isDirty()}

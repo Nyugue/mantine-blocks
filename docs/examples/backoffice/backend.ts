@@ -17,7 +17,7 @@ const day = 24 * 60 * 60 * 1000;
 
 const store = createLocalStorageBackend({
 	namespace: "mantine-blocks:backoffice",
-	version: 3,
+	version: 4,
 	seed: seedBackoffice,
 	latency: embedded ? 0 : undefined,
 });

@@ -11,10 +11,10 @@ import {
 	useProps,
 } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
-import type { DataTableProps } from "mantine-datatable";
-import type { ReactNode } from "react";
+import { type ReactNode, useOptimistic } from "react";
 import { type DateLike, tabularStyle } from "../../core/format";
-import { RecordTable } from "../RecordTable/RecordTable";
+import { useAsyncAction } from "../../shared/asyncAction";
+import { RecordTable, type RecordTableProps } from "../RecordTable/RecordTable";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 import { TruncatedText } from "../TruncatedText/TruncatedText";
@@ -32,18 +32,10 @@ export interface WebhookEndpoint {
 	lastStatus?: string;
 }
 
-export interface WebhooksTableProps
-	extends Pick<
-		DataTableProps<WebhookEndpoint>,
-		| "withTableBorder"
-		| "borderRadius"
-		| "striped"
-		| "highlightOnHover"
-		| "fetching"
-		| "minHeight"
-		| "noRecordsText"
-		| "onRowClick"
-	> {
+export type WebhooksTableProps = Omit<
+	RecordTableProps<WebhookEndpoint>,
+	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor" | "onToggle"
+> & {
 	endpoints: WebhookEndpoint[];
 	/** Makes the enabled column a switch. It may be async. */
 	onToggle?: (endpoint: WebhookEndpoint, enabled: boolean) => unknown;
@@ -77,7 +69,7 @@ export interface WebhooksTableProps
 	removeConsequence?: ReactNode;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
-}
+};
 
 export type WebhooksTableFactory = Factory<{
 	props: WebhooksTableProps;
@@ -101,6 +93,36 @@ const defaultProps = {
 } satisfies Partial<WebhooksTableProps>;
 
 const noLabels: Record<string, string> = {};
+
+interface EnabledCellProps {
+	endpoint: WebhookEndpoint;
+	label: string;
+	errorMessage: ReactNode;
+	onToggle: (endpoint: WebhookEndpoint, enabled: boolean) => unknown;
+}
+
+function EnabledCell({ endpoint, label, errorMessage, onToggle }: EnabledCellProps) {
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const [enabled, setEnabled] = useOptimistic(endpoint.enabled);
+
+	return (
+		<Switch
+			aria-label={label}
+			checked={enabled}
+			disabled={pending}
+			error={failure}
+			onChange={(event) => {
+				const next = event.currentTarget.checked;
+
+				run(async () => {
+					setEnabled(next);
+					await onToggle(endpoint, next);
+				});
+			}}
+			onClick={(event) => event.stopPropagation()}
+		/>
+	);
+}
 
 export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 	"use memo";
@@ -217,11 +239,11 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 					title: enabledLabel,
 					render: (endpoint) =>
 						onToggle ? (
-							<Switch
-								aria-label={`${enabledLabel}: ${endpoint.name ?? endpoint.url}`}
-								checked={endpoint.enabled}
-								onChange={(event) => void onToggle(endpoint, event.currentTarget.checked)}
-								onClick={(event) => event.stopPropagation()}
+							<EnabledCell
+								endpoint={endpoint}
+								label={`${enabledLabel}: ${endpoint.name ?? endpoint.url}`}
+								errorMessage={errorMessage}
+								onToggle={onToggle}
 							/>
 						) : (
 							<Text size="sm" c={endpoint.enabled ? undefined : "dimmed"}>

@@ -16,6 +16,7 @@ import {
 	Radio,
 	rem,
 	Table,
+	Typography,
 	virtualColor,
 } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
@@ -23,6 +24,7 @@ import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
 import appShellClasses from "./AppShell.module.css";
 import { MANTINE_HUES } from "./palettes/mantine";
+import typographyClasses from "./Typography.module.css";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
@@ -251,6 +253,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 					}),
 				}),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
+				Typography: Typography.extend({ classNames: typographyClasses }),
 				Notifications: Notifications.extend({
 					defaultProps: { presentation: "snackbar", limit: 3, autoClose: 5000 },
 				}),
@@ -259,6 +262,14 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
 				InputClearButton: { defaultProps: { "aria-label": "Clear" } },
 				CodeHighlightControl: { defaultProps: { size: "md" } },
+				JsonViewer: {
+					styles: {
+						root: { "--jv-key": "light-dark(#116329, #f0787d)", "--jv-number": "light-dark(#0550ae, #7ba3cc)" },
+					},
+				},
+				TableScrollContainer: Table.ScrollContainer.extend({
+					defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
+				}),
 				NumberInput: NumberInput.extend({ styles: { input: tabularStyle } }),
 				...Object.fromEntries(dayPickers.map((name) => [name, dayPicker])),
 				...(accentColor && { Anchor: Anchor.extend({ defaultProps: { c: "accent" } }) }),

@@ -21,8 +21,8 @@ import {
 	use,
 	useState,
 } from "react";
-import { formatNumber } from "../../core/format";
 import { useShortcut } from "../../hooks/useShortcut";
+import { defaultPositionLabel, formatPosition, type PositionLabel } from "../../shared/positionLabel";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import classes from "./RecordDrawer.module.css";
@@ -47,11 +47,13 @@ export interface RecordDrawerProps extends Omit<DrawerRootProps, "title" | "chil
 	/** @default "Close" */
 	closeLabel?: string;
 	/** @default (position, total, formattedPosition, formattedTotal) => `${formattedPosition} of ${formattedTotal}` */
-	positionLabel?: (position: number, total: number, formattedPosition: string, formattedTotal: string) => string;
+	positionLabel?: PositionLabel;
 	/** Groups `j` and `k` in the shortcuts dialog @default "Record" */
 	shortcutsGroup?: string;
-	/** Keeps the width the user drags it to in local storage under this key. Double-click the edge to go back to `size`. @default "mantine-blocks:record-drawer" */
+	/** Keeps the width the user drags it to in local storage under this key. Double-click the edge to go back to `size`. Without a key, drawers of one `size` share their width. */
 	storageKey?: string;
+	/** `false` leaves the page behind it in view and in reach, with `trapFocus`, `lockScroll` and `closeOnClickOutside` off @default true */
+	withOverlay?: boolean;
 	/** Accessible name of the edge that resizes it @default "Resize" */
 	resizeLabel?: string;
 }
@@ -65,10 +67,9 @@ const defaultProps = {
 	previousLabel: "Previous",
 	nextLabel: "Next",
 	closeLabel: "Close",
-	positionLabel: (_: number, __: number, formattedPosition: string, formattedTotal: string) =>
-		`${formattedPosition} of ${formattedTotal}`,
+	positionLabel: defaultPositionLabel,
 	shortcutsGroup: "Record",
-	storageKey: "mantine-blocks:record-drawer",
+	withOverlay: true,
 	resizeLabel: "Resize",
 } satisfies Partial<RecordDrawerProps>;
 
@@ -175,6 +176,7 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		positionLabel,
 		shortcutsGroup,
 		storageKey,
+		withOverlay,
 		resizeLabel,
 		opened,
 		size,
@@ -182,12 +184,11 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 	} = useProps("RecordDrawer", defaultProps, _props);
 
 	const [width, setWidth, resetWidth] = useLocalStorage<number | undefined>({
-		key: storageKey,
+		key: storageKey ?? `mantine-blocks:record-drawer:${size}`,
 		defaultValue: undefined,
 	});
 
 	const [{ locale }] = useFormatSettings();
-	const format = (value: number) => formatNumber(value, { locale });
 
 	const hasPrevious = onPrevious !== undefined && (!record || record.index > 0);
 	const hasNext = onNext !== undefined && (!record || record.index < record.total - 1);
@@ -230,8 +231,15 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 
 	return (
 		<ResizeContext value={{ width, label: resizeLabel, onResize: setWidth, onReset: resetWidth }}>
-			<Drawer.Root position="right" opened={opened} size={width ?? size} scrollAreaComponent={DrawerScroll} {...others}>
-				<Drawer.Overlay />
+			<Drawer.Root
+				position="right"
+				opened={opened}
+				size={width ?? size}
+				scrollAreaComponent={DrawerScroll}
+				{...(!withOverlay && { trapFocus: false, lockScroll: false, closeOnClickOutside: false })}
+				{...others}
+			>
+				{withOverlay && <Drawer.Overlay />}
 				<Drawer.Content pos="relative">
 					<Drawer.Header>
 						<Drawer.Title fz="lg" fw={600} miw={0}>
@@ -242,7 +250,7 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 							{actions}
 							{record && (
 								<Text size="xs" c="dimmed" style={{ whiteSpace: "nowrap" }}>
-									{positionLabel(record.index + 1, record.total, format(record.index + 1), format(record.total))}
+									{formatPosition(record, positionLabel, locale)}
 								</Text>
 							)}
 							{arrow(previousLabel, "k", hasPrevious, onPrevious && previous, <IconChevronUp size="1em" aria-hidden />)}

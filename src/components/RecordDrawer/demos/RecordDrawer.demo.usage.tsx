@@ -53,7 +53,7 @@ function Demo() {
             <DataList.Item>
               <DataList.ItemLabel>MRR</DataList.ItemLabel>
               <DataList.ItemValue>
-                <MoneyText amount={customer.mrr} currency="EUR" />
+                <MoneyText value={customer.mrr} currency="EUR" />
               </DataList.ItemValue>
             </DataList.Item>
             <DataList.Item>
@@ -112,7 +112,7 @@ function Demo() {
 						<DataList.Item>
 							<DataList.ItemLabel>MRR</DataList.ItemLabel>
 							<DataList.ItemValue>
-								<MoneyText amount={customer.mrr} currency="EUR" />
+								<MoneyText value={customer.mrr} currency="EUR" />
 							</DataList.ItemValue>
 						</DataList.Item>
 						<DataList.Item>

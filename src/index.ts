@@ -9,7 +9,6 @@ export * from "./components/AsyncState/index.js";
 export * from "./components/AutosaveStatus/index.js";
 export * from "./components/BooleanFilter/index.js";
 export * from "./components/BulkEditor/index.js";
-export * from "./components/ChartCard/index.js";
 export * from "./components/CommentsThread/index.js";
 export * from "./components/ConfirmAction/index.js";
 export * from "./components/CopyableText/index.js";
@@ -29,11 +28,12 @@ export * from "./components/DurationInput/index.js";
 export * from "./components/EntityMultiSelect/index.js";
 export * from "./components/EntitySelect/index.js";
 export * from "./components/EnumFilter/index.js";
+export * from "./components/FieldInput/index.js";
+export * from "./components/FieldValue/index.js";
 export * from "./components/FileList/index.js";
 export * from "./components/FilePreview/index.js";
 export * from "./components/FilterBar/index.js";
 export * from "./components/FilterScope/index.js";
-export * from "./components/FilterSidebar/index.js";
 export * from "./components/FormErrorSummary/index.js";
 export * from "./components/FormSection/index.js";
 export * from "./components/IbanFilter/index.js";
@@ -45,6 +45,8 @@ export * from "./components/KanbanBoard/index.js";
 export * from "./components/LanguageFilter/index.js";
 export * from "./components/LanguageSelect/index.js";
 export * from "./components/ListRow/index.js";
+export * from "./components/MetricCard/index.js";
+export * from "./components/MetricsDashboard/index.js";
 export * from "./components/MoneyFilter/index.js";
 export * from "./components/MoneyInput/index.js";
 export * from "./components/MoneyText/index.js";
@@ -77,7 +79,6 @@ export * from "./components/SirenInput/index.js";
 export * from "./components/SiretFilter/index.js";
 export * from "./components/SiretInput/index.js";
 export * from "./components/SplitView/index.js";
-export * from "./components/StatCard/index.js";
 export * from "./components/StatusBadge/index.js";
 export * from "./components/StatusMenu/index.js";
 export * from "./components/StepFlow/index.js";
@@ -109,16 +110,24 @@ export * from "./resources/index.js";
 export type { AccessAnswer, AccessRequest, Can } from "./shared/access.js";
 export type { ApiKey, ApiScope, ApiScopeAccess, ApiScopesValue } from "./shared/apiKeys.js";
 export {
+	builtInChartTypes,
+	type ChartDataProps,
+	type ChartOptions,
+	type ChartSeries,
+	type ChartType,
+	type ChartTypeDefinition,
+	type ChartValueProps,
+} from "./shared/chartTypes.js";
+export {
 	builtInFieldTypes,
 	type FieldDisplayProps,
-	type FieldInputProps,
 	type FieldTypeDefinition,
+	type FieldTypeInputProps,
 } from "./shared/fieldTypes.js";
 export { useFieldCondition } from "./shared/filterScope.js";
 export type { MemberRole, MemberStatus, WorkspaceMember } from "./shared/members.js";
 export {
 	defineResource,
-	matchesId,
 	type RecordId,
 	type ResourceAction,
 	type ResourceData,
@@ -126,8 +135,6 @@ export {
 	type ResourceListRequest,
 	ResourceProvider,
 	type ResourceProviderProps,
-	useResourceDefinition,
-	useResources,
 } from "./shared/resources.js";
 export * from "./spotlight/index.js";
 export * from "./theme/index.js";

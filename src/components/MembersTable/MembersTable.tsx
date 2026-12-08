@@ -1,20 +1,18 @@
 import { type Factory, factory, Group, Loader, Select, Text, useProps } from "@mantine/core";
 import { IconMail, IconShieldCheck, IconShieldOff, IconUserMinus, IconX } from "@tabler/icons-react";
-import type { DataTableProps } from "mantine-datatable";
 import { type ReactNode, useOptimistic } from "react";
 import { emptyValue } from "../../core/format";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { Locked } from "../../shared/Locked";
 import type { MemberRole, MemberStatus, WorkspaceMember } from "../../shared/members";
-import { RecordTable, type RowAction } from "../RecordTable/RecordTable";
+import { RecordTable, type RecordTableProps, type RowAction } from "../RecordTable/RecordTable";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
 import { UserChip } from "../UserChip/UserChip";
 
-export interface MembersTableProps
-	extends Pick<
-		DataTableProps<WorkspaceMember>,
-		"withTableBorder" | "borderRadius" | "striped" | "highlightOnHover" | "fetching" | "minHeight" | "noRecordsText"
-	> {
+export type MembersTableProps = Omit<
+	RecordTableProps<WorkspaceMember>,
+	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
+> & {
 	members: WorkspaceMember[];
 	roles: MemberRole[];
 	/** Their own row can't change its role or be removed */
@@ -53,23 +51,23 @@ export interface MembersTableProps
 	roleSelectLabel?: (name: string) => string;
 	/** Why the user's own role can't change @default "Someone else has to change your role" */
 	ownRoleReason?: ReactNode;
-	/** @default "Resend invite" */
-	resendInviteLabel?: string;
-	/** @default "Revoke invite" */
-	revokeInviteLabel?: string;
+	/** @default (name) => `Resend the invite of ${name}` */
+	resendInviteLabel?: (name: string) => string;
+	/** @default (name) => `Revoke the invite of ${name}` */
+	revokeInviteLabel?: (name: string) => string;
 	/** @default "The link in the email stops working. You can invite them again later." */
 	revokeInviteConsequence?: ReactNode;
-	/** @default "Reset two-step" */
-	resetTwoStepLabel?: string;
+	/** @default (name) => `Reset two-step of ${name}` */
+	resetTwoStepLabel?: (name: string) => string;
 	/** @default "They set it up again the next time they sign in." */
 	resetTwoStepConsequence?: ReactNode;
-	/** @default "Remove from workspace" */
-	removeLabel?: string;
+	/** @default (name) => `Remove ${name} from the workspace` */
+	removeLabel?: (name: string) => string;
 	/** @default (name) => `${name} loses access straight away.` */
 	removeConsequence?: (name: string) => ReactNode;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
-}
+};
 
 export type MembersTableFactory = Factory<{
 	props: MembersTableProps;
@@ -89,12 +87,12 @@ const defaultProps = {
 	twoStepOffLabel: "Off",
 	roleSelectLabel: (name: string) => `Role of ${name}`,
 	ownRoleReason: "Someone else has to change your role",
-	resendInviteLabel: "Resend invite",
-	revokeInviteLabel: "Revoke invite",
+	resendInviteLabel: (name: string) => `Resend the invite of ${name}`,
+	revokeInviteLabel: (name: string) => `Revoke the invite of ${name}`,
 	revokeInviteConsequence: "The link in the email stops working. You can invite them again later.",
-	resetTwoStepLabel: "Reset two-step",
+	resetTwoStepLabel: (name: string) => `Reset two-step of ${name}`,
 	resetTwoStepConsequence: "They set it up again the next time they sign in.",
-	removeLabel: "Remove from workspace",
+	removeLabel: (name: string) => `Remove ${name} from the workspace`,
 	removeConsequence: (name: string) => `${name} loses access straight away.`,
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<MembersTableProps>;
@@ -178,13 +176,13 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		return [
 			invited &&
 				onResendInvite && {
-					label: resendInviteLabel,
+					label: resendInviteLabel(member.user.name),
 					icon: <IconMail size="1em" aria-hidden />,
 					run: () => onResendInvite(member),
 				},
 			invited &&
 				onRevokeInvite && {
-					label: revokeInviteLabel,
+					label: revokeInviteLabel(member.user.name),
 					icon: <IconX size="1em" aria-hidden />,
 					tone: "danger",
 					confirm: revokeInviteConsequence,
@@ -193,14 +191,14 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 			!invited &&
 				member.twoStep &&
 				onResetTwoStep && {
-					label: resetTwoStepLabel,
+					label: resetTwoStepLabel(member.user.name),
 					icon: <IconShieldOff size="1em" aria-hidden />,
 					confirm: resetTwoStepConsequence,
 					run: () => onResetTwoStep(member),
 				},
 			!invited &&
 				onRemove && {
-					label: removeLabel,
+					label: removeLabel(member.user.name),
 					icon: <IconUserMinus size="1em" aria-hidden />,
 					tone: "danger",
 					confirm: removeConsequence(member.user.name),
@@ -211,6 +209,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 
 	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
 	const withTwoStep = members.some((member) => member.twoStep !== undefined);
+	const sortable = others.onSortStatusChange !== undefined;
 	const withLastActive = members.some((member) => member.lastActiveAt !== undefined);
 
 	return (
@@ -223,6 +222,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 				{
 					accessor: "user",
 					title: memberLabel,
+					sortable,
 					render: (member) => (
 						<Group gap="xs" wrap="nowrap">
 							<UserChip user={member.user} withEmail={member.user.email !== member.user.name} />
@@ -237,7 +237,8 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 				{
 					accessor: "role",
 					title: roleLabel,
-					width: "12rem",
+					sortable,
+					width: "10.8rem",
 					render: (member) => {
 						const role = roleOf(member);
 
@@ -256,7 +257,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 						);
 					},
 				},
-				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace },
+				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace, sortable },
 				{
 					accessor: "twoStep",
 					title: twoStepLabel,
@@ -276,6 +277,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 				{
 					accessor: "lastActiveAt",
 					title: lastActiveLabel,
+					sortable,
 					hidden: !withLastActive,
 					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
 				},

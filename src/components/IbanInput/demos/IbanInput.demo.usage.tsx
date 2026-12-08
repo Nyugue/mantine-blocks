@@ -16,7 +16,7 @@ function Demo() {
   return (
     <Stack>
       <IbanInput label="IBAN" value={iban} onChange={setIban} />
-      <Code>{JSON.stringify({ iban, valid: isValidIban(iban) })}</Code>
+      <Code block>{JSON.stringify({ iban, valid: isValidIban(iban) })}</Code>
     </Stack>
   );
 }
@@ -28,7 +28,7 @@ function Demo() {
 	return (
 		<Stack>
 			<IbanInput label="IBAN" value={iban} onChange={setIban} />
-			<Code>{JSON.stringify({ iban, valid: isValidIban(iban) })}</Code>
+			<Code block>{JSON.stringify({ iban, valid: isValidIban(iban) })}</Code>
 		</Stack>
 	);
 }

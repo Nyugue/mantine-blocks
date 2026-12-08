@@ -49,6 +49,7 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 		fromLabel,
 		toLabel,
 		popoverProps,
+		"aria-label": ariaLabel,
 		...others
 	} = useProps("DateRangeInput", defaultProps, _props);
 
@@ -70,6 +71,7 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 						clearable && range && <Input.ClearButton aria-label={clearLabel} onClick={() => setRange(null)} />
 					}
 					{...others}
+					aria-label={ariaLabel && (text || placeholder) ? `${ariaLabel}: ${text || placeholder}` : ariaLabel}
 				>
 					{text || <Input.Placeholder>{placeholder}</Input.Placeholder>}
 				</InputBase>

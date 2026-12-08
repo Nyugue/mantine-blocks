@@ -5,7 +5,7 @@ import { SchemaForm } from "../SchemaForm";
 
 const fields: FieldDefinition[] = [
 	{ name: "name", label: "Name", type: "text" },
-	{ name: "email", label: "Billing email", type: "text" },
+	{ name: "email", label: "Billing email", type: "text", description: "Invoices and receipts go here" },
 	{
 		name: "plan",
 		label: "Plan",
@@ -68,7 +68,7 @@ const customer = { id: "cus_8f2KqL", name: "Acme Logistics", email: "billing@acm
 
 const fields = [
   { name: "name", label: "Name", type: "text" },
-  { name: "email", label: "Billing email", type: "text" },
+  { name: "email", label: "Billing email", type: "text", description: "Invoices and receipts go here" },
   { name: "plan", label: "Plan", type: "enum", options: plans },
   { name: "seats", label: "Seats", type: "number" },
 ];

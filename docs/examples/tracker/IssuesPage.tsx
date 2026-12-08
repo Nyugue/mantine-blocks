@@ -22,7 +22,6 @@ import {
 	useRecordSelection,
 	useResourceList,
 	useResourceTable,
-	useView,
 	ViewScope,
 } from "mantine-blocks";
 import { formatCount, formatNumber } from "mantine-blocks/core";
@@ -31,9 +30,10 @@ import { parseAsInteger, useQueryState } from "nuqs";
 import { useTransition } from "react";
 import { backend } from "./backend";
 import type { Issue, User } from "./data";
-import { IssueDrawer, type IssueFields } from "./IssueDrawer";
+import { IssueDrawer } from "./IssueDrawer";
 import classes from "./IssuesPage.module.css";
 import { useIssueFields } from "./issueFields";
+import { NewIssue } from "./NewIssue";
 
 const issueForms = { one: "issue", other: "issues" };
 
@@ -55,8 +55,7 @@ export default function IssuesPage() {
 	);
 }
 
-function Issues({ users: userList, fields }: { users: User[]; fields: IssueFields }) {
-	const view = useView();
+function Issues({ users: userList, fields }: { users: User[]; fields: ReturnType<typeof useIssueFields> }) {
 	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
 	const issues = useResourceTable<Issue>({ resource: "issues" });
@@ -139,10 +138,15 @@ function Issues({ users: userList, fields }: { users: User[]; fields: IssueField
 
 	return (
 		<Stack gap="md">
-			<Title order={2}>Issues</Title>
+			<Group justify="space-between">
+				<Title order={2}>Issues</Title>
+				<NewIssue
+					fields={[fields.status, fields.priority, fields.assigneeId, fields.estimate]}
+					onCreated={(id) => setIssueId(id)}
+				/>
+			</Group>
 
 			<SavedViews
-				view={view}
 				dataTable={dataTable}
 				views={views}
 				onSave={async ({ id, name, state }) => {

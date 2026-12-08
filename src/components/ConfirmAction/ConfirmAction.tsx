@@ -5,7 +5,9 @@ import {
 	factory,
 	Group,
 	Modal,
+	type ModalProps,
 	Popover,
+	type PopoverProps,
 	Stack,
 	Text,
 	Textarea,
@@ -13,20 +15,21 @@ import {
 	useProps,
 } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
-import { useUncontrolled } from "@mantine/hooks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
-import { type FieldDefinition, fieldLabel } from "../../core/filters";
-import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import type { FieldDefinition } from "../../core/filters";
+import { type Trigger, useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
 import { fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
 import type { Tone } from "../../theme/createTheme";
+import { FieldInput } from "../FieldInput/FieldInput";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 
-export interface ConfirmActionProps {
-	/** The trigger, usually a button, which opens the confirmation on click */
-	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
+export interface ConfirmActionProps extends DialogStateProps {
+	/** The trigger, usually a button, which opens the confirmation on click. A function gets `open` and returns the trigger, for a button inside a wrapper such as a `Tooltip`. */
+	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }> | ((open: () => void) => ReactElement<object>);
 	/** Title and confirm button, such as "Delete issues" */
 	label: string;
-	/** Replaces the label in the title */
+	/** Replaces the label in the title. `null` leaves a popover without one. */
 	title?: ReactNode;
 	/** Replaces the label on the confirm button */
 	confirmLabel?: string;
@@ -46,9 +49,12 @@ export interface ConfirmActionProps {
 	tone?: Tone;
 	/** @default "modal" */
 	variant?: "modal" | "popover";
-	/** Opens the confirmation without a trigger, from a menu for example */
-	opened?: boolean;
-	onClose?: () => void;
+	/** Width of the modal, as Mantine's `Modal` takes it */
+	size?: ModalProps["size"];
+	/** Side of the trigger the popover opens on */
+	position?: PopoverProps["position"];
+	/** Accessible name of the modal's close button @default "Close" */
+	closeLabel?: string;
 	/** Disables the trigger and shows why */
 	disabledReason?: ReactNode;
 	/** Runs on confirm. The confirmation stays open while it runs and shows the error if it throws, with the messages of its `errors`, one per field, on their fields. */
@@ -58,10 +64,14 @@ export interface ConfirmActionProps {
 	cancelLabel?: string;
 	/** @default "Reason" */
 	reasonLabel?: string;
+	/** In the empty reason, such as what a good one says */
+	reasonPlaceholder?: string;
 	/** Label of the phrase field @default (phrase) => `Type "${phrase}" to confirm` */
 	phraseLabel?: (phrase: string) => string;
 	/** Shown when `onConfirm` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	/** Above the error, such as "Couldn't delete the policy" */
+	errorTitle?: ReactNode;
 	/** Under a required field left empty @default "Required" */
 	requiredError?: ReactNode;
 	/** Under a value its field type refuses @default "Invalid value" */
@@ -75,6 +85,7 @@ export type ConfirmActionFactory = Factory<{
 const defaultProps = {
 	variant: "modal",
 	cancelLabel: "Cancel",
+	closeLabel: "Close",
 	reasonLabel: "Reason",
 	phraseLabel: (phrase: string) => `Type "${phrase}" to confirm`,
 	errorMessage: "That didn't work. Try again.",
@@ -89,7 +100,18 @@ type ContentProps = Required<
 		"label" | "fields" | "onConfirm" | "cancelLabel" | "reasonLabel" | "phraseLabel" | "requiredError" | "invalidError"
 	>
 > &
-	Pick<ConfirmActionProps, "confirmLabel" | "consequence" | "phrase" | "reason" | "schema" | "defaultValues" | "tone"> &
+	Pick<
+		ConfirmActionProps,
+		| "reasonPlaceholder"
+		| "confirmLabel"
+		| "consequence"
+		| "phrase"
+		| "reason"
+		| "schema"
+		| "defaultValues"
+		| "tone"
+		| "errorTitle"
+	> &
 	Pick<ReturnType<typeof useAsyncAction>, "pending" | "failure" | "run"> & { compact: boolean; close: () => void };
 
 function ConfirmContent({
@@ -105,9 +127,11 @@ function ConfirmContent({
 	onConfirm,
 	cancelLabel,
 	reasonLabel,
+	reasonPlaceholder,
 	phraseLabel,
 	requiredError,
 	invalidError,
+	errorTitle,
 	pending,
 	failure,
 	run,
@@ -160,22 +184,16 @@ function ConfirmContent({
 					</Text>
 				)}
 				{fields.map((field) => {
-					const Input = fieldType(field.type)?.input;
-
-					if (!Input) return null;
-
 					const { value, onChange, error } = form.getInputProps(field.name);
 
 					return (
-						<Input
+						<FieldInput
 							key={field.name}
-							field={field}
-							label={fieldLabel(field)}
+							{...field}
 							value={value}
 							onChange={onChange}
 							error={error}
 							data-path={field.name}
-							required={field.required}
 						/>
 					);
 				})}
@@ -191,6 +209,7 @@ function ConfirmContent({
 				{reason && (
 					<Textarea
 						label={reasonLabel}
+						placeholder={reasonPlaceholder}
 						required={reason === "required"}
 						autosize
 						minRows={2}
@@ -199,7 +218,7 @@ function ConfirmContent({
 					/>
 				)}
 				{failure && (
-					<Alert color="danger" variant="light">
+					<Alert color="danger" variant="light" title={errorTitle}>
 						{failure}
 					</Alert>
 				)}
@@ -224,28 +243,31 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 		label,
 		title,
 		variant,
+		size,
+		position,
 		opened: openedProp,
+		onOpen,
 		onClose,
+		closeLabel,
 		disabledReason,
 		fields = noFields,
 		errorMessage,
 		...others
 	} = useProps("ConfirmAction", defaultProps, _props);
 
-	const [opened, setOpened] = useUncontrolled({
-		value: openedProp,
-		finalValue: false,
-		onChange: (next) => !next && onClose?.(),
-	});
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
+	const open = () => setOpened(true);
+	const trigger = (typeof children === "function" ? children(open) : withTrigger(children, open)) as
+		| Trigger
+		| undefined;
+
 	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
+		return trigger ? <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate> : null;
 
 	const compact = variant === "popover";
-
-	const trigger = withTrigger(children, () => setOpened(true));
 
 	const content = (
 		<ConfirmContent
@@ -270,6 +292,7 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 				opened={opened}
 				onChange={(next) => !next && close()}
 				onExitTransitionEnd={clearFailure}
+				position={position}
 				trapFocus
 				withArrow
 				shadow="md"
@@ -278,9 +301,11 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 				<Popover.Target>{trigger}</Popover.Target>
 				<Popover.Dropdown>
 					<Stack gap="sm">
-						<Text fw={600} size="sm">
-							{title ?? label}
-						</Text>
+						{title !== null && (
+							<Text fw={600} size="sm">
+								{title ?? label}
+							</Text>
+						)}
 						{content}
 					</Stack>
 				</Popover.Dropdown>
@@ -296,8 +321,10 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 				onClose={close}
 				onExitTransitionEnd={clearFailure}
 				centered
+				size={size}
 				closeOnClickOutside={!pending}
 				closeOnEscape={!pending}
+				closeButtonProps={{ "aria-label": closeLabel }}
 				title={title ?? label}
 			>
 				{content}

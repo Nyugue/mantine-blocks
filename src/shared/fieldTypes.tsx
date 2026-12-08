@@ -1,8 +1,10 @@
 import {
 	Badge,
+	Checkbox,
 	Code,
 	ColorInput,
 	ColorSwatch,
+	FileInput,
 	Group,
 	JsonInput,
 	MultiSelect,
@@ -66,6 +68,7 @@ import { DateFieldInput } from "../dates/DateFieldInput";
 import { DateTimeFieldInput } from "../dates/DateTimeFieldInput";
 import { RelationFieldDisplay, RelationFieldFilter, RelationFieldInput } from "../resources/resourceRelation";
 import { useBlocksSettings, useFormatSettings, useHydrated } from "../theme/BlocksProvider";
+import { inputProps } from "./fieldInputProps";
 import { booleanLabelDefaults } from "./filterShell";
 import { intlName } from "./intlSelect";
 
@@ -74,7 +77,7 @@ export interface FieldDisplayProps {
 	field: FieldDefinition;
 }
 
-export interface FieldInputProps {
+export interface FieldTypeInputProps {
 	field: FieldDefinition;
 	label?: ReactNode;
 	/** Names the input where its label isn't shown, such as in `InlineEdit` */
@@ -97,9 +100,11 @@ export interface FieldTypeDefinition {
 	/** Shows a value, such as in a table cell @default the value as text */
 	display?: ComponentType<FieldDisplayProps>;
 	/** Edits a value, such as in `BulkEditor` */
-	input?: ComponentType<FieldInputProps>;
+	input?: ComponentType<FieldTypeInputProps>;
 	/** Checks a value a form is about to save, blank ones aside: `false` shows the form's `invalidError`, and a message shows in its place */
 	validate?: (value: unknown, field: FieldDefinition) => ReactNode;
+	/** What counts as no value for a `required` field @default null, undefined, "" and an empty list */
+	empty?: (value: unknown) => boolean;
 	/** Saves as soon as the input changes in `InlineEdit`, as for a pick from a list, rather than on Enter or when focus leaves */
 	saveOnChange?: boolean;
 	/** The direction of a first click on its column @default "asc" */
@@ -118,7 +123,7 @@ function NumberDisplay({ value }: FieldDisplayProps) {
 }
 
 function MoneyDisplay({ value, field }: FieldDisplayProps) {
-	return <MoneyText amount={typeof value === "number" ? value : null} currency={field.currency} size="sm" />;
+	return <MoneyText value={typeof value === "number" ? value : null} currency={field.currency} size="sm" />;
 }
 
 export function OptionDisplay({ value, field }: FieldDisplayProps) {
@@ -224,57 +229,49 @@ function DurationDisplay({ value }: FieldDisplayProps) {
 	return formatDuration(typeof value === "number" ? value : null, locale);
 }
 
-const inputProps = ({ label, "aria-label": ariaLabel, error, required, "data-path": path }: FieldInputProps) => ({
-	label,
-	"aria-label": ariaLabel,
-	error,
-	withAsterisk: required,
-	"data-path": path,
-});
-
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 
-function CountryFieldInput(props: FieldInputProps) {
+function CountryFieldInput(props: FieldTypeInputProps) {
 	return <CountrySelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
 }
 
-function CurrencyFieldInput(props: FieldInputProps) {
+function CurrencyFieldInput(props: FieldTypeInputProps) {
 	return <CurrencySelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
 }
 
-function LanguageFieldInput(props: FieldInputProps) {
+function LanguageFieldInput(props: FieldTypeInputProps) {
 	return <LanguageSelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
 }
 
-function TimezoneFieldInput(props: FieldInputProps) {
+function TimezoneFieldInput(props: FieldTypeInputProps) {
 	return <TimezoneSelect {...inputProps(props)} value={code(props.value)} onChange={props.onChange} />;
 }
 
-function IbanFieldInput(props: FieldInputProps) {
+function IbanFieldInput(props: FieldTypeInputProps) {
 	return <IbanInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
 }
 
-function VatNumberFieldInput(props: FieldInputProps) {
+function VatNumberFieldInput(props: FieldTypeInputProps) {
 	return <VatNumberInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
 }
 
-function SirenFieldInput(props: FieldInputProps) {
+function SirenFieldInput(props: FieldTypeInputProps) {
 	return <SirenInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
 }
 
-function SiretFieldInput(props: FieldInputProps) {
+function SiretFieldInput(props: FieldTypeInputProps) {
 	return <SiretInput {...inputProps(props)} value={text(props.value)} onChange={props.onChange} />;
 }
 
 const noAddress: AddressValue = { line1: "", line2: "", postalCode: "", city: "", country: "" };
 
-function AddressFieldInput(props: FieldInputProps) {
+function AddressFieldInput(props: FieldTypeInputProps) {
 	const value = typeof props.value === "object" && props.value !== null ? (props.value as AddressValue) : noAddress;
 
 	return <AddressInput {...inputProps(props)} value={value} onChange={props.onChange} />;
 }
 
-function DurationFieldInput(props: FieldInputProps) {
+function DurationFieldInput(props: FieldTypeInputProps) {
 	return (
 		<DurationInput
 			{...inputProps(props)}
@@ -284,7 +281,7 @@ function DurationFieldInput(props: FieldInputProps) {
 	);
 }
 
-function TextFieldInput(props: FieldInputProps) {
+function TextFieldInput(props: FieldTypeInputProps) {
 	return (
 		<TextInput
 			{...inputProps(props)}
@@ -294,17 +291,19 @@ function TextFieldInput(props: FieldInputProps) {
 	);
 }
 
-function NumberFieldInput(props: FieldInputProps) {
+function NumberFieldInput(props: FieldTypeInputProps) {
 	return (
 		<NumberInput
 			{...inputProps(props)}
+			min={typeof props.field.min === "number" ? props.field.min : undefined}
+			max={typeof props.field.max === "number" ? props.field.max : undefined}
 			value={typeof props.value === "number" ? props.value : ""}
 			onChange={(next) => props.onChange(typeof next === "number" ? next : null)}
 		/>
 	);
 }
 
-function MoneyFieldInput(props: FieldInputProps) {
+function MoneyFieldInput(props: FieldTypeInputProps) {
 	return (
 		<MoneyInput
 			{...inputProps(props)}
@@ -315,7 +314,7 @@ function MoneyFieldInput(props: FieldInputProps) {
 	);
 }
 
-function OptionFieldInput(props: FieldInputProps) {
+function OptionFieldInput(props: FieldTypeInputProps) {
 	return (
 		<Select
 			{...inputProps(props)}
@@ -326,7 +325,7 @@ function OptionFieldInput(props: FieldInputProps) {
 	);
 }
 
-function LongTextFieldInput(props: FieldInputProps) {
+function LongTextFieldInput(props: FieldTypeInputProps) {
 	return (
 		<Textarea
 			{...inputProps(props)}
@@ -341,7 +340,7 @@ function LongTextFieldInput(props: FieldInputProps) {
 
 const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item) => !blank(item)).map(String) : []);
 
-function MultiOptionFieldInput(props: FieldInputProps) {
+function MultiOptionFieldInput(props: FieldTypeInputProps) {
 	return (
 		<MultiSelect
 			{...inputProps(props)}
@@ -352,7 +351,7 @@ function MultiOptionFieldInput(props: FieldInputProps) {
 	);
 }
 
-function TagsFieldInput(props: FieldInputProps) {
+function TagsFieldInput(props: FieldTypeInputProps) {
 	return <TagsInput {...inputProps(props)} value={strings(props.value)} onChange={props.onChange} />;
 }
 
@@ -380,7 +379,7 @@ function parsed(source: string) {
 	}
 }
 
-function JsonFieldInput(props: FieldInputProps) {
+function JsonFieldInput(props: FieldTypeInputProps) {
 	const [draft, setDraft] = useState<string | null>(null);
 	const saved = blank(props.value) ? "" : JSON.stringify(props.value, null, 2);
 
@@ -409,7 +408,7 @@ function JsonDisplay({ value }: FieldDisplayProps) {
 	return blank(value) ? emptyValue : <Code style={{ whiteSpace: "nowrap" }}>{JSON.stringify(value)}</Code>;
 }
 
-function ColorFieldInput(props: FieldInputProps) {
+function ColorFieldInput(props: FieldTypeInputProps) {
 	return <ColorInput {...inputProps(props)} value={text(props.value)} onChangeEnd={props.onChange} />;
 }
 
@@ -426,7 +425,7 @@ function ColorDisplay({ value }: FieldDisplayProps) {
 	);
 }
 
-export function PlainRelationInput(props: FieldInputProps) {
+export function PlainRelationInput(props: FieldTypeInputProps) {
 	const options = entities(props.field.options) ?? [];
 
 	return (
@@ -440,7 +439,7 @@ export function PlainRelationInput(props: FieldInputProps) {
 	);
 }
 
-function BooleanFieldInput(props: FieldInputProps) {
+function BooleanFieldInput(props: FieldTypeInputProps) {
 	const { yesLabel, noLabel } = useBooleanLabels();
 
 	return (
@@ -454,6 +453,34 @@ function BooleanFieldInput(props: FieldInputProps) {
 			onChange={(next) => props.onChange(next === null ? null : next === "true")}
 		/>
 	);
+}
+
+function CheckboxFieldInput(props: FieldTypeInputProps) {
+	const { withAsterisk, placeholder, ...others } = inputProps(props);
+
+	return (
+		<Checkbox
+			{...others}
+			checked={props.value === true}
+			onChange={(event) => props.onChange(event.currentTarget.checked)}
+		/>
+	);
+}
+
+function FileFieldInput(props: FieldTypeInputProps) {
+	return (
+		<FileInput
+			{...inputProps(props)}
+			accept={props.field.accept}
+			clearable
+			value={props.value instanceof File ? props.value : null}
+			onChange={props.onChange}
+		/>
+	);
+}
+
+function FileDisplay({ value }: FieldDisplayProps) {
+	return value instanceof File ? <TruncatedText value={value.name} size="sm" /> : emptyValue;
 }
 
 export function PlainRelationFilter({
@@ -601,6 +628,19 @@ export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		input: ColorFieldInput,
 		validate: (value) => typeof CSS === "undefined" || CSS.supports("color", String(value)),
 	},
+	checkbox: {
+		operators: fieldOperators.checkbox,
+		filter: BooleanFilter,
+		display: BooleanDisplay,
+		input: CheckboxFieldInput,
+		empty: (value) => value !== true,
+		saveOnChange: true,
+	},
+	file: {
+		operators: fieldOperators.file,
+		display: FileDisplay,
+		input: FileFieldInput,
+	},
 	date: {
 		operators: fieldOperators.date,
 		filter: DateFilter,
@@ -653,13 +693,14 @@ export function fieldErrors(
 
 	for (const field of fields) {
 		const value = readPath(values, field.name);
+		const type = fieldType(field.type);
 
-		if (blank(value) || (Array.isArray(value) && value.length === 0)) {
+		if (type?.empty?.(value) ?? (blank(value) || (Array.isArray(value) && value.length === 0))) {
 			if (field.required) errors[field.name] = requiredError;
 			continue;
 		}
 
-		const result = fieldType(field.type)?.validate?.(value, field);
+		const result = type?.validate?.(value, field);
 
 		if (result === false) errors[field.name] = invalidError;
 		else if (result && result !== true) errors[field.name] = result;

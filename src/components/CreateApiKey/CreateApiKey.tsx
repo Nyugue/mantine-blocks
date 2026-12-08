@@ -1,26 +1,17 @@
-import {
-	Alert,
-	Button,
-	type Factory,
-	factory,
-	Group,
-	Input,
-	Modal,
-	Stack,
-	Text,
-	TextInput,
-	useProps,
-} from "@mantine/core";
+import { Alert, Button, type Factory, factory, Group, Input, Modal, Stack, TextInput, useProps } from "@mantine/core";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import type { ApiScope, ApiScopesValue } from "../../shared/apiKeys";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
+import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
 import { ApiScopesPicker } from "../ApiScopesPicker/ApiScopesPicker";
 import { CopyField } from "../CopyField/CopyField";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 
-export interface CreateApiKeyProps {
+export interface CreateApiKeyProps extends DialogStateProps {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
+	/** Accessible name of the close button @default "Close" */
+	closeLabel?: string;
 	/** What a key can be given access to */
 	scopes: ApiScope[];
 	/** Names already taken, which a new key can't reuse */
@@ -71,6 +62,7 @@ const defaultProps = {
 	secretLabel: "Secret key",
 	secretWarning: "Copy it now. You won't see it again.",
 	doneLabel: "Done",
+	closeLabel: "Close",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<CreateApiKeyProps>;
 
@@ -96,10 +88,14 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 		secretLabel,
 		secretWarning,
 		doneLabel,
+		closeLabel,
 		errorMessage,
+		opened: openedProp,
+		onOpen,
+		onClose,
 	} = useProps("CreateApiKey", defaultProps, _props);
 
-	const [opened, setOpened] = useState(false);
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [name, setName] = useState("");
 	const [access, setAccess] = useState<ApiScopesValue>({});
 	const [secret, setSecret] = useState<string | null>(null);
@@ -136,6 +132,7 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 			{withTrigger(children, open)}
 			<Modal
 				opened={opened}
+				closeButtonProps={{ "aria-label": closeLabel }}
 				onClose={close}
 				title={secret === null ? title : createdTitle}
 				size="lg"
@@ -154,13 +151,13 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 						/>
 
 						<Input.Wrapper label={scopesLabel}>
-							<ApiScopesPicker scopes={scopes} value={access} onChange={setAccess} disabled={pending} />
+							<ApiScopesPicker scopes={scopes} value={access} onChange={setAccess} readOnly={pending} />
 						</Input.Wrapper>
 
 						{failure && (
-							<Text size="sm" c="danger" role="alert">
+							<Alert color="danger" variant="light">
 								{failure}
-							</Text>
+							</Alert>
 						)}
 
 						<Group justify="flex-end" gap="sm">

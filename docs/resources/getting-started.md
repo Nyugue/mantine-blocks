@@ -18,7 +18,7 @@ The resource blocks cache what they load in [TanStack Query](https://tanstack.co
 
 ### Resources
 
-`defineResource` describes a resource once, for every block that loads its records. Give it your record type, and TypeScript checks the fields it names.
+`defineResource` describes a resource once, for every block that loads its records.
 
 ```tsx
 import { defineResource } from "mantine-blocks";
@@ -72,8 +72,6 @@ When its lists trail writes, such as behind a search index, `data.refetchDelay` 
 
 The blocks cache what they load in your `QueryClient`. After a change made elsewhere, refetch a resource with `invalidateResource(queryClient, "customers")`, from `mantine-blocks`, or every resource without a name. `resourceKey("customers")` is the query key they sit under, for your own calls to the `QueryClient`.
 
-Blocks name a resource as it's registered, such as `<ResourceTable<Customer> resource="customers" />`, where the record type checks the column names. When several patterns match a pasted id, `ResourcePalette` lists the record of each resource that has one. `ResourceProvider` adds definitions for one part of an app, ahead of those `BlocksProvider` registers.
-
 ### Actions
 
 A resource's `actions` are its commands and links, each given the record:
@@ -103,7 +101,7 @@ const customers = defineResource({
 });
 ```
 
-An action with `fields` asks for their values first, in a modal with its label as title and button, and `run` gets them. A name in place of a definition, such as `fields: ["ownerId"]`, stands for the resource's field and starts from the record's value. Required fields must be filled, a `schema` checks further, and `defaultValues` can be a function of the record. An error thrown with `errors`, a message per field, shows them on their fields.
+An action with `fields` asks for their values first, in a modal with its label as title and button, and `run` gets them. A name in place of a definition, such as `fields: ["ownerId"]`, stands for the resource's field.
 
 A table's rows and a record's page pick actions by name:
 
@@ -115,7 +113,7 @@ A table's rows and a record's page pick actions by name:
 </ResourcePage>;
 ```
 
-Once an action's `run` settles, what the blocks show of its resource refetches, and of each resource in `invalidates`. Its `successMessage`, a string or a function of the record and the values, then shows in a toast, as a `ResourceForm`'s `savedMessage` does. `BlocksProvider` renders Mantine's `Notifications`, so `notifications.show` from `@mantine/notifications` shows your own toasts in the same place, and `color: "danger"` makes one an error. `ResourcePalette` lists a pasted id's record with its actions, and asks before it runs one.
+Once an action's `run` settles, what the blocks show of its resource refetches and its `successMessage` shows in a toast, as a `ResourceForm`'s `savedMessage` does.
 
 ### Tables
 
@@ -139,13 +137,83 @@ const customers = defineResource<Customer>({
 
 A field without a `label` takes its name in words: `billingEmail` reads "Billing email", `createdAt` "Created date" and `ownerId` "Owner".
 
+`ResourceListPage` puts a `PageHeader` over the table, titled with the resource's name.
+
 Inside a `ViewScope`, the table reads the scope's filters instead, for a page that lays out its own `FilterBar` or saved views.
+
+### A list page of your own
+
+`ResourceTable` is four parts you can lay out yourself: a `ViewScope` that holds the filters, sort and page, `useResourceTable` that loads the page of records, `useFieldColumns` that turns field names into columns, and `RecordTable`. Take them apart when the page needs something between them, such as saved views above the bar or a drawer that opens on a row.
+
+```tsx
+function CustomersPage() {
+	return (
+		<ViewScope resource="customers" defaultValue={{ sort: { field: "createdAt", direction: "desc" } }}>
+			<Customers />
+		</ViewScope>
+	);
+}
+
+function Customers() {
+	const customers = useResourceTable<Customer>();
+	const table = useFieldColumns<Customer>(["name", "status", "plan", "createdAt"], { storeColumnsKey: "customers" });
+	const selection = useRecordSelection({ records: customers.records, total: customers.total });
+
+	return (
+		<Stack>
+			<PageHeader title="Customers" />
+
+			<FilterBar searchPlaceholder="Search customers">
+				<ColumnsMenu dataTable={table} />
+			</FilterBar>
+
+			<AsyncState error={customers.query.error} onRetry={() => void customers.query.refetch()}>
+				<RecordTable<Customer> {...customers.props} {...table} {...selection.props} />
+			</AsyncState>
+
+			<SelectionBar selection={selection}>
+				<Button size="xs" onClick={() => suspend(selection.target)}>
+					Suspend
+				</Button>
+			</SelectionBar>
+		</Stack>
+	);
+}
+```
+
+Everything inside the scope reads the same state, so `SavedViews` or an `ExportDialog` go wherever the page wants them. A bulk action gets `selection.target`: the selected records, or the filters when every match is selected, which `customers.whereOf` turns into the condition your backend takes. The tracker's issue list is built this way.
 
 ### Record pages
 
 `ResourcePage` loads a record and heads your content with what the definition gives: the `title` field, the `status` field as a badge, the id and the actions. Its children are the page, or a function of the record.
 
-For a page of your own, `useResourceRecord({ resource, id })` loads a record through `data.get`, `useResourceActions({ resource, record })` gives a `PageHeader` its actions, and `useResourceList({ resource, where, sort })` loads records outside a table. A page built on them stays current.
+`useResourceList({ resource, where, sort })` loads related records outside a table, such as a customer's invoices, and stays current after an action.
+
+### A record page of your own
+
+`ResourcePage` is two hooks around a `PageHeader`: `useResourceRecord` loads the record through `data.get`, and `useResourceActions` gives the header its actions. Write the page with them when the header needs what `ResourcePage` doesn't take, such as tabs, or more data loaded before anything shows.
+
+```tsx
+function CustomerPage({ id }: { id: string }) {
+	const { record: customer, query } = useResourceRecord<Customer>({ resource: "customers", id });
+	const actions = useResourceActions<Customer>({ resource: "customers", record: customer });
+
+	if (!customer) return <AsyncState loading={!query.error} error={query.error} onRetry={() => void query.refetch()} />;
+
+	return (
+		<Stack>
+			<PageHeader
+				title={customer.name}
+				status={<StatusBadge namespace="customer" value={customer.status} />}
+				actions={actions}
+			/>
+			<RecordDetails record={customer} fields={customerFields} />
+		</Stack>
+	);
+}
+```
+
+`actions` lists every action of the resource, or the ones you name with `actions: ["suspend", "refund"]`. Outside a `ResourcePage`, `RecordDetails` takes the `record` and field definitions instead of names.
 
 ### Relation fields
 

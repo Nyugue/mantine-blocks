@@ -32,6 +32,12 @@ const orderFields: FieldDefinition[] = [
 | `sortable`        | Your backend can sort by it, so its column header sorts                                                                       |
 | `filterable`      | Your backend can filter by it, so filter bars, the builder and its column offer it                                            |
 | `required`        | A form refuses to save without a value, and marks its label                                                                   |
+| `description`     | Under its input in a form, such as what the value is used for                                                                 |
+| `placeholder`     | In its empty input in a form                                                                                                  |
+| `disabled`        | A form shows it without letting it change                                                                                     |
+| `min`, `max`      | The lowest and highest number or date its input takes                                                                         |
+| `accept`          | The files a `file` input offers, such as "application/pdf"                                                                    |
+| `visibleWhen`     | A form shows, checks and saves it only while this returns true for its values                                                 |
 
 ## Built-in types
 
@@ -60,6 +66,8 @@ const orderFields: FieldDefinition[] = [
 | [`tags`](fields/tags)           | None                                       | None              | Pills                                                         | `TagsInput`              |
 | [`json`](fields/json)           | None                                       | None              | One line of code                                              | `JsonInput`              |
 | [`color`](fields/color)         | None                                       | None              | A swatch and the code                                         | `ColorInput`             |
+| [`checkbox`](fields/checkbox)   | `isTrue`, `isFalse`                        | `BooleanFilter`   | As `boolean`                                                  | `Checkbox`               |
+| [`file`](fields/file)           | None                                       | None              | The file's name                                               | `FileInput`              |
 
 Each type's page shows its filter, its input and how it displays a value, with their props.
 
@@ -79,7 +87,7 @@ A filter sets one condition, `{ field, operator, value }`, and `useFilters` retu
 
 ## Replace a type
 
-A type in `fieldTypes` replaces the built-in type of the same name. Spread `builtInFieldTypes` to change part of one, such as its operators when your API has no negative filters. `FilterBar`, `FilterSidebar`, `AdvancedFilterBuilder` and column filters then offer only those:
+A type in `fieldTypes` replaces the built-in type of the same name. Spread `builtInFieldTypes` to change part of one, such as its operators when your API has no negative filters. `FilterBar`, `AdvancedFilterBuilder` and column filters then offer only those:
 
 ```tsx
 import { builtInFieldTypes } from "mantine-blocks";
@@ -107,7 +115,7 @@ Give `fieldTypes` a `FieldTypeDefinition` under a name of your own, and use that
 
 ```tsx
 import { Anchor, TextInput } from "@mantine/core";
-import { type FieldDisplayProps, type FieldInputProps, type FieldTypeDefinition, TextFilter } from "mantine-blocks";
+import { type FieldDisplayProps, type FieldTypeInputProps, type FieldTypeDefinition, TextFilter } from "mantine-blocks";
 import type { FieldDefinition } from "mantine-blocks/core";
 
 function EmailDisplay({ value }: FieldDisplayProps) {
@@ -120,7 +128,7 @@ function EmailDisplay({ value }: FieldDisplayProps) {
 	);
 }
 
-function EmailInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldInputProps) {
+function EmailInput({ label, "aria-label": ariaLabel, value, onChange, error }: FieldTypeInputProps) {
 	return (
 		<TextInput
 			type="email"

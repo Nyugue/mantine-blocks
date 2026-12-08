@@ -3,10 +3,11 @@ import { Fragment } from "react";
 import { RelationFilter, type RelationFilterProps } from "../components/RelationFilter/RelationFilter.js";
 import type { FieldDefinition } from "../core/filters.js";
 import { emptyValue } from "../core/format.js";
+import { inputProps } from "../shared/fieldInputProps.js";
 import {
 	blank,
 	type FieldDisplayProps,
-	type FieldInputProps,
+	type FieldTypeInputProps,
 	OptionDisplay,
 	PlainRelationFilter,
 	PlainRelationInput,
@@ -21,20 +22,17 @@ import { useResourceOptions } from "./resourceOptions.js";
 type FilterProps = Omit<RelationFilterProps, "options"> & Pick<FieldDefinition, "options" | "resource">;
 
 /** Picks a record of the field's `resource`, or one of its `options` */
-export function RelationFieldInput(props: FieldInputProps) {
+export function RelationFieldInput(props: FieldTypeInputProps) {
 	const { resource } = props.field;
 
-	const { label, "aria-label": ariaLabel, value, onChange, error, required } = props;
+	const { value, onChange } = props;
 
 	if (resource === undefined) return <PlainRelationInput {...props} />;
 
 	return (
 		<ResourceSelect
+			{...inputProps(props)}
 			resource={resource}
-			label={label}
-			aria-label={ariaLabel}
-			error={error}
-			withAsterisk={required}
 			value={blank(value) ? null : (value as RecordId)}
 			onChange={onChange}
 		/>

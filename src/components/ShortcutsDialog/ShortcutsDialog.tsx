@@ -1,20 +1,20 @@
 import { type Factory, factory, Group, Modal, type ModalProps, Stack, Text, useProps } from "@mantine/core";
-import { useUncontrolled } from "@mantine/hooks";
 import { type MouseEvent, type ReactElement, type ReactNode, use, useEffect } from "react";
 import { useShortcut } from "../../hooks/useShortcut";
 import { withTrigger } from "../../shared/asyncAction";
+import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
 import { type RegisteredShortcut, ShortcutStoreContext, useRegisteredShortcuts } from "../../shared/shortcuts";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
 
 export interface ShortcutsDialogProps
-	extends Omit<ModalProps, "opened" | "onClose" | "onChange" | "title" | "children"> {
+	extends Omit<ModalProps, "opened" | "onClose" | "title" | "children">,
+		DialogStateProps {
 	/** A trigger, such as a help button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Opens the dialog, which then lists itself. `null` leaves opening to the trigger or `opened`. @default "?" */
 	shortcut?: Shortcut | null;
-	/** Opens the dialog from the app's own state, such as a menu item */
-	opened?: boolean;
-	onChange?: (opened: boolean) => void;
+	/** Accessible name of the close button @default "Close" */
+	closeLabel?: string;
 	/** @default "Keyboard shortcuts" */
 	title?: ReactNode;
 	/** Describes the dialog's own shortcut in the list @default "Show keyboard shortcuts" */
@@ -28,6 +28,7 @@ export type ShortcutsDialogFactory = Factory<{
 const defaultProps = {
 	shortcut: "?",
 	title: "Keyboard shortcuts",
+	closeLabel: "Close",
 	shortcutLabel: "Show keyboard shortcuts",
 } satisfies Partial<ShortcutsDialogProps>;
 
@@ -46,13 +47,15 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 		children,
 		shortcut,
 		opened: openedProp,
-		onChange,
+		onOpen,
+		onClose,
+		closeLabel,
 		title,
 		shortcutLabel,
 		...others
 	} = useProps("ShortcutsDialog", defaultProps, _props);
 
-	const [opened, setOpened] = useUncontrolled({ value: openedProp, finalValue: false, onChange });
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const shortcuts = useRegisteredShortcuts();
 
 	const store = use(ShortcutStoreContext);
@@ -70,7 +73,13 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 	return (
 		<>
 			{withTrigger(children, () => setOpened(true))}
-			<Modal opened={opened} onClose={() => setOpened(false)} title={title} {...others}>
+			<Modal
+				opened={opened}
+				onClose={() => setOpened(false)}
+				title={title}
+				closeButtonProps={{ "aria-label": closeLabel }}
+				{...others}
+			>
 				<Stack gap="lg">
 					{byGroup(shortcuts).map(([group, items]) => (
 						<Stack key={group ?? ""} gap="xs">

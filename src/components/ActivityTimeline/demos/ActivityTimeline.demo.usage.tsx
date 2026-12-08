@@ -29,7 +29,7 @@ const items: ActivityItem[] = [
     tone: "danger",
     title: (
       <>
-        Payment of <MoneyText amount={312050} currency="EUR" /> failed
+        Payment of <MoneyText value={312050} currency="EUR" /> failed
       </>
     ),
   },
@@ -96,7 +96,7 @@ const items: ActivityItem[] = [
 		tone: "danger",
 		title: (
 			<>
-				Payment of <MoneyText amount={312050} currency="EUR" /> failed
+				Payment of <MoneyText value={312050} currency="EUR" /> failed
 			</>
 		),
 	},

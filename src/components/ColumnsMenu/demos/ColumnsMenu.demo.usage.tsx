@@ -1,4 +1,4 @@
-import { Stack } from "@mantine/core";
+import { Group, Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { DataTable } from "mantine-datatable";
 import type { FieldDefinition } from "../../../core/filters";
@@ -9,7 +9,7 @@ import { FilterScope } from "../../FilterScope/FilterScope";
 import { ColumnsMenu } from "../ColumnsMenu";
 
 const code = `
-import { Stack } from "@mantine/core";
+import { Group, Stack } from "@mantine/core";
 import { ColumnsMenu, FilterScope, useFieldColumns, useViewState, type ViewControls } from "mantine-blocks";
 import type { FieldDefinition } from "mantine-blocks/core";
 import { DataTable } from "mantine-datatable";
@@ -52,9 +52,11 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
   );
 
   return (
-    <Stack align="flex-end">
-      <ColumnsMenu dataTable={dataTable} />
-      <DataTable withTableBorder w="100%" records={tasks} totalRecords={tasks.length} {...dataTable} />
+    <Stack>
+      <Group justify="flex-end">
+        <ColumnsMenu dataTable={dataTable} />
+      </Group>
+      <DataTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
     </Stack>
   );
 }
@@ -108,9 +110,11 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 	);
 
 	return (
-		<Stack align="flex-end">
-			<ColumnsMenu dataTable={dataTable} />
-			<DataTable withTableBorder w="100%" records={tasks} totalRecords={tasks.length} {...dataTable} />
+		<Stack>
+			<Group justify="flex-end">
+				<ColumnsMenu dataTable={dataTable} />
+			</Group>
+			<DataTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
 		</Stack>
 	);
 }

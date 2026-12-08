@@ -59,7 +59,7 @@ export interface CommandPaletteProps
 	/** @default "Searching" */
 	searchingLabel?: string;
 	/** @default (query) => `Nothing matches "${query}"` */
-	emptyLabel?: (query: string) => string;
+	nothingFoundLabel?: (query: string) => string;
 	/** Turns a search that starts with `=` into a calculation, whose result Enter copies */
 	withCalculator?: boolean;
 	/** Values a calculation can use, typed as `@name`, such as amounts on the page */
@@ -92,7 +92,7 @@ const defaultProps = {
 	recordsLabel: "Records",
 	recentLabel: entitySearchDefaults.recentLabel,
 	searchingLabel: entitySearchDefaults.searchingLabel,
-	emptyLabel: entitySearchDefaults.nothingFoundLabel,
+	nothingFoundLabel: entitySearchDefaults.nothingFoundLabel,
 	calculatorLabel: "Calculator",
 	calculatorHint: "Type a calculation with +, −, *, / and parentheses",
 	copyResultLabel: "Copy the result",
@@ -152,7 +152,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 		recordsLabel,
 		recentLabel,
 		searchingLabel,
-		emptyLabel,
+		nothingFoundLabel,
 		withCalculator,
 		variables = noVariables,
 		calculatorLabel,
@@ -390,7 +390,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 						places.length === 0 &&
 						groups.length === 0 &&
 						!withDialog &&
-						!withCalculatorCommand && <Spotlight.Empty>{emptyLabel(trimmed)}</Spotlight.Empty>}
+						!withCalculatorCommand && <Spotlight.Empty>{nothingFoundLabel(trimmed)}</Spotlight.Empty>}
 				</Spotlight.ActionsList>
 			</Spotlight.Root>
 		</>

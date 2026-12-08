@@ -6,14 +6,14 @@ const code = (props: Record<string, unknown>) => `
 import { MoneyText } from "mantine-blocks";
 
 function Demo() {
-  return <MoneyText${attributes(props, ["amount"])} />;
+  return <MoneyText${attributes(props, ["value"])} />;
 }
 `;
 
-function Demo({ amount, currency, locale, ...props }: Partial<Omit<MoneyTextProps, "amount">> & { amount?: string }) {
+function Demo({ value, currency, locale, ...props }: Partial<Omit<MoneyTextProps, "value">> & { value?: string }) {
 	return (
 		<MoneyText
-			amount={Number(amount ?? 123456)}
+			value={Number(value ?? 123456)}
 			{...props}
 			currency={currency || undefined}
 			locale={locale || undefined}
@@ -27,7 +27,7 @@ export const usage: MantineDemo = {
 	code,
 	centered: true,
 	controls: [
-		{ prop: "amount", type: "string", initialValue: "123456", libraryValue: null },
+		{ prop: "value", type: "string", initialValue: "123456", libraryValue: null },
 		{
 			prop: "currency",
 			type: "select",
