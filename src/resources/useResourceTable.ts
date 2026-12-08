@@ -1,5 +1,6 @@
 import { keepPreviousData, type UseQueryResult, useQuery } from "@tanstack/react-query";
 import { use, useCallback } from "react";
+import { useDashboardRefresh } from "../components/Dashboard/Dashboard.js";
 import type { FilterNode } from "../core/filters.js";
 import { type FilterState, useFilterScope, useFilters } from "../shared/filterScope.js";
 import { type ResourceDefinition, useResourceDefinition } from "../shared/resources.js";
@@ -55,6 +56,8 @@ export function useResourceTable<Row = any>({
 		...listQuery(definition, { where: whereOf(definition, state), sort, page, pageSize, params }, timeZone),
 		placeholderData: keepPreviousData,
 	});
+
+	useDashboardRefresh(query.refetch);
 
 	const conditionOf = useCallback((matching: FilterState) => whereOf(definition, matching), [definition]);
 

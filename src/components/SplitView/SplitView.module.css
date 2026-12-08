@@ -9,6 +9,7 @@
 	width: var(--split-list-width);
 	border-inline-end: 1px solid var(--paper-border-color);
 	border-radius: 0;
+	box-shadow: none;
 }
 
 .item {

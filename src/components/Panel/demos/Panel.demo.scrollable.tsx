@@ -1,11 +1,11 @@
 import { Button, Group, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { MoneyText } from "../../MoneyText/MoneyText";
-import { ScrollPane, type ScrollPaneProps } from "../ScrollPane";
+import { Panel, type PanelProps } from "../Panel";
 
 const code = `
 import { Button, Group, Text } from "@mantine/core";
-import { MoneyText, ScrollPane } from "mantine-blocks";
+import { MoneyText, Panel } from "mantine-blocks";
 
 const payments = [
   { customer: "Acme Logistics", amount: 124000 },
@@ -15,15 +15,11 @@ const payments = [
 
 function Demo() {
   return (
-    <ScrollPane
+    <Panel
+      scrollable
       h={280}
       actions={<Button variant="default" size="xs">Retry all</Button>}
-      footer={
-        <Group justify="space-between">
-          <Text size="sm" c="dimmed">Total</Text>
-          <MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
-        </Group>
-      }{{props}}
+{{props}}
     >
       {payments.map((payment) => (
         <Group key={payment.customer} justify="space-between" px="md" py="xs">
@@ -31,7 +27,14 @@ function Demo() {
           <MoneyText value={payment.amount} size="sm" />
         </Group>
       ))}
-    </ScrollPane>
+
+      <Panel.Footer>
+        <Group justify="space-between">
+          <Text size="sm" c="dimmed">Total</Text>
+          <MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
+        </Group>
+      </Panel.Footer>
+    </Panel>
   );
 }
 `;
@@ -49,22 +52,15 @@ const payments = [
 	{ customer: "Brightline Media", amount: 198000 },
 ];
 
-function Demo(props: Partial<ScrollPaneProps>) {
+function Demo(props: Partial<PanelProps>) {
 	return (
-		<ScrollPane
+		<Panel
+			scrollable
 			h={280}
 			actions={
 				<Button variant="default" size="xs">
 					Retry all
 				</Button>
-			}
-			footer={
-				<Group justify="space-between">
-					<Text size="sm" c="dimmed">
-						Total
-					</Text>
-					<MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
-				</Group>
 			}
 			{...props}
 		>
@@ -74,11 +70,20 @@ function Demo(props: Partial<ScrollPaneProps>) {
 					<MoneyText value={payment.amount} size="sm" />
 				</Group>
 			))}
-		</ScrollPane>
+
+			<Panel.Footer>
+				<Group justify="space-between">
+					<Text size="sm" c="dimmed">
+						Total
+					</Text>
+					<MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
+				</Group>
+			</Panel.Footer>
+		</Panel>
 	);
 }
 
-export const usage: MantineDemo = {
+export const scrollable: MantineDemo = {
 	type: "configurator",
 	component: Demo,
 	code,

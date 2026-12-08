@@ -1,22 +1,21 @@
 import { Stack } from "@mantine/core";
 import dayjs from "dayjs";
 import {
+	Dashboard,
 	type DashboardMetric,
 	type FilterState,
 	filtersHref,
-	MetricsDashboard,
 	PageHeader,
+	Panel,
+	ResourceTable,
 	useFormatSettings,
 } from "mantine-blocks";
-import {
-	conditionOf,
-	type FieldDefinition,
-	type FilterCondition,
-	type FilterNode,
-	withCondition,
-} from "mantine-blocks/core";
+import { type FieldDefinition, type FilterCondition, type FilterNode, withCondition } from "mantine-blocks/core";
+import { useNavigate } from "react-router";
 import { backend } from "./backend";
 import { planOptions } from "./customerFields";
+import type { Customer } from "./data";
+import { anyTime, issued, signedUp } from "./period";
 
 export function meta() {
 	return [{ title: "Overview | Back office example | Mantine blocks" }];
@@ -32,22 +31,13 @@ const lastThirtyDays: FilterState = {
 	where: { field: "period", operator: "within", value: { last: 30, unit: "day" } },
 };
 
-const anyTime = (where: FilterNode | undefined) => withCondition(where, "period", undefined);
-
-const datedBy = (field: string) => (where: FilterNode | undefined) => {
-	const period = conditionOf(where, "period");
-
-	return withCondition(anyTime(where), field, period && { ...period, field });
-};
-
-const signedUp = datedBy("createdAt");
-const issued = datedBy("issuedAt");
-
 const paying: FilterCondition = { field: "status", operator: "isAnyOf", value: ["active", "past_due"] };
 const pastDue: FilterCondition = { field: "status", operator: "isAnyOf", value: ["past_due"] };
 const paid: FilterCondition = { field: "status", operator: "is", value: "paid" };
 
 const customersPath = "/examples/backoffice/customers";
+
+const latestFirst = { sort: { field: "createdAt", direction: "desc" as const }, pageSize: 5 };
 
 const customers = async (where: FilterNode | undefined) => (await backend.customers.list({ where })).records;
 const paidInvoices = async (where: FilterNode | undefined) =>
@@ -123,6 +113,7 @@ function timeSeries<Item>(
 
 export default function OverviewPage() {
 	const [{ locale }] = useFormatSettings();
+	const navigate = useNavigate();
 
 	const charts: DashboardMetric[] = [
 		{
@@ -161,12 +152,21 @@ export default function OverviewPage() {
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Overview" />
-			<MetricsDashboard
-				fields={fields}
-				metrics={[...stats, ...charts]}
-				urlKey="overview"
-				defaultValue={lastThirtyDays}
-			/>
+			<Dashboard fields={fields} metrics={[...stats, ...charts]} urlKey="overview" defaultValue={lastThirtyDays}>
+				<Panel title="Latest signups" description="Customers who signed up in the period">
+					<ResourceTable<Customer>
+						resource="customers"
+						urlKey="signups"
+						defaultView={latestFirst}
+						withFilterBar={false}
+						columns={["name", "status", "plan", "mrr", "createdAt"]}
+						errorTitle="Couldn't load customers"
+						noRecordsText="No one signed up in this period"
+						highlightOnHover
+						onRowClick={({ record }) => navigate(`${customersPath}/${record.id}`)}
+					/>
+				</Panel>
+			</Dashboard>
 		</Stack>
 	);
 }

@@ -40,7 +40,7 @@ export interface MetricCardProps
 	children?: ReactNode;
 	/** Under a chart's label */
 	description?: ReactNode;
-	/** Beside a number's label, such as the icon of what it measures */
+	/** Beside the label, such as the icon of what it measures */
 	icon?: ReactNode;
 	/** The number its rows give: the last one or their sum @default "last" */
 	aggregate?: "last" | "sum";
@@ -155,17 +155,22 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 	if (Chart)
 		return (
 			<Panel
-				title={label}
+				title={<span {...getStyles("label")}>{label}</span>}
 				description={description}
 				actions={
-					href && (
-						<Anchor size="sm" renderRoot={(root) => <Link {...root} href={href} />}>
-							{linkLabel}
-						</Anchor>
+					(icon || href) && (
+						<Group gap="xs" wrap="nowrap">
+							{href && (
+								<Anchor size="sm" renderRoot={(root) => <Link {...root} href={href} />}>
+									{linkLabel}
+								</Anchor>
+							)}
+							{icon && <div {...getStyles("icon")}>{icon}</div>}
+						</Group>
 					)
 				}
-				className={className}
-				style={style}
+				{...getStyles("root")}
+				mod={{ chart: true }}
 				{...(others as object)}
 			>
 				<Stack mih={chartHeight} justify="center">

@@ -3,6 +3,7 @@ import { defineResource } from "mantine-blocks";
 import { backend } from "./backend";
 import { customerFields } from "./customerFields";
 import type { AuditAction, AuditEntry, Customer, Invoice, Staff } from "./data";
+import { signedUp } from "./period";
 
 const day = 24 * 60 * 60 * 1000;
 
@@ -24,6 +25,7 @@ export const resources = [
 		show: customerPage,
 		data: {
 			...backend.customers,
+			list: (request) => backend.customers.list({ ...request, where: signedUp(request.where) }),
 			update: (id, values) => backend.customers.update(id, values),
 		},
 		actions: {

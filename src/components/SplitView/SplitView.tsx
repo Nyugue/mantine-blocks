@@ -16,7 +16,7 @@ import { useUncontrolled } from "@mantine/hooks";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { type ReactNode, useRef } from "react";
 import { useShortcutScope } from "../../hooks/useShortcut";
-import { ScrollPane } from "../ScrollPane/ScrollPane";
+import { Panel } from "../Panel/Panel";
 import classes from "./SplitView.module.css";
 
 export type SplitViewStylesNames = "root" | "list" | "item" | "detail" | "back";
@@ -158,7 +158,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 				handleKeys(event);
 			}}
 		>
-			<ScrollPane withBorder={false} title={title} actions={actions} {...getStyles("list")}>
+			<Panel scrollable withBorder={false} title={title} actions={actions} {...getStyles("list")}>
 				<div ref={list}>
 					{items.length === 0
 						? emptyList
@@ -179,7 +179,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 								);
 							})}
 				</div>
-			</ScrollPane>
+			</Panel>
 
 			<div {...getStyles("detail")}>
 				<div {...getStyles("back")}>

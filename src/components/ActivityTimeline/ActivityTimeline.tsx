@@ -13,17 +13,17 @@ import { IconInfoCircle, IconPoint } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { type DateLike, formatNumber } from "../../core/format";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import type { Actor } from "../ActorChip/ActorChip";
 import { type DiffChange, DiffView } from "../DiffView/DiffView";
 import { InfiniteFeed, type InfiniteFeedProps } from "../InfiniteFeed/InfiniteFeed";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
+import type { UserChipUser } from "../UserChip/UserChip";
 import classes from "./ActivityTimeline.module.css";
 
 export interface ActivityItem {
 	id: string | number;
 	at: DateLike;
 	/** Who did it, when that's known */
-	actor?: Actor;
+	actor?: UserChipUser;
 	/** What the actor did, after their name, such as "moved it from Todo to Done" */
 	title: ReactNode;
 	/** The bullet, such as the icon of what changed */

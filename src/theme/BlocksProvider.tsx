@@ -95,7 +95,7 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	statuses?: Statuses;
 	/** Field types of your own, or a built-in one replaced, which filter hosts, tables and forms pick from */
 	fieldTypes?: Record<string, FieldTypeDefinition>;
-	/** Chart types of your own, or a built-in one replaced, which `MetricsDashboard` picks from by a metric's `type` */
+	/** Chart types of your own, or a built-in one replaced, which `Dashboard` picks from by a metric's `type` */
 	chartTypes?: Record<string, ChartTypeDefinition>;
 	/** Your resources, from `defineResource`, which blocks read by name or find from an id */
 	resources?: ResourceDefinition[];

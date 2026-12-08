@@ -65,7 +65,7 @@ export const blockNavigation = [
 			"hooks/useView",
 		],
 	},
-	{ label: "Dashboards", components: ["Dashboard", "MetricCard", "MetricsDashboard", "UsageMeter"] },
+	{ label: "Dashboards", components: ["Dashboard", "MetricCard", "UsageMeter"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDetails", "RecordDrawer"] },
 	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
 	{ label: "Sign-in", components: ["SignInCard"] },
@@ -90,7 +90,6 @@ export const navigation = [
 	{
 		label: "Elements",
 		components: [
-			"ActorChip",
 			"CopyableText",
 			"CopyField",
 			"DiffView",
@@ -103,7 +102,7 @@ export const navigation = [
 			"UserStack",
 		],
 	},
-	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "ListRow", "Panel", "ScrollPane", "SplitView"] },
+	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "ListRow", "Panel", "SplitView"] },
 	{
 		label: "Forms",
 		components: [
@@ -115,7 +114,6 @@ export const navigation = [
 			"NewPasswordInput",
 			"SaveBar",
 			"SchemaForm",
-			"SettingRow",
 			"StepFlow",
 			"hooks/useAutosave",
 			"hooks/useUnsavedChangesGuard",

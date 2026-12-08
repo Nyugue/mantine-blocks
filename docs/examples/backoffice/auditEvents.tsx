@@ -1,5 +1,12 @@
 import type { AuditEvent } from "mantine-blocks";
-import { type ActivityItem, type Actor, DateText, type DiffChange, MoneyText, ResourceLink } from "mantine-blocks";
+import {
+	type ActivityItem,
+	DateText,
+	type DiffChange,
+	MoneyText,
+	ResourceLink,
+	type UserChipUser,
+} from "mantine-blocks";
 import type { ReactNode } from "react";
 import { countryOptions } from "./customerFields";
 import {
@@ -25,7 +32,7 @@ const changedFields: Record<string, { label: string; render?: (value: unknown, s
 	ownerId: { label: "Owner", render: (value, staff) => staff.find((member) => member.id === value)?.name },
 };
 
-const actorOf = (entry: AuditEntry, staff: Staff[]): Actor =>
+const actorOf = (entry: AuditEntry, staff: Staff[]): UserChipUser =>
 	entry.actorId === "billing"
 		? { type: "system", name: "billing" }
 		: { type: "user", name: staff.find((member) => member.id === entry.actorId)?.name ?? "" };

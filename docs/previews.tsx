@@ -9,7 +9,6 @@ import {
 	Menu,
 	MultiSelect,
 	Stack,
-	Switch,
 	TagsInput,
 	Text,
 	Textarea,
@@ -34,7 +33,6 @@ import {
 } from "@tabler/icons-react";
 import {
 	ActivityTimeline,
-	ActorChip,
 	AddressInput,
 	AdvancedFilterBuilder,
 	ApiKeysTable,
@@ -81,7 +79,6 @@ import {
 	ListRow,
 	MembersTable,
 	MetricCard,
-	MetricsDashboard,
 	MoneyInput,
 	MoneyText,
 	NewPasswordInput,
@@ -110,9 +107,7 @@ import {
 	SavedViews,
 	SchemaForm,
 	type ScopedShortcut,
-	ScrollPane,
 	SelectionBar,
-	SettingRow,
 	SettingsLayout,
 	ShortcutHint,
 	ShortcutsDialog,
@@ -326,13 +321,6 @@ function ShortcutsPreview() {
 }
 
 const componentPreviews: Record<string, ReactNode> = {
-	ActorChip: (
-		<Stack gap="xs">
-			<ActorChip actor={{ type: "user", name: "Ada Moreau" }} />
-			<ActorChip actor={{ type: "system", name: "nightly-sync" }} />
-			<ActorChip actor={{ type: "api_key", name: "Production backend" }} />
-		</Stack>
-	),
 	CopyableText: <CopyableText value="cus_8f2KqL" />,
 	CopyField: <CopyField value="sk_live_51Hx8f2KqLmN0pQrStUv" w="100%" />,
 	DiffView: (
@@ -445,18 +433,6 @@ const componentPreviews: Record<string, ReactNode> = {
 			</SplitView>
 		</Zoom>
 	),
-	ScrollPane: (
-		<Zoom factor={0.8}>
-			<ScrollPane h={140} footer={<MoneyText value={1186500} size="sm" fw={500} />}>
-				{["Acme Logistics", "Bluebird Studio", "Orbit Foods", "Kestrel Labs"].map((customer) => (
-					<Group key={customer} justify="space-between" px="md" py={6}>
-						<Text size="sm">{customer}</Text>
-						<MoneyText value={296625} size="sm" />
-					</Group>
-				))}
-			</ScrollPane>
-		</Zoom>
-	),
 
 	NewPasswordInput: (
 		<Zoom factor={0.8}>
@@ -504,18 +480,6 @@ const componentPreviews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
-	Dashboard: (
-		<Zoom factor={0.7}>
-			<Dashboard
-				fields={fields}
-				defaultValue={{ search: "", where: { field: "status", operator: "isAnyOf", value: ["open"] } }}
-			>
-				<Dashboard.Toolbar>
-					<EnumFilter field="status" label="Status" options={statuses} />
-				</Dashboard.Toolbar>
-			</Dashboard>
-		</Zoom>
-	),
 	FieldInput: (
 		<Zoom factor={0.8}>
 			<FieldInput type="money" label="Price" currency="EUR" value={129900} onChange={() => {}} />
@@ -538,9 +502,9 @@ const componentPreviews: Record<string, ReactNode> = {
 			/>
 		</Zoom>
 	),
-	MetricsDashboard: (
+	Dashboard: (
 		<Zoom factor={0.6}>
-			<MetricsDashboard
+			<Dashboard
 				fields={fields}
 				toolbar={<EnumFilter field="status" label="Status" options={statuses} />}
 				metrics={[
@@ -717,13 +681,6 @@ const componentPreviews: Record<string, ReactNode> = {
 				<SaveBar dirty={false} saving onDiscard={noop} />
 			</Zoom>
 		</div>
-	),
-	SettingRow: (
-		<Zoom factor={0.7}>
-			<SettingRow title="Weekly summary" description="Every Monday at 9:00">
-				<Switch defaultChecked />
-			</SettingRow>
-		</Zoom>
 	),
 	SchemaForm: schemaForm,
 	StepFlow: (

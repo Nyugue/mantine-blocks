@@ -35,11 +35,15 @@ export interface PanelProps
 	/** @default true */
 	withBorder?: boolean;
 	/** A level 2 heading */
-	title: ReactNode;
+	title?: ReactNode;
 	/** Shown under the title */
 	description?: ReactNode;
 	/** Buttons or menus next to the title */
 	actions?: ReactNode;
+	/** Replaces the title, the description and the actions, for a toolbar */
+	header?: ReactNode;
+	/** With a height, the body scrolls between a compact header and the footer, which stay in place */
+	scrollable?: boolean;
 	/** Inline padding of the body. With `0`, the body runs edge to edge under a line, as for a table. @default the card's padding */
 	bodyPadding?: MantineSpacing;
 	/** The body, with `Panel.Footer` last */
@@ -83,6 +87,8 @@ export const Panel = factory<PanelFactory>((_props) => {
 		title,
 		description,
 		actions,
+		header,
+		scrollable,
 		bodyPadding,
 		children,
 		classNames,
@@ -111,18 +117,24 @@ export const Panel = factory<PanelFactory>((_props) => {
 
 	return (
 		<PanelContext value={getStyles}>
-			<Card {...getStyles("root")} {...others}>
-				<div {...getStyles("header")}>
-					<Title order={2} size="h5" {...getStyles("title")}>
-						{title}
-					</Title>
-					{description && (
-						<Text size="sm" c="dimmed" {...getStyles("description")}>
-							{description}
-						</Text>
-					)}
-					{actions && <div {...getStyles("actions")}>{actions}</div>}
-				</div>
+			<Card {...getStyles("root")} mod={{ scrollable }} {...others}>
+				{(header || title || description || actions) && (
+					<div {...getStyles("header")}>
+						{header ?? (
+							<>
+								<Title order={2} size={scrollable ? "h6" : "h5"} {...getStyles("title")}>
+									{title}
+								</Title>
+								{description && (
+									<Text size="sm" c="dimmed" {...getStyles("description")}>
+										{description}
+									</Text>
+								)}
+								{actions && <div {...getStyles("actions")}>{actions}</div>}
+							</>
+						)}
+					</div>
+				)}
 
 				<Box {...getStyles("body")} mod={{ "edge-to-edge": bodyPadding === 0 || bodyPadding === "0" }}>
 					{children}

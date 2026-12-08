@@ -3,15 +3,15 @@ import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import { type DateLike, formatNumber } from "../../core/format";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import { type Actor, ActorChip } from "../ActorChip/ActorChip";
 import { DateText } from "../DateText/DateText";
 import { type DiffChange, DiffView } from "../DiffView/DiffView";
 import { RecordTable, type RecordTableProps } from "../RecordTable/RecordTable";
+import { UserChip, type UserChipUser } from "../UserChip/UserChip";
 
 export interface AuditEvent {
 	id: string | number;
 	at: DateLike;
-	actor: Actor;
+	actor: UserChipUser;
 	/** What the actor did, such as "Canceled the subscription" */
 	action: ReactNode;
 	/** What they did it to, such as a link to the record */
@@ -114,7 +114,7 @@ export const AuditLog = factory<AuditLogFactory>((_props) => {
 					},
 				},
 				{ accessor: "at", title: dateLabel, render: (event) => <DateText value={event.at} format="datetime" /> },
-				{ accessor: "actor", title: actorLabel, render: (event) => <ActorChip actor={event.actor} /> },
+				{ accessor: "actor", title: actorLabel, render: (event) => <UserChip user={event.actor} /> },
 				{ accessor: "action", title: actionLabel, render: (event) => event.action },
 				{
 					accessor: "target",

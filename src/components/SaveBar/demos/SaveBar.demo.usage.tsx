@@ -4,7 +4,7 @@ import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
 import { isValidSiret } from "../../../core/identifiers";
 import { FormSection } from "../../FormSection/FormSection";
-import { SettingRow } from "../../SettingRow/SettingRow";
+import { ListRow } from "../../ListRow/ListRow";
 import { SiretInput } from "../../SiretInput/SiretInput";
 import { SaveBar } from "../SaveBar";
 
@@ -12,7 +12,7 @@ const code = `
 import { Checkbox, Stack, Switch, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { FormSection, SaveBar, SettingRow, SiretInput } from "mantine-blocks";
+import { FormSection, ListRow, SaveBar, SiretInput } from "mantine-blocks";
 import { isValidSiret } from "mantine-blocks/core";
 
 const saved = { name: "Acme", siret: "12345678200010", weeklySummary: true, mentions: false };
@@ -57,12 +57,12 @@ function Demo() {
         </FormSection>
 
         <FormSection title="Notifications" description="Sent to every member">
-          <SettingRow title="Weekly summary" description="Every Monday at 9:00">
+          <ListRow label="Weekly summary" description="Every Monday at 9:00">
             <Switch {...form.getInputProps("weeklySummary", { type: "checkbox" })} />
-          </SettingRow>
-          <SettingRow title="Mentions" description="When someone mentions you in a comment">
+          </ListRow>
+          <ListRow label="Mentions" description="When someone mentions you in a comment">
             <Switch {...form.getInputProps("mentions", { type: "checkbox" })} />
-          </SettingRow>
+          </ListRow>
         </FormSection>
 
         <SaveBar
@@ -126,12 +126,12 @@ function Demo() {
 				</FormSection>
 
 				<FormSection title="Notifications" description="Sent to every member">
-					<SettingRow title="Weekly summary" description="Every Monday at 9:00">
+					<ListRow label="Weekly summary" description="Every Monday at 9:00">
 						<Switch {...form.getInputProps("weeklySummary", { type: "checkbox" })} />
-					</SettingRow>
-					<SettingRow title="Mentions" description="When someone mentions you in a comment">
+					</ListRow>
+					<ListRow label="Mentions" description="When someone mentions you in a comment">
 						<Switch {...form.getInputProps("mentions", { type: "checkbox" })} />
-					</SettingRow>
+					</ListRow>
 				</FormSection>
 
 				<SaveBar

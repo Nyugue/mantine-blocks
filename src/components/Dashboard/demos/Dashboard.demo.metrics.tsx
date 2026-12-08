@@ -1,14 +1,10 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { conditionOf, type FieldDefinition, type FilterNode, matchFilters } from "../../../core/filters";
 import type { FilterState } from "../../../shared/filterScope";
-import { type DashboardMetric, MetricsDashboard } from "../MetricsDashboard";
+import { Dashboard, type DashboardMetric } from "../Dashboard";
 
 const code = `
-import {
-  type DashboardMetric,
-  type FilterState,
-  MetricsDashboard,
-} from "mantine-blocks";
+import { Dashboard, type DashboardMetric, type FilterState } from "mantine-blocks";
 import { conditionOf, type FieldDefinition, type FilterNode, matchFilters } from "mantine-blocks/core";
 
 const regions = [
@@ -46,7 +42,7 @@ const signups = [
 
 const paid = (where: FilterNode | undefined) => orders.filter((order) => matchFilters({ ...order, period: order.paidAt }, where));
 
-const metrics: DashboardMetric[] = [
+const cards: DashboardMetric[] = [
   {
     name: "revenue",
     label: "Revenue",
@@ -82,7 +78,7 @@ const metrics: DashboardMetric[] = [
 ];
 
 function Demo() {
-  return <MetricsDashboard fields={fields} metrics={metrics} urlKey="metrics" defaultValue={lastThirtyDays} />;
+  return <Dashboard fields={fields} metrics={cards} urlKey="metrics" defaultValue={lastThirtyDays} />;
 }
 `;
 
@@ -122,7 +118,7 @@ const signups = [
 const paid = (where: FilterNode | undefined) =>
 	orders.filter((order) => matchFilters({ ...order, period: order.paidAt }, where));
 
-const metrics: DashboardMetric[] = [
+const cards: DashboardMetric[] = [
 	{
 		name: "revenue",
 		label: "Revenue",
@@ -159,7 +155,7 @@ const metrics: DashboardMetric[] = [
 ];
 
 function Demo() {
-	return <MetricsDashboard fields={fields} metrics={metrics} urlKey="metrics" defaultValue={lastThirtyDays} />;
+	return <Dashboard fields={fields} metrics={cards} urlKey="metrics" defaultValue={lastThirtyDays} />;
 }
 
-export const usage: MantineDemo = { type: "code", component: Demo, code };
+export const metrics: MantineDemo = { type: "code", component: Demo, code };

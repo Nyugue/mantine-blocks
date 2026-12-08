@@ -17,6 +17,20 @@
 	min-width: 0;
 }
 
+.root[data-control] {
+	flex-wrap: wrap;
+	justify-content: space-between;
+	row-gap: var(--mantine-spacing-xs);
+}
+
+.root[data-control] .body {
+	flex-basis: 16rem;
+}
+
+.root[data-control] :where(.label, .description) {
+	white-space: normal;
+}
+
 .label {
 	overflow: hidden;
 	font-size: var(--mantine-font-size-sm);

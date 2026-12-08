@@ -44,7 +44,7 @@ A `type` other than `"number"` draws `data` as that chart, in a panel that keeps
 | `format`           | `"number" \| "money"`          | `"number"`                                     | How its values read: a number's own value, and a chart's axis and tooltip                                                                                                                                            |
 | `goodWhen`         | `"up" \| "down"`               | `"up"`                                         | Which direction is good news, in the success tone                                                                                                                                                                    |
 | `href`             | `string`                       |                                                | Makes a number's card a link and adds one next to a chart's label, such as one from `filtersHref` that opens the list page on the same filters                                                                       |
-| `icon`             | `React.ReactNode`              |                                                | Beside a number's label, such as the icon of what it measures                                                                                                                                                        |
+| `icon`             | `React.ReactNode`              |                                                | Beside the label, such as the icon of what it measures                                                                                                                                                               |
 | `label`            | `React.ReactNode`              | required                                       |                                                                                                                                                                                                                      |
 | `linkLabel`        | `string`                       | `"View all"`                                   | The chart's link                                                                                                                                                                                                     |
 | `loading`          | `boolean`                      |                                                | Shows skeletons in place of the number and its change, or of the chart                                                                                                                                               |
@@ -60,7 +60,7 @@ A `type` other than `"number"` draws `data` as that chart, in a panel that keeps
 
 ## Styles API
 
-The selectors of a number. A chart takes those of `Panel`.
+A chart has the `root`, `label` and `icon` selectors, around its `Panel`.
 
 | Selector    | Element                  |
 | ----------- | ------------------------ |

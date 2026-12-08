@@ -43,7 +43,7 @@ import { SplitView } from "mantine-blocks";
 | Selector | Element                                  |
 | -------- | ---------------------------------------- |
 | `root`   | The frame                                |
-| `list`   | The list, a `ScrollPane`                 |
+| `list`   | The list, a scrollable `Panel`           |
 | `item`   | An item's button                         |
 | `detail` | The details, which scroll                |
 | `back`   | The bar with the back button when narrow |

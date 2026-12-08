@@ -1,4 +1,4 @@
-.root {
+.root:where(:not([data-chart])) {
 	display: flex;
 	flex-direction: column;
 	gap: var(--mantine-spacing-xs);
