@@ -1,11 +1,15 @@
-import { Code, type Factory, factory, SimpleGrid, Text, useProps } from "@mantine/core";
+import { JsonViewer } from "@mantine/code-highlight";
+import { Button, Code, type Factory, factory, Group, Stack, Text, Title, useProps } from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
-import type { DataTableProps } from "mantine-datatable";
 import type { ReactNode } from "react";
 import { type DateLike, formatElapsed, tabularStyle } from "../../core/format";
+import { useAsyncAction } from "../../shared/asyncAction";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import { RecordTable } from "../RecordTable/RecordTable";
+import { DateText } from "../DateText/DateText";
+import { ListRow } from "../ListRow/ListRow";
+import { RecordDetails } from "../RecordDetails/RecordDetails";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
+import { SplitView, type SplitViewProps } from "../SplitView/SplitView";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 
 export interface WebhookDelivery {
@@ -22,24 +26,14 @@ export interface WebhookDelivery {
 	at: DateLike;
 	/** When a failed or pending delivery is tried again, shown under its status */
 	nextRetryAt?: DateLike | null;
-	/** What was sent, such as the payload. With it or `response`, the row opens to show them. */
-	request?: string | null;
+	/** What was sent, such as the payload */
+	request?: Record<string, unknown> | null;
 	/** What the endpoint answered */
-	response?: string | null;
+	response?: Record<string, unknown> | null;
 }
 
 export interface WebhookDeliveriesProps
-	extends Pick<
-		DataTableProps<WebhookDelivery>,
-		| "withTableBorder"
-		| "borderRadius"
-		| "striped"
-		| "highlightOnHover"
-		| "fetching"
-		| "minHeight"
-		| "noRecordsText"
-		| "onRowClick"
-	> {
+	extends Omit<SplitViewProps<WebhookDelivery>, "items" | "itemKey" | "renderItem" | "children" | "emptyList"> {
 	deliveries: WebhookDelivery[];
 	/** Adds a button that sends a delivery again. It may be async. */
 	onReplay?: (delivery: WebhookDelivery) => unknown;
@@ -51,9 +45,9 @@ export interface WebhookDeliveriesProps
 	eventLabel?: string;
 	/** @default "Status" */
 	statusLabel?: string;
-	/** Heads the column and the answer in an open row @default "Response" */
+	/** Heads the answer @default "Response" */
 	responseLabel?: string;
-	/** Heads what was sent in an open row @default "Request" */
+	/** Heads what was sent @default "Request" */
 	requestLabel?: string;
 	/** Before the time of the next try @default "Next retry" */
 	nextRetryLabel?: string;
@@ -67,14 +61,17 @@ export interface WebhookDeliveriesProps
 	replayLabel?: string;
 	/** Shown when `onReplay` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	/** In place of the list while there are no deliveries */
+	noDeliveries?: ReactNode;
 }
 
 export type WebhookDeliveriesFactory = Factory<{
 	props: WebhookDeliveriesProps;
-	ref: HTMLTableElement;
+	ref: HTMLDivElement;
 }>;
 
 const defaultProps = {
+	h: 480,
 	statusNamespace: "delivery",
 	eventLabel: "Event",
 	statusLabel: "Status",
@@ -89,7 +86,6 @@ const defaultProps = {
 } satisfies Partial<WebhookDeliveriesProps>;
 
 const noLabels: Record<string, string> = {};
-const detailed = (delivery: WebhookDelivery) => delivery.request != null || delivery.response != null;
 
 export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 	"use memo";
@@ -109,98 +105,110 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 		sentLabel,
 		replayLabel,
 		errorMessage,
+		noDeliveries,
 		...others
 	} = useProps("WebhookDeliveries", defaultProps, _props);
 
 	const [{ locale }] = useFormatSettings();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+
+	const badge = (delivery: WebhookDelivery) => (
+		<StatusBadge namespace={statusNamespace} value={delivery.status}>
+			{statusLabels[delivery.status]}
+		</StatusBadge>
+	);
 
 	return (
-		<RecordTable<WebhookDelivery>
-			records={deliveries}
-			errorMessage={errorMessage}
-			{...(others as object)}
-			columns={[
-				{ accessor: "event", title: eventLabel, render: (delivery) => <Code>{delivery.event}</Code> },
-				{
-					accessor: "status",
-					title: statusLabel,
-					render: (delivery) => (
-						<div>
-							<StatusBadge namespace={statusNamespace} value={delivery.status}>
-								{statusLabels[delivery.status]}
-							</StatusBadge>
-							{delivery.nextRetryAt != null && (
-								<Text size="xs" c="dimmed" mt={2}>
-									{nextRetryLabel} <RelativeTime value={delivery.nextRetryAt} />
+		<SplitView<WebhookDelivery>
+			items={deliveries}
+			emptyList={noDeliveries}
+			{...others}
+			renderItem={(delivery) => (
+				<ListRow
+					label={
+						<Text span inherit ff="monospace">
+							{delivery.event}
+						</Text>
+					}
+					description={
+						<>
+							<RelativeTime value={delivery.at} inherit />
+							{delivery.responseStatus != null && ` · ${delivery.responseStatus}`}
+						</>
+					}
+					rightSection={badge(delivery)}
+				/>
+			)}
+		>
+			{(delivery) => (
+				<Stack p="lg" gap="md">
+					<Group justify="space-between" align="flex-start" wrap="nowrap">
+						<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
+							{delivery.event}
+						</Title>
+						{onReplay && (
+							<Button
+								variant="default"
+								size="xs"
+								flex="none"
+								leftSection={<IconRefresh size="1em" aria-hidden />}
+								loading={pending}
+								onClick={() => run(() => onReplay(delivery))}
+							>
+								{replayLabel}
+							</Button>
+						)}
+					</Group>
+
+					{failure && (
+						<Text size="sm" c="danger" role="alert">
+							{failure}
+						</Text>
+					)}
+
+					<RecordDetails>
+						<RecordDetails.Item label={statusLabel}>{badge(delivery)}</RecordDetails.Item>
+						<RecordDetails.Item label={sentLabel}>
+							<DateText value={delivery.at} format="datetime" />
+						</RecordDetails.Item>
+						<RecordDetails.Item label={nextRetryLabel}>
+							{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}
+						</RecordDetails.Item>
+						<RecordDetails.Item label={responseLabel}>
+							{delivery.responseStatus != null && (
+								<Code c={delivery.responseStatus >= 400 ? "danger" : undefined}>{delivery.responseStatus}</Code>
+							)}
+						</RecordDetails.Item>
+						<RecordDetails.Item label={attemptLabel}>{delivery.attempt}</RecordDetails.Item>
+						<RecordDetails.Item label={durationLabel}>
+							{delivery.duration != null && (
+								<Text size="sm" style={tabularStyle}>
+									{formatElapsed(delivery.duration, locale)}
 								</Text>
 							)}
+						</RecordDetails.Item>
+					</RecordDetails>
+
+					{delivery.request != null && (
+						<div key={requestLabel}>
+							<Text size="sm" fw={500} mb={6}>
+								{requestLabel}
+							</Text>
+							<JsonViewer value={delivery.request} defaultExpandDepth={5} />
 						</div>
-					),
-				},
-				{
-					accessor: "responseStatus",
-					title: responseLabel,
-					hidden: !deliveries.some((delivery) => delivery.responseStatus != null),
-					render: (delivery) =>
-						delivery.responseStatus != null && (
-							<Code c={delivery.responseStatus >= 400 ? "danger" : undefined}>{delivery.responseStatus}</Code>
-						),
-				},
-				{
-					accessor: "attempt",
-					title: attemptLabel,
-					textAlign: "right",
-					hidden: !deliveries.some((delivery) => delivery.attempt !== undefined),
-				},
-				{
-					accessor: "duration",
-					title: durationLabel,
-					textAlign: "right",
-					hidden: !deliveries.some((delivery) => delivery.duration != null),
-					render: (delivery) => (
-						<Text size="sm" style={tabularStyle}>
-							{formatElapsed(delivery.duration, locale)}
-						</Text>
-					),
-				},
-				{ accessor: "at", title: sentLabel, render: (delivery) => <RelativeTime value={delivery.at} size="sm" /> },
-			]}
-			rowExpansion={
-				deliveries.some(detailed)
-					? {
-							allowMultiple: true,
-							expandable: ({ record }) => detailed(record),
-							content: ({ record }) => (
-								<SimpleGrid cols={{ base: 1, sm: 2 }} p="md" bg="var(--mantine-color-default-hover)">
-									{[
-										[requestLabel, record.request],
-										[responseLabel, record.response],
-									].map(
-										([label, body]) =>
-											body != null && (
-												<div key={label}>
-													<Text size="xs" fw={500} c="dimmed" mb={4}>
-														{label}
-													</Text>
-													<Code block mah={240} style={{ overflow: "auto" }}>
-														{body}
-													</Code>
-												</div>
-											),
-									)}
-								</SimpleGrid>
-							),
-						}
-					: undefined
-			}
-			rowActions={(delivery) => [
-				onReplay && {
-					label: replayLabel,
-					icon: <IconRefresh size="1em" aria-hidden />,
-					run: () => onReplay(delivery),
-				},
-			]}
-		/>
+					)}
+
+					{delivery.response != null && (
+						<div key={responseLabel}>
+							<Text size="sm" fw={500} mb={6}>
+								{responseLabel}
+							</Text>
+							<JsonViewer value={delivery.response} defaultExpandDepth={5} />
+						</div>
+					)}
+				</Stack>
+			)}
+		</SplitView>
 	);
 });
 

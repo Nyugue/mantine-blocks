@@ -1,6 +1,6 @@
 # WebhookDeliveries
 
-<!-- description: An endpoint's deliveries, each with its response, its time and a button to send it again -->
+<!-- description: An endpoint's deliveries beside the selected one's request, response and a button to send it again -->
 
 ```tsx
 import { WebhookDeliveries } from "mantine-blocks";
@@ -16,21 +16,34 @@ import { WebhookDeliveries } from "mantine-blocks";
 
 <!-- Generated from WebhookDeliveries.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop              | Type                                     | Default                          | Description                                                     |
-| ----------------- | ---------------------------------------- | -------------------------------- | --------------------------------------------------------------- |
-| `attemptLabel`    | `string`                                 | `"Attempt"`                      |                                                                 |
-| `deliveries`      | `WebhookDelivery[]`                      | required                         |                                                                 |
-| `durationLabel`   | `string`                                 | `"Time"`                         |                                                                 |
-| `errorMessage`    | `React.ReactNode`                        | `"That didn't work. Try again."` | Shown when `onReplay` throws something other than an Error      |
-| `eventLabel`      | `string`                                 | `"Event"`                        |                                                                 |
-| `nextRetryLabel`  | `string`                                 | `"Next retry"`                   | Before the time of the next try                                 |
-| `onReplay`        | `(delivery: WebhookDelivery) => unknown` |                                  | Adds a button that sends a delivery again. It may be async.     |
-| `replayLabel`     | `string`                                 | `"Send again"`                   |                                                                 |
-| `requestLabel`    | `string`                                 | `"Request"`                      | Heads what was sent in an open row                              |
-| `responseLabel`   | `string`                                 | `"Response"`                     | Heads the column and the answer in an open row                  |
-| `sentLabel`       | `string`                                 | `"Sent"`                         |                                                                 |
-| `statusLabel`     | `string`                                 | `"Status"`                       |                                                                 |
-| `statusLabels`    | `Record<string, string>`                 | `the status in words`            | Shown in the status badges, by status                           |
-| `statusNamespace` | `string`                                 | `"delivery"`                     | Colours come from `BlocksProvider`'s `statuses` under this name |
+| Prop              | Type                                     | Default                          | Description                                                             |
+| ----------------- | ---------------------------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| `actions`         | `React.ReactNode`                        |                                  | Buttons or menus at the end of the list's header                        |
+| `attemptLabel`    | `string`                                 | `"Attempt"`                      |                                                                         |
+| `backLabel`       | `string`                                 | `"Back"`                         | Returns to the list in a narrow container, where the details replace it |
+| `defaultValue`    | `SplitViewValue`                         |                                  |                                                                         |
+| `deliveries`      | `WebhookDelivery[]`                      | required                         |                                                                         |
+| `durationLabel`   | `string`                                 | `"Time"`                         |                                                                         |
+| `emptyDetail`     | `React.ReactNode`                        |                                  | In place of the details while nothing is selected                       |
+| `errorMessage`    | `React.ReactNode`                        | `"That didn't work. Try again."` | Shown when `onReplay` throws something other than an Error              |
+| `eventLabel`      | `string`                                 | `"Event"`                        |                                                                         |
+| `listWidth`       | `string \| number`                       | `320`                            |                                                                         |
+| `nextLabel`       | `string`                                 | `"Next item"`                    | Describes the J and Down keys in the shortcuts dialog                   |
+| `nextRetryLabel`  | `string`                                 | `"Next retry"`                   | Before the time of the next try                                         |
+| `noDeliveries`    | `React.ReactNode`                        |                                  | In place of the list while there are no deliveries                      |
+| `onChange`        | `(value: SplitViewValue) => void`        |                                  |                                                                         |
+| `onReplay`        | `(delivery: WebhookDelivery) => unknown` |                                  | Adds a button that sends a delivery again. It may be async.             |
+| `previousLabel`   | `string`                                 | `"Previous item"`                | Describes the K and Up keys                                             |
+| `replayLabel`     | `string`                                 | `"Send again"`                   |                                                                         |
+| `requestLabel`    | `string`                                 | `"Request"`                      | Heads what was sent                                                     |
+| `responseLabel`   | `string`                                 | `"Response"`                     | Heads the answer                                                        |
+| `sentLabel`       | `string`                                 | `"Sent"`                         |                                                                         |
+| `shortcutsGroup`  | `string`                                 |                                  | Heads these shortcuts in the shortcuts dialog                           |
+| `statusLabel`     | `string`                                 | `"Status"`                       |                                                                         |
+| `statusLabels`    | `Record<string, string>`                 | `the status in words`            | Shown in the status badges, by status                                   |
+| `statusNamespace` | `string`                                 | `"delivery"`                     | Colours come from `BlocksProvider`'s `statuses` under this name         |
+| `title`           | `React.ReactNode`                        |                                  | Heads the list, a level 2 heading                                       |
+| `value`           | `SplitViewValue`                         |                                  | The key of the selected item, `null` for none                           |
+| `withBorder`      | `boolean`                                | `true`                           |                                                                         |
 
 <!-- props:end -->

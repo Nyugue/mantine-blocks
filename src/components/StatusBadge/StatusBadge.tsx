@@ -19,8 +19,6 @@ export type StatusBadgeFactory = Factory<{
 
 const defaultProps = {
 	variant: "light",
-	tt: "uppercase",
-	fw: 500,
 } satisfies Partial<StatusBadgeProps>;
 
 export const StatusBadge = factory<StatusBadgeFactory>((_props) => {

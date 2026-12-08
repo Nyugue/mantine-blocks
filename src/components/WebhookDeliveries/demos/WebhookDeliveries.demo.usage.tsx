@@ -15,8 +15,8 @@ const deliveries: WebhookDelivery[] = [
 		attempt: 3,
 		at: "2026-12-07T08:58:00Z",
 		nextRetryAt: "2026-12-07T16:58:00Z",
-		request: '{ "type": "invoice.paid", "data": { "id": "in_1042", "amount": 4900 } }',
-		response: "503 Service Unavailable",
+		request: { "type": "invoice.paid", "data": { "id": "in_1042", "amount": 4900 } },
+		response: { "error": "503 Service Unavailable" },
 	},
 	{ id: 3, event: "customer.created", status: "pending", attempt: 1, at: "2026-12-07T08:57:00Z" },
 ];
@@ -24,7 +24,7 @@ const deliveries: WebhookDelivery[] = [
 function Demo() {
 	return (
 		<WebhookDeliveries
-			withTableBorder
+			defaultValue={2}
 			deliveries={deliveries}
 			onReplay={() => new Promise((resolve) => setTimeout(resolve, 600))}
 		/>
@@ -51,8 +51,8 @@ const deliveries: WebhookDelivery[] = [
 		attempt: 3,
 		at: "2026-12-07T08:58:00Z",
 		nextRetryAt: "2026-12-07T16:58:00Z",
-		request: '{ "type": "invoice.paid", "data": { "id": "in_1042", "amount": 4900 } }',
-		response: "503 Service Unavailable",
+		request: { type: "invoice.paid", data: { id: "in_1042", amount: 4900 } },
+		response: { error: "503 Service Unavailable" },
 	},
 	{ id: 3, event: "customer.created", status: "pending", attempt: 1, at: "2026-12-07T08:57:00Z" },
 ];
@@ -60,7 +60,7 @@ const deliveries: WebhookDelivery[] = [
 function Demo() {
 	return (
 		<WebhookDeliveries
-			withTableBorder
+			defaultValue={2}
 			deliveries={deliveries}
 			onReplay={() => new Promise((resolve) => setTimeout(resolve, 600))}
 		/>

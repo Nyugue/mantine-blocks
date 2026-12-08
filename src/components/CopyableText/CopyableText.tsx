@@ -22,8 +22,8 @@ export interface CopyableTextProps
 		StylesApiProps<CopyableTextFactory>,
 		ElementProps<"div", "onCopy">,
 		CopyProps {
-	/** The text to show and copy, cut in the middle when it doesn't fit */
-	value: string;
+	/** The text to show and copy, cut in the middle when it doesn't fit. A dash and no button without one. */
+	value: string | number | null | undefined;
 	/** Font size of the value and size of the button @default "sm" */
 	size?: MantineSize;
 	/** Shows the value in the monospace font, such as for an identifier @default false */
@@ -54,7 +54,7 @@ export const CopyableText = factory<CopyableTextFactory>((_props) => {
 
 	const props = useProps("CopyableText", defaultProps, _props);
 	const {
-		value,
+		value: given,
 		size,
 		monospace,
 		copyLabel,
@@ -75,6 +75,8 @@ export const CopyableText = factory<CopyableTextFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
+
+	const value = given == null || given === "" ? undefined : String(given);
 
 	const getStyles = useStyles<CopyableTextFactory>({
 		name: "CopyableText",
@@ -99,19 +101,21 @@ export const CopyableText = factory<CopyableTextFactory>((_props) => {
 			}}
 		>
 			<TruncatedText value={value} mode="middle" size={size} monospace={monospace} {...getStyles("value")} />
-			<CopyActionIcon
-				size={size}
-				{...buttonProps}
-				value={value}
-				copyLabel={copyLabel}
-				copiedLabel={copiedLabel}
-				failedLabel={failedLabel}
-				timeout={timeout}
-				onCopy={onCopy}
-				withTooltip={withTooltip}
-				tooltipProps={tooltipProps}
-				{...getStyles("button", { className: buttonProps?.className, style: buttonProps?.style })}
-			/>
+			{value !== undefined && (
+				<CopyActionIcon
+					size={size}
+					{...buttonProps}
+					value={value}
+					copyLabel={copyLabel}
+					copiedLabel={copiedLabel}
+					failedLabel={failedLabel}
+					timeout={timeout}
+					onCopy={onCopy}
+					withTooltip={withTooltip}
+					tooltipProps={tooltipProps}
+					{...getStyles("button", { className: buttonProps?.className, style: buttonProps?.style })}
+				/>
+			)}
 		</Box>
 	);
 });

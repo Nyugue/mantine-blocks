@@ -77,6 +77,7 @@ import {
 	InvoicesTable,
 	KanbanBoard,
 	LanguageSelect,
+	ListRow,
 	MembersTable,
 	MoneyInput,
 	MoneyText,
@@ -115,6 +116,7 @@ import {
 	SignInCard,
 	SirenInput,
 	SiretInput,
+	SplitView,
 	StatCard,
 	StatusBadge,
 	StatusMenu,
@@ -399,6 +401,45 @@ const componentPreviews: Record<string, ReactNode> = {
 					</Group>
 				)}
 			/>
+		</Zoom>
+	),
+	ListRow: (
+		<Stack gap="sm" w={220}>
+			<ListRow
+				label="Nova Studio"
+				description="Document mismatch"
+				rightSection={<MoneyText amount={296625} size="sm" />}
+			/>
+			<ListRow
+				label="Orbit Foods"
+				description="Proof of address"
+				rightSection={<MoneyText amount={48000} size="sm" />}
+			/>
+		</Stack>
+	),
+	SplitView: (
+		<Zoom factor={0.6}>
+			<SplitView
+				h={200}
+				w={420}
+				listWidth={180}
+				items={[
+					{ id: 1, name: "Nova Studio", check: "Document mismatch" },
+					{ id: 2, name: "Orbit Foods", check: "Proof of address" },
+					{ id: 3, name: "Kestrel Labs", check: "New account" },
+				]}
+				defaultValue={1}
+				renderItem={(item) => <ListRow label={item.name} description={item.check} />}
+			>
+				{(item) => (
+					<Stack p="md" gap={4}>
+						<Text fw={600}>{item.name}</Text>
+						<Text size="sm" c="dimmed">
+							{item.check}
+						</Text>
+					</Stack>
+				)}
+			</SplitView>
 		</Zoom>
 	),
 	ScrollPane: (
@@ -1033,7 +1074,8 @@ const componentPreviews: Record<string, ReactNode> = {
 	WebhookDeliveries: (
 		<Zoom factor={0.5}>
 			<WebhookDeliveries
-				withTableBorder
+				defaultValue={1}
+				h={260}
 				deliveries={[
 					{
 						id: 1,

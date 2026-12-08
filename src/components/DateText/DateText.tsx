@@ -1,5 +1,5 @@
 import { type ElementProps, type Factory, factory, Text, type TextProps, useProps } from "@mantine/core";
-import { type DateLike, formatDate, tabularStyle } from "../../core/format";
+import { type DateLike, formatDate, formatExactDate, tabularStyle } from "../../core/format";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
 export interface DateTextProps extends Omit<TextProps, "children">, ElementProps<"span", "color" | "children"> {
@@ -29,7 +29,15 @@ export const DateText = factory<DateTextFactory>((_props) => {
 	const { value, format, locale, timeZone, style, ...others } = useProps("DateText", defaultProps, _props);
 
 	return (
-		<Text component="span" inherit={others.size === undefined} style={[tabularStyle, style]} {...others}>
+		<Text
+			component="span"
+			inherit={others.size === undefined}
+			title={
+				format === "date" ? undefined : formatExactDate(value, locale ?? settings.locale, timeZone ?? settings.timeZone)
+			}
+			style={[tabularStyle, style]}
+			{...others}
+		>
 			{formatDate(value, format, locale ?? settings.locale, timeZone ?? settings.timeZone, settings)}
 		</Text>
 	);

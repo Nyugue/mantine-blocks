@@ -5,6 +5,7 @@ import {
 	Group,
 	genericFactory,
 	Menu,
+	Skeleton,
 	Text,
 	Tooltip,
 	useProps,
@@ -101,6 +102,28 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 	noMatchText: "Nothing matches these filters",
 } satisfies Partial<RecordTableProps>;
+
+const placeholderRows = [0, 1, 2, 3, 4].map((row) => ({ row }));
+
+// What a table keeps of its look while its first records load
+const placeholderProps = [
+	"withTableBorder",
+	"withColumnBorders",
+	"withRowBorders",
+	"borderRadius",
+	"shadow",
+	"striped",
+	"verticalSpacing",
+	"horizontalSpacing",
+	"fz",
+	"className",
+	"style",
+	"height",
+	"noHeader",
+] as const;
+
+const pick = (props: object, names: readonly string[]) =>
+	Object.fromEntries(Object.entries(props).filter(([name]) => names.includes(name)));
 
 function RowActionButton({ action, errorMessage }: { action: RowAction; errorMessage: ReactNode }) {
 	const { linkComponent: Link } = useBlocksSettings();
@@ -269,15 +292,17 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		} as DataTableColumn<Row>;
 	};
 
-	const typed = columns.map(({ href, ...entry }): DataTableColumn<Row> => {
+	const identity = columns.findIndex(({ href }) => href !== undefined);
+
+	const typed = columns.map(({ href, ...entry }, index): DataTableColumn<Row> => {
 		const column = shown(entry);
 		if (href === undefined) return column;
 
 		return {
 			...column,
-			render: (record, index) => {
+			render: (record, row) => {
 				const content = column.render
-					? column.render(record, index)
+					? column.render(record, row)
 					: (readPath(record, String(column.accessor)) as ReactNode);
 				const to = href(record);
 				if (to === undefined) return content;
@@ -285,6 +310,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				return (
 					<Anchor
 						inherit
+						c={index === identity ? undefined : "inherit"}
 						renderRoot={(root) => <Link {...root} href={to} />}
 						onClick={(event) => event.stopPropagation()}
 					>
@@ -299,6 +325,31 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const minHeight = ownMinHeight ?? (others.records?.length === 0 ? 200 : undefined);
 
 	const layout = useDataTableColumns({ key: rowActions ? storeColumnsKey : undefined, columns: typed });
+
+	if (others.fetching && (others.records ?? []).length === 0)
+		return (
+			<DataTable
+				{...(pick(others, placeholderProps) as object)}
+				aria-busy
+				idAccessor="row"
+				records={placeholderRows}
+				columns={typed.map(({ accessor, title, width, textAlign, hidden }, column) => ({
+					accessor: String(accessor),
+					title,
+					width,
+					textAlign,
+					hidden,
+					render: ({ row }: { row: number }) => (
+						<Skeleton
+							height={12}
+							radius="xl"
+							width={`${45 + ((row * 3 + column * 5) % 7) * 7}%`}
+							display="inline-block"
+						/>
+					),
+				}))}
+			/>
+		);
 
 	if (!rowActions)
 		return (

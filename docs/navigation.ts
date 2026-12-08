@@ -100,7 +100,7 @@ export const navigation = [
 			"UserStack",
 		],
 	},
-	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "Panel", "ScrollPane"] },
+	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "ListRow", "Panel", "ScrollPane", "SplitView"] },
 	{
 		label: "Forms",
 		components: [

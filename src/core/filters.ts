@@ -115,7 +115,7 @@ const sentence = (words: string[]) => {
 };
 
 /** A technical value in words: "timed_out" reads "Timed out" and "billingEmail" "Billing email" */
-export const humanize = (value: string) => sentence(wordsOf(value));
+export const humanize = (value: string) => sentence(wordsOf(/[a-z]/.test(value) ? value : value.toLowerCase()));
 
 /** A field's label, or its name in words with a trailing "at" read as "date" and a trailing "id" left out */
 export function fieldLabel({ name, label }: Pick<FieldDefinition, "name" | "label">) {

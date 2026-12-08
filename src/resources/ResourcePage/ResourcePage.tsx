@@ -1,7 +1,6 @@
 import { type Factory, genericFactory, Stack, type StackProps, useProps } from "@mantine/core";
 import { type ReactNode, type Ref, useMemo } from "react";
 import { AsyncState } from "../../components/AsyncState/AsyncState";
-import { CopyableText } from "../../components/CopyableText/CopyableText";
 import { type PageBreadcrumb, PageHeader } from "../../components/PageHeader/PageHeader";
 import { readPath } from "../../core/path";
 import { useFieldTypes } from "../../shared/fieldTypes";
@@ -21,7 +20,7 @@ export interface ResourcePageProps<Row = unknown> extends Omit<StackProps, "chil
 	actions?: string[];
 	/** Replaces the record's title */
 	title?: (record: Row) => ReactNode;
-	/** After the id under the title, such as dates */
+	/** Under the title, such as dates */
 	description?: (record: Row) => ReactNode;
 	/** Above the title */
 	breadcrumbs?: PageBreadcrumb[];
@@ -80,20 +79,14 @@ export const ResourcePage = genericFactory<ResourcePageFactory>(<Row,>(_props: R
 
 	const status = definition.fields?.find((field) => field.name === definition.status);
 	const Status = status && fieldType(status.type)?.display;
-	const more = description?.(record);
 
 	return (
 		<RecordContext value={context}>
 			<Stack {...others}>
 				<PageHeader
 					title={title?.(record) ?? titleOf(definition, record as object) ?? String(id)}
+					description={description?.(record)}
 					status={status && Status && <Status field={status} value={readPath(record, status.name)} />}
-					description={
-						<>
-							<CopyableText value={String(id)} size="xs" monospace />
-							{more && <> · {more}</>}
-						</>
-					}
 					breadcrumbs={breadcrumbs}
 					actions={actions}
 				>

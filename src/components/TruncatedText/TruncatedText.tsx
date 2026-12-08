@@ -13,9 +13,11 @@ import {
 } from "@mantine/core";
 import { useElementSize, useMergedRef } from "@mantine/hooks";
 import { useEffect, useState } from "react";
+import { emptyValue } from "../../core/format";
 
 export interface TruncatedTextProps extends BoxProps, ElementProps<"div", "color"> {
-	value: string;
+	/** A dash without one */
+	value: string | number | null | undefined;
 	/** Where the text is cut when it doesn't fit. `middle` keeps both ends, for IDs and hashes. @default "end" */
 	mode?: "end" | "middle";
 	/** In middle mode, the characters kept before the cut for every `tail` after it, as many as fit @default 8 */
@@ -44,11 +46,19 @@ const defaultProps = {
 export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 	"use memo";
 
-	const { value, mode, head, tail, size, monospace, color, style, ...others } = useProps(
-		"TruncatedText",
-		defaultProps,
-		_props,
-	);
+	const {
+		value: given,
+		mode,
+		head,
+		tail,
+		size,
+		monospace,
+		color,
+		style,
+		...others
+	} = useProps("TruncatedText", defaultProps, _props);
+
+	const value = given == null || given === "" ? emptyValue : String(given);
 
 	const { ref: sizeRef, width } = useElementSize<HTMLParagraphElement>();
 	const [element, setElement] = useState<HTMLParagraphElement | null>(null);

@@ -1,0 +1,73 @@
+.root {
+	display: flex;
+	overflow: hidden;
+	container-type: inline-size;
+}
+
+.list {
+	flex: none;
+	width: var(--split-list-width);
+	border-inline-end: 1px solid var(--paper-border-color);
+	border-radius: 0;
+}
+
+.item {
+	display: block;
+	width: 100%;
+	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+	border-bottom: 1px solid var(--paper-border-color);
+
+	@mixin hover {
+		background-color: var(--mantine-color-default-hover);
+	}
+
+	&:where([aria-current]) {
+		background-color: var(--mantine-primary-color-light);
+		box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
+	}
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
+}
+
+.detail {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	overflow: auto;
+	outline: none;
+}
+
+.back {
+	display: none;
+	flex: none;
+	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+	border-bottom: 1px solid var(--paper-border-color);
+}
+
+@container (max-width: 40em) {
+	.list {
+		width: 100%;
+		border-inline-end: 0;
+	}
+
+	.detail {
+		display: none;
+	}
+
+	.root:where([data-selected]) {
+		& .list {
+			display: none;
+		}
+
+		& .detail {
+			display: flex;
+		}
+
+		& .back {
+			display: block;
+		}
+	}
+}

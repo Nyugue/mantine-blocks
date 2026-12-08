@@ -25,6 +25,7 @@ import { WorkflowGraph } from "mantine-blocks";
 | `fitLabel`        | `string`                                       | `"Fit in view"`              |                                                                                                                  |
 | `nodeSize`        | `{ width: number; height: number; }`           | `{ width: 180, height: 56 }` | A step's size in pixels                                                                                          |
 | `onStateClick`    | `(name: string, state: WorkflowState) => void` |                              | Makes each state a button                                                                                        |
+| `stateLabels`     | `Record<string, string>`                       | `the name in words`          | Shown in the states, by name                                                                                     |
 | `statusNamespace` | `string`                                       |                              | Group of statuses in `BlocksProvider`'s `statuses` that colours each step by its `status`                        |
 | `withControls`    | `boolean`                                      | `true`                       | Buttons to zoom and to fit the graph in view, beside dragging to pan and pinching to zoom                        |
 | `zoomInLabel`     | `string`                                       | `"Zoom in"`                  |                                                                                                                  |

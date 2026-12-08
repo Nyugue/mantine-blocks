@@ -72,6 +72,15 @@ const datePartOptions: Record<Exclude<DateFormat, "iso">, Intl.DateTimeFormatOpt
 	numeric: { year: "numeric", month: "2-digit", day: "2-digit" },
 };
 
+/** The full date and time with its time zone, for a tooltip */
+export function formatExactDate(value: DateLike | Empty, locale?: string, timeZone?: string) {
+	const date = toDate(value);
+
+	return date
+		? new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "long", timeZone }).format(date)
+		: undefined;
+}
+
 export function formatDate(
 	value: DateLike | Empty,
 	format: "date" | "datetime" | "time",
@@ -83,11 +92,12 @@ export function formatDate(
 
 	if (!date) return emptyValue;
 
+	const twelveHours = new Intl.DateTimeFormat(locale, { hour: "numeric", hourCycle }).resolvedOptions().hour12;
+
 	const time: Intl.DateTimeFormatOptions = {
-		hour: "2-digit",
+		hour: twelveHours ? "numeric" : "2-digit",
 		minute: "2-digit",
 		hourCycle,
-		...(format === "datetime" && { timeZoneName: "short" }),
 	};
 
 	if (dateFormat === "iso" && format !== "time") {

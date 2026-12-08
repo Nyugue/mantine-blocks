@@ -1,4 +1,5 @@
 import { type Factory, factory, useProps } from "@mantine/core";
+import { humanize } from "../../core/filters";
 import {
 	StepGraph,
 	type StepGraphEdge,
@@ -38,6 +39,8 @@ export interface WorkflowGraphProps extends Omit<StepGraphProps, "nodes" | "edge
 	executions?: StateExecution[];
 	/** Makes each state a button */
 	onStateClick?: (name: string, state: WorkflowState) => void;
+	/** Shown in the states, by name @default the name in words */
+	stateLabels?: Record<string, string>;
 	/** Labels a choice's default edge @default "Default" */
 	defaultLabel?: string;
 }
@@ -53,6 +56,7 @@ const defaultProps = {
 } satisfies Partial<WorkflowGraphProps>;
 
 const noExecutions: StateExecution[] = [];
+const noLabels: Record<string, string> = {};
 
 function typeOf(name: string, state: WorkflowState, startAt: string): StepGraphNodeType {
 	if (state.type === "choice") return "condition";
@@ -62,14 +66,19 @@ function typeOf(name: string, state: WorkflowState, startAt: string): StepGraphN
 	return name === startAt ? "start" : "step";
 }
 
-function translate({ startAt, states }: WorkflowDefinition, executions: StateExecution[], defaultLabel: string) {
+function translate(
+	{ startAt, states }: WorkflowDefinition,
+	executions: StateExecution[],
+	defaultLabel: string,
+	stateLabels: Record<string, string>,
+) {
 	const statuses = new Map(executions.map(({ state, status }) => [state, status]));
 	const taken = new Set(executions.slice(1).map(({ state }, index) => `${executions[index]?.state}\n${state}`));
 	const ran = executions.length > 0;
 
 	const nodes: StepGraphNode[] = Object.entries(states).map(([name, state]) => ({
 		id: name,
-		label: name,
+		label: stateLabels[name] ?? humanize(name),
 		type: typeOf(name, state, startAt),
 		status: statuses.get(name),
 	}));
@@ -95,11 +104,12 @@ export const WorkflowGraph = factory<WorkflowGraphFactory>((_props) => {
 		definition,
 		executions = noExecutions,
 		onStateClick,
+		stateLabels = noLabels,
 		defaultLabel,
 		...others
 	} = useProps("WorkflowGraph", defaultProps, _props);
 
-	const { nodes, edges } = translate(definition, executions, defaultLabel);
+	const { nodes, edges } = translate(definition, executions, defaultLabel, stateLabels);
 
 	return (
 		<StepGraph

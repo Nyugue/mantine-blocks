@@ -285,7 +285,18 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 			},
 			components: {
 				// Little trick to force autoContrast
-				Badge: Badge.extend({ defaultProps: { color: "primary" } }),
+				Badge: Badge.extend({
+					defaultProps: { color: "primary", tt: "none", fw: 500 },
+					styles: { root: { letterSpacing: 0 } },
+					vars: (_theme, { size }) => ({
+						root: {
+							"--badge-fz":
+								size === undefined || size === "xs" || size === "sm" || size === "md"
+									? "var(--mantine-font-size-xs)"
+									: undefined,
+						},
+					}),
+				}),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
 				Notifications: Notifications.extend({
 					classNames: toastClasses,

@@ -361,7 +361,7 @@ function TagsDisplay({ value }: FieldDisplayProps) {
 	return (
 		<Group gap={4} wrap="nowrap" miw="max-content">
 			{tags.map((tag) => (
-				<Badge key={tag} variant="light" color="neutral" tt="none" fw={500}>
+				<Badge key={tag} variant="light" color="neutral">
 					{tag}
 				</Badge>
 			))}
