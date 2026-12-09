@@ -161,7 +161,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 					(icon || href) && (
 						<Group gap="xs" wrap="nowrap">
 							{href && (
-								<Anchor size="sm" renderRoot={(root) => <Link {...root} href={href} />}>
+								<Anchor size="sm" data-report-hidden renderRoot={(root) => <Link {...root} href={href} />}>
 									{linkLabel}
 								</Anchor>
 							)}

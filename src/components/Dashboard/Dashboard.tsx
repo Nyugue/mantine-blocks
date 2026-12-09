@@ -11,9 +11,11 @@ import {
 	Tooltip,
 	useProps,
 } from "@mantine/core";
+import { useHotkeys } from "@mantine/hooks";
 import { IconRefresh } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createContext, type ReactNode, use, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { type FilterNode, previousPeriod } from "../../core/filters";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { type ChartOptions, useChartTypes } from "../../shared/chartTypes";
@@ -22,6 +24,8 @@ import { emptyState, type FilterState, sameState, useFilterScope, useFilters } f
 import { FilterScope, type FilterScopeProps } from "../FilterScope/FilterScope";
 import { MetricCard, type MetricCardProps } from "../MetricCard/MetricCard";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
+import classes from "./Dashboard.module.css";
+import { paginate } from "./report";
 
 export interface DashboardMetric
 	extends ChartOptions,
@@ -196,6 +200,61 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 	useEffect(() => setUpdatedAt(Date.now()), []);
 
+	const root = useRef<HTMLDivElement>(null);
+	const [medium, setMedium] = useState<"screen" | "preparing" | "paper">("screen");
+	const printing = medium !== "screen";
+	const layOut = useEffectEvent(() => {
+		const host = document.createElement("div");
+		const scheme = document.documentElement.getAttribute("data-mantine-color-scheme");
+
+		host.className = classes.pages ?? "";
+		host.setAttribute("aria-hidden", "true");
+		document.body.append(host);
+		document.documentElement.setAttribute("data-mantine-color-scheme", "light");
+		if (root.current) paginate(root.current, host);
+
+		return () => {
+			host.remove();
+			if (scheme) document.documentElement.setAttribute("data-mantine-color-scheme", scheme);
+		};
+	});
+
+	// The browser's menu goes through the same pages as the shortcut, without the wait
+	useEffect(() => {
+		let tidy: (() => void) | undefined;
+
+		const before = () => {
+			flushSync(() => setMedium("paper"));
+			tidy ??= layOut();
+		};
+
+		const after = () => {
+			tidy?.();
+			tidy = undefined;
+			setMedium("screen");
+		};
+
+		window.addEventListener("beforeprint", before);
+		window.addEventListener("afterprint", after);
+
+		return () => {
+			window.removeEventListener("beforeprint", before);
+			window.removeEventListener("afterprint", after);
+			tidy?.();
+		};
+	}, []);
+
+	useHotkeys([["mod+P", () => setMedium("preparing")]]);
+
+	// The shortcut gives the charts time to draw themselves at the page's width
+	useEffect(() => {
+		if (medium !== "preparing") return;
+
+		const timer = window.setTimeout(() => window.print(), 400);
+
+		return () => window.clearTimeout(timer);
+	}, [medium]);
+
 	useEffect(() => {
 		if (!refreshInterval) return;
 
@@ -224,7 +283,9 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 					labels: { refreshLabel, resetLabel, updatedLabel },
 				}}
 			>
-				<Stack>
+				<style>{"@page { size: 210mm 297mm; margin: 0; }"}</style>
+
+				<Stack ref={root} className={classes.root} mod={{ printing }}>
 					{metrics && <DashboardToolbar>{toolbar ?? <FieldFilters />}</DashboardToolbar>}
 
 					{stats.length > 0 && (
@@ -262,7 +323,7 @@ const DashboardToolbar = factory<DashboardToolbarFactory>((_props) => {
 	const { refresh, pending, failure, updatedAt, resetValue, labels } = dashboard;
 
 	return (
-		<Group align="flex-end">
+		<Group align="flex-end" data-report-hidden>
 			<Group align="flex-end">
 				{children}
 

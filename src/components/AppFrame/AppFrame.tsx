@@ -20,6 +20,7 @@ import { type AppFrameOptions, useAppFrame } from "../../hooks/useAppFrame";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import { currentItem, SidebarNav, type SidebarNavProps, type SidebarNavSection } from "../SidebarNav/SidebarNav";
 import { UserMenu, type UserMenuProps } from "../UserMenu/UserMenu";
+import classes from "./AppFrame.module.css";
 
 export interface AppFrameProps
 	extends AppFrameOptions,
@@ -42,6 +43,8 @@ export interface AppFrameProps
 	userMenu?: UserMenuProps;
 	/** A `DevTools`, whose button sits beside the user menu */
 	devTools?: ReactNode;
+	/** Above the page and outside its scrolling, such as a `SystemBanner` */
+	banner?: ReactNode;
 	/** The page */
 	children?: ReactNode;
 	/** @default "Search" */
@@ -78,6 +81,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		onNavigate,
 		switcher,
 		search,
+		banner,
 		userMenu,
 		devTools,
 		children,
@@ -116,10 +120,12 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 
 	const rail = frame.nav.collapsed;
 
-	const main = useRef<HTMLElement>(null);
+	const content = useRef<HTMLDivElement>(null);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new page starts at its top
-	useEffect(() => main.current?.scrollTo({ top: 0 }), [currentPath]);
+	useEffect(() => {
+		content.current?.scrollTo({ top: 0 });
+	}, [currentPath]);
 
 	const current = currentItem([...sections, ...bottomSections], currentPath);
 	const atBottom = current !== undefined && currentItem(bottomSections, current.href) === current;
@@ -227,7 +233,12 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				)}
 			</AppShell.Navbar>
 
-			<AppShell.Main ref={main}>{children}</AppShell.Main>
+			<AppShell.Main className={classes.main}>
+				{banner && <div className={classes.banner}>{banner}</div>}
+				<div ref={content} className={classes.content}>
+					{children}
+				</div>
+			</AppShell.Main>
 		</AppShell>
 	);
 });

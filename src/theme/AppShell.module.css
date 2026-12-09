@@ -40,3 +40,29 @@
 		}
 	}
 }
+
+@media print {
+	.root .navbar,
+	.root .header,
+	.root .aside,
+	.root .footer {
+		display: none;
+	}
+
+	.root[data-variant],
+	.root {
+		background-color: transparent;
+	}
+
+	.root .main,
+	.root[data-variant="inset"] .main,
+	.root[data-variant="inset"][data-mode="static"] .main {
+		height: auto;
+		min-height: 0;
+		margin: 0;
+		padding: var(--app-shell-padding);
+		overflow: visible;
+		border: 0;
+		box-shadow: none;
+	}
+}

@@ -41,7 +41,6 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 			icon={icon ?? look.icon}
 			radius={0}
 			py="xs"
-			classNames={{ root: classes.root }}
 			{...others}
 		>
 			<Group gap="sm" justify="space-between" wrap="nowrap">

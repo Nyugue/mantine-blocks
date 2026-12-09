@@ -1,0 +1,40 @@
+.banner {
+	position: sticky;
+	top: var(--app-shell-header-offset, 0rem);
+	z-index: 1;
+	margin: calc(var(--app-shell-padding) * -1);
+	margin-bottom: var(--app-shell-padding);
+
+	/* A strip from edge to edge, closed by its bottom border alone */
+	& > * {
+		border-width: 0 0 1px;
+		border-radius: 0;
+	}
+}
+
+/* The inset panel keeps the banner still and scrolls the page under it */
+@media screen {
+	:global(.mantine-AppShell-root[data-variant="inset"]:not([data-mode="static"])) {
+		@mixin larger-than $mantine-breakpoint-sm {
+			& .main {
+				display: flex;
+				flex-direction: column;
+				padding: 0;
+				overflow: hidden;
+			}
+
+			& .content {
+				flex: 1;
+				min-height: 0;
+				padding: var(--app-shell-padding);
+				overflow-y: auto;
+			}
+
+			& .banner {
+				position: static;
+				flex: none;
+				margin: 0;
+			}
+		}
+	}
+}

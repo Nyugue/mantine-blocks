@@ -1,0 +1,79 @@
+.root,
+.pages {
+	--report-width: 210mm;
+	--report-height: 297mm;
+	--report-margin: 12mm;
+}
+
+/* What only works on a screen stays off the page */
+:is(.pages, .root[data-printing])
+	:is(
+		[data-report-hidden],
+		:global(.mantine-Button-root),
+		:global(.mantine-ActionIcon-root),
+		:global(.mantine-CloseButton-root),
+		:global(.mantine-InputClearButton-root),
+		:global(.mantine-Input-section[data-position="right"]),
+		:global(.mantine-Pagination-root),
+		:global(.mantine-datatable-pagination),
+		:global(.mantine-datatable-header-cell-sortable-unsorted-icon),
+		:global(.mantine-datatable-header-cell-filter-action-icon)
+	) {
+	display: none;
+}
+
+.root[data-printing] {
+	width: calc(var(--report-width) - 2 * var(--report-margin));
+}
+
+.pages {
+	position: absolute;
+	top: 0;
+	inset-inline-start: -1000rem;
+	visibility: hidden;
+	color: var(--mantine-color-text);
+}
+
+.page {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: var(--report-width);
+	height: var(--report-height);
+	padding: var(--report-margin);
+	overflow: hidden;
+	background-color: var(--mantine-color-white);
+	break-after: page;
+
+	&:last-child {
+		break-after: auto;
+	}
+}
+
+.content {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.footer {
+	display: flex;
+	gap: var(--mantine-spacing-md);
+	justify-content: flex-end;
+	padding-top: var(--mantine-spacing-sm);
+	font-size: var(--mantine-font-size-xs);
+	color: var(--mantine-color-dimmed);
+}
+
+@media print {
+	.pages {
+		position: static;
+		visibility: visible;
+	}
+
+	body:has(> .pages) > :not(.pages) {
+		/* biome-ignore lint/complexity/noImportantStyles: the app's own layout rules must not show through */
+		display: none !important;
+	}
+}

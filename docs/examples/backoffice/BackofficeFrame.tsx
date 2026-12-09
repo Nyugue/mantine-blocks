@@ -63,17 +63,19 @@ export default function BackofficeFrame() {
 					</Menu.Item>
 				),
 			}}
+			banner={
+				<SystemBanner
+					kind="environment"
+					action={
+						<Button size="compact-sm" variant="subtle" color="info" onClick={backend.reset}>
+							Reset data
+						</Button>
+					}
+				>
+					Demo data: what you change stays in this browser.
+				</SystemBanner>
+			}
 		>
-			<SystemBanner
-				kind="environment"
-				action={
-					<Button size="compact-sm" variant="subtle" color="info" onClick={backend.reset}>
-						Reset data
-					</Button>
-				}
-			>
-				Demo data: what you change stays in this browser.
-			</SystemBanner>
 			<Outlet />
 			<ShortcutsDialog />
 		</AppFrame>
