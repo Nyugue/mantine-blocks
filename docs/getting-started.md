@@ -34,8 +34,11 @@ Every block comes from `mantine-blocks`, and formatters and the filter model als
 
 ### Existing Mantine project
 
-1. Add the package: `pnpm add mantine-blocks`. The blocks need Mantine 10 and React 19.
-2. Import `mantine-blocks/styles.layer.css` after Mantine's stylesheets. If you import Mantine's styles without layers (`@mantine/core/styles.css`), import `mantine-blocks/styles.css` after them instead.
+1. Add the package, and those of its peers from the [install line above](#new-project) that your app lacks. The blocks need Mantine 10 and React 19, and [nuqs's adapter for your router](https://nuqs.dev/docs/adapters) around your app.
+2. Import the stylesheets, in one of three ways:
+   - `mantine-blocks/all.layer.css` in place of your Mantine imports: it holds Mantine's, mantine-datatable's and the blocks' styles, each in its CSS layer.
+   - `mantine-blocks/styles.layer.css`, the blocks' styles alone, after your own imports of each peer's `styles.layer.css`.
+   - `mantine-blocks/styles.css` after your imports, if you import Mantine's styles without layers (`@mantine/core/styles.css`).
 3. Replace `MantineProvider` with `BlocksProvider`, and move your theme to `override`. Other props stay as they are.
 
 ```diff
