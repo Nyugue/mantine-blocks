@@ -20,13 +20,13 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { useLocalStorage } from "@mantine/hooks";
 import { IconCheck, IconChevronDown, IconDeviceFloppy, IconPlus, IconTrash } from "@tabler/icons-react";
 import type { DataTableColumn } from "mantine-datatable";
 import { type ReactNode, use, useState } from "react";
 import { type FilterNode, isEmptyGroup } from "../../core/filters";
 import { type ColumnLayout, useColumnLayout } from "../../datatable/columnLayout";
 import { useAsyncAction } from "../../shared/asyncAction";
+import { usePreference } from "../../shared/stores";
 import { ViewContext, type ViewControls, type ViewState } from "../../shared/viewState";
 import classes from "./SavedViews.module.css";
 
@@ -48,8 +48,8 @@ export interface SavedViewsProps extends BoxProps, StylesApiProps<SavedViewsFact
 	/** From `useViewState` or `useUrlViewState`, in place of the `ViewScope` around it */
 	view?: Pick<ViewControls, "state" | "update" | "reset">;
 	/** From `useFieldColumns`, so views also keep the column layout */
-	dataTable?: { columns: DataTableColumn<never>[]; storeColumnsKey?: string };
-	/** Keeps the views in the browser's local storage under this key, in place of `views`, `onSave` and `onDelete` */
+	dataTable?: { columns: DataTableColumn<never>[]; columnsKey?: string };
+	/** Keeps the views in the preferences under this key, in place of `views`, `onSave` and `onDelete` */
 	storageKey?: string;
 	/** The views the app's backend keeps */
 	views?: SavedView[];
@@ -193,10 +193,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 
 	if (!view) throw new Error("SavedViews needs a ViewScope around it, or a view");
 
-	const [stored, setStored] = useLocalStorage<SavedView[]>({
-		key: storageKey ?? "mantine-blocks:saved-views",
-		defaultValue: noViews,
-	});
+	const [stored, setStored] = usePreference<SavedView[]>(`views:${storageKey ?? "default"}`, noViews);
 	const views = appViews ?? stored;
 
 	const onSave: NonNullable<SavedViewsProps["onSave"]> =
@@ -216,7 +213,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 
 	const layout = useColumnLayout({
 		columns: dataTable?.columns ?? noColumns,
-		storeColumnsKey: dataTable?.storeColumnsKey,
+		columnsKey: dataTable?.columnsKey,
 	});
 
 	const [naming, setNaming] = useState(false);
@@ -228,7 +225,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 		where: view.state.where,
 		sort: view.state.sort,
 		pageSize: view.state.pageSize,
-		columns: dataTable?.storeColumnsKey ? { order: layout.columnsOrder, hidden: layout.hidden } : undefined,
+		columns: dataTable?.columnsKey ? { order: layout.columnsOrder, hidden: layout.hidden } : undefined,
 	};
 
 	const active = views.find((saved) => String(saved.id) === view.state.view);

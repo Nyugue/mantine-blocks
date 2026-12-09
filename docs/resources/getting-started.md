@@ -156,7 +156,7 @@ function CustomersPage() {
 
 function Customers() {
 	const customers = useResourceTable<Customer>();
-	const table = useFieldColumns<Customer>(["name", "status", "plan", "createdAt"], { storeColumnsKey: "customers" });
+	const table = useFieldColumns<Customer>(["name", "status", "plan", "createdAt"], { columnsKey: "customers" });
 	const selection = useRecordSelection({ records: customers.records, total: customers.total });
 
 	return (

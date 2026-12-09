@@ -10,6 +10,7 @@ import { ViewScope, type ViewScopeProps } from "../../components/ViewScope/ViewS
 import { type FieldColumn, useFieldColumns } from "../../datatable/useFieldColumns";
 import { type RecordSelection, useRecordSelection } from "../../hooks/useRecordSelection";
 import type { RecordId } from "../../shared/resources";
+import { useNotify } from "../../shared/stores";
 import { ViewContext } from "../../shared/viewState";
 import { actionsOf, useActionAccess } from "../resourceActions";
 import { useRefetch } from "../resourceData";
@@ -42,9 +43,9 @@ export type ResourceTableProps<Row = unknown> = Omit<RecordTableProps<Row>, "col
 	urlKey?: string;
 	/** `false` leaves the `FilterBar` out above a table that holds its own scope @default true */
 	withFilterBar?: boolean;
-	/** Props of that `FilterBar`, such as `searchPlaceholder`. With `storeColumnsKey`, the bar ends with a `ColumnsMenu`. */
+	/** Props of that `FilterBar`, such as `searchPlaceholder`. With `columnsKey`, the bar ends with a `ColumnsMenu`. */
 	filterBarProps?: FilterBarProps;
-	/** Tabs of saved views above that `FilterBar`: a key, which keeps them in the browser's local storage, or `SavedViews`' props for views the app's backend keeps */
+	/** Tabs of saved views above that `FilterBar`: a key, which keeps them in the preferences, or `SavedViews`' props for views the app's backend keeps */
 	savedViews?: string | ViewsProps;
 	/** Shown at the end of that `FilterBar`, such as the count or an `ExportDialog`, as nodes or a function of the table's controls */
 	toolbar?: ReactNode | ((controls: ResourceTableControls<Row>) => ReactNode);
@@ -94,7 +95,7 @@ function ScopedTable<Row>({
 	columns,
 	params,
 	rowActions,
-	storeColumnsKey,
+	columnsKey,
 	errorTitle,
 	retryLabel,
 	withFilterBar,
@@ -117,7 +118,7 @@ function ScopedTable<Row>({
 
 		return Object.assign(link, column);
 	});
-	const table = useFieldColumns<Row>(linked, { storeColumnsKey });
+	const table = useFieldColumns<Row>(linked, { columnsKey });
 	const selection = useRecordSelection<Row>({ records: records.records, total: records.total });
 	const controls: ResourceTableControls<Row> = {
 		dataTable: table,
@@ -127,6 +128,7 @@ function ScopedTable<Row>({
 		fetchMatching: records.fetchMatching,
 	};
 	const refetch = useRefetch();
+	const notify = useNotify();
 	const names = Array.isArray(rowActions) ? rowActions : noNames;
 	const accessTo = useActionAccess(records.resource, names, names.length > 0 ? records.records : noRecords);
 
@@ -157,7 +159,7 @@ function ScopedTable<Row>({
 					rowActions &&
 					((record) =>
 						Array.isArray(rowActions)
-							? actionsOf(records.resource, rowActions, record, refetch, accessTo)
+							? actionsOf(records.resource, rowActions, record, refetch, accessTo, notify)
 							: rowActions(record).map((action) => action && refetchAfter(action)))
 				}
 			/>
@@ -183,7 +185,7 @@ function ScopedTable<Row>({
 			)}
 			<FilterBar {...filterBarProps}>
 				{typeof toolbar === "function" ? toolbar(controls) : toolbar}
-				{storeColumnsKey && <ColumnsMenu dataTable={table} />}
+				{columnsKey && <ColumnsMenu dataTable={table} />}
 			</FilterBar>
 			{content}
 			{selectionBar}

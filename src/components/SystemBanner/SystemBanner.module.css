@@ -8,6 +8,13 @@
 	border-start-end-radius: inherit;
 }
 
+:global(.mantine-AppShell-root[data-variant="inset"]:not([data-mode="static"]) .mantine-AppShell-main)
+	> .root:first-child {
+	@mixin larger-than $mantine-breakpoint-sm {
+		top: calc(var(--app-shell-padding) * -1);
+	}
+}
+
 .action {
 	flex: none;
 }

@@ -6,7 +6,8 @@ import {
 	useMantineTheme,
 	useProps,
 } from "@mantine/core";
-import { useDisclosure, useLocalStorage, useMediaQuery } from "@mantine/hooks";
+import { useDisclosure, useMediaQuery } from "@mantine/hooks";
+import { usePreference } from "../shared/stores";
 import { useShortcut } from "./useShortcut";
 
 export interface AppFrameOptions {
@@ -16,7 +17,7 @@ export interface AppFrameOptions {
 	railWidth?: number | string;
 	/** Below it, the burger opens the navbar over the page instead of collapsing it to a rail @default "sm" */
 	breakpoint?: MantineBreakpoint;
-	/** Keeps the collapsed choice in local storage under this key, and the dragged width under it with `-width` @default "mantine-blocks:sidebar" */
+	/** Keeps the collapsed choice in the preferences under this key, and the dragged width under it with `-width` @default "mantine-blocks:sidebar" */
 	storageKey?: string;
 	/** Narrowest width the sidebar's edge drags to @default 180 */
 	minWidth?: number;
@@ -71,7 +72,7 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 	const phone = useMediaQuery(`(max-width: ${em(getBreakpointValue(breakpoint, theme.breakpoints) - 0.1)})`) ?? false;
 
 	const [opened, { toggle, close }] = useDisclosure();
-	const [collapsed, setCollapsed] = useLocalStorage({ key: storageKey, defaultValue: false });
+	const [collapsed, setCollapsed] = usePreference(storageKey, false);
 
 	const toggleCollapsed = () => setCollapsed((current) => !current);
 
@@ -79,10 +80,7 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 
 	const railed = collapsed && !phone;
 
-	const [draggedWidth, setDraggedWidth] = useLocalStorage<number | undefined>({
-		key: `${storageKey}-width`,
-		defaultValue: undefined,
-	});
+	const [draggedWidth, setDraggedWidth] = usePreference<number | undefined>(`${storageKey}-width`, undefined);
 
 	const resize = useAppShellResize({
 		navbar: railed ? undefined : { min: minWidth, max: maxWidth, label: resizeLabel },

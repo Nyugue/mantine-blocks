@@ -9,6 +9,7 @@ import { ConfirmAction } from "../../components/ConfirmAction/ConfirmAction";
 import type { PageAction } from "../../components/PageHeader/PageHeader";
 import { AccessContext } from "../../shared/access";
 import { matchesId, type ResourceDefinition, useResources } from "../../shared/resources";
+import { useNotify } from "../../shared/stores";
 import { actionsOf } from "../resourceActions";
 import { useRefetch, useResourceLoader } from "../resourceData";
 import { titleOf } from "../resourceRecord";
@@ -28,6 +29,7 @@ export function ResourcePalette({ search, onSelectRecord, ...others }: ResourceP
 	const refetch = useRefetch();
 	const queryClient = useQueryClient();
 	const can = use(AccessContext);
+	const notify = useNotify();
 	const [commands, setCommands] = useState<Record<string, Command & { consequence: string }>>({});
 	const [asking, setAsking] = useState<{ id: string; opened: boolean }>();
 
@@ -42,8 +44,13 @@ export function ResourcePalette({ search, onSelectRecord, ...others }: ResourceP
 				can ? queryClient.fetchQuery(accessQuery(can, { resource: resource.name, action, record: data })) : true,
 			),
 		);
-		const actions = actionsOf(resource, names, data, refetch, (action) =>
-			accessOf(can !== undefined, answers[names.indexOf(action)]),
+		const actions = actionsOf(
+			resource,
+			names,
+			data,
+			refetch,
+			(action) => accessOf(can !== undefined, answers[names.indexOf(action)]),
+			notify,
 		).filter((action) => !action.disabledReason);
 
 		return {

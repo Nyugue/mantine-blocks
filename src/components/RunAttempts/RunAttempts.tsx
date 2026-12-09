@@ -10,6 +10,7 @@ import {
 	type TimelineProps,
 	useProps,
 } from "@mantine/core";
+import type { ReactNode } from "react";
 import { type DateLike, formatElapsed } from "../../core/format";
 import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import { DateText } from "../DateText/DateText";
@@ -36,6 +37,8 @@ export interface RunAttemptsProps
 	statusLabels?: Record<string, string>;
 	/** @default (number) => `Attempt ${number}` */
 	attemptLabel?: (number: number) => string;
+	/** Draws an attempt under its label and status, in place of the time, the bar and the error */
+	renderAttempt?: (attempt: RunAttempt) => ReactNode;
 }
 
 export type RunAttemptsFactory = Factory<{
@@ -60,6 +63,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 		statusNamespace,
 		statusLabels = noLabels,
 		attemptLabel,
+		renderAttempt,
 		...others
 	} = useProps("RunAttempts", defaultProps, _props);
 
@@ -87,25 +91,31 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 						</Group>
 					}
 				>
-					<Text size="xs" c="dimmed">
-						{attempt.startedAt != null && <DateText value={attempt.startedAt} format="datetime" />}
-						{attempt.startedAt != null && attempt.duration != null && " · "}
-						{attempt.duration != null && formatElapsed(attempt.duration, locale)}
-					</Text>
-					{attempt.duration != null && longest > 0 && (
-						<Progress
-							value={(attempt.duration / longest) * 100}
-							color={colourOf(attempt.status) ?? "neutral"}
-							size={4}
-							mt={6}
-							maw={240}
-							aria-hidden
-						/>
-					)}
-					{attempt.error && (
-						<Code block mt="xs" mah={160} style={{ overflow: "auto" }}>
-							{attempt.error}
-						</Code>
+					{renderAttempt ? (
+						renderAttempt(attempt)
+					) : (
+						<>
+							<Text size="xs" c="dimmed">
+								{attempt.startedAt != null && <DateText value={attempt.startedAt} format="datetime" />}
+								{attempt.startedAt != null && attempt.duration != null && " · "}
+								{attempt.duration != null && formatElapsed(attempt.duration, locale)}
+							</Text>
+							{attempt.duration != null && longest > 0 && (
+								<Progress
+									value={(attempt.duration / longest) * 100}
+									color={colourOf(attempt.status) ?? "neutral"}
+									size={4}
+									mt={6}
+									maw={240}
+									aria-hidden
+								/>
+							)}
+							{attempt.error && (
+								<Code block mt="xs" mah={160} style={{ overflow: "auto" }}>
+									{attempt.error}
+								</Code>
+							)}
+						</>
 					)}
 				</Timeline.Item>
 			))}

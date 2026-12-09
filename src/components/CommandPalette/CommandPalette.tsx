@@ -1,7 +1,7 @@
 import { Box, type Factory, factory, Group, Highlight, Loader, Text, useProps } from "@mantine/core";
 import { createSpotlight, Spotlight, type SpotlightRootProps, useSpotlight } from "@mantine/spotlight";
 import { IconCalculator, IconCopy, IconKeyboard, IconSearch, IconVariable } from "@tabler/icons-react";
-import { type MouseEvent, type ReactElement, useState } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { formatNumber } from "../../core/format";
 import { useRegisteredActions } from "../../hooks/useActions";
 import { useShortcut } from "../../hooks/useShortcut";
@@ -52,6 +52,8 @@ export interface CommandPaletteProps
 	recents?: CommandPaletteRecord[];
 	/** Runs when a record without an `href` is picked, such as to open it */
 	onSelectRecord?: (record: CommandPaletteRecord) => void;
+	/** Draws a record's row, in place of its avatar, name, description and status */
+	renderRecord?: (record: CommandPaletteRecord, state: { query: string }) => ReactNode;
 	/** Heads the records that `search` finds @default "Records" */
 	recordsLabel?: string;
 	/** @default "Recent" */
@@ -149,6 +151,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 		search,
 		recents,
 		onSelectRecord,
+		renderRecord,
 		recordsLabel,
 		recentLabel,
 		searchingLabel,
@@ -293,20 +296,24 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 									{...{ renderRoot: linkRoot(Link, record) }}
 									onClick={record.href === undefined ? () => onSelectRecord?.(record) : undefined}
 								>
-									<Group gap="sm" wrap="nowrap" w="100%">
-										<EntityAvatar entity={record} size="sm" />
-										<Box miw={0} flex={1}>
-											<Highlight highlight={trimmed} size="sm" truncate>
-												{record.name}
-											</Highlight>
-											{record.description && (
-												<Text size="xs" truncate style={descriptionStyle}>
-													{record.description}
-												</Text>
-											)}
-										</Box>
-										{record.status}
-									</Group>
+									{renderRecord ? (
+										renderRecord(record, { query: trimmed })
+									) : (
+										<Group gap="sm" wrap="nowrap" w="100%">
+											<EntityAvatar entity={record} size="sm" />
+											<Box miw={0} flex={1}>
+												<Highlight highlight={trimmed} size="sm" truncate>
+													{record.name}
+												</Highlight>
+												{record.description && (
+													<Text size="xs" truncate style={descriptionStyle}>
+														{record.description}
+													</Text>
+												)}
+											</Box>
+											{record.status}
+										</Group>
+									)}
 								</Spotlight.Action>
 							))}
 						</Spotlight.ActionsGroup>

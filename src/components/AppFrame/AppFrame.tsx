@@ -15,7 +15,7 @@ import {
 	useProps,
 } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
-import { cloneElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef } from "react";
 import { type AppFrameOptions, useAppFrame } from "../../hooks/useAppFrame";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import { currentItem, SidebarNav, type SidebarNavProps, type SidebarNavSection } from "../SidebarNav/SidebarNav";
@@ -115,6 +115,11 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 	});
 
 	const rail = frame.nav.collapsed;
+
+	const main = useRef<HTMLElement>(null);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new page starts at its top
+	useEffect(() => main.current?.scrollTo({ top: 0 }), [currentPath]);
 
 	const current = currentItem([...sections, ...bottomSections], currentPath);
 	const atBottom = current !== undefined && currentItem(bottomSections, current.href) === current;
@@ -222,7 +227,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				)}
 			</AppShell.Navbar>
 
-			<AppShell.Main>{children}</AppShell.Main>
+			<AppShell.Main ref={main}>{children}</AppShell.Main>
 		</AppShell>
 	);
 });

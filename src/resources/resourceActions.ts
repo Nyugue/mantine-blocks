@@ -1,4 +1,3 @@
-import { notifications } from "@mantine/notifications";
 import { useQueries } from "@tanstack/react-query";
 import { type ReactNode, use } from "react";
 import type { PageAction } from "../components/PageHeader/PageHeader.js";
@@ -6,6 +5,7 @@ import type { RowAction } from "../components/RecordTable/RecordTable.js";
 import { readPath } from "../core/path.js";
 import { AccessContext } from "../shared/access.js";
 import { type ResourceDefinition, useResourceDefinition } from "../shared/resources.js";
+import { useNotify } from "../shared/stores.js";
 import { useRefetch } from "./resourceData.js";
 import { accessOf, accessQuery, type UseAccessResult } from "./useAccess.js";
 
@@ -43,6 +43,7 @@ export function actionsOf<Row>(
 	record: Row,
 	refetch: ReturnType<typeof useRefetch>,
 	accessTo: (name: string, record: Row) => UseAccessResult,
+	notify: ReturnType<typeof useNotify>,
 ): (PageAction & RowAction)[] {
 	return names.flatMap((name): (PageAction & RowAction)[] => {
 		const action = definition.actions?.[name];
@@ -83,7 +84,7 @@ export function actionsOf<Row>(
 					const { successMessage } = action;
 
 					if (successMessage !== undefined)
-						notifications.show({
+						notify({
 							message: typeof successMessage === "function" ? successMessage(record, values) : successMessage,
 						});
 				},
@@ -105,10 +106,11 @@ export interface UseResourceActionsOptions<Row> {
 export function useResourceActions<Row>({ resource, record, actions }: UseResourceActionsOptions<Row>): PageAction[] {
 	const definition = useResourceDefinition<Row>(resource);
 	const refetch = useRefetch();
+	const notify = useNotify();
 	const names = actions ?? Object.keys(definition.actions ?? {});
 	const accessTo = useActionAccess(definition, names, record === undefined ? [] : [record]);
 
 	if (record === undefined) return [];
 
-	return actionsOf(definition, names, record, refetch, accessTo);
+	return actionsOf(definition, names, record, refetch, accessTo, notify);
 }

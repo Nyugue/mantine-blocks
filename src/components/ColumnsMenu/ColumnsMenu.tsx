@@ -20,8 +20,8 @@ import { flushSync } from "react-dom";
 import { columnTitle, useColumnLayout } from "../../datatable/columnLayout";
 
 export interface ColumnsMenuProps extends Omit<ButtonProps, "children"> {
-	/** From `useFieldColumns`, or any `DataTable` props with `columns` and the `storeColumnsKey` the layout is kept under */
-	dataTable: { columns: DataTableColumn<never>[]; storeColumnsKey?: string };
+	/** From `useFieldColumns`, or a table's `columns` and the `columnsKey` its layout is kept under */
+	dataTable: { columns: DataTableColumn<never>[]; columnsKey?: string };
 	/** @default "Columns" */
 	label?: ReactNode;
 	/** Shown once the layout differs from the default @default "Reset columns" */
@@ -80,11 +80,6 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 	const isDefault =
 		layout.columnsOrder.join() === columns.map((column) => String(column.accessor)).join() &&
 		columns.every((column) => visible(String(column.accessor)) === (column.defaultToggle ?? true));
-
-	const toggle = (accessor: string) =>
-		layout.setColumnsToggle(
-			layout.columnsToggle.map((item) => (item.accessor === accessor ? { ...item, toggled: !item.toggled } : item)),
-		);
 
 	const move = (accessor: string, target: string, title: string) => {
 		const moved = movable.filter((candidate) => candidate !== accessor);
@@ -180,7 +175,7 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 									label={column.title ?? title}
 									checked={shown}
 									disabled={column.toggleable === false || (lastVisible && shown)}
-									onChange={() => toggle(accessor)}
+									onChange={() => layout.toggle(accessor)}
 								/>
 							</Group>
 						);

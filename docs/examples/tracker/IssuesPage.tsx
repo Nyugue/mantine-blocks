@@ -8,6 +8,7 @@ import {
 	CopyableText,
 	ExportDialog,
 	FilterBar,
+	RecordTable,
 	RelativeTime,
 	ResourceGate,
 	type SavedView,
@@ -25,7 +26,6 @@ import {
 	ViewScope,
 } from "mantine-blocks";
 import { formatCount, formatNumber } from "mantine-blocks/core";
-import { DataTable } from "mantine-datatable";
 import { parseAsInteger, useQueryState } from "nuqs";
 import { useTransition } from "react";
 import { backend } from "./backend";
@@ -133,7 +133,7 @@ function Issues({ users: userList, fields }: { users: User[]; fields: ReturnType
 			},
 			{ field: "updatedAt", render: ({ updatedAt }) => <RelativeTime value={updatedAt} size="sm" /> },
 		],
-		{ storeColumnsKey: "tracker-issues" },
+		{ columnsKey: "tracker-issues" },
 	);
 
 	return (
@@ -185,7 +185,7 @@ function Issues({ users: userList, fields }: { users: User[]; fields: ReturnType
 				errorTitle="Couldn't load issues"
 				onRetry={() => void issues.query.refetch()}
 			>
-				<DataTable<Issue>
+				<RecordTable<Issue>
 					defaultColumnProps={{ noWrap: true }}
 					withTableBorder
 					borderRadius="md"

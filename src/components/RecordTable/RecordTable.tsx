@@ -12,10 +12,11 @@ import {
 	VisuallyHidden,
 } from "@mantine/core";
 import { IconDots } from "@tabler/icons-react";
-import { DataTable, type DataTableColumn, type DataTableProps, useDataTableColumns } from "mantine-datatable";
+import { DataTable, type DataTableColumn, type DataTableProps } from "mantine-datatable";
 import { type ReactNode, type Ref, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
+import { useColumnLayout } from "../../datatable/columnLayout";
 import { displayColumn } from "../../datatable/fieldColumn";
 import { type ActionForm, asks } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
@@ -86,6 +87,8 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	errorMessage?: ReactNode;
 	/** Shown in place of `noRecordsText` while the `FilterScope` around it has filters @default "Nothing matches these filters" */
 	noMatchText?: string;
+	/** Keeps the order and visibility of the columns in the preferences under this key, where `ColumnsMenu` and `SavedViews` change them */
+	columnsKey?: string;
 };
 
 export type RecordTableFactory = Factory<{
@@ -267,7 +270,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		actionsLabel,
 		moreActionsLabel,
 		errorMessage,
-		storeColumnsKey,
+		columnsKey,
 		minHeight: ownMinHeight,
 		noRecordsText: ownNoRecordsText,
 		noMatchText,
@@ -346,7 +349,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	// mantine-datatable's empty state needs room below the header
 	const minHeight = ownMinHeight ?? (others.records?.length === 0 ? 200 : undefined);
 
-	const layout = useDataTableColumns({ key: rowActions ? storeColumnsKey : undefined, columns: typed });
+	const layout = useColumnLayout<Row>({ columns: typed, columnsKey });
 
 	if (others.fetching && (others.records ?? []).length === 0)
 		return (
@@ -362,7 +365,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 					isRecordSelectable: () => false,
 				})}
 				columns={[
-					...typed.map(({ accessor, title, width, textAlign, hidden }, column) => ({
+					...layout.effectiveColumns.map(({ accessor, title, width, textAlign, hidden }, column) => ({
 						accessor: String(accessor),
 						title,
 						width,
@@ -388,8 +391,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				{...(others as object)}
 				minHeight={minHeight}
 				noRecordsText={noRecordsText}
-				storeColumnsKey={storeColumnsKey}
-				columns={typed}
+				columns={layout.effectiveColumns}
 			/>
 		);
 

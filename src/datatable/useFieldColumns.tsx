@@ -18,12 +18,12 @@ export function useFieldColumns<Row>(
 	entries: FieldColumn<Row>[],
 	{
 		table: ownTable,
-		storeColumnsKey,
+		columnsKey,
 	}: {
 		/** The page, page size and sort, which the `ViewScope` around gives without it */
 		table?: ViewControls["table"];
-		/** Keeps the column layout in local storage under this key, where `ColumnsMenu` changes it */
-		storeColumnsKey?: string;
+		/** Keeps the order and visibility of the columns in the preferences under this key, where `ColumnsMenu` changes it */
+		columnsKey?: string;
 	} = {},
 ) {
 	const scope = useFilterScope();
@@ -66,8 +66,8 @@ export function useFieldColumns<Row>(
 			...table.props,
 			/** mantine-datatable's columns, with each field's title, cell, alignment and filter */
 			columns,
-			/** The option of the same name, passed on to mantine-datatable */
-			storeColumnsKey,
+			/** The key the layout is kept under, which `RecordTable` and `ColumnsMenu` read */
+			columnsKey,
 		};
 
 	const { onSortStatusChange } = table.props;
@@ -75,7 +75,7 @@ export function useFieldColumns<Row>(
 	return {
 		...table.props,
 		columns,
-		storeColumnsKey,
+		columnsKey,
 		onSortStatusChange: (status: DataTableSortStatus<Row>) => {
 			const accessor = String(status.columnAccessor);
 

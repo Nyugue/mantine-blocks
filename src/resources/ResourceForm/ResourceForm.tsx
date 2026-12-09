@@ -1,11 +1,11 @@
 import { type Factory, genericFactory, useProps } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode, Ref } from "react";
 import { AsyncState } from "../../components/AsyncState/AsyncState";
 import { SchemaForm, type SchemaFormProps, type StandardSchema } from "../../components/SchemaForm/SchemaForm";
 import type { FieldDefinition } from "../../core/filters";
 import { type RecordId, useResourceDefinition } from "../../shared/resources";
+import { useNotify } from "../../shared/stores";
 import { recordQuery, useRefetch } from "../resourceData";
 
 export interface ResourceFormProps<S extends StandardSchema = never>
@@ -50,6 +50,7 @@ export const ResourceForm = genericFactory<ResourceFormFactory>(
 		);
 		const definition = useResourceDefinition(resource);
 		const refetch = useRefetch();
+		const notify = useNotify();
 		const editing = id !== undefined;
 		const query = useQuery({ ...recordQuery(definition, id ?? ""), enabled: editing });
 
@@ -64,7 +65,7 @@ export const ResourceForm = genericFactory<ResourceFormFactory>(
 				: await data?.create?.(values as object, { params });
 
 			await refetch([name]);
-			if (savedMessage !== undefined) notifications.show({ message: savedMessage });
+			if (savedMessage !== undefined) notify({ message: savedMessage });
 			onSaved?.(record);
 		};
 

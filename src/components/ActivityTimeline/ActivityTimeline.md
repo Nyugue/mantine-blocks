@@ -10,6 +10,10 @@ import { ActivityTimeline } from "mantine-blocks";
 
 <!-- demo:usage -->
 
+## Custom items
+
+<!-- demo:renderItem -->
+
 ## Props
 
 <!-- props:start -->
@@ -26,6 +30,7 @@ import { ActivityTimeline } from "mantine-blocks";
 | `loadingLabel`     | `string`                                       | `"Loading"`                                                                               |                                                                                                                                         |
 | `loadMoreLabel`    | `string`                                       | `"Load more"`                                                                             |                                                                                                                                         |
 | `onLoadMore`       | `() => unknown`                                |                                                                                           | Loads the next items when the end of the feed scrolls into view, or from its button. It may be async, and shows the error if it throws. |
+| `renderItem`       | `(item: ActivityItem) => ReactNode`            |                                                                                           | Draws an item beside its bullet, in place of the actor, the title, the time and the body                                                |
 | `showChangesLabel` | `(count: number, formatted: string) => string` | `` (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` `` | Accessible name of the button that shows the changes                                                                                    |
 
 <!-- props:end -->

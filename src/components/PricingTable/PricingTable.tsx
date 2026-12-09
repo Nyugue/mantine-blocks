@@ -56,6 +56,8 @@ export interface PricingTableProps
 	currentPlan?: string;
 	/** Runs when a plan's button is clicked, pending while it does. Without it, the plans have no button. */
 	onSelect?: (plan: PricingPlan) => unknown;
+	/** Draws a plan's card above its button, in place of the name, the price and the features */
+	renderPlan?: (plan: PricingPlan, state: { current: boolean; interval: string | undefined }) => ReactNode;
 	/** @default (name) => `Choose ${name}` */
 	selectLabel?: (name: string) => string;
 	/** @default "Current plan" */
@@ -93,6 +95,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		onIntervalChange,
 		currentPlan,
 		onSelect,
+		renderPlan,
 		selectLabel,
 		currentLabel,
 		errorMessage,
@@ -127,50 +130,56 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 							data-with-action={onSelect ? true : undefined}
 							style={plan.featured ? { borderColor: "var(--mantine-primary-color-filled)" } : undefined}
 						>
-							<div>
-								<Group gap="xs" justify="space-between" wrap="nowrap">
-									<Title order={3} size="h4">
-										{plan.name}
-									</Title>
-									{plan.badge && <Badge variant="light">{plan.badge}</Badge>}
-								</Group>
-								{plan.description && (
-									<Text size="sm" c="dimmed" mt={4}>
-										{plan.description}
-									</Text>
-								)}
-							</div>
+							{renderPlan ? (
+								renderPlan(plan, { current, interval: shownInterval })
+							) : (
+								<>
+									<div>
+										<Group gap="xs" justify="space-between" wrap="nowrap">
+											<Title order={3} size="h4">
+												{plan.name}
+											</Title>
+											{plan.badge && <Badge variant="light">{plan.badge}</Badge>}
+										</Group>
+										{plan.description && (
+											<Text size="sm" c="dimmed" mt={4}>
+												{plan.description}
+											</Text>
+										)}
+									</div>
 
-							<Group gap="xs" align="baseline">
-								<Text fz={32} fw={700} lh={1}>
-									{at(plan.price, shownInterval)}
-								</Text>
-								{period && (
-									<Text size="sm" c="dimmed">
-										{period}
-									</Text>
-								)}
-							</Group>
+									<Group gap="xs" align="baseline">
+										<Text fz={32} fw={700} lh={1}>
+											{at(plan.price, shownInterval)}
+										</Text>
+										{period && (
+											<Text size="sm" c="dimmed">
+												{period}
+											</Text>
+										)}
+									</Group>
 
-							<List spacing={6} size="sm" center pl={0}>
-								{plan.features.map((feature) => {
-									const { label, included = true } = typeof feature === "string" ? { label: feature } : feature;
+									<List spacing={6} size="sm" center pl={0}>
+										{plan.features.map((feature) => {
+											const { label, included = true } = typeof feature === "string" ? { label: feature } : feature;
 
-									return (
-										<List.Item
-											key={label}
-											c={included ? undefined : "dimmed"}
-											icon={
-												<ThemeIcon size={18} radius="xl" variant="light" color={included ? "success" : "neutral"}>
-													{included ? <IconCheck size={12} aria-hidden /> : <IconMinus size={12} aria-hidden />}
-												</ThemeIcon>
-											}
-										>
-											{label}
-										</List.Item>
-									);
-								})}
-							</List>
+											return (
+												<List.Item
+													key={label}
+													c={included ? undefined : "dimmed"}
+													icon={
+														<ThemeIcon size={18} radius="xl" variant="light" color={included ? "success" : "neutral"}>
+															{included ? <IconCheck size={12} aria-hidden /> : <IconMinus size={12} aria-hidden />}
+														</ThemeIcon>
+													}
+												>
+													{label}
+												</List.Item>
+											);
+										})}
+									</List>
+								</>
+							)}
 
 							{onSelect && current && (
 								<Group gap={6} justify="center" mih={36} c="dimmed">

@@ -58,6 +58,8 @@ export interface CommentsThreadProps {
 	onDelete?: (id: ThreadComment["id"]) => void | Promise<void>;
 	/** Finds people to mention after `@`, usually through your API */
 	mentionSearch?: (query: string) => ThreadUser[] | Promise<ThreadUser[]>;
+	/** Draws a comment's body under its author and time, such as with attachments or your own markup */
+	renderComment?: (comment: ThreadComment, state: { own: boolean }) => ReactNode;
 	/** Placeholder and accessible name of the new comment @default "Leave a comment" */
 	placeholder?: string;
 	/** @default "Comment" */
@@ -212,6 +214,7 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 		onEdit,
 		onDelete,
 		mentionSearch,
+		renderComment,
 		placeholder,
 		submitLabel,
 		saveLabel,
@@ -297,6 +300,8 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 										onCancel={() => setEditingId(null)}
 									/>
 								</Box>
+							) : renderComment ? (
+								renderComment(comment, { own })
 							) : (
 								<CommentBody body={comment.body} />
 							)}

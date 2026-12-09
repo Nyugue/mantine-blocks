@@ -45,6 +45,8 @@ export interface ActivityTimelineProps
 	items: ActivityItem[];
 	/** Groups the items under "Today", "Yesterday" or the date */
 	groupByDay?: boolean;
+	/** Draws an item beside its bullet, in place of the actor, the title, the time and the body */
+	renderItem?: (item: ActivityItem) => ReactNode;
 	/** Accessible name of the button that shows the changes @default (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` */
 	showChangesLabel?: (count: number, formatted: string) => string;
 }
@@ -76,7 +78,11 @@ function Changes({ changes, label }: { changes: DiffChange[]; label: string }) {
 export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 	"use memo";
 
-	const { items, groupByDay, showChangesLabel, ...feed } = useProps("ActivityTimeline", defaultProps, _props);
+	const { items, groupByDay, renderItem, showChangesLabel, ...feed } = useProps(
+		"ActivityTimeline",
+		defaultProps,
+		_props,
+	);
 	const [{ locale }] = useFormatSettings();
 
 	return (
@@ -94,29 +100,35 @@ export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 								</Box>
 							}
 						>
-							<Text size="sm" c="dimmed">
-								{item.actor && (
-									<>
-										<Text span inherit c="var(--mantine-color-text)" fw={500}>
-											{item.actor.name}
-										</Text>{" "}
-									</>
-								)}
-								{item.title}
-								{item.changes && item.changes.length > 0 ? (
-									<Changes
-										changes={item.changes}
-										label={showChangesLabel(item.changes.length, formatNumber(item.changes.length, { locale }))}
-									/>
-								) : (
-									" "
-								)}
-								· <RelativeTime value={item.at} />
-							</Text>
-							{item.body && (
-								<Text size="sm" className={classes.body}>
-									{item.body}
-								</Text>
+							{renderItem ? (
+								renderItem(item)
+							) : (
+								<>
+									<Text size="sm" c="dimmed">
+										{item.actor && (
+											<>
+												<Text span inherit c="var(--mantine-color-text)" fw={500}>
+													{item.actor.name}
+												</Text>{" "}
+											</>
+										)}
+										{item.title}
+										{item.changes && item.changes.length > 0 ? (
+											<Changes
+												changes={item.changes}
+												label={showChangesLabel(item.changes.length, formatNumber(item.changes.length, { locale }))}
+											/>
+										) : (
+											" "
+										)}
+										· <RelativeTime value={item.at} />
+									</Text>
+									{item.body && (
+										<Text size="sm" className={classes.body}>
+											{item.body}
+										</Text>
+									)}
+								</>
 							)}
 						</Timeline.Item>
 					))}

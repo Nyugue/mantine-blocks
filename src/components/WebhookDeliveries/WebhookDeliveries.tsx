@@ -35,6 +35,8 @@ export interface WebhookDelivery {
 export interface WebhookDeliveriesProps
 	extends Omit<SplitViewProps<WebhookDelivery>, "items" | "itemKey" | "renderItem" | "children"> {
 	deliveries: WebhookDelivery[];
+	/** Draws a delivery's row in the list, in place of the event, the time and the status */
+	renderDelivery?: SplitViewProps<WebhookDelivery>["renderItem"];
 	/** Adds a button that sends a delivery again. It may be async. */
 	onReplay?: (delivery: WebhookDelivery) => unknown;
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "delivery" */
@@ -90,6 +92,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 
 	const {
 		deliveries,
+		renderDelivery,
 		onReplay,
 		statusNamespace,
 		statusLabels = noLabels,
@@ -119,22 +122,25 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 		<SplitView<WebhookDelivery>
 			items={deliveries}
 			{...others}
-			renderItem={(delivery) => (
-				<ListRow
-					label={
-						<Text span inherit ff="monospace">
-							{delivery.event}
-						</Text>
-					}
-					description={
-						<>
-							<RelativeTime value={delivery.at} inherit />
-							{delivery.responseStatus != null && ` · ${delivery.responseStatus}`}
-						</>
-					}
-					rightSection={badge(delivery)}
-				/>
-			)}
+			renderItem={
+				renderDelivery ??
+				((delivery) => (
+					<ListRow
+						label={
+							<Text span inherit ff="monospace">
+								{delivery.event}
+							</Text>
+						}
+						description={
+							<>
+								<RelativeTime value={delivery.at} inherit />
+								{delivery.responseStatus != null && ` · ${delivery.responseStatus}`}
+							</>
+						}
+						rightSection={badge(delivery)}
+					/>
+				))
+			}
 		>
 			{(delivery) => (
 				<Stack p="lg" gap="md">

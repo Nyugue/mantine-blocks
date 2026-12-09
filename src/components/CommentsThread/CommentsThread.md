@@ -31,6 +31,7 @@ import { CommentsThread } from "mantine-blocks";
 | `onEdit`        | `(id: string \| number, comment: CommentDraft) => void \| Promise<void>` |                                  | Saves an edited comment, and may be async like `onSubmit`                                                        |
 | `onSubmit`      | `(comment: CommentDraft) => void \| Promise<void>`                       | required                         | Adds a comment. It may be async: the form stays pending, clears when it's done and shows the error if it throws. |
 | `placeholder`   | `string`                                                                 | `"Leave a comment"`              | Placeholder and accessible name of the new comment                                                               |
+| `renderComment` | `(comment: ThreadComment, state: { own: boolean; }) => ReactNode`        |                                  | Draws a comment's body under its author and time, such as with attachments or your own markup                    |
 | `saveLabel`     | `string`                                                                 | `"Save"`                         |                                                                                                                  |
 | `submitLabel`   | `string`                                                                 | `"Comment"`                      |                                                                                                                  |
 

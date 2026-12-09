@@ -1,18 +1,17 @@
 import { Group, Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { DataTable } from "mantine-datatable";
 import type { FieldDefinition } from "../../../core/filters";
 import { useFieldColumns } from "../../../datatable/useFieldColumns";
 import { useViewState } from "../../../hooks/useViewState";
 import type { ViewControls } from "../../../shared/viewState";
 import { FilterScope } from "../../FilterScope/FilterScope";
+import { RecordTable } from "../../RecordTable/RecordTable";
 import { ColumnsMenu } from "../ColumnsMenu";
 
 const code = `
 import { Group, Stack } from "@mantine/core";
-import { ColumnsMenu, FilterScope, useFieldColumns, useViewState, type ViewControls } from "mantine-blocks";
+import { ColumnsMenu, FilterScope, RecordTable, useFieldColumns, useViewState, type ViewControls } from "mantine-blocks";
 import type { FieldDefinition } from "mantine-blocks/core";
-import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
   { name: "title", label: "Title", type: "text", filterable: true },
@@ -48,7 +47,7 @@ const tasks: Task[] = [
 function Tasks({ table }: { table: ViewControls["table"] }) {
   const dataTable = useFieldColumns<Task>(
     [{ accessor: "id", title: "ID", toggleable: false, draggable: false }, "title", "status", "estimate", "createdAt"],
-    { table, storeColumnsKey: "columns-menu-demo" },
+    { table, columnsKey: "columns-menu-demo" },
   );
 
   return (
@@ -56,7 +55,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
       <Group justify="flex-end">
         <ColumnsMenu dataTable={dataTable} />
       </Group>
-      <DataTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
+      <RecordTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
     </Stack>
   );
 }
@@ -106,7 +105,7 @@ const tasks: Task[] = [
 function Tasks({ table }: { table: ViewControls["table"] }) {
 	const dataTable = useFieldColumns<Task>(
 		[{ accessor: "id", title: "ID", toggleable: false, draggable: false }, "title", "status", "estimate", "createdAt"],
-		{ table, storeColumnsKey: "columns-menu-demo" },
+		{ table, columnsKey: "columns-menu-demo" },
 	);
 
 	return (
@@ -114,7 +113,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 			<Group justify="flex-end">
 				<ColumnsMenu dataTable={dataTable} />
 			</Group>
-			<DataTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
+			<RecordTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
 		</Stack>
 	);
 }

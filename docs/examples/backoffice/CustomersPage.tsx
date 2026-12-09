@@ -23,7 +23,7 @@ export default function CustomersPage() {
 		<ResourceListPage<Customer>
 			resource="customers"
 			defaultView={viewDefaults}
-			storeColumnsKey="backoffice-customers"
+			columnsKey="backoffice-customers"
 			savedViews="backoffice-customers-views"
 			filterBarProps={filterBar}
 			columns={[

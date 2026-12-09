@@ -16,11 +16,12 @@ import { RunAttempts } from "mantine-blocks";
 
 <!-- Generated from RunAttempts.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop              | Type                         | Default                               | Description                                                     |
-| ----------------- | ---------------------------- | ------------------------------------- | --------------------------------------------------------------- |
-| `attemptLabel`    | `(number: number) => string` | `` (number) => `Attempt ${number}` `` |                                                                 |
-| `attempts`        | `RunAttempt[]`               | required                              |                                                                 |
-| `statusLabels`    | `Record<string, string>`     | `the status in words`                 | Shown in the status badges, by status                           |
-| `statusNamespace` | `string`                     | `"run"`                               | Colours come from `BlocksProvider`'s `statuses` under this name |
+| Prop              | Type                                 | Default                               | Description                                                                              |
+| ----------------- | ------------------------------------ | ------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `attemptLabel`    | `(number: number) => string`         | `` (number) => `Attempt ${number}` `` |                                                                                          |
+| `attempts`        | `RunAttempt[]`                       | required                              |                                                                                          |
+| `renderAttempt`   | `(attempt: RunAttempt) => ReactNode` |                                       | Draws an attempt under its label and status, in place of the time, the bar and the error |
+| `statusLabels`    | `Record<string, string>`             | `the status in words`                 | Shown in the status badges, by status                                                    |
+| `statusNamespace` | `string`                             | `"run"`                               | Colours come from `BlocksProvider`'s `statuses` under this name                          |
 
 <!-- props:end -->

@@ -17,7 +17,7 @@ export interface ExportDialogProps extends DialogStateProps {
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
 	/** From `useFieldColumns`: the file holds the columns the table shows, in its order */
-	dataTable: { columns: DataTableColumn<never>[]; storeColumnsKey?: string };
+	dataTable: { columns: DataTableColumn<never>[]; columnsKey?: string };
 	/** From `useRecordSelection` */
 	selection: Pick<RecordSelection, "count" | "total" | "target">;
 	/** Returns every record that matches, sorted as the table is. The dialog stays open while it runs and shows the error if it throws. */

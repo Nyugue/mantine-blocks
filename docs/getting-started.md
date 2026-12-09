@@ -3,7 +3,7 @@
 Install the package with its peers:
 
 ```bash
-pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/code-highlight @mantine/dates @mantine/dropzone @mantine/form @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
+pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/code-highlight @mantine/dates @mantine/dropzone @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
 ```
 
 Lists keep their filters, sort and page in the URL through [nuqs](https://nuqs.dev), so wrap your app in [its adapter for your router](https://nuqs.dev/docs/adapters).
@@ -137,6 +137,7 @@ Besides Mantine's provider props, `BlocksProvider` takes the theme options and t
 | `resources`            | Your resources, as [Resources](resources) shows                              |
 | `can`                  | Your access checks, as [Resources](resources) shows                          |
 | `defaultFormats`       | The [formats](#formats) it starts with, which `useFormatSettings` changes    |
+| `stores`               | [Stores](#stores) of your own in place of the blocks'                        |
 
 ### Links
 
@@ -197,6 +198,31 @@ const [formats, setFormats] = useFormatSettings();
 
 setFormats((current) => ({ ...current, dateFormat: "iso", timeZone: "Europe/Paris" }));
 ```
+
+### Stores
+
+Blocks keep their shared state in stores, and `stores` swaps any of them for one of your own, which code outside React can fill and read:
+
+| Store           | Holds                                                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `preferences`   | What blocks remember for a user, by key: saved views, column layouts, the sidebar, drawer widths, and the theme and formats once changed |
+| `notifications` | The toasts, as `@mantine/notifications` stores them                                                                                      |
+| `actions`       | What the command palette lists, from `createActionStore`                                                                                 |
+| `shortcuts`     | What the shortcuts dialog lists, from `createShortcutStore`                                                                              |
+
+Without a `preferences` store, blocks keep them in the browser's local storage. To keep them on your backend, fill a store when the user loads and save it when it changes:
+
+```tsx
+import { BlocksProvider, createPreferencesStore } from "mantine-blocks";
+
+const preferences = createPreferencesStore(await loadPreferences());
+
+preferences.subscribe(savePreferences);
+
+<BlocksProvider stores={{ preferences }}>{/* Your app */}</BlocksProvider>;
+```
+
+`usePreference(key, defaultValue)` reads and writes one of them from a component of your own, as `useState` would.
 
 ### Blocks of your own
 

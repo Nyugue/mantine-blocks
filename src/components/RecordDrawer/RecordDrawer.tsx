@@ -10,7 +10,6 @@ import {
 	Tooltip,
 	useProps,
 } from "@mantine/core";
-import { useLocalStorage } from "@mantine/hooks";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import {
 	type CSSProperties,
@@ -23,6 +22,7 @@ import {
 } from "react";
 import { useShortcut } from "../../hooks/useShortcut";
 import { defaultPositionLabel, formatPosition, type PositionLabel } from "../../shared/positionLabel";
+import { usePreference } from "../../shared/stores";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import classes from "./RecordDrawer.module.css";
@@ -50,7 +50,7 @@ export interface RecordDrawerProps extends Omit<DrawerRootProps, "title" | "chil
 	positionLabel?: PositionLabel;
 	/** Groups `j` and `k` in the shortcuts dialog @default "Record" */
 	shortcutsGroup?: string;
-	/** Keeps the width the user drags it to in local storage under this key. Double-click the edge to go back to `size`. Without a key, drawers of one `size` share their width. */
+	/** Keeps the width the user drags it to in the preferences under this key. Double-click the edge to go back to `size`. Without a key, drawers of one `size` share their width. */
 	storageKey?: string;
 	/** `false` leaves the page behind it in view and in reach, with `trapFocus`, `lockScroll` and `closeOnClickOutside` off @default true */
 	withOverlay?: boolean;
@@ -183,10 +183,10 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		...others
 	} = useProps("RecordDrawer", defaultProps, _props);
 
-	const [width, setWidth, resetWidth] = useLocalStorage<number | undefined>({
-		key: storageKey ?? `mantine-blocks:record-drawer:${size}`,
-		defaultValue: undefined,
-	});
+	const [width, setWidth, resetWidth] = usePreference<number | undefined>(
+		storageKey ?? `record-drawer:${size}`,
+		undefined,
+	);
 
 	const [{ locale }] = useFormatSettings();
 

@@ -24,6 +24,7 @@ import type { ChartTypeDefinition } from "../shared/chartTypes";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
 import { type ResourceDefinition, ResourceProvider } from "../shared/resources";
 import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
+import { type BlocksStores, NotificationsStoreContext, PreferencesContext, usePreference } from "../shared/stores";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions } from "./createTheme";
 import type { MANTINE_HUES } from "./palettes/mantine";
 
@@ -78,14 +79,18 @@ const BlocksSettingsContext = createContext({
 
 type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<ThemeOptions<H>>>];
 
+const NestedContext = createContext(false);
+
 const BlocksThemeContext = createContext<ThemeState<Record<string, string>>>([{}, () => {}]);
 
 export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	extends Omit<MantineProviderProps, "theme"> {
-	/** Starting theme options, which `useBlocksTheme` can change */
+	/** The theme options until `useBlocksTheme` changes them, which the preferences then remember */
 	defaultTheme?: ThemeOptions<H>;
-	/** Starting format settings, which `useFormatSettings` can change */
+	/** The format settings until `useFormatSettings` changes them, which the preferences then remember */
 	defaultFormats?: Partial<FormatSettings>;
+	/** Stores of your own in place of the blocks', to fill or read them outside React: `preferences` to keep them on your backend, `actions`, `shortcuts` and `notifications` */
+	stores?: Partial<BlocksStores>;
 	/** Passed to `createTheme` as Mantine overrides */
 	override?: MantineThemeOverride;
 	/** CSS variables of your own, set after the blocks' variables so yours win */
@@ -114,25 +119,37 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	resources = noResources,
 	can,
 	defaultFormats,
+	stores,
 	children,
 	...others
 }: BlocksProviderProps<H>) {
-	const [theme, setTheme] = useState(defaultTheme);
+	const fromContext = useContext(PreferencesContext);
+	const preferences = stores?.preferences ?? fromContext;
+	const outerNotifications = useContext(NotificationsStoreContext);
+	const notifications = stores?.notifications ?? outerNotifications;
 
-	const themeState = useMemo(() => [theme, setTheme], [theme]);
+	// A provider inside another keeps its theme and formats to itself
+	const nested = useContext(NestedContext);
+	const [startingTheme] = useState(defaultTheme);
+	const [theme, setTheme] = usePreference<ThemeOptions<H>>(nested ? undefined : "theme", startingTheme, preferences);
+
+	const themeState = useMemo(() => [theme, setTheme], [theme, setTheme]);
 	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
 
-	const [formats, setFormats] = useState<FormatSettings>({ currency: "EUR", ...defaultFormats });
+	const [startingFormats] = useState((): FormatSettings => ({ currency: "EUR", ...defaultFormats }));
+	const [formats, setFormats] = usePreference(nested ? undefined : "formats", startingFormats, preferences);
 
 	const outerClient = useContext(QueryClientContext);
 	const [ownClient] = useState(() => outerClient ?? new QueryClient());
 
-	const [shortcuts] = useState(createShortcutStore);
-	const [actions] = useState(createActionStore);
+	const [ownShortcuts] = useState(createShortcutStore);
+	const [ownActions] = useState(createActionStore);
+	const shortcuts = stores?.shortcuts ?? ownShortcuts;
+	const actions = stores?.actions ?? ownActions;
 
 	const settings = useMemo(
 		() => ({ linkComponent, statuses, fieldTypes, chartTypes, formats: [formats, setFormats] as FormatState }),
-		[linkComponent, statuses, fieldTypes, chartTypes, formats],
+		[linkComponent, statuses, fieldTypes, chartTypes, formats, setFormats],
 	);
 
 	return (
@@ -146,10 +163,16 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 					<ShortcutStoreContext value={shortcuts}>
 						<ActionStoreContext value={actions}>
 							<QueryClientProvider client={outerClient ?? ownClient}>
-								<ResourceProvider resources={resources} can={can}>
-									<Notifications />
-									{children}
-								</ResourceProvider>
+								<NestedContext value>
+									<PreferencesContext value={preferences}>
+										<NotificationsStoreContext value={notifications}>
+											<ResourceProvider resources={resources} can={can}>
+												<Notifications store={notifications} />
+												{children}
+											</ResourceProvider>
+										</NotificationsStoreContext>
+									</PreferencesContext>
+								</NestedContext>
 							</QueryClientProvider>
 						</ActionStoreContext>
 					</ShortcutStoreContext>

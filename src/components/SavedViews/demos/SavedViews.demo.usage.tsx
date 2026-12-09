@@ -1,6 +1,5 @@
 import { Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { DataTable } from "mantine-datatable";
 import { useState } from "react";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
 import { useFieldColumns } from "../../../datatable/useFieldColumns";
@@ -10,13 +9,13 @@ import type { ViewControls } from "../../../shared/viewState";
 import { ColumnsMenu } from "../../ColumnsMenu/ColumnsMenu";
 import { FilterBar } from "../../FilterBar/FilterBar";
 import { FilterScope } from "../../FilterScope/FilterScope";
+import { RecordTable } from "../../RecordTable/RecordTable";
 import { type SavedView, SavedViews } from "../SavedViews";
 
 const code = `
 import { Stack } from "@mantine/core";
-import { ColumnsMenu, FilterBar, FilterScope, type SavedView, SavedViews, useFieldColumns, useFilters, useViewState, type ViewControls } from "mantine-blocks";
+import { ColumnsMenu, FilterBar, FilterScope, RecordTable, type SavedView, SavedViews, useFieldColumns, useFilters, useViewState, type ViewControls } from "mantine-blocks";
 import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
-import { DataTable } from "mantine-datatable";
 import { useState } from "react";
 
 const fields: FieldDefinition[] = [
@@ -69,7 +68,7 @@ function Tasks({ view }: { view: ViewControls }) {
 
   const dataTable = useFieldColumns<Task>([{ accessor: "title" }, "status", "estimate"], {
     table: view.table,
-    storeColumnsKey: "saved-views-demo",
+    columnsKey: "saved-views-demo",
   });
   const [views, setViews] = useState(initialViews);
 
@@ -88,7 +87,7 @@ function Tasks({ view }: { view: ViewControls }) {
       <FilterBar>
         <ColumnsMenu dataTable={dataTable} />
       </FilterBar>
-      <DataTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
+      <RecordTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
     </Stack>
   );
 }
@@ -154,7 +153,7 @@ function Tasks({ view }: { view: ViewControls }) {
 
 	const dataTable = useFieldColumns<Task>([{ accessor: "title" }, "status", "estimate"], {
 		table: view.table,
-		storeColumnsKey: "saved-views-demo",
+		columnsKey: "saved-views-demo",
 	});
 	const [views, setViews] = useState(initialViews);
 
@@ -173,7 +172,7 @@ function Tasks({ view }: { view: ViewControls }) {
 			<FilterBar>
 				<ColumnsMenu dataTable={dataTable} />
 			</FilterBar>
-			<DataTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
+			<RecordTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
 		</Stack>
 	);
 }
