@@ -1,4 +1,4 @@
-// Builds the package the way Mantine builds its own packages. Adapted from mantinedev/mantine scripts/build (MIT)
+// Builds the package in the current directory the way Mantine builds its own packages. Adapted from mantinedev/mantine scripts/build (MIT)
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -11,9 +11,11 @@ import postcssModules from "postcss-modules";
 import { rolldown } from "rolldown";
 import banner from "rollup-plugin-banner2";
 import postcssPlugin from "rollup-plugin-postcss";
-import { entries, withoutUseClient } from "./use-client.mjs";
+import { entriesOf, withoutUseClient } from "./use-client.mjs";
 
 const require = createRequire(import.meta.url);
+const requireFromPackage = createRequire(join(process.cwd(), "package.json"));
+const entries = entriesOf();
 
 const generateScopedName = createGenerateScopedName("mb");
 
@@ -33,14 +35,14 @@ for (const entry of entries) copyFileSync(`dist/lib/${entry}.d.ts`, `dist/lib/${
 const bundle = await rolldown({
 	input: entries.map((entry) => `src/${entry}.ts`),
 	external: isExternal,
-	tsconfig: "tsconfig.json",
+	tsconfig: "tsconfig.build.json",
 	moduleTypes: { ".css": "js" },
 	plugins: [
 		babel({ presets: [reactCompilerPreset()] }),
 		postcssPlugin({ extract: true, modules: { generateScopedName } }),
 		banner((chunk) => {
 			const name = chunk.fileName.replace(/\.(mjs|cjs)$/, "");
-			return withoutUseClient(name) ? undefined : "'use client';\n";
+			return withoutUseClient(name, entries) ? undefined : "'use client';\n";
 		}),
 	],
 });
@@ -54,7 +56,7 @@ if (existsSync("dist/esm/node_modules")) {
 	throw new Error("A dependency was bundled into dist/esm/node_modules. Add it to peerDependencies or dependencies.");
 }
 
-const flowStyles = readFileSync(require.resolve("@xyflow/react/base.css"), "utf8");
+const flowStyles = readFileSync(requireFromPackage.resolve("@xyflow/react/base.css"), "utf8");
 writeFileSync("dist/styles.css", flowStyles + readFileSync("dist/esm/index.css", "utf8"));
 rmSync("dist/esm/index.css");
 rmSync("dist/cjs/index.css", { force: true });
@@ -64,8 +66,8 @@ const peerStyles = [
 	"@mantine/core",
 	"@mantine/dates",
 	"@mantine/charts",
-	"@mantine/code-highlight",
 	"@mantine/dropzone",
+	"@mantine/lightbox",
 	"@mantine/notifications",
 	"@mantine/spotlight",
 	"mantine-datatable",

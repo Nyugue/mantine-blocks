@@ -158,3 +158,21 @@ import { DateRangePicker } from "mantine-blocks";
 | `value`        | `DateRange \| null`                  |                                                                                  | Fixed dates, or a period such as the last 30 days that stays relative to today. `null` is any date. |
 
 <!-- props:DateRangePicker:end -->
+
+## Styles API
+
+### DateRangePicker
+
+| Selector   | Element                                        |
+| ---------- | ---------------------------------------------- |
+| `root`     | The wrapper with the label                     |
+| `body`     | The presets beside the inputs and the calendar |
+| `presets`  | The presets                                    |
+| `preset`   | Each preset                                    |
+| `content`  | The inputs and the calendar                    |
+| `row`      | The start and end inputs                       |
+| `calendar` | The calendar                                   |
+
+### DateFilter
+
+The filters' selectors, listed in [Fields](fields#styles-api).

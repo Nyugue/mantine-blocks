@@ -1,4 +1,4 @@
-Move an existing Mantine app to the blocks one layer at a time, and ship after each step: the provider first, then the app frame, the list pages, the other tables and the detail pages. Each step deletes code of your own.
+Move an existing Mantine app to the blocks one layer at a time, and ship after each step: the provider first, then the app frame, the tables and the detail pages. Each step deletes code of your own.
 
 ## 1. Provider
 
@@ -78,7 +78,7 @@ const theme = createTheme({
 `AppFrame` replaces your layout's `AppShell`. Its navigation is data: an item with `items` is a group that collapses, `defaultOpened` starts it open, and `keywords` and `shortcut` help `CommandPalette` find and label it.
 
 ```tsx
-import { AppFrame, CommandPalette, DevTools, type SidebarNavSection, TenantSwitcher } from "mantine-blocks";
+import { AppFrame, CommandPalette, type SidebarNavSection, TenantSwitcher, UserMenu } from "mantine-blocks";
 import { Outlet, useLocation } from "react-router";
 
 const sections: SidebarNavSection[] = [
@@ -107,8 +107,7 @@ export function Layout() {
 			currentPath={pathname}
 			switcher={<TenantSwitcher tenants={tenants} value={tenant} onChange={setTenant} />}
 			search={<CommandPalette />}
-			devTools={<DevTools panels={panels} />}
-			userMenu={{ user: { name: user.name, email: user.email }, onSignOut: signOut }}
+			userMenu={<UserMenu user={{ name: user.name, email: user.email }} onSignOut={signOut} />}
 		>
 			<Outlet />
 		</AppFrame>
@@ -126,58 +125,9 @@ useActions([{ id: "toggle-theme", label: "Toggle dark mode", shortcut: "mod+j", 
 
 A navigation item's `shortcut` only displays its keys. Bind them in your app, since Mantine's hotkeys can't match a sequence such as G then O.
 
-`DevTools` holds panels of your own, such as TanStack Query's devtools. Their production entry also works outside development:
+## 3. Tables
 
-```tsx
-import { lazy, Suspense } from "react";
-
-const QueryDevtools = lazy(() =>
-	import("@tanstack/react-query-devtools/production").then((module) => ({ default: module.ReactQueryDevtoolsPanel })),
-);
-
-const panels = [
-	{
-		label: "Queries",
-		content: (
-			<Suspense>
-				<QueryDevtools style={{ height: "40vh" }} />
-			</Suspense>
-		),
-	},
-];
-```
-
-## 3. List pages
-
-A list your API can search, filter and sort goes through a resource: describe it with `defineResource`, mark the fields your API sorts and filters by, and write its `data.list` over your API, as [Resources](resources) shows. `ResourceTable` then lists it with a `FilterBar`, and keeps the filters, sort and page in the URL through [nuqs's adapter for your router](https://nuqs.dev/docs/adapters):
-
-```tsx
-import { Stack } from "@mantine/core";
-import { PageHeader, ResourceTable } from "mantine-blocks";
-
-const defaultView = { sort: { field: "createdAt", direction: "desc" as const } };
-
-export function OrdersPage() {
-	return (
-		<Stack>
-			<PageHeader title="Orders" />
-			<ResourceTable<Order>
-				resource="orders"
-				columns={["id", "status", "total", "createdAt"]}
-				defaultView={defaultView}
-			/>
-		</Stack>
-	);
-}
-```
-
-Its `columns` are field names, which TypeScript checks against the record type, or columns of your own. It shows an error with a retry, says when the filters leave no record, and reloads after a row action. `toolbar` and `selectionActions` add an export and bulk actions. A page that lays the list out differently wraps the table in a `ViewScope`, or builds on `useResourceTable` and `useFieldColumns`.
-
-A condition every list shares, such as the current tenant, goes in a `FilterScope` around your routes: a scope adds its condition to those of the scopes around it.
-
-## 4. Other tables
-
-A table fed by queries of your own, such as TanStack Query's, uses `RecordTable` directly. It wraps mantine-datatable's `DataTable` and passes every prop through:
+A table fed by queries of your own, such as TanStack Query's, uses `RecordTable`. It wraps mantine-datatable's `DataTable` and passes every prop through:
 
 | Your table             | `RecordTable`                                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------------------------- |
@@ -227,7 +177,7 @@ const { data, isPending, isPlaceholderData } = useQuery({
 />;
 ```
 
-## 5. Detail pages
+## 4. Detail pages
 
 A detail page is a `PageHeader` over Mantine's `Grid type="container"`: the record's content in the main column, and its properties in a side column with `RecordDetails`.
 
@@ -242,15 +192,21 @@ A detail page is a `PageHeader` over Mantine's `Grid type="container"`: the reco
 | Confirmation modal                  | The action's `confirm`, with the consequence         |
 | Loading button                      | `run` returning the mutation's promise               |
 | Grid of labelled values             | `RecordDetails`, whose fields show as their types do |
-| Link to a related record            | `ResourceLink`, from the record's id                 |
 
 ```tsx
 import { Center, Grid, Loader, Stack, Title } from "@mantine/core";
-import { AsyncState, CopyableText, MoneyText, PageHeader, RecordDetails, StatusBadge } from "mantine-blocks";
-import type { FieldDefinition } from "mantine-blocks/core";
+import {
+	AsyncState,
+	CopyableText,
+	type FieldDefinition,
+	MoneyText,
+	PageHeader,
+	RecordDetails,
+	StatusBadge,
+} from "mantine-blocks";
 
 const detailFields: FieldDefinition[] = [
-	{ name: "customerId", label: "Customer", type: "relation", resource: "customers", filterable: true },
+	{ name: "currency", label: "Currency", type: "currency", filterable: true },
 	{ name: "createdAt", label: "Placed", type: "datetime", filterable: true },
 	{ name: "refundedAt", label: "Refunded", type: "datetime", filterable: true },
 ];

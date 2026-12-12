@@ -1,14 +1,18 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { Marked, type Token, type Tokens } from "marked";
-import { blockNavigation, examples, navigation, resourceNavigation } from "./navigation";
+import { blockNavigation, examples, fieldNavigation, navigation } from "./navigation";
 
 const markdownFiles = import.meta.glob<string>(
-	["../src/components/*/*.md", "../src/resources/*/*.md", "./hooks/*/*.md", "./fields/*/*.md"],
-	{ query: "?raw", import: "default", eager: true },
+	["../packages/mantine-blocks/src/components/*/*.md", "./hooks/*/*.md", "./fields/*/*.md"],
+	{
+		query: "?raw",
+		import: "default",
+		eager: true,
+	},
 );
 
 const demoModules = import.meta.glob<Record<string, MantineDemo>>(
-	["../src/components/*/demos/index.ts", "../src/resources/*/demos/index.ts", "./hooks/*/demos/index.ts"],
+	["../packages/mantine-blocks/src/components/*/demos/index.ts", "./hooks/*/demos/index.ts"],
 	{ eager: true },
 );
 
@@ -29,6 +33,9 @@ export type Block =
 const descriptionPattern = /^<!--\s*description:\s*(.*?)\s*-->$/m;
 
 const demoPattern = /^<!--\s*demo:([\w/-]+)\s*-->$/;
+
+export const siteDescription =
+	"Ready-made React 19 and Mantine 10 components to quickly bootstrap modern and coherent internal apps";
 
 const movedPattern = /<!--\s*props:(\w+):start\s*-->/g;
 
@@ -71,6 +78,14 @@ function addHeadingIds(headings: Tokens.Heading[]) {
 	}
 }
 
+function findDemo(demo: string, demos: Record<string, MantineDemo>) {
+	const [component, name] = demo.split("/");
+
+	return name
+		? demoModules[`../packages/mantine-blocks/src/components/${component}/demos/index.ts`]?.[name]
+		: demos[demo];
+}
+
 function toBlocks(tokens: Token[], demos: Record<string, MantineDemo>) {
 	const blocks: Block[] = [];
 
@@ -86,14 +101,8 @@ function toBlocks(tokens: Token[], demos: Record<string, MantineDemo>) {
 		const demo = token.type === "html" ? token.raw.trim().match(demoPattern)?.[1] : undefined;
 
 		if (demo !== undefined) {
-			const [component, name] = demo.split("/");
-
 			addProse();
-			blocks.push({
-				type: "demo",
-				name: demo,
-				data: name ? demoModules[`../src/components/${component}/demos/index.ts`]?.[name] : demos[demo],
-			});
+			blocks.push({ type: "demo", name: demo, data: findDemo(demo, demos) });
 		} else if (token.type === "code") {
 			addProse();
 			blocks.push({ type: "code", code: token.text, language: token.lang || "tsx" });
@@ -113,6 +122,40 @@ export function markdownBlocks(source: string) {
 	addHeadingIds(tocHeadings(tokens));
 
 	return toBlocks(tokens, {});
+}
+
+function demoCode(demo: MantineDemo | undefined) {
+	if (!demo || !("code" in demo) || !demo.code) return "";
+
+	const state =
+		demo.type === "configurator"
+			? Object.fromEntries(demo.controls.map((control) => [control.prop, control.initialValue]))
+			: {};
+	const files = Array.isArray(demo.code) ? demo.code : [{ code: demo.code, language: "tsx" }];
+
+	return files
+		.map(
+			({ code, language }) =>
+				`\`\`\`${language ?? "tsx"}\n${(typeof code === "function" ? code(state) : code).trim()}\n\`\`\``,
+		)
+		.join("\n\n");
+}
+
+const pageLink = /\]\((?![a-z]+:|#|\/)([^)]*)\)/gi;
+
+export function plainMarkdown({ markdown: source, demos }: Pick<DocsPage, "markdown" | "demos">) {
+	return source
+		.replace(new RegExp(demoPattern.source, "gm"), (_, demo: string) => demoCode(findDemo(demo, demos)))
+		.replace(descriptionPattern, "> $1")
+		.replace(/^<!--[\s\S]*?-->\n*/gm, "")
+		.split(/(^```[\s\S]*?^```$)/m)
+		.map((part, index) =>
+			index % 2 === 1
+				? part
+				: part.replace(pageLink, (_, href: string) => `](${import.meta.env.BASE_URL}${href === "." ? "" : href})`),
+		)
+		.join("")
+		.trim();
 }
 
 export function pageContent(page: DocsPage) {
@@ -180,7 +223,7 @@ const allPages = Object.entries(markdownFiles)
 	})
 	.sort((first, second) => first.path.localeCompare(second.path));
 
-const listed = new Set([...navigation, ...blockNavigation, ...resourceNavigation].flatMap((group) => group.components));
+const listed = new Set([...navigation, ...blockNavigation, ...fieldNavigation].flatMap((group) => group.components));
 
 const groupsOf = (groups: { label: string; components: string[] }[]) =>
 	groups.map(({ label, components }) => ({
@@ -199,7 +242,7 @@ export const groups = [
 	{ label: "Other", pages: allPages.filter((page) => !page.path.includes("/") && !listed.has(page.path)) },
 ].filter((group) => group.pages.length > 0);
 
-export const resourceGroups = groupsOf(resourceNavigation);
+export const fieldGroups = groupsOf(fieldNavigation);
 
 export const blockGroups = groupsOf(blockNavigation);
 
@@ -217,23 +260,23 @@ export const primitivesTab: DocsTab = {
 
 export const tabs: DocsTab[] = [
 	{
-		label: "Resources",
+		label: "Guides",
 		to: "/",
 		sections: [
 			{
 				links: [
 					{ name: "Getting started", description: "Install, set up and theme the blocks", to: "/" },
 					{ name: "Components", description: "Every component, with a preview", to: "/components" },
-					{
-						name: "Resources",
-						description: "Describe your resources and let the blocks load, link and gate them",
-						to: "/resources",
-					},
 					{ name: "Fields", description: "The fields filters, tables and forms read, and their types", to: "/fields" },
 					{ name: "Adopt in an existing app", description: "Move an app to the blocks step by step", to: "/adopting" },
+					{
+						name: "Translate the blocks",
+						description: "Every text prop with its default, and how to pass your translations",
+						to: "/translating",
+					},
 				],
 			},
-			...sectionsOf(resourceGroups),
+			...sectionsOf(fieldGroups),
 			{ label: "Examples", links: examples },
 		],
 	},
@@ -249,7 +292,7 @@ export function tabOf(pathname: string) {
 	);
 }
 
-const pages = [...groups, ...blockGroups, ...resourceGroups].flatMap((group) => group.pages);
+const pages = [...groups, ...blockGroups, ...fieldGroups].flatMap((group) => group.pages);
 
 export function findPage(to: string) {
 	return pages.find((page) => page.to === to);

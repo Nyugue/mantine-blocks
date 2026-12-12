@@ -10,5 +10,6 @@ export default defineConfig({
 		modules: { generateScopedName: "[name]__[local]" },
 	},
 	resolve: { tsconfigPaths: true },
-	ssr: { noExternal: ["stdnum"] },
+	// stdnum gives Node its CommonJS build, which dev SSR runs only pre-bundled, resolved from the root package.json
+	ssr: { noExternal: ["stdnum"], optimizeDeps: { include: ["stdnum"] } },
 });

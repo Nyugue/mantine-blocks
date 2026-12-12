@@ -2,7 +2,7 @@
 
 <!-- description: French company numbers: grouped, copied, checked -->
 
-A `siren` field holds a French company's nine-digit SIREN, shown in groups of three with a copy button. `isValidSiren` and `formatSiren` come from `mantine-blocks/core`.
+A `siren` field holds a French company's nine-digit SIREN, shown in groups of three with a copy button. `isValidSiren` and `formatSiren` come from `mantine-blocks`.
 
 ```tsx
 const fields = [{ name: "siren", label: "SIREN", type: "siren", filterable: true }];
@@ -40,15 +40,15 @@ import { SirenInput } from "mantine-blocks";
 
 <!-- Generated from SirenFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop             | Type                                 | Default                         | Description                                                        |
-| ---------------- | ------------------------------------ | ------------------------------- | ------------------------------------------------------------------ |
-| `clearLabel`     | `string`                             | `"Clear"`                       | Accessible name of the clear button                                |
-| `field`          | `string`                             | required                        | The record field it filters, such as "status" or "customer.region" |
-| `label`          | `string`                             | required                        |                                                                    |
-| `operatorLabel`  | `string`                             | `"Condition"`                   | Accessible name of the operator menu                               |
-| `operatorLabels` | `Record<IdentifierOperator, string>` | `{ is: "is", isNot: "is not" }` |                                                                    |
-| `operators`      | `IdentifierOperator[]`               | `["is", "isNot"]`               |                                                                    |
-| `placeholder`    | `string`                             |                                 |                                                                    |
+| Prop             | Type                                 | Default                                                                          | Description                                                        |
+| ---------------- | ------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `clearLabel`     | `string`                             | `"Clear"`                                                                        | Accessible name of the clear button                                |
+| `field`          | `string`                             | required                                                                         | The record field it filters, such as "status" or "customer.region" |
+| `label`          | `string`                             | required                                                                         |                                                                    |
+| `operatorLabel`  | `string`                             | `"Condition"`                                                                    | Accessible name of the operator menu                               |
+| `operatorLabels` | `Record<IdentifierOperator, string>` | `{ is: "is", isNot: "is not", isEmpty: "is empty", isNotEmpty: "is not empty" }` |                                                                    |
+| `operators`      | `IdentifierOperator[]`               | `["is", "isNot"]`                                                                |                                                                    |
+| `placeholder`    | `string`                             |                                                                                  |                                                                    |
 
 <!-- props:SirenFilter:end -->
 

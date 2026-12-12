@@ -18,12 +18,12 @@
 		"noUncheckedIndexedAccess": true,
 		"rootDirs": [".", "./.react-router/types"],
 		"paths": {
-			"mantine-blocks": ["./src/index.ts"],
-			"mantine-blocks/core": ["./src/core/index.ts"]
+			"mantine-blocks": ["./packages/mantine-blocks/src/index.ts"],
+			"mantine-admin-kit": ["./packages/mantine-admin-kit/src/index.ts"]
 		}
 	},
 	"include": [
-		"src",
+		"packages/*/src",
 		"docs",
 		"vite.config.mts",
 		"vitest.config.mts",

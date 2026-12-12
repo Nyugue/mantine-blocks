@@ -26,14 +26,14 @@ import { TextFilter } from "mantine-blocks";
 
 <!-- Generated from TextFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop             | Type                           | Default                                               | Description                                                        |
-| ---------------- | ------------------------------ | ----------------------------------------------------- | ------------------------------------------------------------------ |
-| `clearLabel`     | `string`                       | `"Clear"`                                             | Accessible name of the clear button                                |
-| `field`          | `string`                       | required                                              | The record field it filters, such as "status" or "customer.region" |
-| `label`          | `string`                       | required                                              |                                                                    |
-| `operatorLabel`  | `string`                       | `"Condition"`                                         | Accessible name of the operator menu                               |
-| `operatorLabels` | `Record<TextOperator, string>` | `{ contains: "contains", is: "is", isNot: "is not" }` |                                                                    |
-| `operators`      | `TextOperator[]`               | `["contains", "is", "isNot"]`                         |                                                                    |
-| `placeholder`    | `string`                       |                                                       |                                                                    |
+| Prop             | Type                           | Default                                                                                                | Description                                                        |
+| ---------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `clearLabel`     | `string`                       | `"Clear"`                                                                                              | Accessible name of the clear button                                |
+| `field`          | `string`                       | required                                                                                               | The record field it filters, such as "status" or "customer.region" |
+| `label`          | `string`                       | required                                                                                               |                                                                    |
+| `operatorLabel`  | `string`                       | `"Condition"`                                                                                          | Accessible name of the operator menu                               |
+| `operatorLabels` | `Record<TextOperator, string>` | `{ contains: "contains", is: "is", isNot: "is not", isEmpty: "is empty", isNotEmpty: "is not empty" }` |                                                                    |
+| `operators`      | `TextOperator[]`               | `["contains", "is", "isNot"]`                                                                          |                                                                    |
+| `placeholder`    | `string`                       |                                                                                                        |                                                                    |
 
 <!-- props:TextFilter:end -->

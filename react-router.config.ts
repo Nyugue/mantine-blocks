@@ -8,8 +8,7 @@ const blockPaths = new Set(blockNavigation.flatMap((group) => group.components))
 const pageOf = (path: string) => (blockPaths.has(path) ? `/blocks/${basename(path)}` : `/${path}`);
 
 const pagePaths = [
-	...globSync("src/components/*/*.md").map((path) => pageOf(basename(dirname(path)))),
-	...globSync("src/resources/*/*.md").map((path) => `/resources/${basename(dirname(path))}`),
+	...globSync("packages/mantine-blocks/src/components/*/*.md").map((path) => pageOf(basename(dirname(path)))),
 	...globSync("docs/hooks/*/*.md").map((path) => pageOf(`hooks/${basename(dirname(path))}`)),
 	...globSync("docs/fields/*/*.md").flatMap((path) => [
 		`/fields/${basename(dirname(path))}`,
@@ -24,22 +23,17 @@ export default {
 	prerender: [
 		"/",
 		"/components",
-		"/resources",
 		"/adopting",
+		"/translating",
 		"/fields",
 		...pagePaths,
-		"/examples/tracker",
-		"/examples/tracker/issues",
-		"/examples/tracker/board",
-		"/examples/tracker/sign-in",
-		"/examples/tracker/settings",
-		"/examples/tracker/settings/members",
-		"/examples/tracker/settings/roles",
-		"/examples/tracker/settings/api-keys",
-		"/examples/tracker/settings/billing",
-		"/examples/backoffice",
-		"/examples/backoffice/customers",
-		"/examples/backoffice/audit-log",
+		"/examples/ecommerce",
+		"/examples/ecommerce/orders",
+		"/examples/ecommerce/products",
+		"/examples/ecommerce/categories",
+		"/examples/ecommerce/customers",
+		"/llms.txt",
+		"/llms-full.txt",
 	],
 	future: { unstable_optimizeDeps: true },
 } satisfies Config;

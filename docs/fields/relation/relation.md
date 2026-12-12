@@ -2,7 +2,7 @@
 
 <!-- description: Another record's id: shown by its name, searched in filters and forms -->
 
-A `relation` field holds another record's id. Its `options` list the records, or its `resource` names the registered resource they come from.
+A `relation` field holds another record's id. Its `options` list the records.
 
 ```tsx
 const fields = [{ name: "assigneeId", label: "Assignee", type: "relation", options: members, filterable: true }];
@@ -54,17 +54,17 @@ import { EntityMultiSelect } from "mantine-blocks";
 
 <!-- Generated from RelationFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop             | Type                                         | Default                                 | Description                                                                   |
-| ---------------- | -------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
-| `clearLabel`     | `string`                                     | `"Clear"`                               | Accessible name of the clear button                                           |
-| `field`          | `string`                                     | required                                | The record field it filters, such as "status" or "customer.region"            |
-| `label`          | `string`                                     | required                                |                                                                               |
-| `operatorLabel`  | `string`                                     | `"Condition"`                           | Accessible name of the operator menu                                          |
-| `operatorLabels` | `Record<RelationOperator, string>`           | `{ isAnyOf: "is", isNoneOf: "is not" }` |                                                                               |
-| `operators`      | `RelationOperator[]`                         | `["isAnyOf", "isNoneOf"]`               |                                                                               |
-| `options`        | `EntityOption[]`                             |                                         | Records listed before anything is typed, such as the team's members           |
-| `placeholder`    | `string`                                     |                                         |                                                                               |
-| `search`         | `(query: string) => Promise<EntityOption[]>` |                                         | Finds records for the typed text. Without it, `options` are searched by name. |
+| Prop             | Type                                         | Default                                                                                  | Description                                                                   |
+| ---------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `clearLabel`     | `string`                                     | `"Clear"`                                                                                | Accessible name of the clear button                                           |
+| `field`          | `string`                                     | required                                                                                 | The record field it filters, such as "status" or "customer.region"            |
+| `label`          | `string`                                     | required                                                                                 |                                                                               |
+| `operatorLabel`  | `string`                                     | `"Condition"`                                                                            | Accessible name of the operator menu                                          |
+| `operatorLabels` | `Record<RelationOperator, string>`           | `{ isAnyOf: "is", isNoneOf: "is not", isEmpty: "is empty", isNotEmpty: "is not empty" }` |                                                                               |
+| `operators`      | `RelationOperator[]`                         | `["isAnyOf", "isNoneOf"]`                                                                |                                                                               |
+| `options`        | `EntityOption[]`                             |                                                                                          | Records listed before anything is typed, such as the team's members           |
+| `placeholder`    | `string`                                     |                                                                                          |                                                                               |
+| `search`         | `(query: string) => Promise<EntityOption[]>` |                                                                                          | Finds records for the typed text. Without it, `options` are searched by name. |
 
 <!-- props:RelationFilter:end -->
 

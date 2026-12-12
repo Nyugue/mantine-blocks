@@ -6,8 +6,9 @@ export default defineConfig({
 	resolve: { tsconfigPaths: true },
 	test: {
 		environment: "jsdom",
-		setupFiles: ["./src/test/setup.ts"],
-		include: ["{src,docs}/**/*.test.{ts,tsx}"],
+		setupFiles: ["./packages/mantine-blocks/src/test/setup.ts"],
+		include: ["{packages/*/src,docs}/**/*.test.{ts,tsx}"],
+		passWithNoTests: true,
 		css: { modules: { classNameStrategy: "non-scoped" } },
 	},
 });

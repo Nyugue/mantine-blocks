@@ -1,0 +1,54 @@
+# SignInCard
+
+<!-- description: An email sign-in with a password or a link, single sign-on, and links to reset the password or create an account -->
+
+```tsx
+import { SignInCard } from "mantine-blocks";
+```
+
+## Usage
+
+<!-- demo:usage -->
+
+## Props
+
+<!-- props:start -->
+
+<!-- Generated from SignInCard.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+
+| Prop                  | Type                                | Default                                          | Description                                                                                                       |
+| --------------------- | ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `defaultEmail`        | `string`                            |                                                  |                                                                                                                   |
+| `description`         | `React.ReactNode`                   |                                                  |                                                                                                                   |
+| `emailLabel`          | `string`                            | `"Email"`                                        |                                                                                                                   |
+| `emailPlaceholder`    | `string`                            | `"name@company.com"`                             |                                                                                                                   |
+| `error`               | `React.ReactNode`                   |                                                  | An error from elsewhere, such as a single sign-on that failed                                                     |
+| `errorMessage`        | `React.ReactNode`                   | `"That didn't work. Try again."`                 | Shown when a callback throws something other than an Error                                                        |
+| `forgotPasswordHref`  | `string`                            |                                                  | Shows a link to reset the password, through the provider's `linkComponent`                                        |
+| `forgotPasswordLabel` | `string`                            | `"Forgot password?"`                             |                                                                                                                   |
+| `invalidEmailMessage` | `React.ReactNode`                   | `"Enter an email address like name@company.com"` |                                                                                                                   |
+| `methods`             | `SignInMethod[]`                    | `["password"]`                                   | The ways to sign in with an email, the first one shown first. With both, a button switches between them.          |
+| `onSso`               | `() => unknown`                     |                                                  | Adds a single sign-on button above the email, which may be async like `onSubmit`                                  |
+| `onSubmit`            | `(values: SignInValues) => unknown` | required                                         | Signs in, or sends the link. It may be async: the button stays pending and the card shows the error if it throws. |
+| `orLabel`             | `string`                            | `"or"`                                           | Between the single sign-on button and the email                                                                   |
+| `passwordLabel`       | `string`                            | `"Password"`                                     |                                                                                                                   |
+| `sendLinkLabel`       | `string`                            | `"Email me a sign-in link"`                      | Button of the link method                                                                                         |
+| `signInLabel`         | `string`                            | `"Sign in"`                                      | Button of the password method                                                                                     |
+| `signUpHref`          | `string`                            |                                                  | Shows a link to create an account, through the provider's `linkComponent`                                         |
+| `signUpLabel`         | `string`                            | `"Create an account"`                            |                                                                                                                   |
+| `ssoLabel`            | `string`                            | `"Continue with SSO"`                            |                                                                                                                   |
+| `title`               | `React.ReactNode`                   | `"Sign in"`                                      |                                                                                                                   |
+| `useLinkLabel`        | `string`                            | `"Email me a link instead"`                      | Switches to the link method                                                                                       |
+| `usePasswordLabel`    | `string`                            | `"Use a password instead"`                       | Switches to the password method                                                                                   |
+
+<!-- props:end -->
+
+## Styles API
+
+| Selector      | Element                                             |
+| ------------- | --------------------------------------------------- |
+| `root`        | The card, a form                                    |
+| `inner`       | The stack of the header, the fields and the buttons |
+| `header`      | The title and the description                       |
+| `title`       | The heading                                         |
+| `description` | The text under the heading                          |

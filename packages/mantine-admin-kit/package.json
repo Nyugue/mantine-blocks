@@ -1,0 +1,42 @@
+{
+	"name": "mantine-admin-kit",
+	"version": "0.0.0",
+	"description": "Ready-made Mantine admin panels on ra-core, react-admin's headless core",
+	"license": "MIT",
+	"sideEffects": [
+		"*.css"
+	],
+	"files": [
+		"dist"
+	],
+	"main": "./dist/cjs/index.cjs",
+	"module": "./dist/esm/index.mjs",
+	"types": "./dist/lib/index.d.ts",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/lib/index.d.mts",
+				"default": "./dist/esm/index.mjs"
+			},
+			"require": {
+				"types": "./dist/lib/index.d.ts",
+				"default": "./dist/cjs/index.cjs"
+			}
+		},
+		"./package.json": "./package.json"
+	},
+	"peerDependencies": {
+		"@mantine/core": ">=10.0.0-alpha.0",
+		"mantine-blocks": "workspace:^",
+		"ra-core": "^5.15.0",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0"
+	},
+	"dependencies": {
+		"ra-i18n-polyglot": "^5.15.8",
+		"ra-language-english": "^5.15.8"
+	},
+	"devDependencies": {
+		"mantine-blocks": "workspace:*"
+	}
+}

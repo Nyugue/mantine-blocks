@@ -3,16 +3,14 @@ import { existsSync, globSync, readdirSync, readFileSync, writeFileSync } from "
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { generateDeclarations } from "mantine-docgen-script";
-import { entries } from "./use-client.mjs";
+import { entriesOf } from "./use-client.mjs";
 
 const check = process.argv.includes("--check");
 const stage = process.argv.includes("--stage");
 const outputPath = "node_modules/.cache/docgen";
+const blocks = "packages/mantine-blocks";
 
-const roots = [
-	{ root: "src/components", prefix: "" },
-	{ root: "src/resources", prefix: "resources/" },
-].map(({ root, prefix }) => ({
+const roots = [{ root: join(blocks, "src/components"), prefix: "" }].map(({ root, prefix }) => ({
 	root,
 	prefix,
 	components: readdirSync(root, { withFileTypes: true })
@@ -99,11 +97,29 @@ for (const { name, key, directory } of components) {
 	writeBetween(page, page === own ? "props" : `props:${name}`, `${name}.tsx`, propsTable(declaration.props));
 }
 
+const textProp =
+	/(label|labels|text|title|message|placeholder|hint|description|consequence|error|warning|reason|group|separator)$/i;
+
+writeBetween(
+	"docs/translating.md",
+	"text-props",
+	"the blocks' props",
+	table(
+		["Component", "Prop", "Default"],
+		components.flatMap(({ name, key }) =>
+			Object.entries(declarations[key]?.props ?? {})
+				.filter(([prop, { defaultValue }]) => defaultValue != null && textProp.test(prop))
+				.sort(([first], [second]) => first.localeCompare(second))
+				.map(([prop, { defaultValue }]) => [code(name), code(prop), code(String(defaultValue))]),
+		),
+	),
+);
+
 const hookPages = [
 	...globSync("docs/hooks/*/*.md")
 		.filter((page) => basename(page, ".md") === basename(dirname(page)))
 		.map((page) => ({ page, name: basename(page, ".md"), marker: "api" })),
-	...globSync("src/{components,resources}/*/*.md").flatMap((page) =>
+	...globSync(`${blocks}/src/components/*/*.md`).flatMap((page) =>
 		[...readFileSync(page, "utf8").matchAll(/<!-- api:(\w+):start -->/g)].map((match) => ({
 			page,
 			name: match[1],
@@ -117,7 +133,7 @@ if (hookPages.length > 0) {
 	const ts = createRequire(fromDocgen.resolve("react-docgen-typescript"))("typescript");
 	const { config } = ts.readConfigFile("tsconfig.json", ts.sys.readFile);
 	const { options } = ts.parseJsonConfigFileContent(config, ts.sys, ".");
-	const entryFiles = entries.map((entry) => `src/${entry}.ts`);
+	const entryFiles = entriesOf(blocks).map((entry) => join(blocks, "src", `${entry}.ts`));
 	const program = ts.createProgram(entryFiles, options);
 	const checker = program.getTypeChecker();
 	const exported = new Map();

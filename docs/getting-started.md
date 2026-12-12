@@ -3,7 +3,7 @@
 Install the package with its peers:
 
 ```bash
-pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/code-highlight @mantine/dates @mantine/dropzone @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
+pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/dates @mantine/dropzone @mantine/lightbox embla-carousel embla-carousel-react @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
 ```
 
 Lists keep their filters, sort and page in the URL through [nuqs](https://nuqs.dev), so wrap your app in [its adapter for your router](https://nuqs.dev/docs/adapters).
@@ -30,7 +30,7 @@ export function App() {
 
 When rendering on a server, add Mantine's `ColorSchemeScript` as [Mantine's guide for your framework](https://mantine.dev/getting-started/) shows, and set `defaultFormats={{ locale: "en-US" }}` so dates and numbers format the same on the server and in the browser.
 
-Every block comes from `mantine-blocks`, and formatters and the filter model also from `mantine-blocks/core`, which has no React. The blocks that load and save through your resources are set up as [Resources](resources) shows. A `SchemaForm` validates with a [Standard Schema](https://standardschema.dev) library such as Zod or Valibot.
+Blocks, hooks, formatters and the filter model all come from `mantine-blocks`. A `SchemaForm` validates with a [Standard Schema](https://standardschema.dev) library such as Zod or Valibot.
 
 ### Existing Mantine project
 
@@ -137,8 +137,6 @@ Besides Mantine's provider props, `BlocksProvider` takes the theme options and t
 | `linkComponent`        | Renders the blocks' [links](#links), `"a"` by default                        |
 | `statuses`             | The colour of each [status](#statuses), by namespace                         |
 | `fieldTypes`           | Field types to add or replace, as [Fields](fields) shows                     |
-| `resources`            | Your resources, as [Resources](resources) shows                              |
-| `can`                  | Your access checks, as [Resources](resources) shows                          |
 | `defaultFormats`       | The [formats](#formats) it starts with, which `useFormatSettings` changes    |
 | `stores`               | [Stores](#stores) of your own in place of the blocks'                        |
 
@@ -162,10 +160,9 @@ These blocks render their links through it:
 - `SidebarNav` items, and so those of `AppFrame` and `SettingsLayout`, with `SettingsLayout`'s back link
 - `CommandPalette` places
 - `PageHeader` breadcrumbs
-- `RecordTable` columns and row actions with an `href`, and so those of `InvoicesTable`
+- `RecordTable` columns and row actions with an `href`
 - `MetricCard` with an `href`
 - `SignInCard`'s sign-up and forgotten password links
-- `ResourceLink`
 
 ### Statuses
 
@@ -180,7 +177,7 @@ const statuses: Statuses = {
 };
 ```
 
-`StatusBadge` and `StatusMenu` take a namespace, and a field or a column with a `statusNamespace` shows its values as badges in that namespace's colours. `InvoicesTable` and `MembersTable` read `invoice` and `member` by default.
+`StatusBadge` and `StatusMenu` take a namespace, and a field or a column with a `statusNamespace` shows its values as badges in that namespace's colours.
 
 ### Formats
 

@@ -1,10 +1,7 @@
 import { Examples } from "../Catalogue";
 import { GuidePage } from "../GuidePage";
 import guideSource from "../getting-started.md?raw";
-import { markdownBlocks } from "../pages";
-
-const description =
-	"Ready-made React 19 and Mantine 9 components to quickly bootstrap modern and coherent internal apps";
+import { siteDescription as description, markdownBlocks } from "../pages";
 
 const guide = markdownBlocks(guideSource);
 

@@ -2,7 +2,7 @@
 
 <!-- description: EU and UK VAT numbers: formatted, copied, checked -->
 
-A `vat` field holds an EU or UK VAT number without spaces, shown with a copy button. `isValidVatNumber` and `formatVatNumber` come from `mantine-blocks/core`.
+A `vat` field holds an EU or UK VAT number without spaces, shown with a copy button. `isValidVatNumber` and `formatVatNumber` come from `mantine-blocks`.
 
 ```tsx
 const fields = [{ name: "vatNumber", label: "VAT number", type: "vat", filterable: true }];
@@ -40,15 +40,15 @@ import { VatNumberInput } from "mantine-blocks";
 
 <!-- Generated from VatNumberFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop             | Type                                 | Default                         | Description                                                        |
-| ---------------- | ------------------------------------ | ------------------------------- | ------------------------------------------------------------------ |
-| `clearLabel`     | `string`                             | `"Clear"`                       | Accessible name of the clear button                                |
-| `field`          | `string`                             | required                        | The record field it filters, such as "status" or "customer.region" |
-| `label`          | `string`                             | required                        |                                                                    |
-| `operatorLabel`  | `string`                             | `"Condition"`                   | Accessible name of the operator menu                               |
-| `operatorLabels` | `Record<IdentifierOperator, string>` | `{ is: "is", isNot: "is not" }` |                                                                    |
-| `operators`      | `IdentifierOperator[]`               | `["is", "isNot"]`               |                                                                    |
-| `placeholder`    | `string`                             |                                 |                                                                    |
+| Prop             | Type                                 | Default                                                                          | Description                                                        |
+| ---------------- | ------------------------------------ | -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `clearLabel`     | `string`                             | `"Clear"`                                                                        | Accessible name of the clear button                                |
+| `field`          | `string`                             | required                                                                         | The record field it filters, such as "status" or "customer.region" |
+| `label`          | `string`                             | required                                                                         |                                                                    |
+| `operatorLabel`  | `string`                             | `"Condition"`                                                                    | Accessible name of the operator menu                               |
+| `operatorLabels` | `Record<IdentifierOperator, string>` | `{ is: "is", isNot: "is not", isEmpty: "is empty", isNotEmpty: "is not empty" }` |                                                                    |
+| `operators`      | `IdentifierOperator[]`               | `["is", "isNot"]`                                                                |                                                                    |
+| `placeholder`    | `string`                             |                                                                                  |                                                                    |
 
 <!-- props:VatNumberFilter:end -->
 

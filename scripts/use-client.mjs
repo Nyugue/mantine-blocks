@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
-const { exports } = JSON.parse(readFileSync("package.json", "utf8"));
+export function entriesOf(directory = ".") {
+	const { exports } = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
+	return Object.keys(exports)
+		.filter((path) => exports[path].import)
+		.map((path) => (path === "." ? "index" : `${path.slice(2)}/index`));
+}
 
-export const entries = Object.keys(exports)
-	.filter((path) => exports[path].import)
-	.map((path) => (path === "." ? "index" : `${path.slice(2)}/index`));
-
-export const withoutUseClient = (name) => entries.includes(name) || name.startsWith("core/");
+export const withoutUseClient = (name, entries) => entries.includes(name) || name.startsWith("core/");

@@ -40,14 +40,15 @@ import { AddressInput } from "mantine-blocks";
 
 <!-- Generated from AddressFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop             | Type                         | Default                    | Description                                                        |
-| ---------------- | ---------------------------- | -------------------------- | ------------------------------------------------------------------ |
-| `clearLabel`     | `string`                     | `"Clear"`                  | Accessible name of the clear button                                |
-| `field`          | `string`                     | required                   | The record field it filters, such as "status" or "customer.region" |
-| `label`          | `string`                     | required                   |                                                                    |
-| `operatorLabel`  | `string`                     | `"Condition"`              | Accessible name of the operator menu                               |
-| `operatorLabels` | `Record<"contains", string>` | `{ contains: "contains" }` |                                                                    |
-| `placeholder`    | `string`                     |                            |                                                                    |
+| Prop             | Type                              | Default                                                                     | Description                                                        |
+| ---------------- | --------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `clearLabel`     | `string`                          | `"Clear"`                                                                   | Accessible name of the clear button                                |
+| `field`          | `string`                          | required                                                                    | The record field it filters, such as "status" or "customer.region" |
+| `label`          | `string`                          | required                                                                    |                                                                    |
+| `operatorLabel`  | `string`                          | `"Condition"`                                                               | Accessible name of the operator menu                               |
+| `operatorLabels` | `Record<AddressOperator, string>` | `{ contains: "contains", isEmpty: "is empty", isNotEmpty: "is not empty" }` |                                                                    |
+| `operators`      | `AddressOperator[]`               | `["contains"]`                                                              |                                                                    |
+| `placeholder`    | `string`                          |                                                                             |                                                                    |
 
 <!-- props:AddressFilter:end -->
 
@@ -76,3 +77,18 @@ import { AddressInput } from "mantine-blocks";
 | `withRegion`      | `boolean`                                         |                    | Adds a field for the state, province or prefecture, which addresses in the US, Canada or Japan need                     |
 
 <!-- props:AddressInput:end -->
+
+## Styles API
+
+### AddressInput
+
+| Selector | Element                      |
+| -------- | ---------------------------- |
+| `root`   | The wrapper with the label   |
+| `body`   | The fields                   |
+| `row`    | The postal code and the city |
+| `field`  | Each input                   |
+
+### AddressFilter
+
+The filters' selectors, listed in [Fields](fields#styles-api).

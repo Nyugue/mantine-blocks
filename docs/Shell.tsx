@@ -19,7 +19,9 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { Spotlight, spotlight } from "@mantine/spotlight";
 import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
-import { ShortcutHint, SidebarNav } from "mantine-blocks";
+import { BlocksProvider, ShortcutHint, SidebarNav, type Statuses } from "mantine-blocks";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
+import type { ComponentProps } from "react";
 import { flushSync } from "react-dom";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { tabOf, tabs } from "./pages";
@@ -45,6 +47,30 @@ const shikiAdapter = createShikiAdapter(async () => {
 		engine: createJavaScriptRegexEngine(),
 	});
 });
+
+const statuses = {
+	invoice: { draft: "neutral", sent: "info", paid: "success", due: "warning", overdue: "danger" },
+	member: { active: "success", invited: "info", suspended: "neutral" },
+	order: { pending: "warning", paid: "success", canceled: "neutral" },
+	step: { completed: "success", running: "info", failed: "danger" },
+	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger", canceled: "neutral" },
+	delivery: { succeeded: "success", failed: "danger", pending: "info" },
+	customer: { trialing: "info", active: "success", past_due: "warning", canceled: "neutral" },
+	issue: {
+		backlog: "neutral",
+		todo: "neutral",
+		in_progress: "info",
+		in_review: "warning",
+		done: "success",
+		canceled: "neutral",
+	},
+} satisfies Statuses;
+
+const defaultFormats = { locale: "en-US" };
+
+function RouterLink({ href = "", ...others }: ComponentProps<"a">) {
+	return <Link to={href} {...others} />;
+}
 
 const containerSize = "90rem";
 
@@ -82,7 +108,7 @@ function Navigation({ onNavigate }: { onNavigate: () => void }) {
 	);
 }
 
-export default function Shell() {
+function Frame() {
 	const navigate = useNavigate();
 
 	const { setColorScheme } = useMantineColorScheme();
@@ -192,5 +218,21 @@ export default function Shell() {
 				/>
 			</div>
 		</CodeHighlightAdapterProvider>
+	);
+}
+
+export default function Shell() {
+	return (
+		<BlocksProvider
+			defaultColorScheme="auto"
+			defaultTheme={{ primaryColor: "violet" }}
+			statuses={statuses}
+			defaultFormats={defaultFormats}
+			linkComponent={RouterLink}
+		>
+			<NuqsAdapter>
+				<Frame />
+			</NuqsAdapter>
+		</BlocksProvider>
 	);
 }

@@ -1,12 +1,28 @@
 import { Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { FilterBar, RecordTable, useFieldColumns, useView, ViewScope, type ViewSort } from "mantine-blocks";
-import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
+import {
+	type FieldDefinition,
+	FilterBar,
+	matchFilters,
+	RecordTable,
+	useFieldColumns,
+	useView,
+	ViewScope,
+	type ViewSort,
+} from "mantine-blocks";
 
 const code = `
 import { Stack } from "@mantine/core";
-import { FilterBar, RecordTable, useFieldColumns, useView, ViewScope, type ViewSort } from "mantine-blocks";
-import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
+import {
+  type FieldDefinition,
+  FilterBar,
+  matchFilters,
+  RecordTable,
+  useFieldColumns,
+  useView,
+  ViewScope,
+  type ViewSort,
+} from "mantine-blocks";
 
 interface Order {
   id: string;

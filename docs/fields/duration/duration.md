@@ -2,7 +2,7 @@
 
 <!-- description: Durations in minutes: shown rounded, compared by a filter, typed in a chosen unit -->
 
-A `duration` field holds a number of minutes, shown by `formatDuration` from `mantine-blocks/core`, such as 1 h 30 min, and aligned right in tables.
+A `duration` field holds a number of minutes, shown by `formatDuration` from `mantine-blocks`, such as 1 h 30 min, and aligned right in tables.
 
 ```tsx
 const fields = [{ name: "estimate", label: "Estimate", type: "duration", filterable: true }];
@@ -40,17 +40,17 @@ import { DurationInput } from "mantine-blocks";
 
 <!-- Generated from DurationFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop             | Type                             | Default                                                      | Description                                                            |
-| ---------------- | -------------------------------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| `clearLabel`     | `string`                         | `"Clear"`                                                    | Accessible name of the clear button                                    |
-| `field`          | `string`                         | required                                                     | The record field it filters, such as "status" or "customer.region"     |
-| `label`          | `string`                         | required                                                     |                                                                        |
-| `maxLabel`       | `string`                         | `"Max"`                                                      | Placeholder of a range's second field, and part of its accessible name |
-| `minLabel`       | `string`                         | `"Min"`                                                      | Placeholder of a range's first field, and part of its accessible name  |
-| `operatorLabel`  | `string`                         | `"Condition"`                                                | Accessible name of the operator menu                                   |
-| `operatorLabels` | `Record<NumberOperator, string>` | `{ is: "=", greaterThan: ">", lessThan: "<", between: "↔" }` |                                                                        |
-| `operators`      | `NumberOperator[]`               | `["is", "greaterThan", "lessThan", "between"]`               |                                                                        |
-| `units`          | `DurationUnit[]`                 | `["minute", "hour", "day"]`                                  | Units in the input's menu, as in `DurationInput`                       |
+| Prop             | Type                             | Default                                                                                                       | Description                                                            |
+| ---------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `clearLabel`     | `string`                         | `"Clear"`                                                                                                     | Accessible name of the clear button                                    |
+| `field`          | `string`                         | required                                                                                                      | The record field it filters, such as "status" or "customer.region"     |
+| `label`          | `string`                         | required                                                                                                      |                                                                        |
+| `maxLabel`       | `string`                         | `"Max"`                                                                                                       | Placeholder of a range's second field, and part of its accessible name |
+| `minLabel`       | `string`                         | `"Min"`                                                                                                       | Placeholder of a range's first field, and part of its accessible name  |
+| `operatorLabel`  | `string`                         | `"Condition"`                                                                                                 | Accessible name of the operator menu                                   |
+| `operatorLabels` | `Record<NumberOperator, string>` | `{ is: "=", greaterThan: ">", lessThan: "<", between: "↔", isEmpty: "is empty", isNotEmpty: "is not empty" }` |                                                                        |
+| `operators`      | `NumberOperator[]`               | `["is", "greaterThan", "lessThan", "between"]`                                                                |                                                                        |
+| `units`          | `DurationUnit[]`                 | `["minute", "hour", "day"]`                                                                                   | Units in the input's menu, as in `DurationInput`                       |
 
 <!-- props:DurationFilter:end -->
 

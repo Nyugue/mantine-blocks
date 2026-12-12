@@ -1,15 +1,8 @@
 import { Catalogue } from "../Catalogue";
 import { GuidePage } from "../GuidePage";
-import { blockGroups, groups, resourceGroups } from "../pages";
+import { blockGroups, fieldGroups, groups } from "../pages";
 
-const [resourceComponents, ...fieldTypes] = resourceGroups;
-
-const catalogue = [
-	...(resourceComponents ? [{ ...resourceComponents, label: "Resources" }] : []),
-	...fieldTypes,
-	...blockGroups,
-	...groups,
-];
+const catalogue = [...fieldGroups, ...blockGroups, ...groups];
 
 export function meta() {
 	return [{ title: "Components | Mantine blocks" }];

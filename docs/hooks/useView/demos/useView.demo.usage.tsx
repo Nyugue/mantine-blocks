@@ -1,13 +1,11 @@
 import { Button, Group, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { FilterBar, useView, ViewScope, type ViewSort } from "mantine-blocks";
-import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
+import { type FieldDefinition, FilterBar, matchFilters, useView, ViewScope, type ViewSort } from "mantine-blocks";
 import { DataTable } from "mantine-datatable";
 
 const code = `
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { FilterBar, useView, ViewScope, type ViewSort } from "mantine-blocks";
-import { type FieldDefinition, matchFilters } from "mantine-blocks/core";
+import { type FieldDefinition, FilterBar, matchFilters, useView, ViewScope, type ViewSort } from "mantine-blocks";
 import { DataTable } from "mantine-datatable";
 
 interface Workspace {

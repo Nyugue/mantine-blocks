@@ -1,9 +1,10 @@
 import { existsSync, globSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join } from "node:path";
-import { withoutUseClient } from "./use-client.mjs";
+import { entriesOf, withoutUseClient } from "./use-client.mjs";
 
 const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+const entries = entriesOf();
 const problems = [];
 
 const targets = (value) => (typeof value === "string" ? [value] : Object.values(value).flatMap(targets));
@@ -33,7 +34,7 @@ for (const [directory, extension] of [
 	for (const file of globSync(`${directory}/**/*${extension}`)) {
 		const name = file.slice(directory.length + 1, -extension.length);
 		const isClient = /^["']use client["'];/.test(readFileSync(file, "utf8"));
-		if (withoutUseClient(name) === isClient) {
+		if (withoutUseClient(name, entries) === isClient) {
 			problems.push(`${file} ${isClient ? "has" : "lacks"} "use client"`);
 		}
 	}
@@ -61,7 +62,7 @@ for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("s
 	}
 }
 
-for (const file of [...globSync("dist/esm/components/*/*.mjs"), ...globSync("dist/esm/resources/*/*.mjs")]) {
+for (const file of globSync("dist/esm/components/*/*.mjs")) {
 	const name = basename(file, ".mjs");
 	if (file.endsWith(`/${name}/${name}.mjs`) && !readFileSync(file, "utf8").includes("react/compiler-runtime")) {
 		problems.push(`${name} isn't compiled by the React Compiler: start its render function with "use memo"`);

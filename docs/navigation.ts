@@ -1,19 +1,5 @@
-/** Resources: what a definition gives */
-export const resourceNavigation = [
-	{
-		label: "Components",
-		components: [
-			"resources/ResourceForm",
-			"resources/ResourceGate",
-			"resources/ResourceLink",
-			"resources/ResourceListPage",
-			"resources/ResourceMultiSelect",
-			"resources/ResourcePage",
-			"resources/ResourcePalette",
-			"resources/ResourceSelect",
-			"resources/ResourceTable",
-		],
-	},
+/** Field types, each with its filter, input and display */
+export const fieldNavigation = [
 	{
 		label: "Field types",
 		components: [
@@ -65,24 +51,12 @@ export const blockNavigation = [
 			"hooks/useView",
 		],
 	},
-	{ label: "Dashboards", components: ["Dashboard", "MetricCard", "UsageMeter"] },
+	{ label: "Dashboards", components: ["Dashboard", "MetricCard"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDetails", "RecordDrawer"] },
-	{ label: "Access", components: ["InviteMembers", "MembersTable", "PermissionMatrix"] },
+	{ label: "Access", components: ["PermissionMatrix"] },
 	{ label: "Sign-in", components: ["SignInCard"] },
-	{
-		label: "Developers",
-		components: [
-			"ApiKeysTable",
-			"ApiScopesPicker",
-			"CreateApiKey",
-			"CreateWebhook",
-			"WebhookDeliveries",
-			"WebhooksTable",
-		],
-	},
-	{ label: "Billing", components: ["InvoicesTable", "PricingTable"] },
 	{ label: "Files", components: ["FileList", "FilePreview"] },
-	{ label: "Operations", components: ["AuditLog", "RunAttempts", "RunsTable", "StepGraph", "WorkflowGraph"] },
+	{ label: "Operations", components: ["AuditLog", "StepGraph", "WorkflowGraph"] },
 ];
 
 /** Primitives: what Mantine lacks, usable without a resource */
@@ -91,7 +65,6 @@ export const navigation = [
 		label: "Elements",
 		components: [
 			"CopyableText",
-			"CopyField",
 			"DiffView",
 			"FieldValue",
 			"PercentDelta",
@@ -99,7 +72,6 @@ export const navigation = [
 			"StatusBadge",
 			"TruncatedText",
 			"UserChip",
-			"UserStack",
 		],
 	},
 	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "ListRow", "Panel", "SplitView"] },
@@ -108,7 +80,6 @@ export const navigation = [
 		components: [
 			"AutosaveStatus",
 			"FieldInput",
-			"FormErrorSummary",
 			"FormSection",
 			"InlineEdit",
 			"NewPasswordInput",
@@ -125,7 +96,6 @@ export const navigation = [
 		components: [
 			"AppFrame",
 			"CommandPalette",
-			"DevTools",
 			"PageHeader",
 			"SettingsLayout",
 			"ShortcutsDialog",
@@ -140,13 +110,8 @@ export const navigation = [
 
 export const examples = [
 	{
-		name: "Tracker",
-		description: "An issue tracker demo",
-		to: "/examples/tracker",
-	},
-	{
-		name: "Back office",
-		description: "A subscription business's admin panel",
-		to: "/examples/backoffice",
+		name: "E-commerce",
+		description: "react-admin's e-commerce demo",
+		to: "/examples/ecommerce",
 	},
 ];

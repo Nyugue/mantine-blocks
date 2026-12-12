@@ -1,5 +1,6 @@
 import {
 	Button,
+	Center,
 	Checkbox,
 	ColorInput,
 	DataList,
@@ -15,28 +16,24 @@ import {
 	TextInput,
 } from "@mantine/core";
 import {
-	IconBuildingStore,
 	IconCircleDot,
 	IconDownload,
 	IconExternalLink,
 	IconFolder,
 	IconInbox,
-	IconKey,
 	IconListDetails,
 	IconPencil,
 	IconPlus,
 	IconSend,
 	IconSettings,
 	IconUser,
-	IconUserPlus,
 	IconUsers,
+	IconX,
 } from "@tabler/icons-react";
 import {
 	ActivityTimeline,
 	AddressInput,
 	AdvancedFilterBuilder,
-	ApiKeysTable,
-	ApiScopesPicker,
 	AppFrame,
 	AsyncState,
 	AuditLog,
@@ -48,36 +45,28 @@ import {
 	CommentsThread,
 	ConfirmAction,
 	CopyableText,
-	CopyField,
 	CountrySelect,
-	CreateApiKey,
-	CreateWebhook,
 	CurrencySelect,
 	Dashboard,
 	DateFilter,
-	DevTools,
 	DiffView,
 	DurationInput,
-	defineResource,
 	EnumFilter,
 	ExportDialog,
+	type FieldDefinition,
 	FieldInput,
 	FieldValue,
 	FileList,
-	FilePreview,
 	FilterBar,
+	type FilterNode,
 	FilterScope,
-	FormErrorSummary,
 	FormSection,
 	IbanInput,
 	InfiniteFeed,
 	InlineEdit,
-	InviteMembers,
-	InvoicesTable,
 	KanbanBoard,
 	LanguageSelect,
 	ListRow,
-	MembersTable,
 	MetricCard,
 	MoneyInput,
 	MoneyText,
@@ -88,21 +77,11 @@ import {
 	PercentDelta,
 	PermissionGate,
 	PermissionMatrix,
-	PricingTable,
+	passwordRules,
 	RecordDetails,
 	RecordDrawer,
 	RecordTable,
 	RelationFilter,
-	ResourceLink,
-	ResourceListPage,
-	ResourceMultiSelect,
-	ResourcePage,
-	ResourcePalette,
-	ResourceProvider,
-	ResourceSelect,
-	ResourceTable,
-	RunAttempts,
-	RunsTable,
 	SaveBar,
 	SavedViews,
 	SchemaForm,
@@ -125,18 +104,13 @@ import {
 	TextFilter,
 	TimezoneSelect,
 	TruncatedText,
-	UsageMeter,
 	UserChip,
 	UserMenu,
-	UserStack,
 	useShortcutScope,
 	VatNumberInput,
 	ViewScope,
-	WebhookDeliveries,
-	WebhooksTable,
 	WorkflowGraph,
 } from "mantine-blocks";
-import { type FieldDefinition, type FilterNode, passwordRules } from "mantine-blocks/core";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
@@ -235,12 +209,6 @@ const orderStatuses = [
 	{ value: "paid", label: "Paid" },
 ];
 
-const apiScopes = [
-	{ key: "issues", label: "Issues" },
-	{ key: "comments", label: "Comments" },
-	{ key: "members", label: "Members", readOnly: true },
-];
-
 const ada = { id: "usr_1", name: "Ada Moreau", email: "ada@example.com" };
 
 const places = [
@@ -254,32 +222,6 @@ const shortcuts: ScopedShortcut[] = [
 	{ keys: "/", description: "Search issues", handler: noop },
 	{ keys: "j", description: "Next issue", handler: noop },
 	{ keys: "k", description: "Previous issue", handler: noop },
-];
-
-const linkedRecords: Record<string, { id: string; name?: string; number?: string }[]> = {
-	customers: [{ id: "cus_8f2KqL", name: "Acme Logistics" }],
-	invoices: [{ id: "inv_Q4xP9z", number: "INV-1042" }],
-};
-
-const linkedData = (resource: string) => ({
-	get: async (ids: (string | number)[]) => (linkedRecords[resource] ?? []).filter((record) => ids.includes(record.id)),
-});
-
-const linkedResources = [
-	defineResource({
-		name: "customers",
-		idPattern: "cus_",
-		title: "name",
-		show: (id) => `#customers/${id}`,
-		data: linkedData("customers"),
-	}),
-	defineResource({
-		name: "invoices",
-		idPattern: "inv_",
-		title: "number",
-		show: (id) => `#invoices/${id}`,
-		data: linkedData("invoices"),
-	}),
 ];
 
 const openPalette = {
@@ -322,7 +264,6 @@ function ShortcutsPreview() {
 
 const componentPreviews: Record<string, ReactNode> = {
 	CopyableText: <CopyableText value="cus_8f2KqL" />,
-	CopyField: <CopyField value="sk_live_51Hx8f2KqLmN0pQrStUv" w="100%" />,
 	DiffView: (
 		<Zoom factor={0.8}>
 			<DiffView
@@ -353,13 +294,6 @@ const componentPreviews: Record<string, ReactNode> = {
 		</Stack>
 	),
 	UserChip: <UserChip user={{ name: "Ada Moreau", email: "ada@example.com" }} withEmail />,
-	UserStack: (
-		<UserStack
-			users={["Ada Moreau", "Bilal Haddad", "Chen Wei", "Dana Okafor", "Emil Lindqvist"].map((name) => ({ name }))}
-			size="md"
-		/>
-	),
-
 	PercentDelta: (
 		<Group gap="lg">
 			<PercentDelta value={0.042} />
@@ -514,15 +448,6 @@ const componentPreviews: Record<string, ReactNode> = {
 			/>
 		</Zoom>
 	),
-	UsageMeter: (
-		<Zoom factor={0.8}>
-			<Stack gap="md" w={260}>
-				<UsageMeter label="Seats" used={7} limit={10} />
-				<UsageMeter label="API calls" used={9240} limit={10000} compact />
-			</Stack>
-		</Zoom>
-	),
-
 	BulkEditor: (
 		<Scope>
 			<BulkEditor
@@ -582,9 +507,9 @@ const componentPreviews: Record<string, ReactNode> = {
 		<Zoom factor={0.5}>
 			<KanbanBoard
 				columns={[
-					{ id: "todo", title: "Todo" },
-					{ id: "doing", title: "In progress", wipLimit: 1 },
-					{ id: "done", title: "Done" },
+					{ value: "todo", label: "Todo" },
+					{ value: "doing", label: "In progress", wipLimit: 1 },
+					{ value: "done", label: "Done" },
 				]}
 				items={[
 					{ id: 1, title: "Fix the invoice export", status: "todo" },
@@ -647,11 +572,6 @@ const componentPreviews: Record<string, ReactNode> = {
 			<AutosaveStatus status="saved" />
 			<AutosaveStatus status="failed" onRetry={noop} />
 		</Stack>
-	),
-	FormErrorSummary: (
-		<Zoom factor={0.75}>
-			<FormErrorSummary errors={{ name: "Enter the company name", siret: "Enter a SIRET of 14 digits" }} miw={300} />
-		</Zoom>
 	),
 	FormSection: (
 		<Zoom factor={0.6}>
@@ -867,7 +787,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				sections={[{ items: places }]}
 				currentPath="#issues"
 				storageKey="preview-app-frame"
-				userMenu={{ user: ada }}
+				userMenu={<UserMenu user={ada} />}
 			>
 				<Text fw={600} size="lg">
 					Issues
@@ -897,7 +817,6 @@ const componentPreviews: Record<string, ReactNode> = {
 			</SettingsLayout>
 		</Zoom>
 	),
-	DevTools: <DevTools shortcut={null} panels={[{ label: "Background jobs", badge: 2, content: null }]} />,
 	TenantSwitcher: (
 		<TenantSwitcher
 			tenants={[
@@ -932,46 +851,17 @@ const componentPreviews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
-	InviteMembers: (
-		<InviteMembers roles={[{ value: "member", label: "Member" }]} defaultRole="member" onSubmit={noop}>
-			<Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
-		</InviteMembers>
-	),
-	MembersTable: (
-		<Zoom factor={0.5}>
-			<MembersTable
-				withTableBorder
-				members={[
-					{ id: 1, user: ada, role: "owner", status: "active", twoStep: true },
-					{
-						id: 2,
-						user: { name: "Bilal Haddad", email: "bilal@example.com" },
-						role: "admin",
-						status: "active",
-						twoStep: true,
-					},
-					{ id: 3, user: { name: "chen@example.com", email: "chen@example.com" }, role: "member", status: "invited" },
-				]}
-				roles={[
-					{ value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer" },
-					{ value: "admin", label: "Admin" },
-					{ value: "member", label: "Member" },
-				]}
-				currentUserId={1}
-			/>
-		</Zoom>
-	),
 	PermissionMatrix: (
 		<Zoom factor={0.55}>
 			<PermissionMatrix
 				roles={[
-					{ id: "owner", name: "Owner", disabledReason: "The owner can do everything" },
-					{ id: "admin", name: "Admin" },
-					{ id: "member", name: "Member" },
+					{ value: "owner", label: "Owner", disabledReason: "The owner can do everything" },
+					{ value: "admin", label: "Admin" },
+					{ value: "member", label: "Member" },
 				]}
 				permissions={[
-					{ key: "issues.delete", group: "Issues", label: "Delete issues" },
-					{ key: "members.invite", group: "Members", label: "Invite people" },
+					{ value: "issues.delete", group: "Issues", label: "Delete issues" },
+					{ value: "members.invite", group: "Members", label: "Invite people" },
 				]}
 				defaultValue={{
 					owner: ["issues.delete", "members.invite"],
@@ -982,158 +872,6 @@ const componentPreviews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 
-	ApiKeysTable: (
-		<Zoom factor={0.5}>
-			<ApiKeysTable
-				withTableBorder
-				scopes={apiScopes}
-				keys={[
-					{
-						id: 1,
-						name: "Deploy bot",
-						hint: "trk_live_…7c2e",
-						scopes: { issues: "write", comments: "write" },
-						lastUsedAt: minutes(-180),
-					},
-					{ id: 2, name: "Weekly report", hint: "trk_live_…41ad", scopes: { issues: "read" }, lastUsedAt: null },
-				]}
-			/>
-		</Zoom>
-	),
-	ApiScopesPicker: (
-		<Zoom factor={0.6}>
-			<ApiScopesPicker scopes={apiScopes} defaultValue={{ issues: "write", members: "read" }} />
-		</Zoom>
-	),
-	CreateApiKey: (
-		<CreateApiKey scopes={apiScopes} onCreate={() => ({ secret: "" })}>
-			<Button leftSection={<IconKey size="1em" />}>Create key</Button>
-		</CreateApiKey>
-	),
-
-	InvoicesTable: (
-		<Zoom factor={0.55}>
-			<InvoicesTable
-				withTableBorder
-				statusLabels={{ paid: "Paid", due: "Due" }}
-				invoices={[
-					{ id: 2, number: "INV-0048", issuedAt: minutes(-3 * 1440), amount: 12000, currency: "EUR", status: "due" },
-					{ id: 1, number: "INV-0047", issuedAt: minutes(-33 * 1440), amount: 12000, currency: "EUR", status: "paid" },
-				]}
-			/>
-		</Zoom>
-	),
-
-	WebhooksTable: (
-		<Zoom factor={0.5}>
-			<WebhooksTable
-				withTableBorder
-				endpoints={[
-					{ id: 1, url: "https://hooks.acme.example/accounting", events: ["invoice.paid"], enabled: true },
-					{ id: 2, url: "https://crm.acme.example/customers", events: ["customer.created"], enabled: false },
-				]}
-				onToggle={noop}
-			/>
-		</Zoom>
-	),
-	CreateWebhook: (
-		<CreateWebhook eventTypes={[]} onCreate={noop}>
-			<Button leftSection={<IconPlus size="1em" />}>Add endpoint</Button>
-		</CreateWebhook>
-	),
-	WebhookDeliveries: (
-		<Zoom factor={0.5}>
-			<WebhookDeliveries
-				defaultValue={1}
-				h={260}
-				deliveries={[
-					{
-						id: 1,
-						event: "invoice.paid",
-						status: "succeeded",
-						responseStatus: 200,
-						duration: 184,
-						at: "2026-12-07T09:11:00Z",
-					},
-					{
-						id: 2,
-						event: "invoice.paid",
-						status: "failed",
-						responseStatus: 503,
-						duration: 30000,
-						at: "2026-12-07T09:12:00Z",
-					},
-				]}
-				onReplay={noop}
-			/>
-		</Zoom>
-	),
-	PricingTable: (
-		<Zoom factor={0.4}>
-			<PricingTable
-				w={560}
-				cols={2}
-				plans={[
-					{ id: "starter", name: "Starter", price: "Free", features: ["3 members", "1 project"] },
-					{
-						id: "team",
-						name: "Team",
-						price: "€29",
-						period: "per month",
-						featured: true,
-						features: ["Unlimited members", "Audit log"],
-					},
-				]}
-				onSelect={noop}
-			/>
-		</Zoom>
-	),
-	RunsTable: (
-		<Zoom factor={0.5}>
-			<RunsTable
-				withTableBorder
-				runs={[
-					{
-						id: 1,
-						name: "Send reminders",
-						status: "running",
-						attempt: 1,
-						maxAttempts: 3,
-						startedAt: "2026-12-07T09:13:00Z",
-					},
-					{
-						id: 2,
-						name: "Export invoices",
-						status: "failed",
-						attempt: 3,
-						maxAttempts: 3,
-						startedAt: "2026-12-07T09:14:00Z",
-						duration: 92400,
-					},
-					{
-						id: 3,
-						name: "Rebuild search index",
-						status: "succeeded",
-						attempt: 1,
-						maxAttempts: 3,
-						startedAt: "2026-12-07T09:15:00Z",
-						duration: 4180,
-					},
-				]}
-				onRetry={noop}
-			/>
-		</Zoom>
-	),
-	RunAttempts: (
-		<Zoom factor={0.7}>
-			<RunAttempts
-				attempts={[
-					{ number: 1, status: "failed", startedAt: "2026-12-07T09:16:00Z", duration: 30000 },
-					{ number: 2, status: "succeeded", startedAt: "2026-12-07T09:17:00Z", duration: 4180 },
-				]}
-			/>
-		</Zoom>
-	),
 	FileList: (
 		<Zoom factor={0.75}>
 			<FileList
@@ -1148,15 +886,29 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	FilePreview: (
 		<Frame scale={0.45}>
-			<FilePreview
-				file={{
-					name: "signature.svg",
-					url: `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120"><rect width="320" height="120" fill="#f1f3f5"/><path d="M30 80 C60 20 90 100 120 60 S180 30 210 70 250 90 290 40" fill="none" stroke="#364fc7" stroke-width="4" stroke-linecap="round"/></svg>')}`,
-				}}
-				onClose={noop}
-				size="md"
-				{...inFrame}
-			/>
+			<Stack gap={0} h="100%" bg="rgba(0, 0, 0, 0.9)" c="white">
+				<Group justify="space-between" h={56} px="md">
+					<span />
+					<Text size="sm" opacity={0.8}>
+						1 / 2
+					</Text>
+					<Group gap="md" opacity={0.8}>
+						<IconExternalLink size={20} />
+						<IconDownload size={20} />
+						<IconX size={20} />
+					</Group>
+				</Group>
+				<Center flex={1} mih={0} p="md">
+					<img
+						src={`data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120"><rect width="320" height="120" fill="#f1f3f5"/><path d="M30 80 C60 20 90 100 120 60 S180 30 210 70 250 90 290 40" fill="none" stroke="#364fc7" stroke-width="4" stroke-linecap="round"/></svg>')}`}
+						alt=""
+						style={{ maxWidth: "100%", maxHeight: "100%" }}
+					/>
+				</Center>
+				<Text size="sm" ta="center" py="xs" opacity={0.8}>
+					signature.svg · 412 bytes
+				</Text>
+			</Stack>
 		</Frame>
 	),
 	StepGraph: (
@@ -1196,64 +948,6 @@ const componentPreviews: Record<string, ReactNode> = {
 					{ state: "ChargeCard", status: "completed" },
 					{ state: "IsPaid", status: "running" },
 				]}
-			/>
-		</Zoom>
-	),
-
-	"resources/ResourcePalette": (
-		<ResourceProvider resources={linkedResources}>
-			<Frame scale={0.45}>
-				<ResourcePalette
-					{...openPalette}
-					recents={[
-						{
-							id: "cus_8f2KqL",
-							name: "Acme Logistics",
-							description: "Customers",
-							icon: <IconBuildingStore size="1em" />,
-						},
-					]}
-				/>
-			</Frame>
-		</ResourceProvider>
-	),
-	"resources/ResourceGate": permissionGate,
-	"resources/ResourceLink": (
-		<ResourceProvider resources={linkedResources}>
-			<Text size="sm">
-				<ResourceLink id="cus_8f2KqL" /> paid <ResourceLink id="inv_Q4xP9z" />
-			</Text>
-		</ResourceProvider>
-	),
-	"resources/ResourceForm": schemaForm,
-	"resources/ResourcePage": (
-		<Zoom factor={0.6}>
-			<ResourcePage resource="staff" id="stf_3">
-				<RecordDetails fields={["email", "team"]} />
-			</ResourcePage>
-		</Zoom>
-	),
-	"resources/ResourceSelect": <ResourceSelect resource="staff" label="Owner" defaultValue="stf_1" w="100%" />,
-	"resources/ResourceMultiSelect": (
-		<ResourceMultiSelect resource="staff" label="Reviewers" defaultValue={["stf_1", "stf_2"]} w="100%" />
-	),
-	"resources/ResourceListPage": (
-		<Zoom factor={0.5}>
-			<ResourceListPage
-				resource="staff"
-				columns={["name", "email", "team"]}
-				defaultView={{ pageSize: 4 }}
-				urlKey="preview-page"
-			/>
-		</Zoom>
-	),
-	"resources/ResourceTable": (
-		<Zoom factor={0.5}>
-			<ResourceTable
-				resource="staff"
-				columns={["name", "email", "team"]}
-				defaultView={{ pageSize: 5 }}
-				urlKey="preview"
 			/>
 		</Zoom>
 	),
