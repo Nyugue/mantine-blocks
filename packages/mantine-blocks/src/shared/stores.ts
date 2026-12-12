@@ -1,9 +1,4 @@
-import {
-	type NotificationData,
-	type NotificationsStore,
-	notificationsStore,
-	showNotification,
-} from "@mantine/notifications";
+import { type NotificationsStore, notificationsStore } from "@mantine/notifications";
 import { createStore, type MantineStore, useStore } from "@mantine/store";
 import { createContext, use, useCallback, useEffect, useState } from "react";
 import type { createActionStore } from "./actions";
@@ -88,10 +83,3 @@ export function usePreference<Value>(key: string | undefined, defaultValue: Valu
 }
 
 export const NotificationsStoreContext = createContext<NotificationsStore>(notificationsStore);
-
-/** Shows a toast in the provider's `notifications` store */
-export function useNotify() {
-	const store = use(NotificationsStoreContext);
-
-	return useCallback((notification: NotificationData) => showNotification(notification, store), [store]);
-}

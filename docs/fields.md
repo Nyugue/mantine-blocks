@@ -25,7 +25,7 @@ const orderFields: FieldDefinition[] = [
 | `name`            | The record's key, or a dot path such as `customer.name`. Conditions and sorts name the field by it.        |
 | `label`           | Names the field in filters, column headers and form inputs                                                 |
 | `type`            | A [built-in type](#built-in-types), or one your `BlocksProvider` registers in `fieldTypes`                 |
-| `options`         | The `{ value, label }` choices of an enum or a relation                                                    |
+| `options`         | The `{ value, label }` choices of an enum, a multi-enum or a relation                                      |
 | `resource`        | The resource a relation's records come from, for a field type that loads them, such as mantine-admin-kit's |
 | `currency`        | A money field's ISO 4217 code, or else the `currency` of `BlocksProvider`'s formats                        |
 | `statusNamespace` | Shows an enum's values as `StatusBadge`s, in the colours of `BlocksProvider`'s `statuses` under this name  |

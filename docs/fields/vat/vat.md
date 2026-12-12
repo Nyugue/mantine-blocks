@@ -2,13 +2,19 @@
 
 <!-- description: EU and UK VAT numbers: formatted, copied, checked -->
 
-A `vat` field holds an EU or UK VAT number without spaces, shown with a copy button. `isValidVatNumber` and `formatVatNumber` come from `mantine-blocks`.
+A `vat` field holds an EU or UK VAT number without spaces. `isValidVatNumber` and `formatVatNumber` come from `mantine-blocks`.
 
 ```tsx
 const fields = [{ name: "vatNumber", label: "VAT number", type: "vat", filterable: true }];
 ```
 
-## VatNumberFilter
+## Display
+
+Grouped, with a copy button.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a VAT number field: is or is not the typed number.
 
@@ -18,7 +24,7 @@ import { VatNumberFilter } from "mantine-blocks";
 
 <!-- demo:VatNumberFilter/usage -->
 
-## VatNumberInput
+## Input
 
 VAT number field in capitals, starting with the country code.
 

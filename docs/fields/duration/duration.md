@@ -2,13 +2,19 @@
 
 <!-- description: Durations in minutes: shown rounded, compared by a filter, typed in a chosen unit -->
 
-A `duration` field holds a number of minutes, shown by `formatDuration` from `mantine-blocks`, such as 1 h 30 min, and aligned right in tables.
+A `duration` field holds a number of minutes, aligned right in tables.
 
 ```tsx
 const fields = [{ name: "estimate", label: "Estimate", type: "duration", filterable: true }];
 ```
 
-## DurationFilter
+## Display
+
+Formatted by `formatDuration` in the provider's locale, such as 1h 30m.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a duration field: equal to, more or less than, or between durations.
 
@@ -18,7 +24,7 @@ import { DurationFilter } from "mantine-blocks";
 
 <!-- demo:DurationFilter/usage -->
 
-## DurationInput
+## Input
 
 Duration field in minutes, typed in the unit the user picks.
 

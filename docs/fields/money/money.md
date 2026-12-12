@@ -8,7 +8,7 @@ A `money` field holds an amount in the currency's minor unit, such as cents, in 
 const fields = [{ name: "total", label: "Total", type: "money", currency: "EUR", filterable: true }];
 ```
 
-## MoneyText
+## Display
 
 An amount in minor units, formatted in its currency.
 
@@ -18,7 +18,7 @@ import { MoneyText } from "mantine-blocks";
 
 <!-- demo:MoneyText/usage -->
 
-## MoneyFilter
+## Filter
 
 Filter on an amount in minor units, entered with MoneyInput.
 
@@ -28,7 +28,7 @@ import { MoneyFilter } from "mantine-blocks";
 
 <!-- demo:MoneyFilter/usage -->
 
-## MoneyInput
+## Input
 
 Amount field in minor units, formatted for the currency and locale, with an optional currency menu.
 

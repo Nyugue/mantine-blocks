@@ -2,13 +2,19 @@
 
 <!-- description: Currencies by ISO code, picked from a list -->
 
-A `currency` field holds an ISO 4217 code, such as `EUR`, shown as is.
+A `currency` field holds an ISO 4217 code, such as `EUR`.
 
 ```tsx
 const fields = [{ name: "currency", label: "Currency", type: "currency", filterable: true }];
 ```
 
-## CurrencyFilter
+## Display
+
+The code as is.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a currency field: is or is not any of the picked currencies.
 
@@ -18,7 +24,7 @@ import { CurrencyFilter } from "mantine-blocks";
 
 <!-- demo:CurrencyFilter/usage -->
 
-## CurrencySelect
+## Input
 
 Searchable list of currencies, named in the user's language.
 

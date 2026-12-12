@@ -1,11 +1,14 @@
-import { IconCategory, IconPhoto, IconShoppingCart, IconUsers } from "@tabler/icons-react";
+import { IconCategory, IconPhoto, IconShoppingCart, IconTruckDelivery, IconUsers, IconX } from "@tabler/icons-react";
 import type { Category, Customer, Order, Product } from "data-generator-retail";
 import { defineResource } from "mantine-admin-kit";
+
+const settled = (order: Order) => (order.status === "ordered" ? undefined : `It's already ${order.status}`);
 
 export const orders = defineResource<Order>({
 	name: "orders",
 	icon: IconShoppingCart,
 	title: "reference",
+	status: "status",
 	fields: [
 		{ name: "date", type: "datetime", sortable: true },
 		{ name: "reference", type: "text", sortable: true },
@@ -23,6 +26,22 @@ export const orders = defineResource<Order>({
 		{ name: "total", type: "money", sortable: true },
 		{ name: "returned", type: "boolean" },
 	],
+	actions: {
+		cancel: {
+			label: "Cancel order",
+			icon: IconX,
+			tone: "danger",
+			confirm: "The customer won't get it, and it can't be delivered afterwards.",
+			disabledReason: settled,
+			update: { status: "cancelled" },
+		},
+		deliver: {
+			label: "Mark as delivered",
+			icon: IconTruckDelivery,
+			disabledReason: settled,
+			update: { status: "delivered" },
+		},
+	},
 });
 
 export const products = defineResource<Product>({

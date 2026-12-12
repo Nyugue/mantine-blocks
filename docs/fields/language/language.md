@@ -2,13 +2,19 @@
 
 <!-- description: Languages by ISO code: named in the user's language, picked from a list -->
 
-A `language` field holds an ISO 639-1 code, such as `fr`, shown by its name in the provider's locale.
+A `language` field holds an ISO 639-1 code, such as `fr`.
 
 ```tsx
 const fields = [{ name: "language", label: "Language", type: "language", filterable: true }];
 ```
 
-## LanguageFilter
+## Display
+
+Its name in the provider's locale.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a language field: is or is not any of the picked languages.
 
@@ -18,7 +24,7 @@ import { LanguageFilter } from "mantine-blocks";
 
 <!-- demo:LanguageFilter/usage -->
 
-## LanguageSelect
+## Input
 
 Searchable list of languages, named in the user's language.
 

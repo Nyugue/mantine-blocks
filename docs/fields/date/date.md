@@ -2,7 +2,7 @@
 
 <!-- description: Days and instants: shown in the user's locale, filtered by ranges that can stay relative, picked in forms -->
 
-A `date` field holds a day, such as `2026-12-05`, and a `datetime` field an instant. Forms edit them with Mantine's `DateInput` and `DateTimePicker`.
+A `date` field holds a day, such as `2026-12-05`, and a `datetime` field an instant.
 
 ```tsx
 const fields = [
@@ -11,7 +11,11 @@ const fields = [
 ];
 ```
 
-## DateText
+## Display
+
+Tables show a `date` with `DateText`, and a `datetime` with its time.
+
+### DateText
 
 A date, a time or both, in the user's locale and time zone.
 
@@ -21,7 +25,7 @@ import { DateText } from "mantine-blocks";
 
 <!-- demo:DateText/usage -->
 
-## RelativeTime
+### RelativeTime
 
 A time as "3 hours ago", with the full date in a tooltip.
 
@@ -31,7 +35,7 @@ import { RelativeTime } from "mantine-blocks";
 
 <!-- demo:RelativeTime/usage -->
 
-## DateFilter
+## Filter
 
 Filter on a date range that can stay relative, such as the last 30 days.
 
@@ -41,7 +45,15 @@ import { DateFilter } from "mantine-blocks";
 
 <!-- demo:DateFilter/usage -->
 
-## DateRangeInput
+## Input
+
+Mantine's `DateInput` for a `date`, and `DateTimePicker` for a `datetime`.
+
+<!-- demo:input -->
+
+`DateRangeInput` and `DateRangePicker` pick a range, as `DateFilter` does, for a form of your own.
+
+### DateRangeInput
 
 Field that shows a date range and opens DateRangePicker to change it.
 
@@ -51,11 +63,11 @@ import { DateRangeInput } from "mantine-blocks";
 
 <!-- demo:DateRangeInput/usage -->
 
-### With @mantine/form
+#### With @mantine/form
 
 <!-- demo:DateRangeInput/withForm -->
 
-## DateRangePicker
+### DateRangePicker
 
 Presets, two date fields and a calendar to pick a range, which can stay relative to today.
 
@@ -65,7 +77,7 @@ import { DateRangePicker } from "mantine-blocks";
 
 <!-- demo:DateRangePicker/usage -->
 
-### With @mantine/form
+#### With @mantine/form
 
 <!-- demo:DateRangePicker/withForm -->
 

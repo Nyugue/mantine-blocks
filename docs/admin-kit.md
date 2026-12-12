@@ -1,0 +1,124 @@
+`mantine-admin-kit` builds a whole admin panel from definitions of your resources, with the blocks as its interface. It runs on [ra-core](https://marmelab.com/ra-core/), react-admin's headless core, so react-admin's data providers, auth providers and translations work with it. The [e-commerce example](examples/ecommerce) is one, a port of react-admin's demo.
+
+## Install
+
+Install the package with ra-core, the blocks and their peers:
+
+```bash
+pnpm add mantine-admin-kit ra-core react-hook-form react-router react-router-dom mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/dates @mantine/dropzone @mantine/lightbox embla-carousel embla-carousel-react @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
+```
+
+Import the stylesheet once, at the root of your app:
+
+```tsx
+import "mantine-blocks/all.layer.css";
+```
+
+ra-core takes React Router 6 or 7, through `react-router-dom`. On React Router 8, point `react-router-dom` at `react-router` in your `package.json`:
+
+```json
+"react-router-dom": "npm:react-router@^8"
+```
+
+## A panel from your resources
+
+Describe each resource with `defineResource`, then give them to `Admin` with a [data provider](https://marmelab.com/ra-core/dataproviders/), ra-core's adapter to your API:
+
+```tsx
+import { Admin, defineResource } from "mantine-admin-kit";
+import simpleRestProvider from "ra-data-simple-rest";
+
+const customers = defineResource<Customer>({
+	name: "customers",
+	title: (customer) => `${customer.first_name} ${customer.last_name}`,
+	fields: [
+		{ name: "first_name", type: "text", sortable: true },
+		{ name: "last_name", type: "text", sortable: true },
+		{ name: "total_spent", type: "money", sortable: true },
+	],
+});
+
+const orders = defineResource<Order>({
+	name: "orders",
+	title: "reference",
+	status: "status",
+	fields: [
+		{ name: "reference", type: "text", sortable: true },
+		{ name: "customer_id", type: "relation", resource: "customers" },
+		{
+			name: "status",
+			type: "enum",
+			statusNamespace: "order",
+			options: [
+				{ value: "ordered", label: "Ordered" },
+				{ value: "delivered", label: "Delivered" },
+			],
+		},
+		{ name: "total", type: "money", sortable: true },
+	],
+	actions: {
+		deliver: {
+			label: "Mark as delivered",
+			disabledReason: (order) => (order.status === "ordered" ? undefined : "It's already delivered"),
+			update: { status: "delivered" },
+		},
+	},
+});
+
+const statuses = { order: { ordered: "info", delivered: "success" } } as const;
+
+export function App() {
+	return (
+		<Admin
+			dataProvider={simpleRestProvider("https://api.example.com")}
+			resources={[orders, customers]}
+			statuses={statuses}
+		/>
+	);
+}
+```
+
+`Admin` gives each resource its routes, an entry in the sidebar, a list page with a column per field, and a page per record: its title, status and actions in the header, its other fields, then the records of other resources that point to it, such as a customer's orders.
+
+## Resource definitions
+
+| Option         | Effect                                                                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | The name the data provider knows it by, such as `"orders"`                                                                                                                  |
+| `fields`       | What its pages show, in order, each a [field](fields) of a [type](fields#built-in-types). A `relation` with a `resource` shows the record it points to, linked to its page. |
+| `title`        | What names a record: a field, or a function of the record                                                                                                                   |
+| `status`       | The field its record page shows as a badge beside the title                                                                                                                 |
+| `label`        | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
+| `icon`         | Its sidebar icon, a component such as `IconUsers`                                                                                                                           |
+| `actions`      | Its record page's buttons, by name, the last one filled                                                                                                                     |
+| `list`, `show` | A page of your own in place of the built one, or `false` for none                                                                                                           |
+
+An action has a `label`, and may have an `icon`, a `tone`, a `confirm` consequence that asks first and a `disabledReason`, the last two as functions of the record. It does one of three things:
+
+- `update`: the changes to save to the record, or a function of the record that gives them
+- `run(record, { dataProvider })`: code of your own, which may be async, after which the page loads again
+- `href(record)`: a link, with a `target` if needed
+
+## Pages of your own
+
+A page of your own takes the kit's parts. `List` and `Show` load the records as react-admin's do, `DataTable` and `ReferenceField` take react-admin's props, and `ResourceTable` and `ResourceDetails` follow the definition:
+
+```tsx
+import { List, ResourceTable } from "mantine-admin-kit";
+
+function OrderList() {
+	return (
+		<List sort={{ field: "date", order: "DESC" }}>
+			<ResourceTable omit={["returned"]} />
+		</List>
+	);
+}
+
+const orders = defineResource<Order>({ name: "orders", fields, list: OrderList });
+```
+
+## Settings
+
+`Admin` takes ra-core's `<Admin>` props, such as `authProvider`, `i18nProvider` and `basename`, and the [theme and settings](.) of `BlocksProvider`, which it renders. Its texts come from the `i18nProvider`, in English by default. ra-core's telemetry is off unless you set `disableTelemetry={false}`.
+
+Amounts are in major units, such as dollars for USD, as ra-core's data providers send them.

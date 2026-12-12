@@ -41,6 +41,8 @@ const switchLanguage = (language: string) => {
 };
 ```
 
+In the admin kit, the kit's own texts, such as its pagination and its messages, come from ra-core's `i18nProvider`, which `Admin` takes, in English by default. The blocks it renders take their translations as above, in `Admin`'s `override`.
+
 ## Text props
 
 <!-- text-props:start -->

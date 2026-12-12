@@ -289,6 +289,8 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 const readableText = {
 	"--mantine-color-placeholder": "var(--mantine-color-dimmed)",
 	"--mantine-color-dimmed": "color-mix(in srgb, var(--mantine-color-gray-6), var(--mantine-color-gray-7))",
+	"--mantine-color-anchor": "var(--mantine-color-primary-8)",
+	"--mantine-color-accent-text": "var(--mantine-color-accent-8)",
 	...Object.fromEntries(
 		["info", "success", "warning", "danger"].map((tone) => [
 			`--mantine-color-${tone}-text`,

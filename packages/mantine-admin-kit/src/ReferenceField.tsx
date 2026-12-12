@@ -1,9 +1,13 @@
 import { Anchor } from "@mantine/core";
 import {
+	type Identifier,
 	LinkBase,
+	type RaRecord,
 	ReferenceFieldBase,
 	type ReferenceFieldBaseProps,
+	useGetPathForRecord,
 	useGetRecordRepresentation,
+	useReference,
 	useReferenceFieldContext,
 } from "ra-core";
 import type { MouseEvent } from "react";
@@ -21,14 +25,26 @@ export function ReferenceField(props: ReferenceFieldProps) {
 
 function ReferenceFieldView({ reference }: { reference: string }) {
 	const { referenceRecord, link } = useReferenceFieldContext();
-	const getRecordRepresentation = useGetRecordRepresentation(reference);
 
-	if (!referenceRecord) return null;
-	if (!link) return getRecordRepresentation(referenceRecord);
+	return <RecordLink record={referenceRecord} resource={reference} link={link} />;
+}
+
+export function ReferenceById({ reference, id }: { reference: string; id: Identifier }) {
+	const { referenceRecord } = useReference({ reference, id });
+	const link = useGetPathForRecord({ record: referenceRecord, resource: reference });
+
+	return <RecordLink record={referenceRecord} resource={reference} link={link} />;
+}
+
+function RecordLink({ record, resource, link }: { record?: RaRecord; resource: string; link?: string | false }) {
+	const getRecordRepresentation = useGetRecordRepresentation(resource);
+
+	if (!record) return null;
+	if (!link) return getRecordRepresentation(record);
 
 	return (
 		<Anchor inherit component={LinkBase} to={link} onClick={(event: MouseEvent) => event.stopPropagation()}>
-			{getRecordRepresentation(referenceRecord)}
+			{getRecordRepresentation(record)}
 		</Anchor>
 	);
 }

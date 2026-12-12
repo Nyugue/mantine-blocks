@@ -2,13 +2,19 @@
 
 <!-- description: Countries by ISO code: named in the user's language, picked from a list -->
 
-A `country` field holds an ISO 3166-1 alpha-2 code, such as `FR`, shown by its name in the provider's locale.
+A `country` field holds an ISO 3166-1 alpha-2 code, such as `FR`.
 
 ```tsx
 const fields = [{ name: "country", label: "Country", type: "country", filterable: true }];
 ```
 
-## CountryFilter
+## Display
+
+Its name in the provider's locale.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a country field: is or is not any of the picked countries.
 
@@ -18,7 +24,7 @@ import { CountryFilter } from "mantine-blocks";
 
 <!-- demo:CountryFilter/usage -->
 
-## CountrySelect
+## Input
 
 Searchable list of countries, named in the user's language, with optional flags.
 

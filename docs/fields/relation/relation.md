@@ -8,7 +8,13 @@ A `relation` field holds another record's id. Its `options` list the records.
 const fields = [{ name: "assigneeId", label: "Assignee", type: "relation", options: members, filterable: true }];
 ```
 
-## RelationFilter
+## Display
+
+The record's label, from its `options`.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on related records, such as an assignee, picked by search.
 
@@ -18,7 +24,11 @@ import { RelationFilter } from "mantine-blocks";
 
 <!-- demo:RelationFilter/usage -->
 
-## EntitySelect
+## Input
+
+Forms pick the record with `EntitySelect`, searching its `options`.
+
+### EntitySelect
 
 Field that searches your records as you type, with recent picks and an optional create option.
 
@@ -28,11 +38,11 @@ import { EntitySelect } from "mantine-blocks";
 
 <!-- demo:EntitySelect/usage -->
 
-### With @mantine/form
+#### With @mantine/form
 
 <!-- demo:EntitySelect/withForm -->
 
-## EntityMultiSelect
+### EntityMultiSelect
 
 EntitySelect for several records, shown as pills.
 
@@ -42,7 +52,7 @@ import { EntityMultiSelect } from "mantine-blocks";
 
 <!-- demo:EntityMultiSelect/usage -->
 
-### With @mantine/form
+#### With @mantine/form
 
 <!-- demo:EntityMultiSelect/withForm -->
 

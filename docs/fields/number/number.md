@@ -2,13 +2,13 @@
 
 <!-- description: Numbers: formatted in the user's locale, compared by a filter -->
 
-A `number` field holds a number, aligned right in tables. Forms edit it with Mantine's `NumberInput`.
+A `number` field holds a number, aligned right in tables.
 
 ```tsx
 const fields = [{ name: "estimate", label: "Estimate", type: "number", filterable: true }];
 ```
 
-## NumberText
+## Display
 
 A number in the user's locale, with tabular figures.
 
@@ -18,7 +18,7 @@ import { NumberText } from "mantine-blocks";
 
 <!-- demo:NumberText/usage -->
 
-## NumberFilter
+## Filter
 
 Filter on a number: equals, more than, less than, or between.
 
@@ -27,6 +27,12 @@ import { NumberFilter } from "mantine-blocks";
 ```
 
 <!-- demo:NumberFilter/usage -->
+
+## Input
+
+Mantine's `NumberInput`, within the field's `min` and `max`.
+
+<!-- demo:input -->
 
 ## Props
 

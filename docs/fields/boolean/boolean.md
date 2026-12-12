@@ -2,13 +2,19 @@
 
 <!-- description: Yes or no: shown as words, filtered by either -->
 
-A `boolean` field holds `true` or `false`, shown as `BooleanFilter`'s `yesLabel` or `noLabel`. Forms edit it with a Mantine `Select` of both.
+A `boolean` field holds `true` or `false`.
 
 ```tsx
 const fields = [{ name: "blocked", label: "Blocked", type: "boolean", filterable: true }];
 ```
 
-## BooleanFilter
+## Display
+
+`BooleanFilter`'s `yesLabel` or `noLabel`.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a yes or no field.
 
@@ -17,6 +23,12 @@ import { BooleanFilter } from "mantine-blocks";
 ```
 
 <!-- demo:BooleanFilter/usage -->
+
+## Input
+
+Mantine's `Select` of both labels.
+
+<!-- demo:input -->
 
 ## Props
 

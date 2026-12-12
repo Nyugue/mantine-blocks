@@ -2,8 +2,26 @@
 
 <!-- description: Several of a list of values: shown by their labels or as status badges, filtered by a checklist -->
 
-A `multienum` field holds a list of its `options`' values. Tables show their labels, or `StatusBadge`s with a `statusNamespace`, forms edit it with Mantine's `MultiSelect`, and `EnumFilter` keeps records that have any of the picked values.
+A `multienum` field holds a list of its `options`' values.
 
 ```tsx
 const fields = [{ name: "channels", label: "Channels", type: "multienum", options: channels, filterable: true }];
 ```
+
+## Display
+
+The options' labels, or with a `statusNamespace`, `StatusBadge`s.
+
+<!-- demo:display -->
+
+## Filter
+
+The [`enum`](fields/enum) type's `EnumFilter`, which keeps records that have any of the picked values.
+
+<!-- demo:EnumFilter/usage -->
+
+## Input
+
+Mantine's `MultiSelect` of its `options`.
+
+<!-- demo:input -->

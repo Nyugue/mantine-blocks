@@ -2,13 +2,19 @@
 
 <!-- description: French establishment numbers: grouped, copied, checked -->
 
-A `siret` field holds a French establishment's fourteen-digit SIRET, shown grouped with a copy button. `isValidSiret` and `formatSiret` come from `mantine-blocks`.
+A `siret` field holds a French establishment's fourteen-digit SIRET. `isValidSiret` and `formatSiret` come from `mantine-blocks`.
 
 ```tsx
 const fields = [{ name: "siret", label: "SIRET", type: "siret", filterable: true }];
 ```
 
-## SiretFilter
+## Display
+
+Grouped, with a copy button.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a SIRET field: is or is not the typed SIRET.
 
@@ -18,7 +24,7 @@ import { SiretFilter } from "mantine-blocks";
 
 <!-- demo:SiretFilter/usage -->
 
-## SiretInput
+## Input
 
 Field for the 14-digit SIRET of a French company's establishment.
 

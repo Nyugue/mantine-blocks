@@ -156,7 +156,7 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 								<NestedContext value>
 									<PreferencesContext value={preferences}>
 										<NotificationsStoreContext value={notifications}>
-											<Notifications store={notifications} />
+											{nested && notifications === outerNotifications ? null : <Notifications store={notifications} />}
 											{children}
 										</NotificationsStoreContext>
 									</PreferencesContext>

@@ -1,88 +1,32 @@
-import { Group, Stack, Table } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { matchFilters } from "../../../core/filters";
 import { useFilters } from "../../../shared/filterScope";
-import { DateText } from "../../DateText/DateText";
 import { FilterScope } from "../../FilterScope/FilterScope";
-import { MoneyText } from "../../MoneyText/MoneyText";
 import { EnumFilter } from "../EnumFilter";
 
 const code = `
-import { Group, Stack, Table } from "@mantine/core";
-import { DateText, EnumFilter, FilterScope, matchFilters, MoneyText, useFilters } from "mantine-blocks";
+import { Group, Stack, Text } from "@mantine/core";
+import { EnumFilter, FilterScope, matchFilters, useFilters } from "mantine-blocks";
 
 const statuses = [
-  { value: "open", label: "Open" },
-  { value: "doing", label: "Doing" },
-  { value: "done", label: "Done" },
+  { value: "trialing", label: "Trialing" },
+  { value: "active", label: "Active" },
+  { value: "canceled", label: "Canceled" },
 ];
 
-const issues = [
-  {
-    id: 1,
-    title: "Login fails on Safari",
-    status: "open",
-    estimate: 3,
-    budget: 120000,
-    createdAt: "2026-11-27",
-    assignee: { id: "usr_1", name: "Ada Moreau" },
-    blocked: true,
-  },
-  {
-    id: 2,
-    title: "Export times out",
-    status: "doing",
-    estimate: 8,
-    budget: 450000,
-    createdAt: "2026-11-12",
-    assignee: { id: "usr_2", name: "Bruno Silva" },
-    blocked: false,
-  },
-  {
-    id: 3,
-    title: "Typo on the pricing page",
-    status: "done",
-    estimate: 1,
-    budget: 15000,
-    createdAt: "2026-10-03",
-    assignee: { id: "usr_1", name: "Ada Moreau" },
-    blocked: false,
-  },
-  {
-    id: 4,
-    title: "Invoice PDF is blank",
-    status: "open",
-    estimate: 5,
-    budget: 230000,
-    createdAt: "2026-11-28",
-    assignee: { id: "usr_3", name: "Chloé Martin" },
-    blocked: false,
-  },
+const customers = [
+  { id: 1, name: "Acme", status: "active" },
+  { id: 2, name: "Globex", status: "trialing" },
+  { id: 3, name: "Initech", status: "canceled" },
+  { id: 4, name: "Umbrella", status: "active" },
 ];
 
-function IssueTable() {
+function Matches() {
   const { where } = useFilters();
+  const names = customers.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-  return (
-    <Table.ScrollContainer minWidth={640}>
-      <Table
-        data={{
-          head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
-          body: issues
-            .filter((issue) => matchFilters(issue, where))
-            .map((issue) => [
-              issue.title,
-              statuses.find((status) => status.value === issue.status)?.label,
-              issue.estimate,
-              <MoneyText key="budget" value={issue.budget} />,
-              <DateText key="created" value={issue.createdAt} />,
-              issue.assignee.name,
-              issue.blocked ? "Yes" : "No",
-            ]),
-        }}
-      />
-    </Table.ScrollContainer>
-  );
+  return <Text size="sm">{names.join(", ") || "No customer"}</Text>;
 }
 
 function Demo() {
@@ -93,7 +37,7 @@ function Demo() {
           <EnumFilter field="status" label="Status" options={statuses} />
           <EnumFilter field="status" label="Status" options={statuses} variant="chip" />
         </Group>
-        <IssueTable />
+        <Matches />
       </Stack>
     </FilterScope>
   );
@@ -101,77 +45,23 @@ function Demo() {
 `;
 
 const statuses = [
-	{ value: "open", label: "Open" },
-	{ value: "doing", label: "Doing" },
-	{ value: "done", label: "Done" },
+	{ value: "trialing", label: "Trialing" },
+	{ value: "active", label: "Active" },
+	{ value: "canceled", label: "Canceled" },
 ];
 
-const issues = [
-	{
-		id: 1,
-		title: "Login fails on Safari",
-		status: "open",
-		estimate: 3,
-		budget: 120000,
-		createdAt: "2026-11-27",
-		assignee: { id: "usr_1", name: "Ada Moreau" },
-		blocked: true,
-	},
-	{
-		id: 2,
-		title: "Export times out",
-		status: "doing",
-		estimate: 8,
-		budget: 450000,
-		createdAt: "2026-11-12",
-		assignee: { id: "usr_2", name: "Bruno Silva" },
-		blocked: false,
-	},
-	{
-		id: 3,
-		title: "Typo on the pricing page",
-		status: "done",
-		estimate: 1,
-		budget: 15000,
-		createdAt: "2026-10-03",
-		assignee: { id: "usr_1", name: "Ada Moreau" },
-		blocked: false,
-	},
-	{
-		id: 4,
-		title: "Invoice PDF is blank",
-		status: "open",
-		estimate: 5,
-		budget: 230000,
-		createdAt: "2026-11-28",
-		assignee: { id: "usr_3", name: "Chloé Martin" },
-		blocked: false,
-	},
+const customers = [
+	{ id: 1, name: "Acme", status: "active" },
+	{ id: 2, name: "Globex", status: "trialing" },
+	{ id: 3, name: "Initech", status: "canceled" },
+	{ id: 4, name: "Umbrella", status: "active" },
 ];
 
-function IssueTable() {
+function Matches() {
 	const { where } = useFilters();
+	const names = customers.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-	return (
-		<Table.ScrollContainer minWidth={640}>
-			<Table
-				data={{
-					head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
-					body: issues
-						.filter((issue) => matchFilters(issue, where))
-						.map((issue) => [
-							issue.title,
-							statuses.find((status) => status.value === issue.status)?.label,
-							issue.estimate,
-							<MoneyText key="budget" value={issue.budget} />,
-							<DateText key="created" value={issue.createdAt} />,
-							issue.assignee.name,
-							issue.blocked ? "Yes" : "No",
-						]),
-				}}
-			/>
-		</Table.ScrollContainer>
-	);
+	return <Text size="sm">{names.join(", ") || "No customer"}</Text>;
 }
 
 function Demo() {
@@ -182,7 +72,7 @@ function Demo() {
 					<EnumFilter field="status" label="Status" options={statuses} />
 					<EnumFilter field="status" label="Status" options={statuses} variant="chip" />
 				</Group>
-				<IssueTable />
+				<Matches />
 			</Stack>
 		</FilterScope>
 	);

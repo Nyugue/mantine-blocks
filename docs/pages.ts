@@ -12,7 +12,11 @@ const markdownFiles = import.meta.glob<string>(
 );
 
 const demoModules = import.meta.glob<Record<string, MantineDemo>>(
-	["../packages/mantine-blocks/src/components/*/demos/index.ts", "./hooks/*/demos/index.ts"],
+	[
+		"../packages/mantine-blocks/src/components/*/demos/index.ts",
+		"./hooks/*/demos/index.ts",
+		"./fields/*/demos/index.ts",
+	],
 	{ eager: true },
 );
 
@@ -62,15 +66,17 @@ const markdown = new Marked({
 const tocHeadings = (tokens: Token[]) =>
 	tokens.filter((token): token is Tokens.Heading => token.type === "heading" && token.depth <= 3);
 
+const slugOf = (text: string) =>
+	text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-|-$/g, "") || "section";
+
 function addHeadingIds(headings: Tokens.Heading[]) {
 	const slugs = new Map<string, number>();
 
 	for (const heading of headings) {
-		const slug =
-			heading.text
-				.toLowerCase()
-				.replace(/[^a-z0-9]+/g, "-")
-				.replace(/^-|-$/g, "") || "section";
+		const slug = slugOf(heading.text);
 		const count = slugs.get(slug) ?? 0;
 
 		slugs.set(slug, count + 1);
@@ -252,23 +258,31 @@ export interface DocsTab {
 	sections: { label?: string; links: { name: string; description: string; to: string }[] }[];
 }
 
-export const primitivesTab: DocsTab = {
-	label: "Primitives",
-	to: groups[0]?.pages[0]?.to ?? "/",
-	sections: sectionsOf(groups),
+const blocksTab: DocsTab = {
+	label: "Blocks",
+	to: "/blocks",
+	sections: [
+		{
+			links: [
+				{ name: "Getting started", description: "Install the blocks and set up their provider", to: "/blocks" },
+				{ name: "Components", description: "Every component, with a preview", to: "/components" },
+				{ name: "Adopt in an existing app", description: "Move an app to the blocks step by step", to: "/adopting" },
+			],
+		},
+		...sectionsOf(blockGroups),
+		...sectionsOf(groups),
+	],
 };
 
 export const tabs: DocsTab[] = [
 	{
-		label: "Guides",
+		label: "Foundations",
 		to: "/",
 		sections: [
 			{
 				links: [
-					{ name: "Getting started", description: "Install, set up and theme the blocks", to: "/" },
-					{ name: "Components", description: "Every component, with a preview", to: "/components" },
+					{ name: "Getting started", description: "The packages, and the theme and settings they share", to: "/" },
 					{ name: "Fields", description: "The fields filters, tables and forms read, and their types", to: "/fields" },
-					{ name: "Adopt in an existing app", description: "Move an app to the blocks step by step", to: "/adopting" },
 					{
 						name: "Translate the blocks",
 						description: "Every text prop with its default, and how to pass your translations",
@@ -277,18 +291,32 @@ export const tabs: DocsTab[] = [
 				],
 			},
 			...sectionsOf(fieldGroups),
+		],
+	},
+	blocksTab,
+	{
+		label: "Admin kit",
+		to: "/admin-kit",
+		sections: [
+			{
+				links: [
+					{
+						name: "Getting started",
+						description: "Build an admin panel from your resources, on ra-core",
+						to: "/admin-kit",
+					},
+				],
+			},
 			{ label: "Examples", links: examples },
 		],
 	},
-	{ label: "Blocks", to: blockGroups[0]?.pages[0]?.to ?? "/", sections: sectionsOf(blockGroups) },
-	primitivesTab,
 ];
 
 export function tabOf(pathname: string) {
 	const path = pathname.replace(/(.)\/$/, "$1");
 
 	return (
-		tabs.find((tab) => tab.sections.some((section) => section.links.some((link) => link.to === path))) ?? primitivesTab
+		tabs.find((tab) => tab.sections.some((section) => section.links.some((link) => link.to === path))) ?? blocksTab
 	);
 }
 
@@ -298,12 +326,15 @@ export function findPage(to: string) {
 	return pages.find((page) => page.to === to);
 }
 
+const sectionOf = (source: string, component: string) =>
+	slugOf([...source.slice(0, source.indexOf(`import { ${component} }`)).matchAll(/^#{2,3} (.+)$/gm)].at(-1)?.[1] ?? "");
+
 const movedPages = new Map<string, string>([
 	...allPages
 		.filter((page) => page.path.startsWith("fields/"))
 		.flatMap((page) =>
 			[...page.markdown.matchAll(movedPattern)].map(
-				(match) => [`/${match[1]}`, `${page.to}#${match[1]?.toLowerCase()}`] as const,
+				(match) => [`/${match[1]}`, `${page.to}#${sectionOf(page.markdown, match[1] ?? "")}`] as const,
 			),
 		),
 	...allPages.filter((page) => page.to !== `/${page.path}`).map((page) => [`/${page.path}`, page.to] as const),

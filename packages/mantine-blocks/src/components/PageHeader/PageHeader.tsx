@@ -236,8 +236,8 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	return (
 		<Box {...getStyles("root")} {...others}>
 			{breadcrumbs && breadcrumbs.length > 0 && (
-				<Box component="nav" aria-label={breadcrumbsLabel} {...getStyles("breadcrumbs")}>
-					<Breadcrumbs separatorMargin={6}>
+				<Box {...getStyles("breadcrumbs")}>
+					<Breadcrumbs separatorMargin={6} aria-label={breadcrumbsLabel}>
 						{breadcrumbs.map((crumb) =>
 							crumb.href === undefined ? (
 								<Text key="page" size="sm" c="dimmed" aria-current="page">

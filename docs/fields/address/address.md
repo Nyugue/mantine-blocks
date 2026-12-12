@@ -2,13 +2,19 @@
 
 <!-- description: Postal addresses: on one line in tables, searched in any part, typed with suggestions -->
 
-An `address` field holds an `AddressValue`: two lines, a postal code, a city, an optional region and a country code. Tables show it on one line, and its filter searches every part.
+An `address` field holds an `AddressValue`: two lines, a postal code, a city, an optional region and a country code.
 
 ```tsx
 const fields = [{ name: "address", label: "Address", type: "address", filterable: true }];
 ```
 
-## AddressFilter
+## Display
+
+Its parts on one line, with the country's name, cut with `TruncatedText` when it's long.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on an address field: any part of it contains the text.
 
@@ -18,7 +24,7 @@ import { AddressFilter } from "mantine-blocks";
 
 <!-- demo:AddressFilter/usage -->
 
-## AddressInput
+## Input
 
 Postal address fields with a country, and suggestions from your address provider.
 

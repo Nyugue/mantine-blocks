@@ -6,6 +6,8 @@ import {
 	MoneyText,
 	useFormatSettings,
 } from "mantine-blocks";
+import type { Identifier } from "ra-core";
+import { ReferenceById } from "./ReferenceField";
 
 function MoneyDisplay({ value, field }: FieldDisplayProps) {
 	const [{ currency, locale }] = useFormatSettings();
@@ -20,7 +22,19 @@ function MoneyDisplay({ value, field }: FieldDisplayProps) {
 	);
 }
 
-/** ra-core's data providers send amounts in major units, dollars for USD, where the blocks take minor ones */
+const relation = builtInFieldTypes.relation as FieldTypeDefinition;
+const OptionDisplay = relation.display as NonNullable<FieldTypeDefinition["display"]>;
+
+function RelationDisplay(props: FieldDisplayProps) {
+	const { value, field } = props;
+
+	if (field.resource === undefined || value === null || value === undefined || value === "")
+		return <OptionDisplay {...props} />;
+
+	return <ReferenceById reference={field.resource} id={value as Identifier} />;
+}
+
 export const fieldTypes: Record<string, FieldTypeDefinition> = {
 	money: { ...(builtInFieldTypes.money as FieldTypeDefinition), display: MoneyDisplay },
+	relation: { ...relation, display: RelationDisplay },
 };

@@ -1,41 +1,36 @@
-import { useResourceContext } from "ra-core";
-import { useContext } from "react";
+import { type RaRecord, useCreatePath } from "ra-core";
 import { DataTable, type DataTableProps } from "./DataTable";
-import { DefinitionsContext } from "./defineResource";
-import { ReferenceField } from "./ReferenceField";
+import { useDefinition } from "./defineResource";
 
-export type ResourceTableProps = Omit<DataTableProps, "children">;
+export type ResourceTableProps = Omit<DataTableProps, "children"> & {
+	/** Fields of the definition it leaves out, such as the one that points at the page's record */
+	omit?: string[];
+};
 
-/** The `DataTable` of the list around it, a column for each field of its resource's definition */
-export function ResourceTable(props: ResourceTableProps) {
-	const resource = useResourceContext();
-	const definition = useContext(DefinitionsContext).find(({ name }) => name === resource);
-	if (!definition) throw new Error(`ResourceTable: give "${resource}" to Admin's resources, from defineResource`);
+export function ResourceTable({ omit = [], ...props }: ResourceTableProps) {
+	const definition = useDefinition("ResourceTable");
+	const createPath = useCreatePath();
+
+	const fields = definition.fields.filter(({ name }) => !omit.includes(name));
+	const titled = fields.find(({ name }) => name === definition.title) ?? fields[0];
+	const recordPath = (record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: "show" });
 
 	return (
 		<DataTable {...props}>
-			{definition.fields.map(({ name, label, type, options, currency, statusNamespace, sortable, resource }) =>
-				type === "relation" && resource ? (
-					<DataTable.Col
-						key={name}
-						source={name}
-						label={label}
-						disableSort={!sortable}
-						render={(record) => <ReferenceField record={record} source={name} reference={resource} />}
-					/>
-				) : (
-					<DataTable.Col
-						key={name}
-						source={name}
-						label={label}
-						disableSort={!sortable}
-						type={type}
-						options={options}
-						currency={currency}
-						statusNamespace={statusNamespace}
-					/>
-				),
-			)}
+			{fields.map((field) => (
+				<DataTable.Col
+					key={field.name}
+					source={field.name}
+					label={field.label}
+					disableSort={!field.sortable}
+					type={field.type}
+					options={field.options}
+					resource={field.resource}
+					currency={field.currency}
+					statusNamespace={field.statusNamespace}
+					href={field === titled && definition.show !== false ? recordPath : undefined}
+				/>
+			))}
 		</DataTable>
 	);
 }

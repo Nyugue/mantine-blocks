@@ -2,7 +2,7 @@
 
 <!-- description: One of a list of values: shown by its label or as a status badge, filtered by a checklist -->
 
-An `enum` field holds one of its `options`. With a `statusNamespace`, tables show its values as `StatusBadge`s in the colours of the provider's `statuses`. Forms edit it with Mantine's `Select`.
+An `enum` field holds one of its `options`' values.
 
 ```tsx
 const fields = [
@@ -10,7 +10,13 @@ const fields = [
 ];
 ```
 
-## EnumFilter
+## Display
+
+The option's label, or with a `statusNamespace`, a `StatusBadge` in the colours of the provider's `statuses`.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on one of a few known values, such as a status.
 
@@ -19,6 +25,12 @@ import { EnumFilter } from "mantine-blocks";
 ```
 
 <!-- demo:EnumFilter/usage -->
+
+## Input
+
+Mantine's `Select` of its `options`.
+
+<!-- demo:input -->
 
 ## Props
 

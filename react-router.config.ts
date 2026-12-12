@@ -22,6 +22,8 @@ export default {
 	ssr: false,
 	prerender: [
 		"/",
+		"/blocks",
+		"/admin-kit",
 		"/components",
 		"/adopting",
 		"/translating",

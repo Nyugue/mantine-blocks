@@ -1,15 +1,13 @@
-import { Group, Stack, Table } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { matchFilters } from "../../../core/filters";
 import { useFilters } from "../../../shared/filterScope";
-import { DateText } from "../../DateText/DateText";
 import { FilterScope } from "../../FilterScope/FilterScope";
-import { MoneyText } from "../../MoneyText/MoneyText";
 import { RelationFilter } from "../RelationFilter";
 
 const code = `
-import { Group, Stack, Table } from "@mantine/core";
-import { DateText, FilterScope, matchFilters, MoneyText, RelationFilter, useFilters } from "mantine-blocks";
+import { Group, Stack, Text } from "@mantine/core";
+import { FilterScope, matchFilters, RelationFilter, useFilters } from "mantine-blocks";
 
 const people = [
   { id: "usr_1", name: "Ada Moreau" },
@@ -17,74 +15,18 @@ const people = [
   { id: "usr_3", name: "Chloé Martin" },
 ];
 
-const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
-
-const issues = [
-  {
-    id: 1,
-    title: "Login fails on Safari",
-    status: "open",
-    estimate: 3,
-    budget: 120000,
-    createdAt: "2026-11-27",
-    assignee: { id: "usr_1", name: "Ada Moreau" },
-    blocked: true,
-  },
-  {
-    id: 2,
-    title: "Export times out",
-    status: "doing",
-    estimate: 8,
-    budget: 450000,
-    createdAt: "2026-11-12",
-    assignee: { id: "usr_2", name: "Bruno Silva" },
-    blocked: false,
-  },
-  {
-    id: 3,
-    title: "Typo on the pricing page",
-    status: "done",
-    estimate: 1,
-    budget: 15000,
-    createdAt: "2026-10-03",
-    assignee: { id: "usr_1", name: "Ada Moreau" },
-    blocked: false,
-  },
-  {
-    id: 4,
-    title: "Invoice PDF is blank",
-    status: "open",
-    estimate: 5,
-    budget: 230000,
-    createdAt: "2026-11-28",
-    assignee: { id: "usr_3", name: "Chloé Martin" },
-    blocked: false,
-  },
+const customers = [
+  { id: 1, name: "Acme", owner: "usr_1" },
+  { id: 2, name: "Globex", owner: "usr_2" },
+  { id: 3, name: "Initech", owner: "usr_1" },
+  { id: 4, name: "Umbrella", owner: "usr_3" },
 ];
 
-function IssueTable() {
+function Matches() {
   const { where } = useFilters();
+  const names = customers.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-  return (
-    <Table.ScrollContainer minWidth={640}>
-      <Table
-        data={{
-          head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
-          body: issues
-            .filter((issue) => matchFilters(issue, where))
-            .map((issue) => [
-              issue.title,
-              statusLabels[issue.status],
-              issue.estimate,
-              <MoneyText key="budget" value={issue.budget} />,
-              <DateText key="created" value={issue.createdAt} />,
-              issue.assignee.name,
-              issue.blocked ? "Yes" : "No",
-            ]),
-        }}
-      />
-    </Table.ScrollContainer>
-  );
+  return <Text size="sm">{names.join(", ") || "No customer"}</Text>;
 }
 
 function Demo() {
@@ -92,10 +34,10 @@ function Demo() {
     <FilterScope fields={[]}>
       <Stack>
         <Group align="flex-end">
-          <RelationFilter field="assignee" label="Assignee" options={people} />
-          <RelationFilter field="assignee" label="Assignee" options={people} variant="chip" />
+          <RelationFilter field="owner" label="Owner" options={people} />
+          <RelationFilter field="owner" label="Owner" options={people} variant="chip" />
         </Group>
-        <IssueTable />
+        <Matches />
       </Stack>
     </FilterScope>
   );
@@ -108,74 +50,18 @@ const people = [
 	{ id: "usr_3", name: "Chloé Martin" },
 ];
 
-const statusLabels: Record<string, string> = { open: "Open", doing: "Doing", done: "Done" };
-
-const issues = [
-	{
-		id: 1,
-		title: "Login fails on Safari",
-		status: "open",
-		estimate: 3,
-		budget: 120000,
-		createdAt: "2026-11-27",
-		assignee: { id: "usr_1", name: "Ada Moreau" },
-		blocked: true,
-	},
-	{
-		id: 2,
-		title: "Export times out",
-		status: "doing",
-		estimate: 8,
-		budget: 450000,
-		createdAt: "2026-11-12",
-		assignee: { id: "usr_2", name: "Bruno Silva" },
-		blocked: false,
-	},
-	{
-		id: 3,
-		title: "Typo on the pricing page",
-		status: "done",
-		estimate: 1,
-		budget: 15000,
-		createdAt: "2026-10-03",
-		assignee: { id: "usr_1", name: "Ada Moreau" },
-		blocked: false,
-	},
-	{
-		id: 4,
-		title: "Invoice PDF is blank",
-		status: "open",
-		estimate: 5,
-		budget: 230000,
-		createdAt: "2026-11-28",
-		assignee: { id: "usr_3", name: "Chloé Martin" },
-		blocked: false,
-	},
+const customers = [
+	{ id: 1, name: "Acme", owner: "usr_1" },
+	{ id: 2, name: "Globex", owner: "usr_2" },
+	{ id: 3, name: "Initech", owner: "usr_1" },
+	{ id: 4, name: "Umbrella", owner: "usr_3" },
 ];
 
-function IssueTable() {
+function Matches() {
 	const { where } = useFilters();
+	const names = customers.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-	return (
-		<Table.ScrollContainer minWidth={640}>
-			<Table
-				data={{
-					head: ["Title", "Status", "Estimate", "Budget", "Created", "Assignee", "Blocked"],
-					body: issues
-						.filter((issue) => matchFilters(issue, where))
-						.map((issue) => [
-							issue.title,
-							statusLabels[issue.status],
-							issue.estimate,
-							<MoneyText key="budget" value={issue.budget} />,
-							<DateText key="created" value={issue.createdAt} />,
-							issue.assignee.name,
-							issue.blocked ? "Yes" : "No",
-						]),
-				}}
-			/>
-		</Table.ScrollContainer>
-	);
+	return <Text size="sm">{names.join(", ") || "No customer"}</Text>;
 }
 
 function Demo() {
@@ -183,10 +69,10 @@ function Demo() {
 		<FilterScope fields={[]}>
 			<Stack>
 				<Group align="flex-end">
-					<RelationFilter field="assignee" label="Assignee" options={people} />
-					<RelationFilter field="assignee" label="Assignee" options={people} variant="chip" />
+					<RelationFilter field="owner" label="Owner" options={people} />
+					<RelationFilter field="owner" label="Owner" options={people} variant="chip" />
 				</Group>
-				<IssueTable />
+				<Matches />
 			</Stack>
 		</FilterScope>
 	);

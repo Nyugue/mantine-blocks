@@ -1,3 +1,11 @@
+.message {
+	--mantine-color-anchor: currentColor;
+}
+
+.message a {
+	text-decoration: underline;
+}
+
 .action {
 	flex: none;
 }

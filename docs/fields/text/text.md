@@ -2,13 +2,19 @@
 
 <!-- description: Strings: cut when long, matched by a filter, typed in a form -->
 
-A `text` field holds a string. Tables cut a long value with `TruncatedText`, and forms edit it with Mantine's `TextInput`.
+A `text` field holds a string.
 
 ```tsx
 const fields = [{ name: "title", label: "Title", type: "text", filterable: true }];
 ```
 
-## TextFilter
+## Display
+
+The text, cut with `TruncatedText` when it's long.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a text field: contains, is, or is not.
 
@@ -17,6 +23,12 @@ import { TextFilter } from "mantine-blocks";
 ```
 
 <!-- demo:TextFilter/usage -->
+
+## Input
+
+Mantine's `TextInput`.
+
+<!-- demo:input -->
 
 ## Props
 

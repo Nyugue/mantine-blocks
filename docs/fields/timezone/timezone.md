@@ -8,7 +8,13 @@ A `timezone` field holds an IANA time zone, such as `Europe/Paris`.
 const fields = [{ name: "timeZone", label: "Time zone", type: "timezone", filterable: true }];
 ```
 
-## TimezoneFilter
+## Display
+
+Its id, with spaces for underscores, such as America/New York.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a time zone field: is or is not any of the picked zones.
 
@@ -18,7 +24,7 @@ import { TimezoneFilter } from "mantine-blocks";
 
 <!-- demo:TimezoneFilter/usage -->
 
-## TimezoneSelect
+## Input
 
 Searchable list of time zones, with each one's current UTC offset.
 

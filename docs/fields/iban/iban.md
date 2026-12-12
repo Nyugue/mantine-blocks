@@ -2,13 +2,19 @@
 
 <!-- description: Bank account numbers: grouped by four, copied, checked -->
 
-An `iban` field holds an IBAN without spaces, shown in groups of four with a copy button. `isValidIban` and `formatIban` come from `mantine-blocks`.
+An `iban` field holds an IBAN without spaces. `isValidIban` and `formatIban` come from `mantine-blocks`.
 
 ```tsx
 const fields = [{ name: "iban", label: "IBAN", type: "iban", filterable: true }];
 ```
 
-## IbanFilter
+## Display
+
+In groups of four, with a copy button.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on an IBAN field: is or is not the typed IBAN.
 
@@ -18,7 +24,7 @@ import { IbanFilter } from "mantine-blocks";
 
 <!-- demo:IbanFilter/usage -->
 
-## IbanInput
+## Input
 
 IBAN field in groups of four, whose length follows the country code.
 

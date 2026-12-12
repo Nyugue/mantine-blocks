@@ -2,13 +2,19 @@
 
 <!-- description: French company numbers: grouped, copied, checked -->
 
-A `siren` field holds a French company's nine-digit SIREN, shown in groups of three with a copy button. `isValidSiren` and `formatSiren` come from `mantine-blocks`.
+A `siren` field holds a French company's nine-digit SIREN. `isValidSiren` and `formatSiren` come from `mantine-blocks`.
 
 ```tsx
 const fields = [{ name: "siren", label: "SIREN", type: "siren", filterable: true }];
 ```
 
-## SirenFilter
+## Display
+
+In groups of three, with a copy button.
+
+<!-- demo:display -->
+
+## Filter
 
 Filter on a SIREN field: is or is not the typed SIREN.
 
@@ -18,7 +24,7 @@ import { SirenFilter } from "mantine-blocks";
 
 <!-- demo:SirenFilter/usage -->
 
-## SirenInput
+## Input
 
 Field for a French company's 9-digit SIREN.
 

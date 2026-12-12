@@ -33,6 +33,8 @@ export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	type?: FieldDefinition["type"];
 	/** The choices of an enum, which name its values */
 	options?: FieldDefinition["options"];
+	/** The resource a relation's records come from, for a field type that loads them, such as mantine-admin-kit's */
+	resource?: string;
 	/** A money column's currency, or how to read it from each record @default the one in `BlocksProvider` */
 	currency?: string | ((record: Row) => string);
 	/** Shows an enum's values as status badges, in the colours of `BlocksProvider`'s `statuses` under this name */
@@ -73,7 +75,7 @@ export type RowAction = RowActionBase &
 	);
 
 export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns" | "groups"> & {
-	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. `href` links each cell. */
+	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `resource`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. `href` links each cell. */
 	columns: RecordTableColumn<Row>[];
 	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. Their column shows while a row has one, and stays in view when the table scrolls sideways. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
@@ -296,7 +298,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		cellsStyle: () => ({ paddingInline: "var(--mantine-spacing-xs)" }),
 	};
 
-	const shown = ({ type, options, currency, statusNamespace, ...column }: RecordTableColumn<Row>) => {
+	const shown = ({ type, options, resource, currency, statusNamespace, ...column }: RecordTableColumn<Row>) => {
 		const name = String(column.accessor);
 		const title = column.title ?? fieldLabel({ name });
 
@@ -306,6 +308,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			name,
 			type,
 			options,
+			resource,
 			statusNamespace,
 			currency: typeof currency === "string" ? currency : undefined,
 		};

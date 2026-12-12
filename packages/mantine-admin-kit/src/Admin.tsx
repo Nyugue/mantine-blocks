@@ -1,3 +1,4 @@
+import { notificationsStore } from "@mantine/notifications";
 import { BlocksProvider, type BlocksProviderProps } from "mantine-blocks";
 import {
 	CoreAdminContext,
@@ -11,11 +12,13 @@ import {
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import englishMessages from "ra-language-english";
 import type { ReactNode } from "react";
+import { AdminNotifications } from "./AdminNotifications";
 import { DefinitionsContext, type ResourceDefinition } from "./defineResource";
 import { fieldTypes } from "./fieldTypes";
 import { Layout } from "./Layout";
 import { List } from "./List";
 import { ResourceTable } from "./ResourceTable";
+import { ShowPage } from "./ShowPage";
 
 const defaultI18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{ locale: "en", name: "English" }], {
 	allowMissing: true,
@@ -25,7 +28,7 @@ const defaultStore = localStorageStore();
 
 export type AdminProps = CoreAdminProps &
 	Omit<BlocksProviderProps, "children" | "linkComponent"> & {
-		/** Your resources, from `defineResource`: each gets its routes, its sidebar entry and its pages */
+		/** Your resources, from `defineResource`: each gets its routes, its sidebar entry, its list and its record page */
 		resources?: ResourceDefinition[];
 	};
 
@@ -54,8 +57,11 @@ export function Admin({
 	store = defaultStore,
 	title = "Admin",
 	fieldTypes: ownFieldTypes,
+	stores,
 	...blocksProps
 }: AdminProps) {
+	const notifications = stores?.notifications ?? notificationsStore;
+
 	return (
 		<CoreAdminContext
 			authProvider={authProvider}
@@ -70,8 +76,10 @@ export function Admin({
 			<BlocksProvider
 				linkComponent={AdminLink}
 				fieldTypes={ownFieldTypes ? { ...fieldTypes, ...ownFieldTypes } : fieldTypes}
+				stores={{ ...stores, notifications }}
 				{...blocksProps}
 			>
+				<AdminNotifications store={notifications} />
 				<DefinitionsContext value={resources}>
 					<CoreAdminUI
 						accessDenied={accessDenied}
@@ -93,6 +101,7 @@ export function Admin({
 								key={definition.name}
 								name={definition.name}
 								list={definition.list === false ? undefined : (definition.list ?? ListPage)}
+								show={definition.show === false ? undefined : (definition.show ?? ShowPage)}
 								recordRepresentation={definition.title}
 								icon={definition.icon}
 								options={{ label: definition.label }}

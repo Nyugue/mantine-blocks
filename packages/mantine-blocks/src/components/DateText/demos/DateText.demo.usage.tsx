@@ -1,27 +1,28 @@
+import { Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { attributes, localeControl } from "../../../../../../docs/demoCode";
-import { DateText, type DateTextProps } from "../DateText";
+import { DateText } from "../DateText";
 
-const code = (props: Record<string, unknown>) => `
+const code = `
+import { Stack } from "@mantine/core";
 import { DateText } from "mantine-blocks";
 
 function Demo() {
-  return <DateText${attributes(props)} />;
+  return (
+    <Stack gap="xs" align="center">
+      <DateText value="2026-11-28T09:30:00Z" />
+      <DateText value="2026-11-28T09:30:00Z" format="datetime" />
+    </Stack>
+  );
 }
 `;
 
-function Demo(props: Partial<DateTextProps>) {
-	return <DateText value="2026-11-28T09:30:00Z" {...props} locale={props.locale || undefined} />;
+function Demo() {
+	return (
+		<Stack gap="xs" align="center">
+			<DateText value="2026-11-28T09:30:00Z" />
+			<DateText value="2026-11-28T09:30:00Z" format="datetime" />
+		</Stack>
+	);
 }
 
-export const usage: MantineDemo = {
-	type: "configurator",
-	component: Demo,
-	code,
-	centered: true,
-	controls: [
-		{ prop: "value", type: "string", initialValue: "2026-11-28T09:30:00Z", libraryValue: null },
-		{ prop: "format", type: "select", initialValue: "date", libraryValue: "date", data: ["date", "datetime", "time"] },
-		localeControl,
-	],
-};
+export const usage: MantineDemo = { type: "code", component: Demo, code, centered: true };
