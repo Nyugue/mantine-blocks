@@ -44,7 +44,7 @@ export interface UserMenuProps
 	withName?: boolean;
 	/** Shows a light, dark and system theme switch @default true */
 	withColorScheme?: boolean;
-	/** Accessible name of the avatar button @default (user) => `Account menu for ${user.name}` */
+	/** Accessible name of the avatar button without `withName`, where no name shows @default (user) => `Account menu for ${user.name}` */
 	targetLabel?: (user: UserChipUser) => string;
 	/** @default "Theme" */
 	colorSchemeLabel?: string;
@@ -166,7 +166,7 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 		>
 			<Menu.Target>
 				{withName ? (
-					<UnstyledButton aria-label={targetLabel(user)} {...getStyles("trigger", { className: classes.named })}>
+					<UnstyledButton {...getStyles("trigger", { className: classes.named })}>
 						<UserChip user={user} size="md" />
 					</UnstyledButton>
 				) : (

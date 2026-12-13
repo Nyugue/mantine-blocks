@@ -1,8 +1,9 @@
 import { Anchor, Center, Loader } from "@mantine/core";
 import generateData from "data-generator-retail";
-import { Admin, Layout, type LayoutProps } from "mantine-admin-kit";
+import { Admin, Layout, type LayoutProps, Login } from "mantine-admin-kit";
 import { BlocksProvider, SystemBanner } from "mantine-blocks";
 import fakeRestDataProvider from "ra-data-fakerest";
+import { authProvider } from "./authProvider";
 import { categories, customers, orders, products } from "./resources";
 
 export function meta() {
@@ -56,6 +57,9 @@ export default function EcommerceApp() {
 			basename="/examples/ecommerce"
 			title="Posters Galore"
 			dataProvider={dataProvider}
+			authProvider={authProvider}
+			requireAuth
+			loginPage={<Login description="Any email and password sign you in." defaultEmail="jane@example.com" />}
 			resources={resources}
 			layout={EcommerceLayout}
 			defaultColorScheme="auto"

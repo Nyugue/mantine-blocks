@@ -1,0 +1,44 @@
+import { Center, Stack, Text } from "@mantine/core";
+import { SignInCard, type SignInCardProps } from "mantine-blocks";
+import { useDefaultTitle, useLogin, useTranslate } from "ra-core";
+
+export type LoginProps = Partial<SignInCardProps>;
+
+export function Login(props: LoginProps) {
+	const login = useLogin();
+	const translate = useTranslate();
+	const title = useDefaultTitle();
+
+	return (
+		<Center component="main" mih="100dvh" p="md">
+			<Stack w="100%" maw={400} gap="lg">
+				<Text fw={700} size="lg" ta="center">
+					{title}
+				</Text>
+				<SignInCard
+					title={translate("ra.auth.sign_in")}
+					emailLabel={translate("ra.auth.email")}
+					passwordLabel={translate("ra.auth.password")}
+					signInLabel={translate("ra.auth.sign_in")}
+					invalidEmailMessage={translate("ra.validation.email")}
+					errorMessage={translate("ra.auth.sign_in_error")}
+					onSubmit={async ({ email, password }) => {
+						try {
+							await login({ email, username: email, password });
+						} catch (error) {
+							const message =
+								typeof error === "string"
+									? error
+									: error instanceof Error && error.message
+										? error.message
+										: "ra.auth.sign_in_error";
+
+							throw new Error(translate(message, { _: message }));
+						}
+					}}
+					{...props}
+				/>
+			</Stack>
+		</Center>
+	);
+}

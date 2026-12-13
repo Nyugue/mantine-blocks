@@ -18,7 +18,7 @@ import { SignInCard } from "mantine-blocks";
 
 | Prop                  | Type                                | Default                                          | Description                                                                                                       |
 | --------------------- | ----------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `defaultEmail`        | `string`                            |                                                  |                                                                                                                   |
+| `defaultEmail`        | `string`                            |                                                  | The email the field starts with, such as the one last used on this device                                         |
 | `description`         | `React.ReactNode`                   |                                                  |                                                                                                                   |
 | `emailLabel`          | `string`                            | `"Email"`                                        |                                                                                                                   |
 | `emailPlaceholder`    | `string`                            | `"name@company.com"`                             |                                                                                                                   |

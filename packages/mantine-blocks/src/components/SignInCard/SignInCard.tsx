@@ -44,6 +44,7 @@ export interface SignInCardProps
 	description?: ReactNode;
 	/** The ways to sign in with an email, the first one shown first. With both, a button switches between them. @default ["password"] */
 	methods?: SignInMethod[];
+	/** The email the field starts with, such as the one last used on this device */
 	defaultEmail?: string;
 	/** Signs in, or sends the link. It may be async: the button stays pending and the card shows the error if it throws. */
 	onSubmit: (values: SignInValues) => unknown;

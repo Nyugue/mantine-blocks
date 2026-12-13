@@ -87,6 +87,8 @@ export function App() {
 
 A save or a delete can be undone from its message for a few seconds.
 
+The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. It goes to a resource's list, runs the actions of the page you're on, and finds records in every resource with a record page, through each one's `q` filter.
+
 ## Resource definitions
 
 | Option                           | Effect                                                                                                                                                                      |
@@ -95,6 +97,7 @@ A save or a delete can be undone from its message for a few seconds.
 | `fields`                         | What its pages show, in order, each a [field](fields) of a [type](fields#built-in-types). A `relation` with a `resource` shows the record it points to, linked to its page. |
 | `title`                          | What names a record: a field, or a function of the record                                                                                                                   |
 | `status`                         | The field its record page shows as a badge beside the title                                                                                                                 |
+| `idPattern`                      | How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id                                                                      |
 | `label`                          | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
 | `icon`                           | Its sidebar icon, a component such as `IconUsers`                                                                                                                           |
 | `columns`                        | The fields its list shows, in order: every field by default                                                                                                                 |
@@ -121,6 +124,16 @@ restock: {
 The list sends its filters to the data provider in the format of FakeRest, which react-admin's demos run on: `q` for the search, then per field its name for equality, or the name with a suffix: `_q` for text it contains, `_neq`, `_gt`, `_lt`, `_gte` and `_lte`, `_eq_any` and `_neq_any` for a choice, `_inc_any` and `_ninc_any` for a list. A data provider for an API with other names maps them in its `getList`.
 
 A date range stays relative in the address, such as `date_within: { last: 30, unit: "day" }`, so a shared link to the last 30 days still means the last 30 days a week later. `Admin` turns it into `date_gte` and `date_lt` days on each request, in the panel's time zone.
+
+## Sign-in
+
+With an `authProvider`, `Admin` signs people in at `/login` with an email and a password, and shows who is signed in at the bottom of the sidebar, from the provider's `getIdentity`, with a way to sign out. The provider's `login` receives the email as `email`, and as `username` for a provider written for react-admin's own form, and the `password`. `requireAuth` waits for the provider's `checkAuth` before showing any page.
+
+`loginPage` takes a page of your own, or `Login` with the props of [`SignInCard`](blocks/SignInCard), such as a `description`:
+
+```tsx
+<Admin authProvider={authProvider} requireAuth loginPage={<Login description="Use your work email" />} />;
+```
 
 ## Pages of your own
 

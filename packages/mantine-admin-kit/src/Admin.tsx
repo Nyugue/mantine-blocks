@@ -1,3 +1,4 @@
+import { Center, Loader } from "@mantine/core";
 import { notificationsStore } from "@mantine/notifications";
 import { BlocksProvider, type BlocksProviderProps, useFormatSettings } from "mantine-blocks";
 import {
@@ -20,6 +21,7 @@ import { fieldTypes } from "./fieldTypes";
 import { resolvingDateRanges } from "./filterValues";
 import { Layout } from "./Layout";
 import { List } from "./List";
+import { Login } from "./Login";
 import { ResourceFilterBar } from "./ResourceFilterBar";
 import { ResourceTable } from "./ResourceTable";
 import { ShowPage } from "./ShowPage";
@@ -52,8 +54,8 @@ export function Admin({
 	error,
 	i18nProvider = defaultI18nProvider,
 	layout = Layout,
-	loading,
-	loginPage,
+	loading = AdminLoading,
+	loginPage = Login,
 	queryClient,
 	ready,
 	requireAuth,
@@ -133,6 +135,14 @@ function AdminContext({ dataProvider, ...props }: CoreAdminContextProps) {
 
 function AdminLink({ href, ...props }: Omit<LinkBaseProps, "to"> & { href: string }) {
 	return <LinkBase to={href} {...props} />;
+}
+
+function AdminLoading() {
+	return (
+		<Center mih="100dvh">
+			<Loader />
+		</Center>
+	);
 }
 
 function ListPage() {

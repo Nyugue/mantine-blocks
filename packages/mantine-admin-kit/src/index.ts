@@ -10,11 +10,13 @@ export {
 export { Edit, type EditProps } from "./Edit";
 export { Layout, type LayoutProps } from "./Layout";
 export { List, type ListProps } from "./List";
+export { Login, type LoginProps } from "./Login";
 export { ReferenceField, type ReferenceFieldProps } from "./ReferenceField";
 export { ResourceDetails, type ResourceDetailsProps } from "./ResourceDetails";
 export { ResourceFilterBar, type ResourceFilterBarProps } from "./ResourceFilterBar";
 export { ResourceForm, type ResourceFormProps } from "./ResourceForm";
 export { ResourceInput, type ResourceInputProps } from "./ResourceInput";
+export { ResourcePalette, type ResourcePaletteProps } from "./ResourcePalette";
 export { ResourceTable, type ResourceTableProps } from "./ResourceTable";
 export { Show, type ShowProps } from "./Show";
 export { SimpleForm, type SimpleFormProps } from "./SimpleForm";

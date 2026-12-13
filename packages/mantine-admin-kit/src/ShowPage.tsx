@@ -17,6 +17,7 @@ import { DefinitionsContext, definedField, type ResourceDefinition, useDefinitio
 import { useDeleteAction, useEditAction } from "./pageActions";
 import { ResourceDetails } from "./ResourceDetails";
 import { ResourceTable } from "./ResourceTable";
+import { valueAt } from "./record";
 import { ShowView } from "./Show";
 
 export function ShowPage() {
@@ -64,9 +65,6 @@ function RecordPage() {
 function RecordValue({ field }: { field: FieldDefinition }) {
 	return <FieldValue {...field} value={useFieldValue({ source: field.name })} />;
 }
-
-const valueAt = (record: RaRecord | undefined, path: string) =>
-	path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], record);
 
 const empty = (value: unknown) =>
 	value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0);

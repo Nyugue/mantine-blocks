@@ -72,6 +72,8 @@ export interface ResourceDefinition<Row = any> {
 	fields: FieldDefinition[];
 	/** What names a record: a field, such as `"reference"`, or a function of the record */
 	title?: FieldPath<Row> | ((record: Row) => string);
+	/** How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id */
+	idPattern?: string | RegExp;
 	/** The field its record page shows as a badge beside the title, such as `"status"` */
 	status?: FieldPath<Row>;
 	/** Its name for people, such as in the sidebar @default `resources.<name>.name` from the i18nProvider, else the name in words */
