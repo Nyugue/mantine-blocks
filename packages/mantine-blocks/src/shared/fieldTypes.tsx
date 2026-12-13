@@ -492,7 +492,6 @@ function RelationFieldFilter({
 	return <RelationFilter {...props} options={entities(options)} />;
 }
 
-/** The types blocks know, which `BlocksProvider`'s `fieldTypes` can replace, such as with fewer `operators` */
 export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 	text: { operators: fieldOperators.text, filter: TextFilter, display: TextDisplay, input: TextFieldInput },
 	number: {
@@ -668,7 +667,6 @@ export function useFieldTypes() {
 	);
 }
 
-/** A field's filter, unless the field or its type has none */
 export const filterOf = (field: FieldDefinition, type: FieldTypeDefinition | undefined) =>
 	field.filterable ? type?.filter : undefined;
 
@@ -684,28 +682,36 @@ export const fieldErrorDefaults = {
 	invalidError: "Invalid value",
 } satisfies FieldErrorMessages;
 
-/** What the fields themselves refuse: a required one left empty, or a value its type's `validate` turns down */
+export function fieldError<Message = ReactNode>(
+	field: FieldDefinition,
+	value: unknown,
+	fieldType: ReturnType<typeof useFieldTypes>,
+	{ requiredError, invalidError }: { requiredError?: Message; invalidError?: Message },
+): Message | ReactNode {
+	const type = fieldType(field.type);
+
+	if (type?.empty?.(value) ?? (blank(value) || (Array.isArray(value) && value.length === 0)))
+		return field.required ? requiredError : undefined;
+
+	const result = type?.validate?.(value, field);
+
+	if (result === false) return invalidError;
+
+	return result === true ? undefined : result || undefined;
+}
+
 export function fieldErrors(
 	fields: FieldDefinition[],
 	values: unknown,
 	fieldType: ReturnType<typeof useFieldTypes>,
-	{ requiredError, invalidError }: FieldErrorMessages,
+	messages: FieldErrorMessages,
 ) {
 	const errors: Record<string, ReactNode> = {};
 
 	for (const field of fields) {
-		const value = readPath(values, field.name);
-		const type = fieldType(field.type);
+		const error = fieldError(field, readPath(values, field.name), fieldType, messages);
 
-		if (type?.empty?.(value) ?? (blank(value) || (Array.isArray(value) && value.length === 0))) {
-			if (field.required) errors[field.name] = requiredError;
-			continue;
-		}
-
-		const result = type?.validate?.(value, field);
-
-		if (result === false) errors[field.name] = invalidError;
-		else if (result && result !== true) errors[field.name] = result;
+		if (error !== undefined) errors[field.name] = error;
 	}
 
 	return errors;

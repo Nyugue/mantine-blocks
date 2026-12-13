@@ -162,6 +162,8 @@ const fieldTypes = { email: emailFieldType };
 const customerFields: FieldDefinition[] = [{ name: "billingEmail", label: "Billing email", type: "email" }];
 ```
 
+A form of your own finds a field's type with `useFieldTypes()`, a lookup by name over `fieldTypes` and the built-in types, and checks a value as `SchemaForm` does with `fieldError(field, value, fieldType, { requiredError, invalidError })`, which gives the message to show, or `undefined`.
+
 ## Styles API
 
 Every filter takes the same selectors, with its own name in its static classes, such as `mantine-TextFilter-value`. `CountryFilter`, `CurrencyFilter`, `LanguageFilter` and `TimezoneFilter` render an `EnumFilter`, so they also get its classes and the theme's `EnumFilter` styles.

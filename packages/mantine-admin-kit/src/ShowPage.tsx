@@ -2,20 +2,31 @@ import { type FieldDefinition, FieldValue, type PageAction, Panel } from "mantin
 import {
 	type RaRecord,
 	ReferenceManyFieldBase,
+	ShowBase,
 	useDataProvider,
 	useFieldValue,
 	useGetResourceLabel,
 	useNotify,
 	useRefresh,
+	useTranslateLabel,
 	useUpdate,
 } from "ra-core";
 import { use } from "react";
-import { DefinitionsContext, type ResourceDefinition, useDefinition } from "./defineResource";
+import { DefinitionsContext, definedField, type ResourceDefinition, useDefinition } from "./defineResource";
+import { useDeleteAction, useEditAction } from "./pageActions";
 import { ResourceDetails } from "./ResourceDetails";
 import { ResourceTable } from "./ResourceTable";
-import { Show } from "./Show";
+import { ShowView } from "./Show";
 
 export function ShowPage() {
+	return (
+		<ShowBase>
+			<RecordPage />
+		</ShowBase>
+	);
+}
+
+function RecordPage() {
 	const definition = useDefinition("Admin");
 	const definitions = use(DefinitionsContext);
 	const getResourceLabel = useGetResourceLabel();
@@ -30,7 +41,7 @@ export function ShowPage() {
 	);
 
 	return (
-		<Show status={status && <RecordValue field={status} />} actions={actions}>
+		<ShowView status={status && <RecordValue field={status} />} actions={actions}>
 			<Panel>
 				<ResourceDetails omit={inHeader} />
 			</Panel>
@@ -41,7 +52,7 @@ export function ShowPage() {
 					</ReferenceManyFieldBase>
 				</Panel>
 			))}
-		</Show>
+		</ShowView>
 	);
 }
 
@@ -49,14 +60,22 @@ function RecordValue({ field }: { field: FieldDefinition }) {
 	return <FieldValue {...field} value={useFieldValue({ source: field.name })} />;
 }
 
+const valueAt = (record: RaRecord, path: string) =>
+	path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], record);
+
 function useRecordActions(definition: ResourceDefinition) {
 	const dataProvider = useDataProvider();
 	const [update] = useUpdate();
 	const notify = useNotify();
 	const refresh = useRefresh();
+	const translateLabel = useTranslateLabel();
+	const deleteAction = useDeleteAction();
+	const editAction = useEditAction();
 
-	return (record: RaRecord) =>
-		Object.entries(definition.actions ?? {}).map(([name, action]): PageAction => {
+	return (record: RaRecord): PageAction[] => [
+		deleteAction,
+		...editAction(record),
+		...Object.entries(definition.actions ?? {}).map(([name, action]): PageAction => {
 			const { label, icon: Icon, tone } = action;
 			const shared = {
 				id: `${definition.name}.${name}`,
@@ -68,9 +87,18 @@ function useRecordActions(definition: ResourceDefinition) {
 
 			if (action.href) return { ...shared, href: action.href(record), target: action.target };
 
-			const run = async () => {
+			const fields = action.fields?.map((field) => {
+				const asked = typeof field === "string" ? definedField(definition, field, "Admin") : field;
+
+				return {
+					...asked,
+					label: String(translateLabel({ label: asked.label, source: asked.name, resource: definition.name })),
+				};
+			});
+
+			const run = async (values: Record<string, unknown>) => {
 				if (action.run) {
-					await action.run(record, { dataProvider });
+					await action.run(record, { dataProvider, values });
 					refresh();
 					if (action.successMessage) notify(action.successMessage, { type: "success" });
 					return;
@@ -80,7 +108,7 @@ function useRecordActions(definition: ResourceDefinition) {
 					definition.name,
 					{
 						id: record.id,
-						data: typeof action.update === "function" ? action.update(record) : action.update,
+						data: typeof action.update === "function" ? action.update(record, values) : action.update,
 						previousData: record,
 					},
 					{ mutationMode: "pessimistic", returnPromise: true },
@@ -94,7 +122,16 @@ function useRecordActions(definition: ResourceDefinition) {
 			return {
 				...shared,
 				confirm: typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
+				fields,
+				defaultValues: fields && {
+					...Object.fromEntries(
+						action.fields?.filter((field) => typeof field === "string").map((name) => [name, valueAt(record, name)]) ??
+							[],
+					),
+					...(typeof action.defaultValues === "function" ? action.defaultValues(record) : action.defaultValues),
+				},
 				run,
 			};
-		});
+		}),
+	];
 }

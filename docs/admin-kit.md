@@ -78,33 +78,49 @@ export function App() {
 }
 ```
 
-`Admin` gives each resource its routes, an entry in the sidebar, a list page with a column per field, and a page per record: its title, status and actions in the header, its other fields, then the records of other resources that point to it, such as a customer's orders.
+`Admin` gives each resource its routes, an entry in the sidebar, and three pages:
+
+- a list, with a column per field and a button to create a record;
+- a page per record: its title, status and actions in the header beside Edit and Delete, its other fields, then the records of other resources that point to it, such as a customer's orders;
+- forms to create and edit a record, with an input per field, checked against `required` and its type's rules.
+
+A save or a delete can be undone from its message for a few seconds.
 
 ## Resource definitions
 
-| Option         | Effect                                                                                                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | The name the data provider knows it by, such as `"orders"`                                                                                                                  |
-| `fields`       | What its pages show, in order, each a [field](fields) of a [type](fields#built-in-types). A `relation` with a `resource` shows the record it points to, linked to its page. |
-| `title`        | What names a record: a field, or a function of the record                                                                                                                   |
-| `status`       | The field its record page shows as a badge beside the title                                                                                                                 |
-| `label`        | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
-| `icon`         | Its sidebar icon, a component such as `IconUsers`                                                                                                                           |
-| `actions`      | Its record page's buttons, by name, the last one filled                                                                                                                     |
-| `list`, `show` | A page of your own in place of the built one, or `false` for none                                                                                                           |
+| Option                           | Effect                                                                                                                                                                      |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                           | The name the data provider knows it by, such as `"orders"`                                                                                                                  |
+| `fields`                         | What its pages show, in order, each a [field](fields) of a [type](fields#built-in-types). A `relation` with a `resource` shows the record it points to, linked to its page. |
+| `title`                          | What names a record: a field, or a function of the record                                                                                                                   |
+| `status`                         | The field its record page shows as a badge beside the title                                                                                                                 |
+| `label`                          | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
+| `icon`                           | Its sidebar icon, a component such as `IconUsers`                                                                                                                           |
+| `columns`                        | The fields its list shows, in order: every field by default                                                                                                                 |
+| `form`                           | The fields its forms edit, in one group, or groups of them, each with a `title`, a `description` and its `fields`: every field whose type has an input by default           |
+| `actions`                        | Its record page's buttons, by name, the last one filled                                                                                                                     |
+| `list`, `show`, `edit`, `create` | A page of your own in place of the built one, or `false` for none                                                                                                           |
 
-An action has a `label`, and may have an `icon`, a `tone`, a `confirm` consequence that asks first and a `disabledReason`, the last two as functions of the record. It does one of three things:
+An action has a `label`, and may have an `icon`, a `tone`, a `confirm` consequence that asks first and a `disabledReason`, the last two as functions of the record. It can ask for values first, in a dialog: `fields` takes the names of the resource's fields, which start from the record's values, or fields of its own, which start from `defaultValues`. It does one of three things:
 
-- `update`: the changes to save to the record, or a function of the record that gives them
-- `run(record, { dataProvider })`: code of your own, which may be async, after which the page loads again
+- `update`: the changes to save to the record, or a function of the record and the values that gives them
+- `run(record, { dataProvider, values })`: code of your own, which may be async, after which the page loads again
 - `href(record)`: a link, with a `target` if needed
+
+```tsx
+restock: {
+	label: "Restock",
+	fields: [{ name: "quantity", type: "number", required: true, min: 1 }],
+	update: (product, { quantity }) => ({ stock: product.stock + quantity }),
+},
+```
 
 ## Pages of your own
 
-A page of your own takes the kit's parts. `List` and `Show` load the records as react-admin's do, `DataTable` and `ReferenceField` take react-admin's props, and `ResourceTable` and `ResourceDetails` follow the definition:
+A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, `DataTable`, `ReferenceField` and `SimpleForm` take react-admin's props, and `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition:
 
 ```tsx
-import { List, ResourceTable } from "mantine-admin-kit";
+import { Edit, List, ResourceInput, ResourceTable, SimpleForm } from "mantine-admin-kit";
 
 function OrderList() {
 	return (
@@ -114,7 +130,17 @@ function OrderList() {
 	);
 }
 
-const orders = defineResource<Order>({ name: "orders", fields, list: OrderList });
+function OrderEdit() {
+	return (
+		<Edit>
+			<SimpleForm>
+				<ResourceInput source="status" />
+			</SimpleForm>
+		</Edit>
+	);
+}
+
+const orders = defineResource<Order>({ name: "orders", fields, list: OrderList, edit: OrderEdit });
 ```
 
 ## Settings

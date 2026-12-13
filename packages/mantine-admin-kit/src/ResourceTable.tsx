@@ -1,6 +1,6 @@
 import { type RaRecord, useCreatePath } from "ra-core";
 import { DataTable, type DataTableProps } from "./DataTable";
-import { useDefinition } from "./defineResource";
+import { definedField, useDefinition } from "./defineResource";
 
 export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 	/** Fields of the definition it leaves out, such as the one that points at the page's record */
@@ -11,7 +11,8 @@ export function ResourceTable({ omit = [], ...props }: ResourceTableProps) {
 	const definition = useDefinition("ResourceTable");
 	const createPath = useCreatePath();
 
-	const fields = definition.fields.filter(({ name }) => !omit.includes(name));
+	const shown = definition.columns?.map((name) => definedField(definition, name, "ResourceTable")) ?? definition.fields;
+	const fields = shown.filter(({ name }) => !omit.includes(name));
 	const titled = fields.find(({ name }) => name === definition.title) ?? fields[0];
 	const recordPath = (record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: "show" });
 

@@ -108,6 +108,8 @@ export {
 	type FieldDisplayProps,
 	type FieldTypeDefinition,
 	type FieldTypeInputProps,
+	fieldError,
+	useFieldTypes,
 } from "./shared/fieldTypes.js";
 export { useFieldCondition } from "./shared/filterScope.js";
 export { filtersHref } from "./shared/filtersHref.js";

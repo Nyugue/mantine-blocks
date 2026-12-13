@@ -1,4 +1,12 @@
-import { IconCategory, IconPhoto, IconShoppingCart, IconTruckDelivery, IconUsers, IconX } from "@tabler/icons-react";
+import {
+	IconCategory,
+	IconPackage,
+	IconPhoto,
+	IconShoppingCart,
+	IconTruckDelivery,
+	IconUsers,
+	IconX,
+} from "@tabler/icons-react";
 import type { Category, Customer, Order, Product } from "data-generator-retail";
 import { defineResource } from "mantine-admin-kit";
 
@@ -17,6 +25,7 @@ export const orders = defineResource<Order>({
 			name: "status",
 			type: "enum",
 			statusNamespace: "order",
+			required: true,
 			options: [
 				{ value: "ordered", label: "Ordered" },
 				{ value: "delivered", label: "Delivered" },
@@ -24,8 +33,10 @@ export const orders = defineResource<Order>({
 			],
 		},
 		{ name: "total", type: "money", sortable: true },
-		{ name: "returned", type: "boolean" },
+		{ name: "returned", type: "checkbox" },
 	],
+	form: ["status", "returned"],
+	create: false,
 	actions: {
 		cancel: {
 			label: "Cancel order",
@@ -49,21 +60,37 @@ export const products = defineResource<Product>({
 	icon: IconPhoto,
 	title: "reference",
 	fields: [
-		{ name: "reference", type: "text", sortable: true },
-		{ name: "category_id", type: "relation", resource: "categories" },
-		{ name: "width", type: "number", sortable: true },
-		{ name: "height", type: "number", sortable: true },
-		{ name: "price", type: "money", sortable: true },
-		{ name: "stock", type: "number", sortable: true },
+		{ name: "reference", type: "text", sortable: true, required: true },
+		{ name: "category_id", type: "relation", resource: "categories", required: true },
+		{ name: "width", type: "number", sortable: true, required: true, min: 0 },
+		{ name: "height", type: "number", sortable: true, required: true, min: 0 },
+		{ name: "price", type: "money", sortable: true, required: true },
+		{ name: "stock", type: "number", sortable: true, required: true, min: 0 },
 		{ name: "sales", type: "number", sortable: true },
+		{ name: "image", type: "text", description: "The address of the poster's full-size image" },
+		{ name: "thumbnail", type: "text", description: "The address of the small image lists show" },
+		{ name: "description", type: "longtext" },
 	],
+	columns: ["reference", "category_id", "width", "height", "price", "stock", "sales"],
+	form: [
+		{ title: "Details", fields: ["reference", "category_id", "description", "width", "height", "price", "stock"] },
+		{ title: "Images", description: "Where the shop loads the poster from", fields: ["image", "thumbnail"] },
+	],
+	actions: {
+		restock: {
+			label: "Restock",
+			icon: IconPackage,
+			fields: [{ name: "quantity", label: "Posters received", type: "number", required: true, min: 1 }],
+			update: (product, { quantity }) => ({ stock: product.stock + quantity }),
+		},
+	},
 });
 
 export const categories = defineResource<Category>({
 	name: "categories",
 	icon: IconCategory,
 	title: "name",
-	fields: [{ name: "name", type: "text", sortable: true }],
+	fields: [{ name: "name", type: "text", sortable: true, required: true }],
 });
 
 export const customers = defineResource<Customer>({
@@ -71,13 +98,19 @@ export const customers = defineResource<Customer>({
 	icon: IconUsers,
 	title: (customer) => `${customer.first_name} ${customer.last_name}`,
 	fields: [
-		{ name: "first_name", type: "text", sortable: true },
-		{ name: "last_name", type: "text", sortable: true },
+		{ name: "first_name", type: "text", sortable: true, required: true },
+		{ name: "last_name", type: "text", sortable: true, required: true },
+		{ name: "email", type: "text", required: true },
+		{ name: "birthday", type: "date" },
+		{ name: "address", type: "longtext" },
+		{ name: "zipcode", type: "text" },
+		{ name: "city", type: "text" },
+		{ name: "stateAbbr", label: "State", type: "text" },
 		{ name: "last_seen", type: "date", sortable: true },
 		{ name: "nb_orders", label: "Orders", type: "number", sortable: true },
 		{ name: "total_spent", type: "money", sortable: true },
 		{ name: "latest_purchase", type: "date", sortable: true },
-		{ name: "has_newsletter", label: "Newsletter", type: "boolean" },
+		{ name: "has_newsletter", label: "Newsletter", type: "checkbox" },
 		{
 			name: "groups",
 			label: "Segments",
@@ -91,5 +124,20 @@ export const customers = defineResource<Customer>({
 				{ value: "reviewer", label: "Reviewer" },
 			],
 		},
+	],
+	columns: [
+		"first_name",
+		"last_name",
+		"last_seen",
+		"nb_orders",
+		"total_spent",
+		"latest_purchase",
+		"has_newsletter",
+		"groups",
+	],
+	form: [
+		{ title: "Identity", fields: ["first_name", "last_name", "email", "birthday"] },
+		{ title: "Address", fields: ["address", "zipcode", "city", "stateAbbr"] },
+		{ title: "Stats", fields: ["groups", "has_newsletter"] },
 	],
 });

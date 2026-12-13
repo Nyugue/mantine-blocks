@@ -2,6 +2,9 @@ import type { FieldDefinition, FieldPath, Tone } from "mantine-blocks";
 import { type DataProvider, useResourceContext } from "ra-core";
 import { type ComponentType, createContext, type ReactNode, use } from "react";
 
+// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
+type Values = Record<string, any>;
+
 interface ResourceActionBase<Row> {
 	label: string;
 	icon?: ComponentType<{ size?: number | string }>;
@@ -10,31 +13,34 @@ interface ResourceActionBase<Row> {
 	disabledReason?: (record: Row) => ReactNode;
 }
 
+interface ResourceActionAsks<Row> {
+	/** Asks first, with this consequence */
+	confirm?: ReactNode | ((record: Row) => ReactNode);
+	/** Asks for values first, each through its field type's input, in a modal with the label as its title and button. A name stands for the resource's field, which starts from the record's value. */
+	fields?: (FieldDefinition | FieldPath<Row>)[];
+	/** The values the fields start from, over the record's */
+	defaultValues?: Values | ((record: Row) => Values);
+	href?: never;
+	target?: never;
+}
+
 // biome-ignore lint/suspicious/noExplicitAny: without a record type, an action stands for one on any record type
 export type ResourceAction<Row = any> = ResourceActionBase<Row> &
 	(
-		| {
-				/** The changes it saves to the record, or a function of the record that gives them */
-				update: Partial<Row> | ((record: Row) => Partial<Row>);
-				/** Asks first, with this consequence */
-				confirm?: ReactNode | ((record: Row) => ReactNode);
+		| (ResourceActionAsks<Row> & {
+				/** The changes it saves to the record, or a function of the record and the values asked for that gives them */
+				update: Partial<Row> | ((record: Row, values: Values) => Partial<Row>);
 				/** Shown once it's done @default `ra.notification.updated` from the i18nProvider */
 				successMessage?: string;
 				run?: never;
-				href?: never;
-				target?: never;
-		  }
-		| {
-				/** May be async, with ra-core's data provider. The page loads again once it settles. */
-				run: (record: Row, context: { dataProvider: DataProvider }) => unknown;
-				/** Asks first, with this consequence */
-				confirm?: ReactNode | ((record: Row) => ReactNode);
+		  })
+		| (ResourceActionAsks<Row> & {
+				/** May be async, with ra-core's data provider and the values asked for. The page loads again once it settles. */
+				run: (record: Row, context: { dataProvider: DataProvider; values: Values }) => unknown;
 				/** Shown once it's done */
 				successMessage?: string;
 				update?: never;
-				href?: never;
-				target?: never;
-		  }
+		  })
 		| {
 				/** Opens it through the router */
 				href: (record: Row) => string;
@@ -43,9 +49,20 @@ export type ResourceAction<Row = any> = ResourceActionBase<Row> &
 				update?: never;
 				run?: never;
 				confirm?: never;
+				fields?: never;
+				defaultValues?: never;
 				successMessage?: never;
 		  }
 	);
+
+// biome-ignore lint/suspicious/noExplicitAny: without a record type, a section stands for one of any record type
+export interface ResourceFormSection<Row = any> {
+	/** Names the group, from the i18nProvider or as is */
+	title: string;
+	/** Under the title, from the i18nProvider or as is */
+	description?: string;
+	fields: FieldPath<Row>[];
+}
 
 // biome-ignore lint/suspicious/noExplicitAny: without a record type, a definition stands for one of any record type
 export interface ResourceDefinition<Row = any> {
@@ -60,12 +77,20 @@ export interface ResourceDefinition<Row = any> {
 	/** Its name for people, such as in the sidebar @default `resources.<name>.name` from the i18nProvider, else the name in words */
 	label?: string;
 	icon?: ComponentType<{ size?: number | string }>;
+	/** The fields its list shows as columns, in order @default every field */
+	columns?: FieldPath<Row>[];
+	/** What its create and edit forms edit: fields by name, in one group, or groups of them, each a `FormSection` @default every field whose type has an input */
+	form?: FieldPath<Row>[] | ResourceFormSection<Row>[];
 	/** Its record page's commands and links, by name, the last one as the page's main button */
 	actions?: Record<string, ResourceAction<Row>>;
 	/** A list page of your own in place of the built one, or `false` for none */
 	list?: ComponentType | false;
 	/** A record page of your own in place of the built one, or `false` for none */
 	show?: ComponentType | false;
+	/** An edit page of your own in place of the built one, or `false` for none */
+	edit?: ComponentType | false;
+	/** A create page of your own in place of the built one, or `false` for none */
+	create?: ComponentType | false;
 }
 
 export const defineResource = <Row>(definition: ResourceDefinition<Row>) => definition;
@@ -78,4 +103,11 @@ export function useDefinition(component: string) {
 	if (!definition) throw new Error(`${component}: give "${resource}" to Admin's resources, from defineResource`);
 
 	return definition;
+}
+
+export function definedField(definition: ResourceDefinition, name: string, component: string) {
+	const field = definition.fields.find((candidate) => candidate.name === name);
+	if (!field) throw new Error(`${component}: "${name}" isn't one of the fields of "${definition.name}"`);
+
+	return field;
 }

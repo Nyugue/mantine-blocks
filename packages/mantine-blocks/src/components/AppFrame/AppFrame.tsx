@@ -69,6 +69,8 @@ export interface AppFrameProps
 	searchLabel?: string;
 	/** Accessible name of the navigation at the bottom @default "Secondary navigation" */
 	bottomNavigationLabel?: string;
+	/** Accessible name of the sidebar, which holds the navigations @default "Sidebar" */
+	sidebarLabel?: string;
 	/** Height of the header on phones @default 48 */
 	headerHeight?: number;
 }
@@ -84,6 +86,7 @@ const defaultProps = {
 	padding: "lg",
 	searchLabel: "Search",
 	bottomNavigationLabel: "Secondary navigation",
+	sidebarLabel: "Sidebar",
 	headerHeight: 48,
 } satisfies Partial<AppFrameProps>;
 
@@ -106,6 +109,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		children,
 		searchLabel,
 		bottomNavigationLabel,
+		sidebarLabel,
 		headerHeight,
 		width,
 		railWidth,
@@ -227,7 +231,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				</AppShell.Header>
 			)}
 
-			<AppShell.Navbar p="sm" {...getStyles("navbar")}>
+			<AppShell.Navbar p="sm" aria-label={sidebarLabel} {...getStyles("navbar")}>
 				<AppShell.Section {...getStyles("section")}>
 					<Group mb="sm" pl={rail ? 0 : "xs"} justify={rail ? "center" : "space-between"} wrap="nowrap">
 						{!rail && (

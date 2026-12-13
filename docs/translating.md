@@ -41,7 +41,7 @@ const switchLanguage = (language: string) => {
 };
 ```
 
-In the admin kit, the kit's own texts, such as its pagination and its messages, come from ra-core's `i18nProvider`, which `Admin` takes, in English by default. The blocks it renders take their translations as above, in `Admin`'s `override`.
+In the admin kit, the kit's own texts, such as its pagination and its messages, come from ra-core's `i18nProvider`, which `Admin` takes, in English by default. It adds three keys to react-admin's, which fall back to English: `mantine-admin-kit.message.unsaved_changes`, `mantine-admin-kit.action.discard` and `mantine-admin-kit.validation.invalid`. The blocks it renders take their translations as above, in `Admin`'s `override`.
 
 ## Text props
 
@@ -81,6 +81,7 @@ In the admin kit, the kit's own texts, such as its pagination and its messages, 
 | `AppFrame`              | `resizeLabel`           | `"Resize sidebar"`                                                                                            |
 | `AppFrame`              | `searchLabel`           | `"Search"`                                                                                                    |
 | `AppFrame`              | `shortcutLabel`         | `"Collapse or expand the sidebar"`                                                                            |
+| `AppFrame`              | `sidebarLabel`          | `"Sidebar"`                                                                                                   |
 | `AsyncState`            | `clearFiltersLabel`     | `"Clear filters"`                                                                                             |
 | `AsyncState`            | `emptyTitle`            | `"Nothing here yet"`                                                                                          |
 | `AsyncState`            | `errorTitle`            | `"This didn't load"`                                                                                          |

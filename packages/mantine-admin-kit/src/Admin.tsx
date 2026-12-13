@@ -14,6 +14,7 @@ import englishMessages from "ra-language-english";
 import type { ReactNode } from "react";
 import { AdminNotifications } from "./AdminNotifications";
 import { DefinitionsContext, type ResourceDefinition } from "./defineResource";
+import { CreatePage, EditPage } from "./FormPages";
 import { fieldTypes } from "./fieldTypes";
 import { Layout } from "./Layout";
 import { List } from "./List";
@@ -28,7 +29,7 @@ const defaultStore = localStorageStore();
 
 export type AdminProps = CoreAdminProps &
 	Omit<BlocksProviderProps, "children" | "linkComponent"> & {
-		/** Your resources, from `defineResource`: each gets its routes, its sidebar entry, its list and its record page */
+		/** Your resources, from `defineResource`: each gets its routes, its sidebar entry, its list, its record page and its forms */
 		resources?: ResourceDefinition[];
 	};
 
@@ -102,6 +103,8 @@ export function Admin({
 								name={definition.name}
 								list={definition.list === false ? undefined : (definition.list ?? ListPage)}
 								show={definition.show === false ? undefined : (definition.show ?? ShowPage)}
+								edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
+								create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
 								recordRepresentation={definition.title}
 								icon={definition.icon}
 								options={{ label: definition.label }}

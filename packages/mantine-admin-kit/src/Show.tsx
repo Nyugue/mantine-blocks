@@ -11,6 +11,7 @@ import {
 	useShowContext,
 } from "ra-core";
 import type { ReactNode } from "react";
+import { useEditAction } from "./pageActions";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface ShowProps<RecordType extends RaRecord = any> extends Omit<ShowBaseProps<RecordType>, "render"> {
@@ -18,7 +19,7 @@ export interface ShowProps<RecordType extends RaRecord = any> extends Omit<ShowB
 	title?: ReactNode;
 	/** Beside the title, with the record in context, such as a `StatusBadge` */
 	status?: ReactNode;
-	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action */
+	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action @default a link to its edit page */
 	actions?: PageAction[] | ((record: RecordType) => PageAction[]);
 }
 
@@ -39,10 +40,10 @@ export function Show<RecordType extends RaRecord = any>({
 	);
 }
 
-function ShowView<RecordType extends RaRecord>({
+export function ShowView<RecordType extends RaRecord>({
 	title,
 	status,
-	actions = [],
+	actions,
 	children,
 }: Pick<ShowProps<RecordType>, "title" | "status" | "actions" | "children">) {
 	const { record, resource } = useShowContext<RecordType>();
@@ -50,14 +51,9 @@ function ShowView<RecordType extends RaRecord>({
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const { hasList } = useResourceDefinition({ resource });
+	const editAction = useEditAction();
 
-	if (!record)
-		return (
-			<Stack aria-busy>
-				<PageHeader title={<Skeleton h="1lh" w="16rem" />} />
-				<Skeleton h="12rem" />
-			</Stack>
-		);
+	if (!record) return <PageSkeleton />;
 
 	const heading = title ?? getRecordRepresentation(record);
 
@@ -74,9 +70,18 @@ function ShowView<RecordType extends RaRecord>({
 						: undefined
 				}
 				status={status}
-				actions={typeof actions === "function" ? actions(record) : actions}
+				actions={actions === undefined ? editAction(record) : typeof actions === "function" ? actions(record) : actions}
 			/>
 			{children}
+		</Stack>
+	);
+}
+
+export function PageSkeleton() {
+	return (
+		<Stack aria-busy>
+			<PageHeader title={<Skeleton h="1lh" w="16rem" />} />
+			<Skeleton h="12rem" />
 		</Stack>
 	);
 }
