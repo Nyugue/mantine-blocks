@@ -9,7 +9,7 @@ import {
 	useReference,
 	useTranslate,
 } from "ra-core";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 interface RecordOption {
 	id: string;
@@ -18,6 +18,36 @@ interface RecordOption {
 }
 
 const pageSize = 25;
+
+/** A resource's records as `EntitySelect` options: the first page, and a search through the data provider's `q` filter */
+export function useReferenceOptions(reference: string) {
+	const dataProvider = useDataProvider();
+	const getRecordRepresentation = useGetRecordRepresentation(reference);
+	const { data: first = [] } = useGetList(reference, { pagination: { page: 1, perPage: pageSize } });
+
+	const option = useCallback(
+		(record: RaRecord): RecordOption => ({
+			id: String(record.id),
+			name: String(getRecordRepresentation(record)),
+			record,
+		}),
+		[getRecordRepresentation],
+	);
+
+	const search = useCallback(
+		async (q: string) =>
+			(
+				await dataProvider.getList(reference, {
+					filter: { q },
+					pagination: { page: 1, perPage: pageSize },
+					sort: { field: "id", order: "ASC" },
+				})
+			).data.map(option),
+		[dataProvider, reference, option],
+	);
+
+	return { option, recents: first.map(option), search };
+}
 
 export function ReferenceSelect({
 	reference,
@@ -29,20 +59,12 @@ export function ReferenceSelect({
 	value: unknown;
 	onChange: FieldTypeInputProps["onChange"];
 }) {
-	const dataProvider = useDataProvider();
 	const translate = useTranslate();
 	const getResourceLabel = useGetResourceLabel();
-	const getRecordRepresentation = useGetRecordRepresentation(reference);
+	const { option, recents, search } = useReferenceOptions(reference);
 	const id = value === null || value === undefined || value === "" ? undefined : (value as Identifier);
 	const { referenceRecord } = useReference({ reference, id: id ?? "", options: { enabled: id !== undefined } });
-	const { data: first = [] } = useGetList(reference, { pagination: { page: 1, perPage: pageSize } });
 	const [picked, setPicked] = useState<RecordOption | null>(null);
-
-	const option = (record: RaRecord): RecordOption => ({
-		id: String(record.id),
-		name: String(getRecordRepresentation(record)),
-		record,
-	});
 
 	const selected = referenceRecord ? option(referenceRecord) : picked;
 
@@ -54,16 +76,8 @@ export function ReferenceSelect({
 				setPicked(next as RecordOption | null);
 				onChange(next ? (next as RecordOption).record.id : null);
 			}}
-			recents={first.map(option)}
-			search={async (q) =>
-				(
-					await dataProvider.getList(reference, {
-						filter: { q },
-						pagination: { page: 1, perPage: pageSize },
-						sort: { field: "id", order: "ASC" },
-					})
-				).data.map(option)
-			}
+			recents={recents}
+			search={search}
 			recentLabel={getResourceLabel(reference, 2)}
 			emptyLabel={translate("ra.navigation.no_results", { name: getResourceLabel(reference, 0) })}
 			searchingLabel={translate("ra.page.loading")}

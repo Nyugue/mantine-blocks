@@ -52,10 +52,9 @@ export type DataTableProps<RecordType extends RaRecord = any> = Omit<
 	children?: ReactNode;
 };
 
-/** The records of the list around it, a `DataTable.Col` per column, with its sort and pages */
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function DataTable<RecordType extends RaRecord = any>({ children, ...props }: DataTableProps<RecordType>) {
-	const { data, total, page, perPage, setPage, setPerPage, sort, setSort, isPending, resource } =
+	const { data, total, page, perPage, setPage, setPerPage, sort, setSort, isPending, resource, filterValues } =
 		useListContext<RecordType>();
 	const translate = useTranslate();
 	const translateLabel = useTranslateLabel();
@@ -102,7 +101,10 @@ export function DataTable<RecordType extends RaRecord = any>({ children, ...prop
 			paginationText={({ from, to, totalRecords }) =>
 				translate("ra.navigation.page_range_info", { offsetBegin: from, offsetEnd: to, total: totalRecords })
 			}
-			noRecordsText={translate("ra.navigation.no_results", { name: getResourceLabel(resource, 0) })}
+			noRecordsText={translate(
+				Object.keys(filterValues ?? {}).length > 0 ? "ra.navigation.no_filtered_results" : "ra.navigation.no_results",
+				{ name: getResourceLabel(resource, 0) },
+			)}
 			{...props}
 		/>
 	);

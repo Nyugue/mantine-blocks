@@ -1,7 +1,8 @@
 import { notificationsStore } from "@mantine/notifications";
-import { BlocksProvider, type BlocksProviderProps } from "mantine-blocks";
+import { BlocksProvider, type BlocksProviderProps, useFormatSettings } from "mantine-blocks";
 import {
 	CoreAdminContext,
+	type CoreAdminContextProps,
 	type CoreAdminProps,
 	CoreAdminUI,
 	LinkBase,
@@ -11,13 +12,15 @@ import {
 } from "ra-core";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import englishMessages from "ra-language-english";
-import type { ReactNode } from "react";
+import { type ReactNode, useMemo } from "react";
 import { AdminNotifications } from "./AdminNotifications";
 import { DefinitionsContext, type ResourceDefinition } from "./defineResource";
 import { CreatePage, EditPage } from "./FormPages";
 import { fieldTypes } from "./fieldTypes";
+import { resolvingDateRanges } from "./filterValues";
 import { Layout } from "./Layout";
 import { List } from "./List";
+import { ResourceFilterBar } from "./ResourceFilterBar";
 import { ResourceTable } from "./ResourceTable";
 import { ShowPage } from "./ShowPage";
 
@@ -64,21 +67,21 @@ export function Admin({
 	const notifications = stores?.notifications ?? notificationsStore;
 
 	return (
-		<CoreAdminContext
-			authProvider={authProvider}
-			basename={basename}
-			dashboard={dashboard}
-			dataProvider={dataProvider}
-			i18nProvider={i18nProvider}
-			queryClient={queryClient}
-			routerProvider={routerProvider}
-			store={store}
+		<BlocksProvider
+			linkComponent={AdminLink}
+			fieldTypes={ownFieldTypes ? { ...fieldTypes, ...ownFieldTypes } : fieldTypes}
+			stores={{ ...stores, notifications }}
+			{...blocksProps}
 		>
-			<BlocksProvider
-				linkComponent={AdminLink}
-				fieldTypes={ownFieldTypes ? { ...fieldTypes, ...ownFieldTypes } : fieldTypes}
-				stores={{ ...stores, notifications }}
-				{...blocksProps}
+			<AdminContext
+				authProvider={authProvider}
+				basename={basename}
+				dashboard={dashboard}
+				dataProvider={dataProvider}
+				i18nProvider={i18nProvider}
+				queryClient={queryClient}
+				routerProvider={routerProvider}
+				store={store}
 			>
 				<AdminNotifications store={notifications} />
 				<DefinitionsContext value={resources}>
@@ -113,9 +116,19 @@ export function Admin({
 						{children as ReactNode}
 					</CoreAdminUI>
 				</DefinitionsContext>
-			</BlocksProvider>
-		</CoreAdminContext>
+			</AdminContext>
+		</BlocksProvider>
 	);
+}
+
+function AdminContext({ dataProvider, ...props }: CoreAdminContextProps) {
+	const [{ timeZone }] = useFormatSettings();
+	const resolvingProvider = useMemo(
+		() => dataProvider && resolvingDateRanges(dataProvider, timeZone),
+		[dataProvider, timeZone],
+	);
+
+	return <CoreAdminContext {...props} dataProvider={resolvingProvider} />;
 }
 
 function AdminLink({ href, ...props }: Omit<LinkBaseProps, "to"> & { href: string }) {
@@ -125,6 +138,7 @@ function AdminLink({ href, ...props }: Omit<LinkBaseProps, "to"> & { href: strin
 function ListPage() {
 	return (
 		<List>
+			<ResourceFilterBar />
 			<ResourceTable />
 		</List>
 	);

@@ -44,17 +44,18 @@ const orders = defineResource<Order>({
 	status: "status",
 	fields: [
 		{ name: "reference", type: "text", sortable: true },
-		{ name: "customer_id", type: "relation", resource: "customers" },
+		{ name: "customer_id", type: "relation", resource: "customers", filterable: true },
 		{
 			name: "status",
 			type: "enum",
 			statusNamespace: "order",
+			filterable: true,
 			options: [
 				{ value: "ordered", label: "Ordered" },
 				{ value: "delivered", label: "Delivered" },
 			],
 		},
-		{ name: "total", type: "money", sortable: true },
+		{ name: "total", type: "money", sortable: true, filterable: true },
 	],
 	actions: {
 		deliver: {
@@ -80,7 +81,7 @@ export function App() {
 
 `Admin` gives each resource its routes, an entry in the sidebar, and three pages:
 
-- a list, with a column per field and a button to create a record;
+- a list, with a column per field, a search, a filter for each `filterable` field, and a button to create a record;
 - a page per record: its title, status and actions in the header beside Edit and Delete, its other fields, then the records of other resources that point to it, such as a customer's orders;
 - forms to create and edit a record, with an input per field, checked against `required` and its type's rules.
 
@@ -115,16 +116,23 @@ restock: {
 },
 ```
 
+## Filters
+
+The list sends its filters to the data provider in the format of FakeRest, which react-admin's demos run on: `q` for the search, then per field its name for equality, or the name with a suffix: `_q` for text it contains, `_neq`, `_gt`, `_lt`, `_gte` and `_lte`, `_eq_any` and `_neq_any` for a choice, `_inc_any` and `_ninc_any` for a list. A data provider for an API with other names maps them in its `getList`.
+
+A date range stays relative in the address, such as `date_within: { last: 30, unit: "day" }`, so a shared link to the last 30 days still means the last 30 days a week later. `Admin` turns it into `date_gte` and `date_lt` days on each request, in the panel's time zone.
+
 ## Pages of your own
 
-A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, `DataTable`, `ReferenceField` and `SimpleForm` take react-admin's props, and `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition:
+A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, `DataTable`, `ReferenceField` and `SimpleForm` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition:
 
 ```tsx
-import { Edit, List, ResourceInput, ResourceTable, SimpleForm } from "mantine-admin-kit";
+import { Edit, List, ResourceFilterBar, ResourceInput, ResourceTable, SimpleForm } from "mantine-admin-kit";
 
 function OrderList() {
 	return (
 		<List sort={{ field: "date", order: "DESC" }}>
+			<ResourceFilterBar />
 			<ResourceTable omit={["returned"]} />
 		</List>
 	);

@@ -6,10 +6,12 @@ import {
 	type FieldTypeDefinition,
 	type FieldTypeInputProps,
 	MoneyText,
+	type RelationFilterProps,
 	useFormatSettings,
 } from "mantine-blocks";
 import type { Identifier } from "ra-core";
 import { ReferenceById } from "./ReferenceField";
+import { ReferenceFilter } from "./ReferenceFilter";
 import { ReferenceSelect } from "./ReferenceSelect";
 
 const money = builtInFieldTypes.money as FieldTypeDefinition;
@@ -49,6 +51,7 @@ function MoneyInput(props: FieldTypeInputProps) {
 const relation = builtInFieldTypes.relation as FieldTypeDefinition;
 const OptionDisplay = relation.display as NonNullable<FieldTypeDefinition["display"]>;
 const OptionInput = relation.input as NonNullable<FieldTypeDefinition["input"]>;
+const OptionFilter = relation.filter as NonNullable<FieldTypeDefinition["filter"]>;
 
 function RelationDisplay(props: FieldDisplayProps) {
 	const { value, field } = props;
@@ -81,7 +84,23 @@ function RelationInput(props: FieldTypeInputProps) {
 	);
 }
 
+function RelationFilter({
+	resource,
+	options,
+	...props
+}: Omit<RelationFilterProps, "options"> & Pick<FieldDefinition, "options" | "resource">) {
+	if (resource === undefined) return <OptionFilter {...props} options={options} />;
+
+	return <ReferenceFilter {...props} reference={resource} />;
+}
+
+const withoutEmpty = (type: FieldTypeDefinition): FieldTypeDefinition => ({
+	...type,
+	operators: type.operators.filter((operator) => operator !== "isEmpty" && operator !== "isNotEmpty"),
+});
+
 export const fieldTypes: Record<string, FieldTypeDefinition> = {
-	money: { ...money, display: MoneyDisplay, input: MoneyInput },
-	relation: { ...relation, display: RelationDisplay, input: RelationInput },
+	...Object.fromEntries(Object.entries(builtInFieldTypes).map(([name, type]) => [name, withoutEmpty(type)])),
+	money: withoutEmpty({ ...money, display: MoneyDisplay, input: MoneyInput }),
+	relation: withoutEmpty({ ...relation, display: RelationDisplay, input: RelationInput, filter: RelationFilter }),
 };
