@@ -1,13 +1,18 @@
 import { type RaRecord, useCreatePath } from "ra-core";
 import { DataTable, type DataTableProps } from "./DataTable";
 import { definedField, useDefinition } from "./defineResource";
+import { ResourceBulkActions } from "./ResourceBulkActions";
 
 export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 	/** Fields of the definition it leaves out, such as the one that points at the page's record */
 	omit?: string[];
 };
 
-export function ResourceTable({ omit = [], ...props }: ResourceTableProps) {
+export function ResourceTable({
+	omit = [],
+	bulkActionButtons = <ResourceBulkActions />,
+	...props
+}: ResourceTableProps) {
 	const definition = useDefinition("ResourceTable");
 	const createPath = useCreatePath();
 
@@ -17,7 +22,7 @@ export function ResourceTable({ omit = [], ...props }: ResourceTableProps) {
 	const recordPath = (record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: "show" });
 
 	return (
-		<DataTable {...props}>
+		<DataTable bulkActionButtons={bulkActionButtons} {...props}>
 			{fields.map((field) => (
 				<DataTable.Col
 					key={field.name}

@@ -41,6 +41,9 @@ export type SelectionBarFactory = Factory<{
 }>;
 
 const defaultProps = {
+	shadow: "md",
+	withBorder: true,
+	withinPortal: false,
 	countLabel: (_: number, formatted: string) => `${formatted} selected`,
 	selectAllLabel: (_: number, formatted: string) => `Select all ${formatted}`,
 	clearLabel: "Clear selection",
@@ -82,17 +85,20 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 	const [{ locale }] = useFormatSettings();
 	const format = (value: number) => formatNumber(value, { locale });
 	const total = selection.total ?? 0;
+	const label = countLabel(selection.count, format(selection.count));
 
 	return (
 		<ActionBar
 			opened={selection.count > 0}
 			onClose={selection.clear}
+			announcement={label}
+			aria-label={label}
 			unstyled={unstyled}
 			{...getStyles("root")}
 			{...others}
 		>
 			<Text size="sm" fw={500} px="xs" {...getStyles("label")}>
-				{countLabel(selection.count, format(selection.count))}
+				{label}
 			</Text>
 			{selection.canSelectAll && (
 				<Button variant="subtle" size="xs" onClick={selection.selectAll}>

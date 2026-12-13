@@ -28,9 +28,9 @@ interface ResourceActionAsks<Row> {
 export type ResourceAction<Row = any> = ResourceActionBase<Row> &
 	(
 		| (ResourceActionAsks<Row> & {
-				/** The changes it saves to the record, or a function of the record and the values asked for that gives them */
+				/** The changes it saves to the record, which its message can undo, or a function of the record and the values asked for that gives them */
 				update: Partial<Row> | ((record: Row, values: Values) => Partial<Row>);
-				/** Shown once it's done @default `ra.notification.updated` from the i18nProvider */
+				/** Shown once it's done @default `resources.<name>.notifications.updated` from the i18nProvider, else `ra.notification.updated` */
 				successMessage?: string;
 				run?: never;
 		  })
@@ -83,7 +83,7 @@ export interface ResourceDefinition<Row = any> {
 	columns?: FieldPath<Row>[];
 	/** What its create and edit forms edit: fields by name, in one group, or groups of them, each a `FormSection` @default every field whose type has an input */
 	form?: FieldPath<Row>[] | ResourceFormSection<Row>[];
-	/** Its record page's commands and links, by name, the last one as the page's main button */
+	/** Its record page's commands and links, by name, the last one as the page's main button. The commands also show when records are selected in its list, each applying to those it's available for. */
 	actions?: Record<string, ResourceAction<Row>>;
 	/** A list page of your own in place of the built one, or `false` for none */
 	list?: ComponentType | false;

@@ -1,4 +1,5 @@
 export { Admin, type AdminProps } from "./Admin";
+export { BulkDeleteButton, type BulkDeleteButtonProps } from "./BulkDeleteButton";
 export { Create, type CreateProps } from "./Create";
 export { DataTable, DataTableCol, type DataTableColProps, type DataTableProps } from "./DataTable";
 export {

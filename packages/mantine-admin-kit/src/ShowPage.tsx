@@ -3,21 +3,17 @@ import {
 	type RaRecord,
 	ReferenceManyFieldBase,
 	ShowBase,
-	useDataProvider,
 	useFieldValue,
 	useGetResourceLabel,
-	useNotify,
 	useRecordContext,
-	useRefresh,
-	useTranslateLabel,
-	useUpdate,
 } from "ra-core";
 import { use } from "react";
-import { DefinitionsContext, definedField, type ResourceDefinition, useDefinition } from "./defineResource";
+import { DefinitionsContext, type ResourceDefinition, useDefinition } from "./defineResource";
 import { useDeleteAction, useEditAction } from "./pageActions";
 import { ResourceDetails } from "./ResourceDetails";
 import { ResourceTable } from "./ResourceTable";
 import { valueAt } from "./record";
+import { isCommand, startValues, useActionFields, useRunAction } from "./resourceActions";
 import { ShowView } from "./Show";
 
 export function ShowPage() {
@@ -54,7 +50,7 @@ function RecordPage() {
 			{pointing.map(({ other, field }) => (
 				<Panel key={`${other.name}.${field.name}`} title={getResourceLabel(other.name, 2)} bodyPadding={0}>
 					<ReferenceManyFieldBase reference={other.name} target={field.name}>
-						<ResourceTable omit={[field.name]} />
+						<ResourceTable omit={[field.name]} bulkActionButtons={false} />
 					</ReferenceManyFieldBase>
 				</Panel>
 			))}
@@ -70,13 +66,10 @@ const empty = (value: unknown) =>
 	value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0);
 
 function useRecordActions(definition: ResourceDefinition) {
-	const dataProvider = useDataProvider();
-	const [update] = useUpdate();
-	const notify = useNotify();
-	const refresh = useRefresh();
-	const translateLabel = useTranslateLabel();
 	const deleteAction = useDeleteAction();
 	const editAction = useEditAction();
+	const actionFields = useActionFields(definition);
+	const runAction = useRunAction(definition);
 
 	return (record: RaRecord): PageAction[] => [
 		deleteAction,
@@ -91,52 +84,16 @@ function useRecordActions(definition: ResourceDefinition) {
 				disabledReason: action.disabledReason?.(record),
 			};
 
-			if (action.href) return { ...shared, href: action.href(record), target: action.target };
+			if (!isCommand(action)) return { ...shared, href: action.href(record), target: action.target };
 
-			const fields = action.fields?.map((field) => {
-				const asked = typeof field === "string" ? definedField(definition, field, "Admin") : field;
-
-				return {
-					...asked,
-					label: String(translateLabel({ label: asked.label, source: asked.name, resource: definition.name })),
-				};
-			});
-
-			const run = async (values: Record<string, unknown>) => {
-				if (action.run) {
-					await action.run(record, { dataProvider, values });
-					refresh();
-					if (action.successMessage) notify(action.successMessage, { type: "success" });
-					return;
-				}
-
-				await update(
-					definition.name,
-					{
-						id: record.id,
-						data: typeof action.update === "function" ? action.update(record, values) : action.update,
-						previousData: record,
-					},
-					{ mutationMode: "pessimistic", returnPromise: true },
-				);
-				notify(action.successMessage ?? "ra.notification.updated", {
-					type: "success",
-					messageArgs: { smart_count: 1 },
-				});
-			};
+			const fields = actionFields(action);
 
 			return {
 				...shared,
 				confirm: typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
 				fields,
-				defaultValues: fields && {
-					...Object.fromEntries(
-						action.fields?.filter((field) => typeof field === "string").map((name) => [name, valueAt(record, name)]) ??
-							[],
-					),
-					...(typeof action.defaultValues === "function" ? action.defaultValues(record) : action.defaultValues),
-				},
-				run,
+				defaultValues: fields && startValues(action, record),
+				run: (values: Record<string, unknown>) => runAction(action, [record], values),
 			};
 		}),
 	];

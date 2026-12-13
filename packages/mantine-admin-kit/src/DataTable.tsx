@@ -1,4 +1,10 @@
-import { RecordTable, type RecordTableColumn, type RecordTableProps, useDashboardRefresh } from "mantine-blocks";
+import {
+	RecordTable,
+	type RecordTableColumn,
+	type RecordTableProps,
+	SelectionBar,
+	useDashboardRefresh,
+} from "mantine-blocks";
 import {
 	type RaRecord,
 	RecordContextProvider,
@@ -8,6 +14,7 @@ import {
 	useTranslateLabel,
 } from "ra-core";
 import { Children, type ComponentType, isValidElement, type ReactNode } from "react";
+import { BulkDeleteButton } from "./BulkDeleteButton";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export type DataTableColProps<RecordType extends RaRecord = any> = Omit<
@@ -28,7 +35,6 @@ export type DataTableColProps<RecordType extends RaRecord = any> = Omit<
 	children?: ReactNode;
 };
 
-/** A column of `DataTable`, which reads its props */
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function DataTableCol<RecordType extends RaRecord = any>(_props: DataTableColProps<RecordType>) {
 	return null;
@@ -47,15 +53,41 @@ export type DataTableProps<RecordType extends RaRecord = any> = Omit<
 	| "onRecordsPerPageChange"
 	| "sortStatus"
 	| "onSortStatusChange"
+	| "selectedRecords"
+	| "onSelectedRecordsChange"
 > & {
 	/** Its columns, each a `DataTable.Col` */
 	children?: ReactNode;
+	/** The buttons of the bar that opens when rows are selected, or `false` for rows without checkboxes @default a `BulkDeleteButton` */
+	bulkActionButtons?: ReactNode | false;
 };
 
+const selectAllLimit = 250;
+
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
-export function DataTable<RecordType extends RaRecord = any>({ children, ...props }: DataTableProps<RecordType>) {
-	const { data, total, page, perPage, setPage, setPerPage, sort, setSort, isPending, resource, filterValues, refetch } =
-		useListContext<RecordType>();
+export function DataTable<RecordType extends RaRecord = any>({
+	children,
+	bulkActionButtons = <BulkDeleteButton />,
+	...props
+}: DataTableProps<RecordType>) {
+	const {
+		data,
+		total,
+		page,
+		perPage,
+		setPage,
+		setPerPage,
+		sort,
+		setSort,
+		isPending,
+		resource,
+		filterValues,
+		refetch,
+		selectedIds,
+		onSelect,
+		onSelectAll,
+		onUnselectItems,
+	} = useListContext<RecordType>();
 	const translate = useTranslate();
 	const translateLabel = useTranslateLabel();
 	const getResourceLabel = useGetResourceLabel();
@@ -84,31 +116,60 @@ export function DataTable<RecordType extends RaRecord = any>({ children, ...prop
 				}) as RecordTableColumn<RecordType>,
 		);
 
+	const records = data ?? [];
+	const pageSelected = records.length > 0 && records.every(({ id }) => selectedIds.includes(id));
+
 	return (
-		<RecordTable<RecordType>
-			records={data ?? []}
-			fetching={isPending}
-			columns={columns}
-			totalRecords={total ?? 0}
-			page={page}
-			onPageChange={setPage}
-			recordsPerPage={perPage}
-			onRecordsPerPageChange={setPerPage}
-			recordsPerPageOptions={[10, 25, 50, 100]}
-			sortStatus={{ columnAccessor: sort.field, direction: sort.order === "DESC" ? "desc" : "asc" }}
-			onSortStatusChange={({ columnAccessor, direction }) =>
-				setSort({ field: String(columnAccessor), order: direction === "desc" ? "DESC" : "ASC" })
-			}
-			recordsPerPageLabel={translate("ra.navigation.page_rows_per_page")}
-			paginationText={({ from, to, totalRecords }) =>
-				translate("ra.navigation.page_range_info", { offsetBegin: from, offsetEnd: to, total: totalRecords })
-			}
-			noRecordsText={translate(
-				Object.keys(filterValues ?? {}).length > 0 ? "ra.navigation.no_filtered_results" : "ra.navigation.no_results",
-				{ name: getResourceLabel(resource, 0) },
+		<>
+			<RecordTable<RecordType>
+				records={records}
+				fetching={isPending}
+				columns={columns}
+				totalRecords={total ?? 0}
+				page={page}
+				onPageChange={setPage}
+				recordsPerPage={perPage}
+				onRecordsPerPageChange={setPerPage}
+				recordsPerPageOptions={[10, 25, 50, 100]}
+				sortStatus={{ columnAccessor: sort.field, direction: sort.order === "DESC" ? "desc" : "asc" }}
+				onSortStatusChange={({ columnAccessor, direction }) =>
+					setSort({ field: String(columnAccessor), order: direction === "desc" ? "DESC" : "ASC" })
+				}
+				recordsPerPageLabel={translate("ra.navigation.page_rows_per_page")}
+				paginationText={({ from, to, totalRecords }) =>
+					translate("ra.navigation.page_range_info", { offsetBegin: from, offsetEnd: to, total: totalRecords })
+				}
+				noRecordsText={translate(
+					Object.keys(filterValues ?? {}).length > 0 ? "ra.navigation.no_filtered_results" : "ra.navigation.no_results",
+					{ name: getResourceLabel(resource, 0) },
+				)}
+				{...(bulkActionButtons !== false && {
+					selectedRecords: selectedIds.map(
+						(id) => records.find((record) => record.id === id) ?? ({ id } as RecordType),
+					),
+					onSelectedRecordsChange: (selected: RecordType[]) => onSelect(selected.map(({ id }) => id)),
+					allRecordsSelectionCheckboxProps: { "aria-label": translate("ra.action.select_all") },
+					getRecordSelectionCheckboxProps: () => ({ "aria-label": translate("ra.action.select_row") }),
+				})}
+				{...props}
+			/>
+			{bulkActionButtons !== false && (
+				<SelectionBar
+					selection={{
+						count: selectedIds.length,
+						total,
+						canSelectAll: pageSelected && selectedIds.length < Math.min(total ?? 0, selectAllLimit),
+						selectAll: () => onSelectAll({ limit: selectAllLimit }),
+						clear: () => onUnselectItems(),
+					}}
+					countLabel={(count) => translate("ra.action.bulk_actions", { smart_count: count })}
+					selectAllLabel={() => translate("ra.action.select_all_button")}
+					clearLabel={translate("ra.action.unselect")}
+				>
+					{bulkActionButtons}
+				</SelectionBar>
 			)}
-			{...props}
-		/>
+		</>
 	);
 }
 

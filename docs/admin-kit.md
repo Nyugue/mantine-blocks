@@ -81,11 +81,11 @@ export function App() {
 
 `Admin` gives each resource its routes, an entry in the sidebar, and three pages:
 
-- a list, with a column per field, a search, a filter for each `filterable` field, and a button to create a record;
+- a list, with a column per field, a search, a filter for each `filterable` field, and a button to create a record. Selecting rows opens a bar that deletes them or runs the resource's actions on them;
 - a page per record: its title, status and actions in the header beside Edit and Delete, its other fields, then the records of other resources that point to it, such as a customer's orders;
 - forms to create and edit a record, with an input per field, checked against `required` and its type's rules.
 
-A save or a delete can be undone from its message for a few seconds.
+A save, a delete or an action's `update`, on one record or several, can be undone from its message for a few seconds.
 
 The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. It goes to a resource's list, runs the actions of the page you're on, and finds records in every resource with a record page, through each one's `q` filter.
 
@@ -110,6 +110,8 @@ An action has a `label`, and may have an `icon`, a `tone`, a `confirm` consequen
 - `update`: the changes to save to the record, or a function of the record and the values that gives them
 - `run(record, { dataProvider, values })`: code of your own, which may be async, after which the page loads again
 - `href(record)`: a link, with a `target` if needed
+
+The first two also show in the bar of rows selected in the list, where they apply to each record they're available for and ask for their values once. A field named there starts from the value the records share, and a `confirm` that gives each record its own text asks ra-core's `ra.message.bulk_update_content` question. An `update` object saves them in one `updateMany`, which can be undone, while an `update` function saves them one by one, straight away.
 
 ```tsx
 restock: {
@@ -202,6 +204,8 @@ function OrderEdit() {
 
 const orders = defineResource<Order>({ name: "orders", fields, list: OrderList, edit: OrderEdit });
 ```
+
+`DataTable`'s `bulkActionButtons`, as in react-admin, are the buttons of the bar that opens when rows are selected: a `BulkDeleteButton` by default, and the definition's actions as well on a `ResourceTable`. `false` leaves the rows without checkboxes, as the built record pages do for their lists of related records.
 
 ## Settings
 

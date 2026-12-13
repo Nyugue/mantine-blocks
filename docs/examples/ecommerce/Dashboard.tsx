@@ -49,7 +49,7 @@ export function Dashboard() {
 					sort={{ field: "date", order: "DESC" }}
 					disableSyncWithLocation
 				>
-					<ResourceTable omit={["status", "returned"]} />
+					<ResourceTable omit={["status", "returned"]} bulkActionButtons={false} />
 				</ListBase>
 			</Panel>
 		</ResourceDashboard>
