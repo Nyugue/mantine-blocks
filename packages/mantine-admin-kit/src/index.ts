@@ -12,6 +12,7 @@ export { Layout, type LayoutProps } from "./Layout";
 export { List, type ListProps } from "./List";
 export { Login, type LoginProps } from "./Login";
 export { ReferenceField, type ReferenceFieldProps } from "./ReferenceField";
+export { ResourceDashboard, type ResourceDashboardProps, type ResourceMetric } from "./ResourceDashboard";
 export { ResourceDetails, type ResourceDetailsProps } from "./ResourceDetails";
 export { ResourceFilterBar, type ResourceFilterBarProps } from "./ResourceFilterBar";
 export { ResourceForm, type ResourceFormProps } from "./ResourceForm";

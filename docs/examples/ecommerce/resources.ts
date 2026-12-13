@@ -1,5 +1,7 @@
 import {
-	IconCategory,
+	IconBookmark,
+	IconCheck,
+	IconMessage,
 	IconPackage,
 	IconPhoto,
 	IconShoppingCart,
@@ -7,7 +9,7 @@ import {
 	IconUsers,
 	IconX,
 } from "@tabler/icons-react";
-import type { Category, Customer, Order, Product } from "data-generator-retail";
+import type { Category, Customer, Order, Product, Review } from "data-generator-retail";
 import { defineResource } from "mantine-admin-kit";
 
 const settled = (order: Order) => (order.status === "ordered" ? undefined : `It's already ${order.status}`);
@@ -89,7 +91,7 @@ export const products = defineResource<Product>({
 
 export const categories = defineResource<Category>({
 	name: "categories",
-	icon: IconCategory,
+	icon: IconBookmark,
 	title: "name",
 	fields: [{ name: "name", type: "text", sortable: true, required: true }],
 });
@@ -107,6 +109,7 @@ export const customers = defineResource<Customer>({
 		{ name: "zipcode", type: "text" },
 		{ name: "city", type: "text" },
 		{ name: "stateAbbr", label: "State", type: "text" },
+		{ name: "first_seen", type: "date", sortable: true, filterable: true },
 		{ name: "last_seen", type: "date", sortable: true, filterable: true },
 		{ name: "nb_orders", label: "Orders", type: "number", sortable: true, filterable: true },
 		{ name: "total_spent", type: "money", sortable: true, filterable: true },
@@ -142,4 +145,38 @@ export const customers = defineResource<Customer>({
 		{ title: "Address", fields: ["address", "zipcode", "city", "stateAbbr"] },
 		{ title: "Stats", fields: ["groups", "has_newsletter"] },
 	],
+});
+
+const pending = (review: Review) => (review.status === "pending" ? undefined : `It's already ${review.status}`);
+
+export const reviews = defineResource<Review>({
+	name: "reviews",
+	icon: IconMessage,
+	status: "status",
+	fields: [
+		{ name: "date", type: "datetime", sortable: true, filterable: true },
+		{ name: "customer_id", type: "relation", resource: "customers", filterable: true },
+		{ name: "product_id", type: "relation", resource: "products", filterable: true },
+		{ name: "order_id", type: "relation", resource: "orders" },
+		{ name: "rating", type: "number", sortable: true, filterable: true, min: 1, max: 5 },
+		{ name: "comment", type: "longtext", required: true },
+		{
+			name: "status",
+			type: "enum",
+			statusNamespace: "review",
+			filterable: true,
+			options: [
+				{ value: "pending", label: "Pending" },
+				{ value: "accepted", label: "Accepted" },
+				{ value: "rejected", label: "Rejected" },
+			],
+		},
+	],
+	columns: ["date", "customer_id", "product_id", "rating", "status"],
+	form: ["comment"],
+	create: false,
+	actions: {
+		reject: { label: "Reject", icon: IconX, tone: "danger", disabledReason: pending, update: { status: "rejected" } },
+		accept: { label: "Accept", icon: IconCheck, disabledReason: pending, update: { status: "accepted" } },
+	},
 });

@@ -1,4 +1,4 @@
-import { RecordTable, type RecordTableColumn, type RecordTableProps } from "mantine-blocks";
+import { RecordTable, type RecordTableColumn, type RecordTableProps, useDashboardRefresh } from "mantine-blocks";
 import {
 	type RaRecord,
 	RecordContextProvider,
@@ -54,11 +54,13 @@ export type DataTableProps<RecordType extends RaRecord = any> = Omit<
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function DataTable<RecordType extends RaRecord = any>({ children, ...props }: DataTableProps<RecordType>) {
-	const { data, total, page, perPage, setPage, setPerPage, sort, setSort, isPending, resource, filterValues } =
+	const { data, total, page, perPage, setPage, setPerPage, sort, setSort, isPending, resource, filterValues, refetch } =
 		useListContext<RecordType>();
 	const translate = useTranslate();
 	const translateLabel = useTranslateLabel();
 	const getResourceLabel = useGetResourceLabel();
+
+	useDashboardRefresh(refetch);
 
 	const columns = Children.toArray(children)
 		.filter(isValidElement<DataTableColProps<RecordType>>)

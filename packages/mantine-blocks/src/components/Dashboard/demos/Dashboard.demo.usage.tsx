@@ -93,7 +93,6 @@ function RevenueCard() {
       format="money"
       currency="EUR"
       previous={previous && revenueOf(previous)}
-      deltaLabel="vs previous period"
     />
   );
 }
@@ -111,7 +110,6 @@ function RefundsCard() {
       data={refundsOf(where)}
       previous={previous && refundsOf(previous)}
       goodWhen="down"
-      deltaLabel="vs previous period"
     />
   );
 }
@@ -211,7 +209,6 @@ function RevenueCard() {
 			format="money"
 			currency="EUR"
 			previous={previous && revenueOf(previous)}
-			deltaLabel="vs previous period"
 		/>
 	);
 }
@@ -225,13 +222,7 @@ function RefundsCard() {
 	useDashboardRefresh(refetch);
 
 	return (
-		<MetricCard
-			label="Refunds"
-			data={refundsOf(where)}
-			previous={previous && refundsOf(previous)}
-			goodWhen="down"
-			deltaLabel="vs previous period"
-		/>
+		<MetricCard label="Refunds" data={refundsOf(where)} previous={previous && refundsOf(previous)} goodWhen="down" />
 	);
 }
 

@@ -164,7 +164,6 @@ In the admin kit, the kit's own texts, such as its pagination and its messages, 
 | `CurrencyFilter`        | `operatorLabels`        | `{ isAnyOf: "is", isNoneOf: "is not", isEmpty: "is empty", isNotEmpty: "is not empty" }`                      |
 | `CurrencySelect`        | `allLabel`              | `"All currencies"`                                                                                            |
 | `CurrencySelect`        | `pinnedLabel`           | `"Pinned"`                                                                                                    |
-| `Dashboard`             | `deltaLabel`            | `"vs previous period"`                                                                                        |
 | `Dashboard`             | `errorMessage`          | `"Couldn't refresh. Try again."`                                                                              |
 | `Dashboard`             | `refreshLabel`          | `"Refresh"`                                                                                                   |
 | `Dashboard`             | `resetLabel`            | `"Reset"`                                                                                                     |

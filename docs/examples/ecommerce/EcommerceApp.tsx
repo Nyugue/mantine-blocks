@@ -4,7 +4,8 @@ import { Admin, Layout, type LayoutProps, Login } from "mantine-admin-kit";
 import { BlocksProvider, SystemBanner } from "mantine-blocks";
 import fakeRestDataProvider from "ra-data-fakerest";
 import { authProvider } from "./authProvider";
-import { categories, customers, orders, products } from "./resources";
+import { Dashboard } from "./Dashboard";
+import { categories, customers, orders, products, reviews } from "./resources";
 
 export function meta() {
 	return [{ title: "E-commerce example | Mantine blocks" }];
@@ -28,9 +29,12 @@ export function HydrateFallback() {
 
 const dataProvider = fakeRestDataProvider(generateData());
 
-const resources = [orders, products, categories, customers];
+const resources = [orders, products, categories, customers, reviews];
 
-const statuses = { order: { ordered: "info", delivered: "success", cancelled: "neutral" } } as const;
+const statuses = {
+	order: { ordered: "info", delivered: "success", cancelled: "neutral" },
+	review: { pending: "warning", accepted: "success", rejected: "neutral" },
+} as const;
 
 const defaultFormats = { locale: "en-US", currency: "USD" };
 
@@ -61,6 +65,7 @@ export default function EcommerceApp() {
 			requireAuth
 			loginPage={<Login description="Any email and password sign you in." defaultEmail="jane@example.com" />}
 			resources={resources}
+			dashboard={Dashboard}
 			layout={EcommerceLayout}
 			defaultColorScheme="auto"
 			statuses={statuses}

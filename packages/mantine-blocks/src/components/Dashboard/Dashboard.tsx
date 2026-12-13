@@ -62,7 +62,7 @@ export interface DashboardProps extends FilterScopeProps, BoxProps, StylesApiPro
 	metrics?: DashboardMetric[];
 	/** The filters of the toolbar that comes with `metrics` @default a filter per filterable field */
 	toolbar?: ReactNode;
-	/** After a number's change @default "vs previous period" */
+	/** After a number's change, such as "vs last month" for a dashboard without a period filter */
 	deltaLabel?: string;
 	/** Props of the grid of numbers, such as `cols` */
 	statsProps?: SimpleGridProps;
@@ -111,7 +111,6 @@ interface DashboardContextValue {
 const DashboardContext = createContext<DashboardContextValue | null>(null);
 
 const defaultProps = {
-	deltaLabel: "vs previous period",
 	refreshLabel: "Refresh",
 	resetLabel: "Reset",
 	updatedLabel: "Updated",
@@ -136,7 +135,7 @@ function FieldFilters() {
 interface MetricProps {
 	metric: DashboardMetric;
 	chart: boolean;
-	deltaLabel: string;
+	deltaLabel: string | undefined;
 }
 
 function Metric({ metric, chart, deltaLabel }: MetricProps) {
@@ -163,7 +162,7 @@ function Metric({ metric, chart, deltaLabel }: MetricProps) {
 		<MetricCard
 			{...card}
 			data={current.data}
-			previous={previousWhere ? previous.data : undefined}
+			previous={previousWhere ? (previous.data ?? null) : undefined}
 			deltaLabel={previousWhere ? deltaLabel : undefined}
 			loading={current.isPending || (previousWhere !== undefined && previous.isPending)}
 			error={current.error}

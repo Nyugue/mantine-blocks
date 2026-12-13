@@ -93,7 +93,10 @@ function readCondition(field: FieldDefinition, values: FilterValues, operators: 
 
 	if (has("_within")) return read("within", at("_within"), "_within");
 	if (has("_q")) return read("contains", at("_q"), "_q");
-	if (has("_neq")) return read("isNot", at("_neq"), "_neq");
+	if (has("_neq"))
+		return operators.includes("isNoneOf") && !operators.includes("isNot")
+			? read("isNoneOf", ids(at("_neq")), "_neq")
+			: read("isNot", at("_neq"), "_neq");
 	if (has("_gt")) return read("greaterThan", at("_gt"), "_gt");
 	if (has("_lt")) return read("lessThan", at("_lt"), "_lt");
 	if (has("_gte") || has("_lte")) return read("between", [at("_gte") ?? null, at("_lte") ?? null], "_gte", "_lte");
@@ -143,7 +146,7 @@ export function toFilterValues(
 	);
 }
 
-const dayAfter = (day: string) => {
+export const dayAfter = (day: string) => {
 	const date = new Date(`${day}T00:00:00Z`);
 
 	date.setUTCDate(date.getUTCDate() + 1);

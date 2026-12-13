@@ -34,6 +34,7 @@ export default {
 		"/examples/ecommerce/products",
 		"/examples/ecommerce/categories",
 		"/examples/ecommerce/customers",
+		"/examples/ecommerce/reviews",
 		"/llms.txt",
 		"/llms-full.txt",
 	],

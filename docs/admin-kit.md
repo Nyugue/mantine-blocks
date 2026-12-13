@@ -125,6 +125,45 @@ The list sends its filters to the data provider in the format of FakeRest, which
 
 A date range stays relative in the address, such as `date_within: { last: 30, unit: "day" }`, so a shared link to the last 30 days still means the last 30 days a week later. `Admin` turns it into `date_gte` and `date_lt` days on each request, in the panel's time zone.
 
+## Dashboard
+
+`Admin`'s `dashboard` is the page at its root, first in the sidebar. `ResourceDashboard` builds one from metrics over your resources. A metric counts a resource's records through the data provider, or adds up one of their fields with `sum`, shown in that field's format. `filter` picks the records, as the data provider takes filters, and `period` names the date field that the dashboard's period applies to, the last 30 days at first. A metric links to its resource's list on the same filters, `compare` adds the change from the period before, and a chart `type`, such as `"area"`, draws each day of the period. Children come under the metrics:
+
+```tsx
+import { ResourceDashboard, ResourceTable } from "mantine-admin-kit";
+import { Panel } from "mantine-blocks";
+import { ListBase } from "ra-core";
+
+function Dashboard() {
+	return (
+		<ResourceDashboard
+			metrics={[
+				{
+					label: "Revenue",
+					resource: "orders",
+					sum: "total",
+					period: "date",
+					filter: { status_neq: "cancelled" },
+					compare: true,
+				},
+				{ label: "Pending reviews", resource: "reviews", filter: { status: "pending" } },
+				{ label: "Revenue per day", type: "area", resource: "orders", sum: "total", period: "date" },
+			]}
+		>
+			<Panel title="Pending orders" bodyPadding={0}>
+				<ListBase resource="orders" filter={{ status: "ordered" }} disableSyncWithLocation>
+					<ResourceTable omit={["status"]} />
+				</ListBase>
+			</Panel>
+		</ResourceDashboard>
+	);
+}
+
+<Admin dashboard={Dashboard} resources={resources} dataProvider={dataProvider} />;
+```
+
+A sum or a chart loads every record of its period, a page at a time. For large tables, mantine-blocks' [`Dashboard`](blocks/Dashboard) takes metrics with a `query` of your own, which can ask your API for the total.
+
 ## Sign-in
 
 With an `authProvider`, `Admin` signs people in at `/login` with an email and a password, and shows who is signed in at the bottom of the sidebar, from the provider's `getIdentity`, with a way to sign out. The provider's `login` receives the email as `email`, and as `username` for a provider written for react-admin's own form, and the `password`. `requireAuth` waits for the provider's `checkAuth` before showing any page.

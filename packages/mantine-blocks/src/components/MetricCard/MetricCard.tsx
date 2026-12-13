@@ -46,13 +46,13 @@ export interface MetricCardProps
 	aggregate?: "last" | "sum";
 	/** Draws a number's rows under it */
 	sparkline?: boolean;
-	/** The number, or the rows, of the period before, which gives the change */
+	/** The number, or the rows, of the period before, which gives the change, or null while they load */
 	previous?: unknown;
 	/** The change as a fraction, in place of the one `previous` gives */
 	delta?: number | null;
 	/** Which direction is good news, in the success tone @default "up" */
 	goodWhen?: "up" | "down";
-	/** After the delta, such as "vs previous period" */
+	/** After the delta, such as "vs last week" */
 	deltaLabel?: string;
 	/** Shows skeletons in place of the number and its change, or of the chart */
 	loading?: boolean;
@@ -195,7 +195,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 	const Sparkline = chartType("sparkline")?.chart;
 	const number = metricNumber(data, props);
 	const delta = givenDelta ?? percentChange(number, metricNumber(previous, props));
-	const withDelta = !error && (delta !== null || (loading && deltaLabel !== undefined));
+	const withDelta = !error && (delta !== null || (loading && (previous !== undefined || deltaLabel !== undefined)));
 	const withSparkline = sparkline && !error && (loading || (Array.isArray(data) && data.length > 1));
 
 	const value = (
@@ -210,10 +210,15 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 	const change = withDelta && (
 		<Skeleton visible={loading} w={loading ? "40%" : undefined}>
 			<Text size="sm" truncate={loading} {...getStyles("delta")}>
-				<PercentDelta value={delta} goodWhen={goodWhen} />{" "}
-				<Text span inherit c="dimmed" className={classes.deltaLabel}>
-					{deltaLabel}
-				</Text>
+				<PercentDelta value={delta} goodWhen={goodWhen} />
+				{deltaLabel && (
+					<>
+						{" "}
+						<Text span inherit c="dimmed" className={classes.deltaLabel}>
+							{deltaLabel}
+						</Text>
+					</>
+				)}
 			</Text>
 		</Skeleton>
 	);

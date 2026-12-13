@@ -1,11 +1,14 @@
+import { IconLayoutDashboard } from "@tabler/icons-react";
 import { AppFrame, type AppFrameProps, UserMenu, type UserMenuProps } from "mantine-blocks";
 import {
 	type CoreLayoutProps,
 	useAuthProvider,
+	useBasename,
 	useCreatePath,
 	useDefaultTitle,
 	useGetIdentity,
 	useGetResourceLabel,
+	useHasDashboard,
 	useLocation,
 	useLogout,
 	useResourceDefinitions,
@@ -21,8 +24,16 @@ export function Layout({ children, ...props }: LayoutProps) {
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const authProvider = useAuthProvider();
+	const hasDashboard = useHasDashboard();
+	const basename = useBasename();
+	const translate = useTranslate();
 	const { pathname } = useLocation();
 
+	const dashboard = {
+		label: translate("ra.page.dashboard"),
+		href: basename || "/",
+		icon: <IconLayoutDashboard size={18} />,
+	};
 	const items = Object.values(resources)
 		.filter(({ hasList }) => hasList)
 		.map(({ name, icon: Icon }) => ({
@@ -34,7 +45,7 @@ export function Layout({ children, ...props }: LayoutProps) {
 	return (
 		<AppFrame
 			title={title}
-			sections={[{ items }]}
+			sections={[{ items: hasDashboard ? [dashboard, ...items] : items }]}
 			currentPath={pathname}
 			search={<ResourcePalette />}
 			userMenu={authProvider ? <AdminUserMenu /> : undefined}
