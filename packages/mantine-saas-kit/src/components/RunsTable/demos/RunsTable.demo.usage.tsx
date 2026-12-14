@@ -25,7 +25,6 @@ function Demo() {
 		<RunsTable
 			withTableBorder
 			runs={runs}
-			statuses={["running", "failed", "succeeded"]}
 			onRetry={() => new Promise((resolve) => setTimeout(resolve, 600))}
 			onCancel={() => new Promise((resolve) => setTimeout(resolve, 600))}
 		/>
@@ -69,7 +68,6 @@ function Demo() {
 		<RunsTable
 			withTableBorder
 			runs={runs}
-			statuses={["running", "failed", "succeeded"]}
 			onRetry={() => new Promise((resolve) => setTimeout(resolve, 600))}
 			onCancel={() => new Promise((resolve) => setTimeout(resolve, 600))}
 		/>

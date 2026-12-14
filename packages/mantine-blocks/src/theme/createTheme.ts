@@ -236,6 +236,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 			primaryColor: "primary",
 			primaryShade: filledShade,
 			...(cornerRadius !== undefined && { defaultRadius: cornerRadius }),
+			luminanceThreshold: 0.3,
 			colors: {
 				...Object.fromEntries(Object.entries(hues).map(([name, hue]) => [name, palette(hue)])),
 				primary: palette(hues[primaryColor]),

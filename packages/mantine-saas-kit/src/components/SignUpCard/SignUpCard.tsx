@@ -162,8 +162,9 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	});
 
 	const { linkComponent: Link } = useBlocksSettings();
-	const submission = useAsyncAction(errorMessage);
-	const external = useAsyncAction(errorMessage);
+	const action = useAsyncAction<"submit" | "provider">(errorMessage);
+	const submitting = action.pending && action.key === "submit";
+	const redirecting = action.pending && action.key === "provider";
 
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState(defaultEmail ?? "");
@@ -173,7 +174,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	const emailInput = useRef<HTMLInputElement>(null);
 	const passwordInput = useRef<HTMLInputElement>(null);
 
-	const failure = external.failure ?? submission.failure ?? error;
+	const failure = action.failure ?? error;
 
 	const submit = () => {
 		const found: Problem[] = [];
@@ -188,8 +189,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 			return;
 		}
 
-		external.clearFailure();
-		submission.run(() => onSubmit({ name: withName ? name.trim() : undefined, email: email.trim(), password }));
+		action.run(() => onSubmit({ name: withName ? name.trim() : undefined, email: email.trim(), password }), "submit");
 	};
 
 	return (
@@ -228,11 +228,10 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 						<ProviderButtons
 							providers={providers}
 							label={providerLabel}
-							pending={external.pending}
-							disabled={submission.pending}
+							pending={redirecting}
+							disabled={submitting}
 							onPick={(provider) => {
-								submission.clearFailure();
-								external.run(() => onProvider(provider));
+								action.run(() => onProvider(provider), "provider");
 							}}
 						/>
 						<Divider label={orLabel} labelPosition="center" />
@@ -270,7 +269,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 					error={problems.includes("password") && weakPasswordMessage}
 				/>
 
-				<Button type="submit" fullWidth loading={submission.pending} disabled={external.pending || password === ""}>
+				<Button type="submit" fullWidth loading={submitting} disabled={redirecting || password === ""}>
 					{submitLabel}
 				</Button>
 

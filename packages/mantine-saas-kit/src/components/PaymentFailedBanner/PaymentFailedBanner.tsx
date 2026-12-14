@@ -1,4 +1,4 @@
-import { Button, type Factory, factory, Text, useProps } from "@mantine/core";
+import { type Factory, factory, useProps } from "@mantine/core";
 import { IconCreditCardOff } from "@tabler/icons-react";
 import {
 	type DateLike,
@@ -7,8 +7,6 @@ import {
 	SystemBanner,
 	type SystemBannerProps,
 	type SystemBannerStylesNames,
-	useAsyncAction,
-	useBlocksSettings,
 	useFormatSettings,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
@@ -79,26 +77,17 @@ export const PaymentFailedBanner = factory<PaymentFailedBannerFactory>((_props) 
 		message,
 		updatePaymentLabel,
 		icon,
-		errorMessage,
 		...others
 	} = useProps("PaymentFailedBanner", defaultProps, _props);
 
 	const [settings] = useFormatSettings();
-	const { linkComponent: Link } = useBlocksSettings();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	const date = (value: DateLike | undefined) =>
 		value == null ? undefined : formatDate(value, "date", settings.locale, settings.timeZone, settings);
 
-	const action = updatePaymentHref ? (
-		<Button size="compact-sm" color="danger" renderRoot={(root) => <Link {...root} href={updatePaymentHref} />}>
-			{updatePaymentLabel}
-		</Button>
-	) : onUpdatePayment ? (
-		<Button size="compact-sm" color="danger" loading={pending} onClick={() => run(onUpdatePayment)}>
-			{updatePaymentLabel}
-		</Button>
-	) : null;
+	const action = updatePaymentHref
+		? { label: updatePaymentLabel, href: updatePaymentHref }
+		: onUpdatePayment && { label: updatePaymentLabel, run: onUpdatePayment };
 
 	return (
 		<SystemBanner
@@ -112,11 +101,6 @@ export const PaymentFailedBanner = factory<PaymentFailedBannerFactory>((_props) 
 				retryAt: date(retryAt),
 				suspendsAt: date(suspendsAt),
 			})}
-			{failure && (
-				<Text span size="sm" fw={500} c="danger" role="alert" display="block">
-					{failure}
-				</Text>
-			)}
 		</SystemBanner>
 	);
 });

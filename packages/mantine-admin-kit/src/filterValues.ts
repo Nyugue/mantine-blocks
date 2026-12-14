@@ -17,7 +17,7 @@ interface Mapping {
 	currency: string;
 }
 
-const holdsList = (field: FieldDefinition) => field.type === "multienum" || field.type === "tags";
+const holdsList = (field: FieldDefinition) => ["multienum", "multirelation", "tags"].includes(field.type);
 
 // mantine-blocks keeps amounts in minor units, and ra-core's data providers in major ones
 const minorUnits = (field: FieldDefinition, currency: string) =>
@@ -87,7 +87,9 @@ function readCondition(field: FieldDefinition, values: FilterValues, operators: 
 		keys: suffixes.map((suffix) => `${field.name}${suffix}`),
 	});
 	const ids = (value: unknown) =>
-		(Array.isArray(value) ? value : [value]).map((id) => (field.type === "relation" ? String(id) : id));
+		(Array.isArray(value) ? value : [value]).map((id) =>
+			field.type === "relation" || field.type === "multirelation" ? String(id) : id,
+		);
 	const anyOf = ["_eq_any", "_inc_any"].find((suffix) => has(suffix));
 	const noneOf = ["_neq_any", "_ninc_any"].find((suffix) => has(suffix));
 

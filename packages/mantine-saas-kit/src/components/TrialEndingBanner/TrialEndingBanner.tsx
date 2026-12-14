@@ -1,4 +1,4 @@
-import { Button, type Factory, factory, Text, useProps } from "@mantine/core";
+import { type Factory, factory, useProps } from "@mantine/core";
 import { IconHourglass } from "@tabler/icons-react";
 import {
 	type DateLike,
@@ -9,11 +9,10 @@ import {
 	type SystemBannerProps,
 	type SystemBannerStylesNames,
 	type Tone,
-	useAsyncAction,
-	useBlocksSettings,
 	useFormatSettings,
+	useNow,
 } from "mantine-blocks";
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 export type TrialEndingBannerStylesNames = SystemBannerStylesNames;
 
@@ -61,18 +60,15 @@ const defaultProps = {
 export const TrialEndingBanner = factory<TrialEndingBannerFactory>((_props) => {
 	"use memo";
 
-	const { endsAt, onChoosePlan, choosePlanHref, urgentDays, message, choosePlanLabel, icon, errorMessage, ...others } =
-		useProps("TrialEndingBanner", defaultProps, _props);
+	const { endsAt, onChoosePlan, choosePlanHref, urgentDays, message, choosePlanLabel, icon, ...others } = useProps(
+		"TrialEndingBanner",
+		defaultProps,
+		_props,
+	);
 
 	const [settings] = useFormatSettings();
-	const { linkComponent: Link } = useBlocksSettings();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
 
-	const [now, setNow] = useState<number | null>(null);
-
-	useEffect(() => {
-		setNow(Date.now());
-	}, []);
+	const now = useNow();
 
 	const end = endsAt == null || endsAt === "" ? Number.NaN : new Date(endsAt).getTime();
 
@@ -82,15 +78,9 @@ export const TrialEndingBanner = factory<TrialEndingBannerFactory>((_props) => {
 	const daysLeft = days === null || now === null ? null : end <= now ? Math.min(days, -1) : days;
 	const tone: Tone = daysLeft === null || daysLeft > urgentDays ? "info" : daysLeft >= 0 ? "warning" : "danger";
 
-	const action = choosePlanHref ? (
-		<Button size="compact-sm" color={tone} renderRoot={(root) => <Link {...root} href={choosePlanHref} />}>
-			{choosePlanLabel}
-		</Button>
-	) : onChoosePlan ? (
-		<Button size="compact-sm" color={tone} loading={pending} onClick={() => run(onChoosePlan)}>
-			{choosePlanLabel}
-		</Button>
-	) : null;
+	const action = choosePlanHref
+		? { label: choosePlanLabel, href: choosePlanHref }
+		: onChoosePlan && { label: choosePlanLabel, run: onChoosePlan };
 
 	return (
 		<SystemBanner tone={tone} icon={icon ?? <IconHourglass size="1.25em" aria-hidden />} action={action} {...others}>
@@ -98,11 +88,6 @@ export const TrialEndingBanner = factory<TrialEndingBannerFactory>((_props) => {
 				daysLeft,
 				daysLeft === null ? "" : formatNumber(Math.abs(daysLeft), { locale: settings.locale }),
 				formatDate(end, "date", settings.locale, settings.timeZone, settings),
-			)}
-			{failure && (
-				<Text span size="sm" fw={500} c="danger" role="alert" display="block">
-					{failure}
-				</Text>
 			)}
 		</SystemBanner>
 	);

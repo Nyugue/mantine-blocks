@@ -47,6 +47,8 @@ export interface NotificationPreferencesProps
 	defaultValue?: NotificationPreferencesValue;
 	onChange?: (value: NotificationPreferencesValue) => void;
 	readOnly?: boolean;
+	/** Frames the table @default true */
+	withBorder?: boolean;
 	/** Heads the notifications' column @default "Notification" */
 	typeLabel?: string;
 	/** Read in place of a channel a notification can't go to @default "Not available" */
@@ -62,6 +64,7 @@ export type NotificationPreferencesFactory = Factory<{
 }>;
 
 const defaultProps = {
+	withBorder: true,
 	typeLabel: "Notification",
 	unavailableLabel: "Not available",
 	checkboxLabel: (channel: string, type: string) => `${type}, ${channel}`,
@@ -80,6 +83,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 		defaultValue,
 		onChange,
 		readOnly,
+		withBorder,
 		typeLabel,
 		unavailableLabel,
 		checkboxLabel,
@@ -109,7 +113,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPreferences, onChange });
 
 	return (
-		<Box {...getStyles("root")} {...others}>
+		<Box mod={{ "with-border": withBorder }} {...getStyles("root")} {...others}>
 			<CheckMatrix
 				rows={types}
 				columns={channels}

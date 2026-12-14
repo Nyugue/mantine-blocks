@@ -27,7 +27,12 @@ export type FieldType =
 	| "json"
 	| "color"
 	| "checkbox"
-	| "file";
+	| "file"
+	| "email"
+	| "url"
+	| "phone"
+	| "time"
+	| "multirelation";
 
 export interface FieldDefinition {
 	/** The record's key, or a dot path such as "customer.region" */
@@ -119,6 +124,11 @@ export const fieldOperators: Record<FieldType, FilterOperator[]> = {
 	color: [],
 	checkbox: ["isTrue", "isFalse"],
 	file: [],
+	email: ["contains", "is", "isNot", "isEmpty", "isNotEmpty"],
+	url: ["contains", "is", "isNot", "isEmpty", "isNotEmpty"],
+	phone: ["contains", "is", "isNot", "isEmpty", "isNotEmpty"],
+	time: [],
+	multirelation: ["isAnyOf", "isNoneOf", "isEmpty", "isNotEmpty"],
 };
 
 const wordsOf = (name: string) =>

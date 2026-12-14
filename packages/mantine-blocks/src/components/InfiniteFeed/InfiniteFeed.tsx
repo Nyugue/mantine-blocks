@@ -13,8 +13,9 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { useIntersection } from "@mantine/hooks";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 import { type DateLike, formatDayLabel, groupByDay } from "../../core/format";
+import { useNow } from "../../hooks/useNow";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
@@ -101,11 +102,9 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 	});
 
 	const [{ locale, timeZone }] = useFormatSettings();
-	const [now, setNow] = useState(() => Date.now());
+	const now = useNow() ?? undefined;
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const { ref: end, entry } = useIntersection();
-
-	useEffect(() => setNow(Date.now()), []);
 
 	const canLoad = Boolean(hasMore && onLoadMore) && !pending;
 	const loadMore = () => onLoadMore && run(onLoadMore);

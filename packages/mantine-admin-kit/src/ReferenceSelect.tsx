@@ -1,9 +1,16 @@
-import { EntitySelect, type EntitySelectProps, type FieldTypeInputProps } from "mantine-blocks";
+import {
+	EntityMultiSelect,
+	type EntityMultiSelectProps,
+	EntitySelect,
+	type EntitySelectProps,
+	type FieldTypeInputProps,
+} from "mantine-blocks";
 import {
 	type Identifier,
 	type RaRecord,
 	useDataProvider,
 	useGetList,
+	useGetMany,
 	useGetRecordRepresentation,
 	useGetResourceLabel,
 	useReference,
@@ -83,6 +90,43 @@ export function ReferenceSelect({
 			searchingLabel={translate("ra.page.loading")}
 			nothingFoundLabel={() => translate("ra.navigation.no_results", { name: getResourceLabel(reference, 0) })}
 			clearLabel={translate("ra.action.clear_input_value")}
+		/>
+	);
+}
+
+export function ReferenceMultiSelect({
+	reference,
+	value,
+	onChange,
+	...props
+}: Omit<EntityMultiSelectProps, "value" | "onChange" | "search"> & {
+	reference: string;
+	value: unknown;
+	onChange: FieldTypeInputProps["onChange"];
+}) {
+	const translate = useTranslate();
+	const getResourceLabel = useGetResourceLabel();
+	const { option, recents, search } = useReferenceOptions(reference);
+	const ids = Array.isArray(value) ? (value as Identifier[]) : [];
+	const { data: records = [] } = useGetMany(reference, { ids }, { enabled: ids.length > 0 });
+	const [picked, setPicked] = useState<RecordOption[]>([]);
+
+	const known = [...records.map(option), ...picked];
+
+	return (
+		<EntityMultiSelect
+			{...props}
+			value={ids.flatMap((id) => known.find((entry) => entry.record.id === id) ?? [])}
+			onChange={(next) => {
+				setPicked(next as RecordOption[]);
+				onChange((next as RecordOption[]).map((entry) => entry.record.id));
+			}}
+			recents={recents}
+			search={search}
+			recentLabel={getResourceLabel(reference, 2)}
+			emptyLabel={translate("ra.navigation.no_results", { name: getResourceLabel(reference, 0) })}
+			searchingLabel={translate("ra.page.loading")}
+			nothingFoundLabel={() => translate("ra.navigation.no_results", { name: getResourceLabel(reference, 0) })}
 		/>
 	);
 }

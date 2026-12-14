@@ -1,4 +1,4 @@
-import { Button, Group, Modal, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Button, Group, Modal, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
 	IconBell,
 	IconCode,
@@ -457,19 +457,17 @@ function RolesPage() {
 			</PageHeader>
 			<AsyncState query={grants} loading={grants.isPending || roles.isPending}>
 				{roles.data && grants.data && (
-					<Paper withBorder style={{ overflow: "hidden" }}>
-						<PermissionMatrix
-							roles={roles.data.map((role) =>
-								role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
-							)}
-							permissions={permissions}
-							value={grants.data}
-							onChange={(value) => {
-								queryClient.setQueryData(["grants"], value);
-								void api.roles.setGrants(value);
-							}}
-						/>
-					</Paper>
+					<PermissionMatrix
+						roles={roles.data.map((role) =>
+							role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
+						)}
+						permissions={permissions}
+						value={grants.data}
+						onChange={(value) => {
+							queryClient.setQueryData(["grants"], value);
+							void api.roles.setGrants(value);
+						}}
+					/>
 				)}
 			</AsyncState>
 			<Modal opened={creating} onClose={() => setCreating(false)} title="New role" size="lg">
@@ -497,17 +495,15 @@ function NotificationsPage() {
 			<PageHeader title="Notifications" description="What Northwind tells you about, and where" />
 			<AsyncState query={preferences} loading={preferences.isPending}>
 				{preferences.data && (
-					<Paper withBorder style={{ overflow: "hidden" }}>
-						<NotificationPreferences
-							channels={notificationChannels}
-							types={notificationTypes}
-							value={preferences.data}
-							onChange={(value) => {
-								queryClient.setQueryData(["notifications"], value);
-								void api.account.setNotifications(value);
-							}}
-						/>
-					</Paper>
+					<NotificationPreferences
+						channels={notificationChannels}
+						types={notificationTypes}
+						value={preferences.data}
+						onChange={(value) => {
+							queryClient.setQueryData(["notifications"], value);
+							void api.account.setNotifications(value);
+						}}
+					/>
 				)}
 			</AsyncState>
 		</Stack>

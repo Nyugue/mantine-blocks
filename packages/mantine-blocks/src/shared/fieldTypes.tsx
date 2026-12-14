@@ -1,4 +1,5 @@
 import {
+	Anchor,
 	Badge,
 	Checkbox,
 	Code,
@@ -9,12 +10,14 @@ import {
 	JsonInput,
 	MultiSelect,
 	NumberInput,
+	PhoneInput,
 	Select,
 	TagsInput,
 	Textarea,
 	TextInput,
 	useProps,
 } from "@mantine/core";
+import { TimePicker } from "@mantine/dates";
 import { type ComponentType, type ReactNode, useCallback, useState } from "react";
 import { AddressFilter } from "../components/AddressFilter/AddressFilter";
 import { AddressInput, type AddressValue } from "../components/AddressInput/AddressInput";
@@ -28,6 +31,7 @@ import { DateFilter } from "../components/DateFilter/DateFilter";
 import { DateText } from "../components/DateText/DateText";
 import { DurationFilter } from "../components/DurationFilter/DurationFilter";
 import { DurationInput } from "../components/DurationInput/DurationInput";
+import { EntityMultiSelect } from "../components/EntityMultiSelect/EntityMultiSelect";
 import { EntitySelect } from "../components/EntitySelect/EntitySelect";
 import { EnumFilter } from "../components/EnumFilter/EnumFilter";
 import { IbanFilter } from "../components/IbanFilter/IbanFilter";
@@ -52,7 +56,7 @@ import { TruncatedText } from "../components/TruncatedText/TruncatedText";
 import { VatNumberFilter } from "../components/VatNumberFilter/VatNumberFilter";
 import { VatNumberInput } from "../components/VatNumberInput/VatNumberInput";
 import { type FieldDefinition, type FilterOperator, fieldLabel, fieldOperators, humanize } from "../core/filters";
-import { type DateLike, emptyValue, formatDuration } from "../core/format";
+import { type DateLike, emptyValue, formatDuration, formatTime } from "../core/format";
 import {
 	formatIban,
 	formatSiren,
@@ -67,6 +71,7 @@ import { readPath } from "../core/path";
 import { useBlocksSettings, useFormatSettings, useHydrated } from "../theme/BlocksProvider";
 import { DateFieldInput } from "./DateFieldInput";
 import { DateTimeFieldInput } from "./DateTimeFieldInput";
+import { isEmail } from "./email";
 import { inputProps } from "./fieldInputProps";
 import { booleanLabelDefaults } from "./filterShell";
 import { intlName } from "./intlSelect";
@@ -292,6 +297,84 @@ function TextFieldInput(props: FieldTypeInputProps) {
 	);
 }
 
+const isWebAddress = (value: string) => URL.canParse(value) && /^https?:$/.test(new URL(value).protocol);
+
+function link(value: unknown, href: (value: string) => string | undefined, external?: boolean) {
+	const known = code(value);
+	const to = known && href(known);
+
+	if (!to) return known ? <TruncatedText value={known} size="sm" /> : emptyValue;
+
+	return (
+		<Anchor
+			href={to}
+			size="sm"
+			{...(external && { target: "_blank", rel: "noreferrer" })}
+			onClick={(event) => event.stopPropagation()}
+		>
+			{known}
+		</Anchor>
+	);
+}
+
+function EmailDisplay({ value }: FieldDisplayProps) {
+	return link(value, (email) => (isEmail(email) ? `mailto:${email}` : undefined));
+}
+
+function UrlDisplay({ value }: FieldDisplayProps) {
+	return link(value, (url) => (isWebAddress(url) ? url : undefined), true);
+}
+
+function PhoneDisplay({ value }: FieldDisplayProps) {
+	return link(value, (phone) => `tel:${phone}`);
+}
+
+function TimeDisplay({ value }: FieldDisplayProps) {
+	const [{ locale }] = useFormatSettings();
+
+	return formatTime(code(value), locale);
+}
+
+function EmailFieldInput(props: FieldTypeInputProps) {
+	return (
+		<TextInput
+			{...inputProps(props)}
+			type="email"
+			autoComplete="email"
+			value={text(props.value)}
+			onChange={(event) => props.onChange(event.currentTarget.value)}
+		/>
+	);
+}
+
+function UrlFieldInput(props: FieldTypeInputProps) {
+	return (
+		<TextInput
+			{...inputProps(props)}
+			type="url"
+			value={text(props.value)}
+			onChange={(event) => props.onChange(event.currentTarget.value)}
+		/>
+	);
+}
+
+function PhoneFieldInput(props: FieldTypeInputProps) {
+	return <PhoneInput {...inputProps(props)} value={text(props.value)} onChange={(next) => props.onChange(next)} />;
+}
+
+function TimeFieldInput(props: FieldTypeInputProps) {
+	return (
+		<TimePicker
+			{...inputProps(props)}
+			clearable
+			min={typeof props.field.min === "string" ? props.field.min : undefined}
+			max={typeof props.field.max === "string" ? props.field.max : undefined}
+			value={text(props.value)}
+			onChange={props.onChange}
+		/>
+	);
+}
+
 function NumberFieldInput(props: FieldTypeInputProps) {
 	return (
 		<NumberInput
@@ -436,6 +519,21 @@ function RelationFieldInput(props: FieldTypeInputProps) {
 			search={async (query) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase()))}
 			value={options.find((option) => !blank(props.value) && option.id === String(props.value)) ?? null}
 			onChange={(option) => props.onChange(option ? optionValue(props.field.options, option.id) : null)}
+		/>
+	);
+}
+
+function MultiRelationFieldInput(props: FieldTypeInputProps) {
+	const options = entities(props.field.options) ?? [];
+	const picked = strings(props.value);
+
+	return (
+		<EntityMultiSelect
+			{...inputProps(props)}
+			recents={options}
+			search={async (query) => options.filter((option) => option.name.toLowerCase().includes(query.toLowerCase()))}
+			value={options.filter((option) => picked.includes(option.id))}
+			onChange={(next) => props.onChange(next.map((option) => optionValue(props.field.options, option.id)))}
 		/>
 	);
 }
@@ -655,6 +753,37 @@ export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 		display: DateTimeDisplay,
 		input: DateTimeFieldInput,
 		sortDirection: "desc",
+	},
+	email: {
+		operators: fieldOperators.email,
+		filter: TextFilter,
+		display: EmailDisplay,
+		input: EmailFieldInput,
+		validate: (value) => isEmail(String(value)),
+	},
+	url: {
+		operators: fieldOperators.url,
+		filter: TextFilter,
+		display: UrlDisplay,
+		input: UrlFieldInput,
+		validate: (value) => isWebAddress(String(value).trim()),
+	},
+	phone: {
+		operators: fieldOperators.phone,
+		filter: TextFilter,
+		display: PhoneDisplay,
+		input: PhoneFieldInput,
+	},
+	time: {
+		operators: fieldOperators.time,
+		display: TimeDisplay,
+		input: TimeFieldInput,
+	},
+	multirelation: {
+		operators: fieldOperators.multirelation,
+		filter: RelationFieldFilter,
+		display: OptionDisplay,
+		input: MultiRelationFieldInput,
 	},
 };
 

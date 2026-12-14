@@ -15,7 +15,7 @@ import {
 	useAsyncAction,
 	useFormatSettings,
 } from "mantine-blocks";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 export interface WebhookDelivery {
 	id: string | number;
@@ -118,8 +118,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 	} = useProps("WebhookDeliveries", defaultProps, _props);
 
 	const [{ locale }] = useFormatSettings();
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
-	const [replaying, setReplaying] = useState<WebhookDelivery["id"] | null>(null);
+	const { pending, failure, key: replaying, run } = useAsyncAction<WebhookDelivery["id"]>(errorMessage);
 
 	const badge = (delivery: WebhookDelivery) => (
 		<StatusBadge namespace={statusNamespace} value={delivery.status}>
@@ -170,11 +169,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 								leftSection={<IconRefresh size="1em" aria-hidden />}
 								loading={pending && replaying === delivery.id}
 								disabled={pending && replaying !== delivery.id}
-								onClick={() => {
-									clearFailure();
-									setReplaying(delivery.id);
-									run(() => onReplay(delivery));
-								}}
+								onClick={() => run(() => onReplay(delivery), delivery.id)}
 							>
 								{replayLabel}
 							</Button>

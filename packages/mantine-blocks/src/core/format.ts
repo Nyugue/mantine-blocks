@@ -209,6 +209,20 @@ export function formatElapsed(milliseconds: number | Empty, locale?: string) {
 	return narrow.format(hours > 0 ? { hours, minutes } : minutes > 0 ? { minutes, seconds: seconds % 60 } : { seconds });
 }
 
+/** A time of day such as "14:30" or "14:30:15", as the locale writes it */
+export function formatTime(value: string | Empty, locale?: string) {
+	const [hours, minutes, seconds] = (value ?? "").split(":").map(Number);
+
+	if (!isNumber(hours) || !isNumber(minutes)) return emptyValue;
+
+	return new Intl.DateTimeFormat(locale, {
+		hour: "numeric",
+		minute: "2-digit",
+		...(seconds ? { second: "2-digit" } : {}),
+		timeZone: "UTC",
+	}).format(Date.UTC(1970, 0, 1, hours, minutes, seconds || 0));
+}
+
 function dayKey(date: Date, timeZone?: string) {
 	return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(date);
 }

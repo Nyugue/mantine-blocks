@@ -6,7 +6,7 @@ const fields: FieldDefinition[] = [
 	{ name: "name", label: "Company name", type: "text", required: true },
 	{ name: "siret", label: "SIRET", type: "siret", required: true },
 	{ name: "iban", label: "IBAN", type: "iban" },
-	{ name: "email", label: "Billing email", type: "text", required: true },
+	{ name: "email", label: "Billing email", type: "email", required: true },
 ];
 
 function Demo() {
@@ -33,7 +33,7 @@ const fields = [
   { name: "name", label: "Company name", type: "text", required: true },
   { name: "siret", label: "SIRET", type: "siret", required: true },
   { name: "iban", label: "IBAN", type: "iban" },
-  { name: "email", label: "Billing email", type: "text", required: true },
+  { name: "email", label: "Billing email", type: "email", required: true },
 ];
 
 function Demo() {

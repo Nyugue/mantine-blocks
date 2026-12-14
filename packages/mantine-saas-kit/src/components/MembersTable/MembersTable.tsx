@@ -14,7 +14,6 @@ import {
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic } from "react";
 import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
-import { visibleFrom } from "../../shared/visibleFrom";
 
 export type MemberAction = "roleChange" | "resendInvite" | "revokeInvite" | "resetTwoStep" | "remove";
 
@@ -286,7 +285,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					accessor: "role",
 					title: roleLabel,
 					sortable,
-					visibleMediaQuery: visibleFrom("xs"),
+					visibleFrom: "xs",
 					render: (member) => {
 						const role = roleOf(member);
 						const label = role?.label ?? member.role;
@@ -316,7 +315,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					accessor: "twoStep",
 					title: twoStepLabel,
 					hidden: !withTwoStep,
-					visibleMediaQuery: visibleFrom("sm"),
+					visibleFrom: "sm",
 					render: (member) =>
 						member.invite || member.twoStep === undefined ? (
 							emptyValue
@@ -334,7 +333,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					title: lastActiveLabel,
 					sortable,
 					hidden: !withLastActive,
-					visibleMediaQuery: visibleFrom("sm"),
+					visibleFrom: "sm",
 					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
 				},
 			]}

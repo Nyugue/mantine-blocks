@@ -208,6 +208,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 						value={{ [column]: role.permissions }}
 						onChange={(next) => setRole({ ...role, permissions: next[column] ?? [] })}
 						readOnly={readOnly}
+						withBorder={false}
 						permissionLabel={permissionLabel}
 						{...getStyles("permissions")}
 					/>

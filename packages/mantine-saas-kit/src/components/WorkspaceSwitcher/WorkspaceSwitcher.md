@@ -30,7 +30,7 @@ import { WorkspaceSwitcher } from "mantine-saas-kit";
 | `searchable`        | `boolean`                    | `true from 8 workspaces`         | Adds a search box over the list                                                                                                         |
 | `searchPlaceholder` | `string`                     | `"Search workspaces"`            |                                                                                                                                         |
 | `value`             | `string \| null`             |                                  | The current workspace's id                                                                                                              |
-| `workspaces`        | `Workspace[]`                | required                         | The workspaces the user belongs to                                                                                                      |
+| `workspaces`        | `EntityOption[]`             | required                         | The workspaces the user belongs to                                                                                                      |
 
 <!-- props:end -->
 

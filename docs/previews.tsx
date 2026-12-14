@@ -1,4 +1,5 @@
 import {
+	Box,
 	Button,
 	Center,
 	Checkbox,
@@ -1271,6 +1272,35 @@ const componentPreviews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 	"fields/duration": <DurationInput label="Send a reminder after" defaultValue={120} w="100%" />,
+	"fields/email": (
+		<Box w="100%">
+			<FieldInput type="email" label="Billing email" value="billing@acme.example" onChange={noop} />
+		</Box>
+	),
+	"fields/url": (
+		<Box w="100%">
+			<FieldInput type="url" label="Website" value="https://acme.example" onChange={noop} />
+		</Box>
+	),
+	"fields/phone": (
+		<Box w="100%">
+			<FieldInput type="phone" label="Phone" value="+33612345678" onChange={noop} />
+		</Box>
+	),
+	"fields/time": (
+		<Box w="100%">
+			<FieldInput type="time" label="Opens at" value="14:30" onChange={noop} />
+		</Box>
+	),
+	"fields/multirelation": (
+		<FieldInput
+			type="multirelation"
+			label="Reviewers"
+			options={people.map(({ id, name }) => ({ value: id, label: name }))}
+			value={["usr_1", "usr_3"]}
+			onChange={noop}
+		/>
+	),
 };
 
 const saasKitPreviews: Record<string, ReactNode> = {

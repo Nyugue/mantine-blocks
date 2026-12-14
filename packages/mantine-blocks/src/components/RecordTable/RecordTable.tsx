@@ -6,6 +6,8 @@ import {
 	type Factory,
 	Group,
 	genericFactory,
+	type MantineBreakpoint,
+	type MantineTheme,
 	Menu,
 	Skeleton,
 	Text,
@@ -45,6 +47,8 @@ export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	statusNamespace?: string;
 	/** Links each cell, through the provider's `linkComponent`. `undefined` leaves that record's cell plain. */
 	href?: (record: Row) => string | undefined;
+	/** Hides the column under this breakpoint, as Mantine's `visibleFrom` does */
+	visibleFrom?: MantineBreakpoint;
 };
 
 interface RowActionBase {
@@ -385,7 +389,21 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		cellsStyle: () => ({ paddingInline: "var(--mantine-spacing-xs)" }),
 	};
 
-	const shown = ({ type, options, resource, currency, statusNamespace, ...column }: RecordTableColumn<Row>) => {
+	const shown = ({
+		type,
+		options,
+		resource,
+		currency,
+		statusNamespace,
+		visibleFrom,
+		...rest
+	}: RecordTableColumn<Row>) => {
+		const column = {
+			...rest,
+			...(visibleFrom && {
+				visibleMediaQuery: (theme: MantineTheme) => `(min-width: ${theme.breakpoints[visibleFrom]})`,
+			}),
+		};
 		const name = String(column.accessor);
 		const title = column.title ?? fieldLabel({ name });
 
@@ -423,6 +441,8 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 						component="button"
 						type="button"
 						inherit
+						c="inherit"
+						fw={500}
 						ta="start"
 						onClick={(event) => {
 							event.stopPropagation();
@@ -540,6 +560,14 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 												: own.map((action) => (
 														<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
 													))}
+											{own.length === 0 && (
+												<ActionIcon
+													component="span"
+													variant="transparent"
+													aria-hidden
+													style={{ visibility: "hidden" }}
+												/>
+											)}
 										</Group>
 									);
 								},

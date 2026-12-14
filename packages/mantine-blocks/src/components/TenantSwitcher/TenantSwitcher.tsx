@@ -125,8 +125,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	const [tenant, setTenant] = useUncontrolled<string | null>({ value, defaultValue, finalValue: null });
 	const [search, setSearch] = useState("");
 	const [opened, setOpened] = useState(false);
-	const [picked, setPicked] = useState<string | null>(null);
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
+	const { pending, failure, key: picked, run, clearFailure } = useAsyncAction<string>(errorMessage);
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const mergedRef = useMergedRef(ref, buttonRef);
 
@@ -167,12 +166,11 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 			return;
 		}
 
-		setPicked(id);
 		run(async () => {
 			await onChange?.(next);
 			setTenant(next);
 			close();
-		});
+		}, id);
 	};
 
 	const avatar = current ? (

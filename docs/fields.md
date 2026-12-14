@@ -41,33 +41,38 @@ const orderFields: FieldDefinition[] = [
 
 ## Built-in types
 
-| Type                            | Operators                                  | Filter            | Display                                                       | Input                    |
-| ------------------------------- | ------------------------------------------ | ----------------- | ------------------------------------------------------------- | ------------------------ |
-| [`text`](fields/text)           | `contains`, `is`, `isNot`                  | `TextFilter`      | `TruncatedText`                                               | `TextInput`              |
-| [`number`](fields/number)       | `is`, `greaterThan`, `lessThan`, `between` | `NumberFilter`    | `NumberText`                                                  | `NumberInput`            |
-| [`money`](fields/money)         | As `number`                                | `MoneyFilter`     | `MoneyText`, in the field's currency                          | `MoneyInput`             |
-| [`enum`](fields/enum)           | `isAnyOf`, `isNoneOf`                      | `EnumFilter`      | The option's label, or a `StatusBadge` with `statusNamespace` | `Select`                 |
-| [`relation`](fields/relation)   | `isAnyOf`, `isNoneOf`                      | `RelationFilter`  | As `enum`                                                     | `EntitySelect`           |
-| [`boolean`](fields/boolean)     | `isTrue`, `isFalse`                        | `BooleanFilter`   | `BooleanFilter`'s `yesLabel` or `noLabel`                     | A `Select` of yes and no |
-| [`date`](fields/date)           | `within`                                   | None              | `DateText`                                                    | None                     |
-| [`datetime`](fields/date)       | `within`                                   | None              | `DateText` with the time                                      | None                     |
-| [`country`](fields/country)     | `isAnyOf`, `isNoneOf`                      | `CountryFilter`   | The country's name                                            | `CountrySelect`          |
-| [`currency`](fields/currency)   | `isAnyOf`, `isNoneOf`                      | `CurrencyFilter`  | The code                                                      | `CurrencySelect`         |
-| [`language`](fields/language)   | `isAnyOf`, `isNoneOf`                      | `LanguageFilter`  | The language's name                                           | `LanguageSelect`         |
-| [`timezone`](fields/timezone)   | `isAnyOf`, `isNoneOf`                      | `TimezoneFilter`  | The zone's name                                               | `TimezoneSelect`         |
-| [`iban`](fields/iban)           | `is`, `isNot`                              | `IbanFilter`      | `CopyableText`, formatted                                     | `IbanInput`              |
-| [`vat`](fields/vat)             | `is`, `isNot`                              | `VatNumberFilter` | `CopyableText`, formatted                                     | `VatNumberInput`         |
-| [`siren`](fields/siren)         | `is`, `isNot`                              | `SirenFilter`     | `CopyableText`, formatted                                     | `SirenInput`             |
-| [`siret`](fields/siret)         | `is`, `isNot`                              | `SiretFilter`     | `CopyableText`, formatted                                     | `SiretInput`             |
-| [`address`](fields/address)     | `contains`                                 | `AddressFilter`   | Its parts on one line                                         | `AddressInput`           |
-| [`duration`](fields/duration)   | As `number`                                | `DurationFilter`  | `formatDuration`                                              | `DurationInput`          |
-| [`longtext`](fields/longtext)   | `contains`                                 | `TextFilter`      | `TruncatedText`                                               | `Textarea`               |
-| [`multienum`](fields/multienum) | `isAnyOf`, `isNoneOf`                      | `EnumFilter`      | As `enum`, for each value                                     | `MultiSelect`            |
-| [`tags`](fields/tags)           | None                                       | None              | Pills                                                         | `TagsInput`              |
-| [`json`](fields/json)           | None                                       | None              | One line of code                                              | `JsonInput`              |
-| [`color`](fields/color)         | None                                       | None              | A swatch and the code                                         | `ColorInput`             |
-| [`checkbox`](fields/checkbox)   | `isTrue`, `isFalse`                        | `BooleanFilter`   | As `boolean`                                                  | `Checkbox`               |
-| [`file`](fields/file)           | None                                       | None              | The file's name                                               | `FileInput`              |
+| Type                                    | Operators                                  | Filter            | Display                                                       | Input                    |
+| --------------------------------------- | ------------------------------------------ | ----------------- | ------------------------------------------------------------- | ------------------------ |
+| [`text`](fields/text)                   | `contains`, `is`, `isNot`                  | `TextFilter`      | `TruncatedText`                                               | `TextInput`              |
+| [`number`](fields/number)               | `is`, `greaterThan`, `lessThan`, `between` | `NumberFilter`    | `NumberText`                                                  | `NumberInput`            |
+| [`money`](fields/money)                 | As `number`                                | `MoneyFilter`     | `MoneyText`, in the field's currency                          | `MoneyInput`             |
+| [`enum`](fields/enum)                   | `isAnyOf`, `isNoneOf`                      | `EnumFilter`      | The option's label, or a `StatusBadge` with `statusNamespace` | `Select`                 |
+| [`relation`](fields/relation)           | `isAnyOf`, `isNoneOf`                      | `RelationFilter`  | As `enum`                                                     | `EntitySelect`           |
+| [`boolean`](fields/boolean)             | `isTrue`, `isFalse`                        | `BooleanFilter`   | `BooleanFilter`'s `yesLabel` or `noLabel`                     | A `Select` of yes and no |
+| [`date`](fields/date)                   | `within`                                   | None              | `DateText`                                                    | None                     |
+| [`datetime`](fields/date)               | `within`                                   | None              | `DateText` with the time                                      | None                     |
+| [`country`](fields/country)             | `isAnyOf`, `isNoneOf`                      | `CountryFilter`   | The country's name                                            | `CountrySelect`          |
+| [`currency`](fields/currency)           | `isAnyOf`, `isNoneOf`                      | `CurrencyFilter`  | The code                                                      | `CurrencySelect`         |
+| [`language`](fields/language)           | `isAnyOf`, `isNoneOf`                      | `LanguageFilter`  | The language's name                                           | `LanguageSelect`         |
+| [`timezone`](fields/timezone)           | `isAnyOf`, `isNoneOf`                      | `TimezoneFilter`  | The zone's name                                               | `TimezoneSelect`         |
+| [`iban`](fields/iban)                   | `is`, `isNot`                              | `IbanFilter`      | `CopyableText`, formatted                                     | `IbanInput`              |
+| [`vat`](fields/vat)                     | `is`, `isNot`                              | `VatNumberFilter` | `CopyableText`, formatted                                     | `VatNumberInput`         |
+| [`siren`](fields/siren)                 | `is`, `isNot`                              | `SirenFilter`     | `CopyableText`, formatted                                     | `SirenInput`             |
+| [`siret`](fields/siret)                 | `is`, `isNot`                              | `SiretFilter`     | `CopyableText`, formatted                                     | `SiretInput`             |
+| [`address`](fields/address)             | `contains`                                 | `AddressFilter`   | Its parts on one line                                         | `AddressInput`           |
+| [`duration`](fields/duration)           | As `number`                                | `DurationFilter`  | `formatDuration`                                              | `DurationInput`          |
+| [`longtext`](fields/longtext)           | `contains`                                 | `TextFilter`      | `TruncatedText`                                               | `Textarea`               |
+| [`multienum`](fields/multienum)         | `isAnyOf`, `isNoneOf`                      | `EnumFilter`      | As `enum`, for each value                                     | `MultiSelect`            |
+| [`tags`](fields/tags)                   | None                                       | None              | Pills                                                         | `TagsInput`              |
+| [`json`](fields/json)                   | None                                       | None              | One line of code                                              | `JsonInput`              |
+| [`color`](fields/color)                 | None                                       | None              | A swatch and the code                                         | `ColorInput`             |
+| [`checkbox`](fields/checkbox)           | `isTrue`, `isFalse`                        | `BooleanFilter`   | As `boolean`                                                  | `Checkbox`               |
+| [`file`](fields/file)                   | None                                       | None              | The file's name                                               | `FileInput`              |
+| [`email`](fields/email)                 | As `text`                                  | `TextFilter`      | A `mailto:` link                                              | `TextInput`              |
+| [`url`](fields/url)                     | As `text`                                  | `TextFilter`      | A link                                                        | `TextInput`              |
+| [`phone`](fields/phone)                 | As `text`                                  | `TextFilter`      | A `tel:` link                                                 | `PhoneInput`             |
+| [`time`](fields/time)                   | None                                       | None              | `formatTime`                                                  | `TimePicker`             |
+| [`multirelation`](fields/multirelation) | `isAnyOf`, `isNoneOf`                      | `RelationFilter`  | As `relation`, for each value                                 | `EntityMultiSelect`      |
 
 Every type with operators but `boolean`, `checkbox`, `date` and `datetime` also has `isEmpty` and `isNotEmpty`, which filters offer for the fields that aren't `required`.
 

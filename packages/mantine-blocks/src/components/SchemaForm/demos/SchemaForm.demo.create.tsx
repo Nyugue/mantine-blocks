@@ -4,7 +4,7 @@ import { SchemaForm } from "../SchemaForm";
 
 const fields: FieldDefinition[] = [
 	{ name: "name", label: "Name", type: "text", required: true },
-	{ name: "email", label: "Email", type: "text", required: true, placeholder: "name@company.example" },
+	{ name: "email", label: "Email", type: "email", required: true, placeholder: "name@company.example" },
 	{ name: "seats", label: "Seats", type: "number", min: 1, max: 500 },
 	{ name: "startsOn", label: "Starts on", type: "date", min: "2026-01-01" },
 	{ name: "trial", label: "Start with a trial", type: "checkbox" },
@@ -41,7 +41,7 @@ import { SchemaForm } from "mantine-blocks";
 
 const fields = [
   { name: "name", label: "Name", type: "text", required: true },
-  { name: "email", label: "Email", type: "text", required: true, placeholder: "name@company.example" },
+  { name: "email", label: "Email", type: "email", required: true, placeholder: "name@company.example" },
   { name: "seats", label: "Seats", type: "number", min: 1, max: 500 },
   { name: "startsOn", label: "Starts on", type: "date", min: "2026-01-01" },
   { name: "trial", label: "Start with a trial", type: "checkbox" },

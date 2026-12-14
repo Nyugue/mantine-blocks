@@ -21,7 +21,7 @@ import {
 import { useUncontrolled } from "@mantine/hooks";
 import { IconCheck, IconMinus } from "@tabler/icons-react";
 import { currencyFractionDigits, formatMoney, useAsyncAction, useFormatSettings } from "mantine-blocks";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import classes from "./PricingTable.module.css";
 
 export interface PricingPlan {
@@ -166,8 +166,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		return formatMoney(amount, code, settings.locale, { decimals: whole ? 0 : undefined });
 	};
 
-	const [selectedId, setSelectedId] = useState<string | null>(null);
-	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const { pending, failure, key: selectedId, run } = useAsyncAction<string>(errorMessage);
 
 	return (
 		<Stack gap="sm">
@@ -254,10 +253,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 										variant={plan.featured ? "filled" : "default"}
 										disabled={plan.disabledReason !== undefined || (pending && selectedId !== plan.id)}
 										loading={pending && selectedId === plan.id}
-										onClick={() => {
-											setSelectedId(plan.id);
-											run(() => onSelect(plan));
-										}}
+										onClick={() => run(() => onSelect(plan), plan.id)}
 									>
 										{plan.actionLabel ?? selectLabel(plan.name)}
 									</Button>

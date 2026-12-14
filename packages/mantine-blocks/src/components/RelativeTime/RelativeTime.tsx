@@ -1,7 +1,6 @@
 import { type ElementProps, type Factory, factory, Text, type TextProps, Tooltip, useProps } from "@mantine/core";
-import { useInterval } from "@mantine/hooks";
-import { useEffect, useState } from "react";
 import { type DateLike, emptyValue, formatDate, formatRelative, tabularStyle } from "../../core/format";
+import { useNow } from "../../hooks/useNow";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
 export interface RelativeTimeProps extends Omit<TextProps, "children">, ElementProps<"time", "color" | "children"> {
@@ -39,10 +38,7 @@ export const RelativeTime = factory<RelativeTimeFactory>((_props) => {
 	const resolvedLocale = locale ?? settings.locale;
 	const resolvedZone = timeZone ?? settings.timeZone;
 
-	const [now, setNow] = useState(() => Date.now());
-
-	useEffect(() => setNow(Date.now()), []);
-	useInterval(() => setNow(Date.now()), 60_000, { autoInvoke: true });
+	const now = useNow(60_000);
 
 	const date = value == null || value === "" ? undefined : new Date(value);
 
@@ -60,12 +56,12 @@ export const RelativeTime = factory<RelativeTimeFactory>((_props) => {
 			: new Intl.DateTimeFormat(resolvedLocale, {
 					month: settings.dateFormat === "long" ? "long" : "short",
 					day: "numeric",
-					...(new Date(now).getFullYear() !== date.getFullYear() && { year: "numeric" }),
+					...((now === null || new Date(now).getFullYear() !== date.getFullYear()) && { year: "numeric" }),
 					timeZone: resolvedZone,
 				}).format(date);
 
 	const label =
-		Math.abs(now - date.getTime()) <= absoluteAfterDays * 86_400_000
+		now !== null && Math.abs(now - date.getTime()) <= absoluteAfterDays * 86_400_000
 			? formatRelative(date, now, resolvedLocale)
 			: absolute;
 

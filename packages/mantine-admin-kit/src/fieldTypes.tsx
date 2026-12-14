@@ -1,3 +1,4 @@
+import { Group } from "@mantine/core";
 import {
 	builtInFieldTypes,
 	currencyFractionDigits,
@@ -12,7 +13,7 @@ import {
 import type { Identifier } from "ra-core";
 import { ReferenceById } from "./ReferenceField";
 import { ReferenceFilter } from "./ReferenceFilter";
-import { ReferenceSelect } from "./ReferenceSelect";
+import { ReferenceMultiSelect, ReferenceSelect } from "./ReferenceSelect";
 
 const money = builtInFieldTypes.money as FieldTypeDefinition;
 const MinorUnitsInput = money.input as NonNullable<FieldTypeDefinition["input"]>;
@@ -94,6 +95,45 @@ function RelationFilter({
 	return <ReferenceFilter {...props} reference={resource} />;
 }
 
+const multirelation = builtInFieldTypes.multirelation as FieldTypeDefinition;
+const OptionsInput = multirelation.input as NonNullable<FieldTypeDefinition["input"]>;
+
+function MultiRelationDisplay(props: FieldDisplayProps) {
+	const { value, field } = props;
+
+	if (field.resource === undefined || !Array.isArray(value) || value.length === 0) return <OptionDisplay {...props} />;
+
+	return (
+		<Group gap="xs" wrap="nowrap">
+			{(value as Identifier[]).map((id) => (
+				<ReferenceById key={id} reference={field.resource as string} id={id} />
+			))}
+		</Group>
+	);
+}
+
+function MultiRelationInput(props: FieldTypeInputProps) {
+	const { field, label, error, required, value, onChange } = props;
+
+	if (field.resource === undefined) return <OptionsInput {...props} />;
+
+	return (
+		<ReferenceMultiSelect
+			reference={field.resource}
+			label={label}
+			aria-label={props["aria-label"]}
+			description={field.description}
+			placeholder={field.placeholder}
+			disabled={field.disabled}
+			error={error}
+			withAsterisk={required}
+			data-path={props["data-path"]}
+			value={value}
+			onChange={onChange}
+		/>
+	);
+}
+
 const withoutEmpty = (type: FieldTypeDefinition): FieldTypeDefinition => ({
 	...type,
 	operators: type.operators.filter((operator) => operator !== "isEmpty" && operator !== "isNotEmpty"),
@@ -103,4 +143,10 @@ export const fieldTypes: Record<string, FieldTypeDefinition> = {
 	...Object.fromEntries(Object.entries(builtInFieldTypes).map(([name, type]) => [name, withoutEmpty(type)])),
 	money: withoutEmpty({ ...money, display: MoneyDisplay, input: MoneyInput }),
 	relation: withoutEmpty({ ...relation, display: RelationDisplay, input: RelationInput, filter: RelationFilter }),
+	multirelation: withoutEmpty({
+		...multirelation,
+		display: MultiRelationDisplay,
+		input: MultiRelationInput,
+		filter: RelationFilter,
+	}),
 };

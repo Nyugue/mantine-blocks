@@ -1,14 +1,13 @@
 import { type Factory, factory, useProps } from "@mantine/core";
-import { TenantSwitcher, type TenantSwitcherProps, type TenantSwitcherStylesNames } from "mantine-blocks";
-import type { ReactNode } from "react";
+import {
+	type EntityOption,
+	TenantSwitcher,
+	type TenantSwitcherProps,
+	type TenantSwitcherStylesNames,
+} from "mantine-blocks";
 
-export interface Workspace {
-	id: string;
-	name: string;
-	logoUrl?: string;
-	/** Under the name in the list, such as the plan or the user's role */
-	description?: ReactNode;
-}
+/** Its `image` is the logo, and its `description`, under the name in the list, such as the plan or the user's role */
+export type Workspace = EntityOption;
 
 export type WorkspaceSwitcherStylesNames = TenantSwitcherStylesNames;
 
@@ -57,7 +56,7 @@ export const WorkspaceSwitcher = factory<WorkspaceSwitcherFactory>((_props) => {
 
 	return (
 		<TenantSwitcher
-			tenants={workspaces.map(({ id, name, logoUrl, description }) => ({ id, name, image: logoUrl, description }))}
+			tenants={workspaces}
 			searchable={searchable ?? workspaces.length > 7}
 			onChange={(value) => (value === null ? undefined : onChange?.(value))}
 			{...others}

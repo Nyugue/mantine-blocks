@@ -1,18 +1,13 @@
-import { Button, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { SystemBanner } from "../SystemBanner";
+
+const stop = () => new Promise((resolve) => setTimeout(resolve, 800));
 
 function Demo() {
 	return (
 		<Stack gap="md">
-			<SystemBanner
-				kind="impersonation"
-				action={
-					<Button size="compact-sm" variant="white" color="danger">
-						Stop
-					</Button>
-				}
-			>
+			<SystemBanner kind="impersonation" action={{ label: "Stop", run: stop }}>
 				You're signed in as Ada Moreau from Acme Logistics. What you do counts as theirs.
 			</SystemBanner>
 			<SystemBanner kind="environment">Staging: the data resets every night.</SystemBanner>
@@ -21,7 +16,7 @@ function Demo() {
 }
 
 const code = `
-import { AppShell, Button } from "@mantine/core";
+import { AppShell } from "@mantine/core";
 import { SystemBanner } from "mantine-blocks";
 
 // First in AppShell.Main, a banner spans it and stays under the header as the page scrolls
@@ -30,11 +25,7 @@ function Demo() {
     <AppShell.Main>
       <SystemBanner
         kind="impersonation"
-        action={
-          <Button size="compact-sm" variant="white" color="danger">
-            Stop
-          </Button>
-        }
+        action={{ label: "Stop", run: () => api.stopImpersonating() }}
       >
         You're signed in as Ada Moreau from Acme Logistics. What you do counts as theirs.
       </SystemBanner>

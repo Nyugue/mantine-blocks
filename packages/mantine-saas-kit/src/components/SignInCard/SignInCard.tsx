@@ -161,8 +161,9 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	});
 
 	const { linkComponent: Link } = useBlocksSettings();
-	const submission = useAsyncAction(errorMessage);
-	const external = useAsyncAction(errorMessage);
+	const action = useAsyncAction<"submit" | "provider">(errorMessage);
+	const submitting = action.pending && action.key === "submit";
+	const redirecting = action.pending && action.key === "provider";
 
 	const [chosen, setChosen] = useState<SignInMethod | null>(null);
 	const [email, setEmail] = useState(defaultEmail ?? "");
@@ -172,8 +173,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 
 	const method = chosen !== null && methods.includes(chosen) ? chosen : (methods[0] ?? "password");
 	const other = methods.find((candidate) => candidate !== method);
-	const failure = external.failure ?? submission.failure ?? error;
-	const pending = submission.pending || external.pending;
+	const failure = action.failure ?? error;
+	const pending = action.pending;
 
 	const submit = () => {
 		if (!isEmail(email)) {
@@ -183,9 +184,9 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		}
 
 		setInvalidEmail(false);
-		external.clearFailure();
-		submission.run(() =>
-			onSubmit({ method, email: email.trim(), password: method === "password" ? password : undefined }),
+		action.run(
+			() => onSubmit({ method, email: email.trim(), password: method === "password" ? password : undefined }),
+			"submit",
 		);
 	};
 
@@ -225,11 +226,10 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 						<ProviderButtons
 							providers={providers}
 							label={providerLabel}
-							pending={external.pending}
-							disabled={submission.pending}
+							pending={redirecting}
+							disabled={submitting}
 							onPick={(provider) => {
-								submission.clearFailure();
-								external.run(() => onProvider(provider));
+								action.run(() => onProvider(provider), "provider");
 							}}
 						/>
 						<Divider label={orLabel} labelPosition="center" />
@@ -259,8 +259,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 				<Button
 					type="submit"
 					fullWidth
-					loading={submission.pending}
-					disabled={external.pending || (method === "password" && password === "")}
+					loading={submitting}
+					disabled={redirecting || (method === "password" && password === "")}
 					leftSection={method === "link" ? <IconMail size="1em" aria-hidden /> : undefined}
 				>
 					{method === "link" ? sendLinkLabel : submitLabel}

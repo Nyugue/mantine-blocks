@@ -1,6 +1,7 @@
 import {
 	Alert,
 	type BoxProps,
+	Button,
 	type ElementProps,
 	type Factory,
 	factory,
@@ -11,13 +12,20 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconFlask, IconUserShield } from "@tabler/icons-react";
-import type { ReactNode } from "react";
+import { isValidElement, type ReactNode } from "react";
+import { useAsyncAction } from "../../shared/asyncAction";
+import { linkRoot } from "../../shared/linkRoot";
+import { useBlocksSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import classes from "./SystemBanner.module.css";
 
 export type SystemBannerKind = "impersonation" | "environment";
 
-export type SystemBannerStylesNames = "root" | "inner" | "message" | "action";
+export type SystemBannerAction =
+	| { label: string; href: string; target?: string; run?: never }
+	| { label: string; run: () => unknown; href?: never; target?: never };
+
+export type SystemBannerStylesNames = "root" | "inner" | "message" | "action" | "error";
 
 export interface SystemBannerProps extends BoxProps, StylesApiProps<SystemBannerFactory>, ElementProps<"div", "title"> {
 	/** Impersonation is filled, so staff can't miss that they act as someone else; an environment, such as staging, is light. Without it, the banner is light. */
@@ -26,8 +34,10 @@ export interface SystemBannerProps extends BoxProps, StylesApiProps<SystemBanner
 	tone?: Tone;
 	/** The message */
 	children: ReactNode;
-	/** At the end, such as a button to stop impersonating */
-	action?: ReactNode;
+	/** At the end, such as a button to stop impersonating: `{ label, run }` or `{ label, href }` for a button in the banner's tone, or any content. `run` may be async: the button stays pending, and the banner shows the error if it throws. */
+	action?: SystemBannerAction | ReactNode;
+	/** Shown when the action's `run` throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
 	/** @default a user with a shield for impersonation, a flask for an environment, none otherwise */
 	icon?: ReactNode;
 }
@@ -44,15 +54,23 @@ const looks: Record<SystemBannerKind | "default", { tone: Tone; variant: "filled
 	default: { tone: "info", variant: "light" },
 };
 
+const defaultProps = {
+	errorMessage: "That didn't work. Try again.",
+} satisfies Partial<SystemBannerProps>;
+
+const isAction = (action: SystemBannerProps["action"]): action is SystemBannerAction =>
+	typeof action === "object" && action !== null && !isValidElement(action) && "label" in action;
+
 export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("SystemBanner", null, _props);
+	const props = useProps("SystemBanner", defaultProps, _props);
 	const {
 		kind,
 		tone,
 		children,
 		action,
+		errorMessage,
 		icon,
 		classNames,
 		className,
@@ -78,11 +96,29 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 	});
 
 	const look = looks[kind ?? "default"];
+	const color = tone ?? look.tone;
+	const { linkComponent } = useBlocksSettings();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+
+	const end = isAction(action) ? (
+		<Button
+			size="compact-sm"
+			color={color}
+			variant={look.variant === "filled" ? "white" : "filled"}
+			loading={pending}
+			renderRoot={linkRoot(linkComponent, action)}
+			onClick={action.run && (() => run(action.run))}
+		>
+			{action.label}
+		</Button>
+	) : (
+		action
+	);
 
 	return (
 		<Alert
 			role="status"
-			color={tone ?? look.tone}
+			color={color}
 			variant={look.variant}
 			icon={icon ?? look.icon}
 			radius={0}
@@ -93,8 +129,13 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 			<Group gap="sm" justify="space-between" wrap="nowrap" {...getStyles("inner")}>
 				<Text size="sm" inherit {...getStyles("message")}>
 					{children}
+					{failure && (
+						<Text span inherit fw={500} display="block" role="alert" {...getStyles("error")}>
+							{failure}
+						</Text>
+					)}
 				</Text>
-				{action && <div {...getStyles("action")}>{action}</div>}
+				{end && <div {...getStyles("action")}>{end}</div>}
 			</Group>
 		</Alert>
 	);

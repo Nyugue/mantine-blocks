@@ -132,9 +132,9 @@ export const InviteAcceptCard = factory<InviteAcceptCardFactory>((_props) => {
 		vars,
 	});
 
-	const accept = useAsyncAction(errorMessage);
-	const decline = useAsyncAction(errorMessage);
-	const failure = accept.failure ?? decline.failure;
+	const { pending, failure, key, run } = useAsyncAction<"accept" | "decline">(errorMessage);
+	const accepting = pending && key === "accept";
+	const declining = pending && key === "decline";
 	const withDetails = invitedBy !== undefined || memberRole !== undefined || email !== undefined;
 
 	return (
@@ -200,27 +200,16 @@ export const InviteAcceptCard = factory<InviteAcceptCardFactory>((_props) => {
 					</Alert>
 				) : (
 					<Stack gap="xs" {...getStyles("actions")}>
-						<Button
-							fullWidth
-							loading={accept.pending}
-							disabled={decline.pending}
-							onClick={() => {
-								decline.clearFailure();
-								accept.run(onAccept);
-							}}
-						>
+						<Button fullWidth loading={accepting} disabled={declining} onClick={() => run(onAccept, "accept")}>
 							{acceptLabel}
 						</Button>
 						{onDecline && (
 							<Button
 								fullWidth
 								variant="default"
-								loading={decline.pending}
-								disabled={accept.pending}
-								onClick={() => {
-									accept.clearFailure();
-									decline.run(onDecline);
-								}}
+								loading={declining}
+								disabled={accepting}
+								onClick={() => run(onDecline, "decline")}
 							>
 								{declineLabel}
 							</Button>

@@ -2,7 +2,6 @@ import { type Factory, factory, useProps } from "@mantine/core";
 import { IconDownload } from "@tabler/icons-react";
 import type { DateLike } from "mantine-blocks";
 import { RecordTable, type RecordTableProps } from "mantine-blocks";
-import { visibleFrom } from "../../shared/visibleFrom";
 
 export interface Invoice {
 	id: string | number;
@@ -79,7 +78,7 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 			{...(others as object)}
 			columns={[
 				{ accessor: "number", title: numberLabel, type: "text" },
-				{ accessor: "issuedAt", title: dateLabel, type: "date", visibleMediaQuery: visibleFrom("sm") },
+				{ accessor: "issuedAt", title: dateLabel, type: "date", visibleFrom: "sm" },
 				{ accessor: "amount", title: amountLabel, type: "money", currency: (invoice) => invoice.currency },
 				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace },
 			]}

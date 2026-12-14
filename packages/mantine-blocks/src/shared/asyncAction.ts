@@ -15,21 +15,23 @@ export function withTrigger(trigger: Trigger | undefined, open: () => void) {
 	);
 }
 
-/** Runs an async action in a transition: `pending` while it runs, and `failure` holds its error's message, or `errorMessage` */
-export function useAsyncAction(errorMessage: ReactNode) {
+/** Runs an async action in a transition: `pending` while it runs, and `failure` holds its error's message, or `errorMessage`. `key` is the one the last run was given, to tell which of several buttons or rows it belongs to. */
+export function useAsyncAction<Key extends string | number = string | number>(errorMessage: ReactNode) {
 	const [failure, setFailure] = useState<ReactNode>(null);
+	const [key, setKey] = useState<Key>();
 	const [pending, startTransition] = useTransition();
 
-	const run = (action: () => unknown) =>
+	const run = (action: () => unknown, runKey?: Key) => {
+		setKey(runKey);
+		setFailure(null);
 		startTransition(async () => {
-			setFailure(null);
-
 			try {
 				await action();
 			} catch (error) {
 				setFailure(error instanceof Error ? error.message : errorMessage);
 			}
 		});
+	};
 
-	return { pending, failure, run, clearFailure: () => setFailure(null) };
+	return { pending, failure, key, run, clearFailure: () => setFailure(null) };
 }

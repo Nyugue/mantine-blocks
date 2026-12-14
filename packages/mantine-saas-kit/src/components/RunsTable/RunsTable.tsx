@@ -1,21 +1,19 @@
-import { type Factory, Flex, factory, SegmentedControl, Stack, Text, useProps } from "@mantine/core";
-import { useInterval, useUncontrolled } from "@mantine/hooks";
-import { IconPlayerStopFilled, IconRefresh } from "@tabler/icons-react";
+import { type Factory, factory, Text, Tooltip, useProps, VisuallyHidden } from "@mantine/core";
+import { IconBan, IconRefresh } from "@tabler/icons-react";
 import {
 	type DateLike,
 	emptyValue,
 	formatElapsed,
 	formatNumber,
-	humanize,
 	RecordTable,
 	type RecordTableProps,
 	RelativeTime,
-	TruncatedText,
+	StatusBadge,
 	tabularStyle,
 	useFormatSettings,
+	useNow,
 } from "mantine-blocks";
-import { type ReactNode, useEffect, useState } from "react";
-import { visibleFrom } from "../../shared/visibleFrom";
+import type { ReactNode } from "react";
 
 export interface Run {
 	id: string | number;
@@ -28,7 +26,7 @@ export interface Run {
 	startedAt?: DateLike | null;
 	/** How long it ran, in milliseconds */
 	duration?: number | null;
-	/** Why it failed, shown under the name */
+	/** Why it failed, shown when its status is hovered or focused */
 	error?: string | null;
 }
 
@@ -47,15 +45,6 @@ export type RunsTableProps = Omit<
 	cancelStatuses?: string[];
 	/** Statuses whose runs count their time up from `startedAt` until they have a `duration` @default ["running"] */
 	runningStatuses?: string[];
-	/** Shows a switch over the table that keeps the runs of one status */
-	statuses?: string[];
-	/** The status the switch keeps, or `null` for every run */
-	status?: string | null;
-	/** @default null */
-	defaultStatus?: string | null;
-	onStatusChange?: (status: string | null) => void;
-	/** The switch's choice for every run @default "All" */
-	allLabel?: string;
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "run" */
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status in words */
@@ -66,13 +55,8 @@ export type RunsTableProps = Omit<
 	statusLabel?: string;
 	/** @default "Attempt" */
 	attemptLabel?: string;
-	/** A run's attempt out of the most it gets @default (attempt, maxAttempts, formattedAttempt, formattedMaxAttempts) => `${formattedAttempt} / ${formattedMaxAttempts}` */
-	attemptOfLabel?: (
-		attempt: number,
-		maxAttempts: number,
-		formattedAttempt: string,
-		formattedMaxAttempts: string,
-	) => string;
+	/** A run's attempt out of the most it gets, both formatted @default (attempt, maxAttempts) => `${attempt} / ${maxAttempts}` */
+	attemptOfLabel?: (attempt: string, maxAttempts: string) => string;
 	/** @default "Started" */
 	startedLabel?: string;
 	/** @default "Duration" */
@@ -96,14 +80,11 @@ const defaultProps = {
 	retryStatuses: ["failed"],
 	cancelStatuses: ["queued", "running"],
 	runningStatuses: ["running"],
-	defaultStatus: null,
-	allLabel: "All",
 	statusNamespace: "run",
 	nameLabel: "Run",
 	statusLabel: "Status",
 	attemptLabel: "Attempt",
-	attemptOfLabel: (_attempt: number, _maxAttempts: number, formattedAttempt: string, formattedMaxAttempts: string) =>
-		`${formattedAttempt} / ${formattedMaxAttempts}`,
+	attemptOfLabel: (attempt: string, maxAttempts: string) => `${attempt} / ${maxAttempts}`,
 	startedLabel: "Started",
 	durationLabel: "Duration",
 	retryLabel: (name: string) => `Retry ${name}`,
@@ -113,13 +94,11 @@ const defaultProps = {
 } satisfies Partial<RunsTableProps>;
 
 const noLabels: Record<string, string> = {};
-const all = "";
+
+const retried = (run: Run) => run.maxAttempts !== undefined || (run.attempt ?? 1) > 1;
 
 function Elapsed({ since, locale }: { since: DateLike; locale?: string }) {
-	const [now, setNow] = useState<number | null>(null);
-
-	useEffect(() => setNow(Date.now()), []);
-	useInterval(() => setNow(Date.now()), 1000, { autoInvoke: true });
+	const now = useNow(1000);
 
 	return now === null ? emptyValue : formatElapsed(Math.max(0, now - new Date(since).getTime()), locale);
 }
@@ -134,11 +113,6 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 		retryStatuses,
 		cancelStatuses,
 		runningStatuses,
-		statuses,
-		status,
-		defaultStatus,
-		onStatusChange,
-		allLabel,
 		statusNamespace,
 		statusLabels = noLabels,
 		nameLabel,
@@ -157,53 +131,58 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 	const [{ locale }] = useFormatSettings();
 	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
 
-	const [shownStatus, setShownStatus] = useUncontrolled({
-		value: status,
-		defaultValue: defaultStatus,
-		onChange: onStatusChange,
-	});
-	const shown = shownStatus === null ? runs : runs.filter((run) => run.status === shownStatus);
-
-	const table = (
+	return (
 		<RecordTable<Run>
-			records={shown}
+			records={runs}
+			detailsTitle={(run) => (
+				<>
+					{run.name}{" "}
+					<Text span size="sm" c="dimmed" ff="monospace" fw={400}>
+						{run.id}
+					</Text>
+				</>
+			)}
 			errorMessage={errorMessage}
 			{...(others as object)}
 			columns={[
+				{ accessor: "name", title: nameLabel, noWrap: false },
 				{
-					accessor: "name",
-					title: nameLabel,
-					noWrap: false,
-					render: (run) => (
-						<div>
-							<Flex columnGap="xs" wrap="wrap" align="baseline">
-								<Text size="sm" fw={500}>
-									{run.name}
-								</Text>
-								<Text size="xs" c="dimmed" ff="monospace">
-									{run.id}
-								</Text>
-							</Flex>
-							{run.error && <TruncatedText value={run.error} size="xs" c="danger" />}
-						</div>
-					),
+					accessor: "status",
+					title: statusLabel,
+					type: "enum",
+					options: statusOptions,
+					statusNamespace,
+					render: (run) => {
+						const badge = (
+							<StatusBadge namespace={statusNamespace} value={run.status}>
+								{statusLabels[run.status]}
+							</StatusBadge>
+						);
+
+						return run.error ? (
+							<>
+								<Tooltip label={run.error} multiline maw={320} events={{ hover: true, focus: true, touch: true }}>
+									{badge}
+								</Tooltip>
+								<VisuallyHidden>{run.error}</VisuallyHidden>
+							</>
+						) : (
+							badge
+						);
+					},
 				},
-				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace },
 				{
 					accessor: "attempt",
 					title: attemptLabel,
-					textAlign: "right",
-					hidden: !runs.some((run) => run.attempt !== undefined),
-					visibleMediaQuery: visibleFrom("sm"),
+					hidden: !runs.some(retried),
+					visibleFrom: "sm",
 					render: (run) =>
-						run.attempt !== undefined && (
+						retried(run) && (
 							<Text size="sm" style={tabularStyle}>
 								{run.maxAttempts === undefined
 									? formatNumber(run.attempt, { locale })
 									: attemptOfLabel(
-											run.attempt,
-											run.maxAttempts,
-											formatNumber(run.attempt, { locale }),
+											formatNumber(run.attempt ?? 1, { locale }),
 											formatNumber(run.maxAttempts, { locale }),
 										)}
 							</Text>
@@ -212,14 +191,14 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 				{
 					accessor: "startedAt",
 					title: startedLabel,
-					visibleMediaQuery: visibleFrom("sm"),
+					visibleFrom: "sm",
 					render: (run) => <RelativeTime value={run.startedAt} size="sm" />,
 				},
 				{
 					accessor: "duration",
 					title: durationLabel,
 					textAlign: "right",
-					visibleMediaQuery: visibleFrom("xs"),
+					visibleFrom: "xs",
 					render: (run) => (
 						<Text size="sm" style={tabularStyle}>
 							{run.duration == null && run.startedAt != null && runningStatuses.includes(run.status) ? (
@@ -241,31 +220,13 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 				onCancel &&
 					cancelStatuses.includes(run.status) && {
 						label: cancelLabel(run.name),
-						icon: <IconPlayerStopFilled size="1em" aria-hidden />,
+						icon: <IconBan size="1em" aria-hidden />,
 						tone: "danger",
 						confirm: cancelConsequence,
 						run: () => onCancel(run),
 					},
 			]}
 		/>
-	);
-
-	if (!statuses) return table;
-
-	return (
-		<Stack gap="sm">
-			<SegmentedControl
-				size="xs"
-				w="fit-content"
-				value={shownStatus ?? all}
-				onChange={(next) => setShownStatus(next === all ? null : next)}
-				data={[
-					{ value: all, label: allLabel },
-					...statuses.map((value) => ({ value, label: statusLabels[value] ?? humanize(value) })),
-				]}
-			/>
-			{table}
-		</Stack>
 	);
 });
 

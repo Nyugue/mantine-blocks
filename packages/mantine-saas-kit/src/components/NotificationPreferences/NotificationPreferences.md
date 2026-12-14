@@ -27,6 +27,7 @@ import { NotificationPreferences } from "mantine-saas-kit";
 | `types`            | `NotificationType[]`                            | required                                       | The rows, grouped by `group` in the order the groups first appear |
 | `unavailableLabel` | `string`                                        | `"Not available"`                              | Read in place of a channel a notification can't go to             |
 | `value`            | `NotificationPreferencesValue`                  |                                                |                                                                   |
+| `withBorder`       | `boolean`                                       | `true`                                         | Frames the table                                                  |
 
 <!-- props:end -->
 

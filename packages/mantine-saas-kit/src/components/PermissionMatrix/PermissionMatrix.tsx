@@ -39,6 +39,8 @@ export interface PermissionMatrixProps
 	defaultValue?: PermissionMatrixValue;
 	onChange?: (value: PermissionMatrixValue) => void;
 	readOnly?: boolean;
+	/** Frames the table @default true */
+	withBorder?: boolean;
 	/** Heads the permissions' column @default "Permission" */
 	permissionLabel?: string;
 	/** Accessible name of a checkbox @default (role, permission) => `${permission}, ${role}` */
@@ -52,6 +54,7 @@ export type PermissionMatrixFactory = Factory<{
 }>;
 
 const defaultProps = {
+	withBorder: true,
 	permissionLabel: "Permission",
 	checkboxLabel: (role: string, permission: string) => `${permission}, ${role}`,
 } satisfies Partial<PermissionMatrixProps>;
@@ -69,6 +72,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 		defaultValue,
 		onChange,
 		readOnly,
+		withBorder,
 		permissionLabel,
 		checkboxLabel,
 		classNames,
@@ -97,7 +101,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPermissions, onChange });
 
 	return (
-		<Box {...getStyles("root")} {...others}>
+		<Box mod={{ "with-border": withBorder }} {...getStyles("root")} {...others}>
 			<CheckMatrix
 				rows={permissions}
 				columns={roles}
