@@ -36,3 +36,4 @@ export * from "./components/WorkspaceSwitcher/index.js";
 export type { ApiKey, ApiScope, ApiScopeAccess, ApiScopesValue } from "./shared/apiKeys.js";
 export type { MemberRole, MemberStatus, WorkspaceInvite, WorkspaceMember } from "./shared/members.js";
 export * from "./shared/passwordRules.js";
+export type { SignInProvider } from "./shared/signInProviders.js";

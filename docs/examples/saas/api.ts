@@ -398,6 +398,11 @@ export const api = {
 			if (code === "000000") fail("That code didn't work. Check the app and try again.");
 			signedIn = true;
 		},
+		signInWith: async (provider: string) => {
+			await wait(700);
+			if (provider === "github") fail("GitHub didn't let you in. Try again, or use your email.");
+			signedIn = true;
+		},
 		completeSignIn: async () => {
 			signedIn = true;
 		},

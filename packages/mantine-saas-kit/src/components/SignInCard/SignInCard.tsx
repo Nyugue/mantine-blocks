@@ -21,6 +21,7 @@ import {
 import { IconMail } from "@tabler/icons-react";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
 
 export type SignInMethod = "password" | "link";
 
@@ -46,13 +47,15 @@ export interface SignInCardProps
 	defaultEmail?: string;
 	/** Signs in, or sends the link. It may be async: the button stays pending and the card shows the error if it throws. */
 	onSubmit: (values: SignInValues) => unknown;
-	/** Adds a single sign-on button above the email, which may be async like `onSubmit` */
-	onSso?: () => unknown;
+	/** Services to sign in with, such as Google or a company's single sign-on, each a button above the email */
+	providers?: SignInProvider[];
+	/** Signs in with the picked provider's `value`. It may be async like `onSubmit`, such as while it redirects. */
+	onProvider?: (provider: string) => unknown;
 	/** Shows a link to reset the password, through the provider's `linkComponent` */
 	forgotPasswordHref?: string;
 	/** Shows a link to create an account, through the provider's `linkComponent` */
 	signUpHref?: string;
-	/** An error from elsewhere, such as a single sign-on that failed */
+	/** An error from elsewhere, such as a provider's sign-in that failed */
 	error?: ReactNode;
 	/** @default "Email" */
 	emailLabel?: string;
@@ -74,9 +77,9 @@ export interface SignInCardProps
 	forgotPasswordLabel?: string;
 	/** @default "Create an account" */
 	signUpLabel?: string;
-	/** @default "Continue with SSO" */
-	ssoLabel?: string;
-	/** Between the single sign-on button and the email @default "or" */
+	/** A provider's button @default (label) => `Continue with ${label}` */
+	providerLabel?: (label: string) => string;
+	/** Between the providers and the email @default "or" */
 	orLabel?: string;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
@@ -101,7 +104,7 @@ const defaultProps = {
 	useLinkLabel: "Email me a link instead",
 	forgotPasswordLabel: "Forgot password?",
 	signUpLabel: "Create an account",
-	ssoLabel: "Continue with SSO",
+	providerLabel: (label: string) => `Continue with ${label}`,
 	orLabel: "or",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SignInCardProps>;
@@ -116,7 +119,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		methods,
 		defaultEmail,
 		onSubmit,
-		onSso,
+		providers,
+		onProvider,
 		forgotPasswordHref,
 		signUpHref,
 		error,
@@ -130,7 +134,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		useLinkLabel,
 		forgotPasswordLabel,
 		signUpLabel,
-		ssoLabel,
+		providerLabel,
 		orLabel,
 		errorMessage,
 		classNames,
@@ -158,7 +162,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 
 	const { linkComponent: Link } = useBlocksSettings();
 	const submission = useAsyncAction(errorMessage);
-	const sso = useAsyncAction(errorMessage);
+	const external = useAsyncAction(errorMessage);
 
 	const [chosen, setChosen] = useState<SignInMethod | null>(null);
 	const [email, setEmail] = useState(defaultEmail ?? "");
@@ -168,8 +172,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 
 	const method = chosen !== null && methods.includes(chosen) ? chosen : (methods[0] ?? "password");
 	const other = methods.find((candidate) => candidate !== method);
-	const failure = sso.failure ?? submission.failure ?? error;
-	const pending = submission.pending || sso.pending;
+	const failure = external.failure ?? submission.failure ?? error;
+	const pending = submission.pending || external.pending;
 
 	const submit = () => {
 		if (!isEmail(email)) {
@@ -215,11 +219,15 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 					</Alert>
 				)}
 
-				{onSso && (
+				{providers && onProvider && (
 					<>
-						<Button fullWidth loading={sso.pending} disabled={submission.pending} onClick={() => sso.run(onSso)}>
-							{ssoLabel}
-						</Button>
+						<ProviderButtons
+							providers={providers}
+							label={providerLabel}
+							pending={external.pending}
+							disabled={submission.pending}
+							onPick={(provider) => external.run(() => onProvider(provider))}
+						/>
 						<Divider label={orLabel} labelPosition="center" />
 					</>
 				)}
@@ -247,9 +255,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 				<Button
 					type="submit"
 					fullWidth
-					variant={onSso ? "default" : "filled"}
 					loading={submission.pending}
-					disabled={sso.pending || (method === "password" && password === "")}
+					disabled={external.pending || (method === "password" && password === "")}
 					leftSection={method === "link" ? <IconMail size="1em" aria-hidden /> : undefined}
 				>
 					{method === "link" ? sendLinkLabel : signInLabel}

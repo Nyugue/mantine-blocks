@@ -1,9 +1,16 @@
 import { Button, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
+import { IconBrandGithub, IconBrandGoogle, IconKey } from "@tabler/icons-react";
 import { useState } from "react";
 import { SignInCard } from "../SignInCard";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 600));
+
+const providers = [
+	{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
+	{ value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
+	{ value: "sso", label: "SSO", icon: <IconKey size={16} /> },
+];
 
 function Demo() {
 	const [message, setMessage] = useState<string | null>(null);
@@ -26,9 +33,10 @@ function Demo() {
 			methods={["password", "link"]}
 			forgotPasswordHref="#forgot-password"
 			signUpHref="#sign-up"
-			onSso={async () => {
+			providers={providers}
+			onProvider={async (provider) => {
 				await wait();
-				setMessage("Signed in with single sign-on");
+				setMessage(`Signed in with ${provider}`);
 			}}
 			onSubmit={async ({ method, email, password }) => {
 				await wait();
@@ -43,10 +51,17 @@ function Demo() {
 
 const code = `
 import { Button, Stack, Text } from "@mantine/core";
+import { IconBrandGithub, IconBrandGoogle, IconKey } from "@tabler/icons-react";
 import { SignInCard } from "mantine-saas-kit";
 import { useState } from "react";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 600));
+
+const providers = [
+  { value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
+  { value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
+  { value: "sso", label: "SSO", icon: <IconKey size={16} /> },
+];
 
 function Demo() {
   const [message, setMessage] = useState<string | null>(null);
@@ -69,9 +84,10 @@ function Demo() {
       methods={["password", "link"]}
       forgotPasswordHref="#forgot-password"
       signUpHref="#sign-up"
-      onSso={async () => {
+      providers={providers}
+      onProvider={async (provider) => {
         await wait();
-        setMessage("Signed in with single sign-on");
+        setMessage(\`Signed in with \${provider}\`);
       }}
       onSubmit={async ({ method, email, password }) => {
         await wait();

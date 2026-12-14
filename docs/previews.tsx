@@ -16,6 +16,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import {
+	IconBrandGoogle,
 	IconCircleDot,
 	IconDownload,
 	IconExternalLink,
@@ -900,7 +901,14 @@ const componentPreviews: Record<string, ReactNode> = {
 
 	SignInCard: (
 		<Zoom factor={0.4}>
-			<SignInCard defaultEmail="ada@example.com" onSso={noop} onSubmit={noop} maw={380} mx="auto" />
+			<SignInCard
+				defaultEmail="ada@example.com"
+				providers={[{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> }]}
+				onProvider={noop}
+				onSubmit={noop}
+				maw={380}
+				mx="auto"
+			/>
 		</Zoom>
 	),
 	SignUpCard: (

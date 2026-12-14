@@ -1,4 +1,5 @@
 import { Anchor, Text } from "@mantine/core";
+import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AsyncState, notifications } from "mantine-blocks";
 import {
@@ -17,6 +18,11 @@ import { base } from "./base";
 
 const rules = [passwordRules.minLength(12), passwordRules.number()];
 
+const providers = [
+	{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
+	{ value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
+];
+
 function useEnter() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
@@ -33,11 +39,16 @@ export function SignInPage() {
 
 	return (
 		<SignInCard
-			description='Any email signs in, and the password "wrong" fails.'
+			description='Any email signs in, while the password "wrong" and GitHub fail.'
 			defaultEmail="ada@northwind.dev"
 			methods={["password", "link"]}
 			forgotPasswordHref={`${base}/forgot-password`}
 			signUpHref={`${base}/sign-up`}
+			providers={providers}
+			onProvider={async (provider) => {
+				await api.auth.signInWith(provider);
+				await enter();
+			}}
 			onSubmit={async (values) => {
 				if (values.method === "link") {
 					await api.auth.sendReset(values.email);
@@ -73,11 +84,17 @@ export function TwoFactorPage() {
 
 export function SignUpPage() {
 	const navigate = useNavigate();
+	const enter = useEnter();
 
 	return (
 		<SignUpCard
 			passwordRules={rules}
 			signInHref={`${base}/sign-in`}
+			providers={providers}
+			onProvider={async (provider) => {
+				await api.auth.signInWith(provider);
+				await enter();
+			}}
 			terms={
 				<>
 					By creating an account, you agree to the <Anchor inherit>terms of service</Anchor>.
