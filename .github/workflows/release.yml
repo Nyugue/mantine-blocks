@@ -23,4 +23,4 @@ jobs:
         env:
           TAG: ${{ github.event.release.tag_name }}
       - run: pnpm verify
-      - run: pnpm -r publish --no-git-checks --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
+      - run: pnpm -r stage publish --no-git-checks --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
