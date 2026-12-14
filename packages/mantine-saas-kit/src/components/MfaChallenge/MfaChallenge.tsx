@@ -193,6 +193,7 @@ export const MfaChallenge = factory<MfaChallengeFactory>((_props) => {
 						type="number"
 						oneTimeCode
 						ariaLabel={codeLabel}
+						styles={{ root: { justifyContent: "space-between" } }}
 						error={Boolean(submission.failure)}
 						disabled={submission.pending}
 					/>

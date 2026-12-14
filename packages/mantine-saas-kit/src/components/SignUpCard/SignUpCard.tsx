@@ -188,6 +188,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 			return;
 		}
 
+		external.clearFailure();
 		submission.run(() => onSubmit({ name: withName ? name.trim() : undefined, email: email.trim(), password }));
 	};
 
@@ -229,7 +230,10 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 							label={providerLabel}
 							pending={external.pending}
 							disabled={submission.pending}
-							onPick={(provider) => external.run(() => onProvider(provider))}
+							onPick={(provider) => {
+								submission.clearFailure();
+								external.run(() => onProvider(provider));
+							}}
 						/>
 						<Divider label={orLabel} labelPosition="center" />
 					</>

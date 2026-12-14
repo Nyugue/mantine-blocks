@@ -66,7 +66,7 @@ export interface SignInCardProps
 	/** @default "Password" */
 	passwordLabel?: string;
 	/** Button of the password method @default "Sign in" */
-	signInLabel?: string;
+	submitLabel?: string;
 	/** Button of the link method @default "Email me a sign-in link" */
 	sendLinkLabel?: string;
 	/** Switches to the password method @default "Use a password instead" */
@@ -98,7 +98,7 @@ const defaultProps = {
 	emailPlaceholder: "name@company.com",
 	invalidEmailMessage: "Enter an email address like name@company.com",
 	passwordLabel: "Password",
-	signInLabel: "Sign in",
+	submitLabel: "Sign in",
 	sendLinkLabel: "Email me a sign-in link",
 	usePasswordLabel: "Use a password instead",
 	useLinkLabel: "Email me a link instead",
@@ -128,7 +128,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		emailPlaceholder,
 		invalidEmailMessage,
 		passwordLabel,
-		signInLabel,
+		submitLabel,
 		sendLinkLabel,
 		usePasswordLabel,
 		useLinkLabel,
@@ -183,6 +183,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		}
 
 		setInvalidEmail(false);
+		external.clearFailure();
 		submission.run(() =>
 			onSubmit({ method, email: email.trim(), password: method === "password" ? password : undefined }),
 		);
@@ -226,7 +227,10 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 							label={providerLabel}
 							pending={external.pending}
 							disabled={submission.pending}
-							onPick={(provider) => external.run(() => onProvider(provider))}
+							onPick={(provider) => {
+								submission.clearFailure();
+								external.run(() => onProvider(provider));
+							}}
 						/>
 						<Divider label={orLabel} labelPosition="center" />
 					</>
@@ -259,7 +263,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 					disabled={external.pending || (method === "password" && password === "")}
 					leftSection={method === "link" ? <IconMail size="1em" aria-hidden /> : undefined}
 				>
-					{method === "link" ? sendLinkLabel : signInLabel}
+					{method === "link" ? sendLinkLabel : submitLabel}
 				</Button>
 
 				{(other || (method === "password" && forgotPasswordHref)) && (

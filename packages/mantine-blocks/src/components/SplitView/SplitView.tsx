@@ -2,6 +2,7 @@ import {
 	type BoxProps,
 	Button,
 	type ElementProps,
+	EmptyState,
 	type Factory,
 	genericFactory,
 	Paper,
@@ -45,7 +46,7 @@ export interface SplitViewProps<Item = unknown>
 	actions?: ReactNode;
 	/** In place of the items while there are none */
 	emptyList?: ReactNode;
-	/** In place of the details while nothing is selected */
+	/** In place of the details while nothing is selected, centred when it's text */
 	emptyDetail?: ReactNode;
 	/** @default 320 */
 	listWidth?: number | string;
@@ -192,7 +193,13 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 						{backLabel}
 					</Button>
 				</div>
-				{selected === undefined ? emptyDetail : children(selected as Item)}
+				{selected !== undefined ? (
+					children(selected as Item)
+				) : typeof emptyDetail === "string" ? (
+					<EmptyState size="sm" m="auto" description={emptyDetail} />
+				) : (
+					emptyDetail
+				)}
 			</div>
 		</Paper>
 	);

@@ -1,4 +1,4 @@
-import { Anchor, Center, Group, Loader, Stack, Text } from "@mantine/core";
+import { Anchor, Box, Center, Group, Loader, Stack, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppFrame, BlocksProvider, type Statuses, SystemBanner, UserMenu } from "mantine-blocks";
@@ -65,11 +65,13 @@ const authPages = [
 function AuthLayout() {
 	return (
 		<Center component="main" mih="100dvh" p="md">
-			<Stack w="100%" maw={400} gap="lg">
+			<Stack w="100%" maw={560} gap="lg" align="center">
 				<Text fw={700} size="lg" ta="center">
 					Northwind Analytics
 				</Text>
-				<Outlet />
+				<Box w="100%" maw={400}>
+					<Outlet />
+				</Box>
 				<Group justify="center" gap="xs">
 					{authPages.map((page) => (
 						<Anchor
@@ -99,7 +101,6 @@ const sections = [
 
 const bottomSections = [
 	{
-		label: "Workspace",
 		items: [
 			{
 				label: "Settings",

@@ -1,0 +1,8 @@
+.root:where(:not([data-variant]), [data-variant="filled"], [data-variant="light"], [data-variant="gradient"]):is(
+	:disabled,
+	[data-disabled]
+):not([data-loading]) {
+	opacity: 1;
+	background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
+	color: var(--mantine-color-dimmed);
+}

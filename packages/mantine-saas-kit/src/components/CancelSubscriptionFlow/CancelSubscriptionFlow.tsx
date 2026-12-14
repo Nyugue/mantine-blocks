@@ -40,7 +40,7 @@ export interface CancellationDetails {
 export interface CancelSubscriptionFlowProps extends DialogStateProps, StylesApiProps<CancelSubscriptionFlowFactory> {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
-	/** Why the customer leaves, one to pick */
+	/** Why the customer leaves, one they may pick */
 	reasons: CancellationReason[];
 	/** Asks for a comment under the reasons @default true */
 	withComment?: boolean;
@@ -148,12 +148,11 @@ export const CancelSubscriptionFlow = factory<CancelSubscriptionFlowFactory>((_p
 	const [comment, setComment] = useState("");
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
-	const open = () => {
+	const reset = () => {
 		setStep("reason");
 		setReason(null);
 		setComment("");
 		clearFailure();
-		setOpened(true);
 	};
 
 	const close = () => {
@@ -175,8 +174,8 @@ export const CancelSubscriptionFlow = factory<CancelSubscriptionFlowFactory>((_p
 
 	return (
 		<>
-			{withTrigger(children, open)}
-			<Modal.Root opened={opened} onClose={close} closeOnClickOutside={false}>
+			{withTrigger(children, () => setOpened(true))}
+			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset}>
 				<Modal.Overlay />
 				<Modal.Content>
 					<Modal.Header>
@@ -228,7 +227,7 @@ export const CancelSubscriptionFlow = factory<CancelSubscriptionFlowFactory>((_p
 						</Stack>
 					</Modal.Body>
 					<Modal.Footer>
-						<Group justify="space-between" gap="sm" flex={1} {...getStyles("actions")}>
+						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
 							{step === "reason" ? (
 								<Button variant="default" onClick={close}>
 									{keepLabel}
@@ -250,10 +249,7 @@ export const CancelSubscriptionFlow = factory<CancelSubscriptionFlowFactory>((_p
 									{confirmLabel}
 								</Button>
 							) : (
-								<Button
-									disabled={reason === null}
-									onClick={() => setStep(step === "reason" && hasOffer ? "offer" : "confirm")}
-								>
+								<Button variant="default" onClick={() => setStep(step === "reason" && hasOffer ? "offer" : "confirm")}>
 									{continueLabel}
 								</Button>
 							)}

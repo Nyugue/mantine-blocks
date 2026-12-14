@@ -200,7 +200,15 @@ export const InviteAcceptCard = factory<InviteAcceptCardFactory>((_props) => {
 					</Alert>
 				) : (
 					<Stack gap="xs" {...getStyles("actions")}>
-						<Button fullWidth loading={accept.pending} disabled={decline.pending} onClick={() => accept.run(onAccept)}>
+						<Button
+							fullWidth
+							loading={accept.pending}
+							disabled={decline.pending}
+							onClick={() => {
+								decline.clearFailure();
+								accept.run(onAccept);
+							}}
+						>
 							{acceptLabel}
 						</Button>
 						{onDecline && (
@@ -209,7 +217,10 @@ export const InviteAcceptCard = factory<InviteAcceptCardFactory>((_props) => {
 								variant="default"
 								loading={decline.pending}
 								disabled={accept.pending}
-								onClick={() => decline.run(onDecline)}
+								onClick={() => {
+									accept.clearFailure();
+									decline.run(onDecline);
+								}}
 							>
 								{declineLabel}
 							</Button>

@@ -154,12 +154,12 @@ setFormats((current) => ({ ...current, dateFormat: "iso", timeZone: "Europe/Pari
 
 Blocks keep their shared state in stores, and `stores` swaps any of them for one of your own, which code outside React can fill and read:
 
-| Store           | Holds                                                                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `preferences`   | What blocks remember for a user, by key: saved views, column layouts, the sidebar, drawer widths, and the theme and formats once changed |
-| `notifications` | The toasts that `notifications.show` adds, from `createNotificationsStore`                                                               |
-| `actions`       | What the command palette lists, from `createActionStore`                                                                                 |
-| `shortcuts`     | What the shortcuts dialog lists, from `createShortcutStore`                                                                              |
+| Store           | Holds                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `preferences`   | What blocks remember for a user, by key: saved views, column layouts, the sidebar, and the theme and formats once changed |
+| `notifications` | The toasts that `notifications.show` adds, from `createNotificationsStore`                                                |
+| `actions`       | What the command palette lists, from `createActionStore`                                                                  |
+| `shortcuts`     | What the shortcuts dialog lists, from `createShortcutStore`                                                               |
 
 Without a `preferences` store, blocks keep them in the browser's local storage. To keep them on your backend, fill a store when the user loads and save it when it changes:
 

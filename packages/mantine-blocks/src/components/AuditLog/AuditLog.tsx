@@ -25,7 +25,14 @@ export interface AuditEvent {
 
 export type AuditLogProps = Omit<
 	RecordTableProps<AuditEvent>,
-	"columns" | "records" | "rowActions" | "errorMessage" | "rowExpansion" | "idAccessor"
+	| "columns"
+	| "records"
+	| "rowActions"
+	| "errorMessage"
+	| "rowExpansion"
+	| "idAccessor"
+	| "renderDetails"
+	| "detailsTitle"
 > & {
 	/** Newest first */
 	events: AuditEvent[];

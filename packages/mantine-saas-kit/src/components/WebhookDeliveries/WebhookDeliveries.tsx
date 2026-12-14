@@ -15,7 +15,7 @@ import {
 	useAsyncAction,
 	useFormatSettings,
 } from "mantine-blocks";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 export interface WebhookDelivery {
 	id: string | number;
@@ -48,6 +48,8 @@ export interface WebhookDeliveriesProps
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status in words */
 	statusLabels?: Record<string, string>;
+	/** In place of the details while no delivery is picked @default "Pick a delivery to see what was sent and what came back" */
+	emptyDetail?: ReactNode;
 	/** @default "Event" */
 	eventLabel?: string;
 	/** @default "Status" */
@@ -60,7 +62,7 @@ export interface WebhookDeliveriesProps
 	nextRetryLabel?: string;
 	/** @default "Attempt" */
 	attemptLabel?: string;
-	/** @default "Time" */
+	/** @default "Duration" */
 	durationLabel?: string;
 	/** @default "Sent" */
 	sentLabel?: string;
@@ -76,7 +78,8 @@ export type WebhookDeliveriesFactory = Factory<{
 }>;
 
 const defaultProps = {
-	h: 480,
+	h: "30rem",
+	emptyDetail: "Pick a delivery to see what was sent and what came back",
 	statusNamespace: "delivery",
 	eventLabel: "Event",
 	statusLabel: "Status",
@@ -84,7 +87,7 @@ const defaultProps = {
 	requestLabel: "Request",
 	nextRetryLabel: "Next retry",
 	attemptLabel: "Attempt",
-	durationLabel: "Time",
+	durationLabel: "Duration",
 	sentLabel: "Sent",
 	replayLabel: "Send again",
 	errorMessage: "That didn't work. Try again.",
@@ -115,7 +118,8 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 	} = useProps("WebhookDeliveries", defaultProps, _props);
 
 	const [{ locale }] = useFormatSettings();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
+	const [replaying, setReplaying] = useState<WebhookDelivery["id"] | null>(null);
 
 	const badge = (delivery: WebhookDelivery) => (
 		<StatusBadge namespace={statusNamespace} value={delivery.status}>
@@ -148,26 +152,36 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 			}
 		>
 			{(delivery) => (
-				<Stack p="lg" gap="md">
+				<Stack key={delivery.id} p="lg" gap="md">
 					<Group justify="space-between" align="flex-start" wrap="nowrap">
-						<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
-							{delivery.event}
-						</Title>
+						<div>
+							<Text size="xs" c="dimmed">
+								{eventLabel}
+							</Text>
+							<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
+								{delivery.event}
+							</Title>
+						</div>
 						{onReplay && (
 							<Button
 								variant="default"
 								size="xs"
 								flex="none"
 								leftSection={<IconRefresh size="1em" aria-hidden />}
-								loading={pending}
-								onClick={() => run(() => onReplay(delivery))}
+								loading={pending && replaying === delivery.id}
+								disabled={pending && replaying !== delivery.id}
+								onClick={() => {
+									clearFailure();
+									setReplaying(delivery.id);
+									run(() => onReplay(delivery));
+								}}
 							>
 								{replayLabel}
 							</Button>
 						)}
 					</Group>
 
-					{failure && (
+					{failure && replaying === delivery.id && (
 						<Text size="sm" c="danger" role="alert">
 							{failure}
 						</Text>
@@ -197,8 +211,8 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 					</RecordDetails>
 
 					{delivery.request != null && (
-						<div key={requestLabel}>
-							<Text size="sm" fw={500} mb={6}>
+						<div>
+							<Text size="sm" fw={500} mb="xs">
 								{requestLabel}
 							</Text>
 							<JsonViewer value={delivery.request} defaultExpandDepth={5} />
@@ -206,8 +220,8 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 					)}
 
 					{delivery.response != null && (
-						<div key={responseLabel}>
-							<Text size="sm" fw={500} mb={6}>
+						<div>
+							<Text size="sm" fw={500} mb="xs">
 								{responseLabel}
 							</Text>
 							<JsonViewer value={delivery.response} defaultExpandDepth={5} />

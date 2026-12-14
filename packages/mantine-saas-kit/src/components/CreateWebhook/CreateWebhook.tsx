@@ -1,27 +1,17 @@
 import {
-	Alert,
-	Button,
 	Checkbox,
 	Code,
 	type Factory,
 	factory,
-	Group,
-	Modal,
 	Stack,
 	type StylesApiProps,
 	TextInput,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import {
-	CopyField,
-	type DialogStateProps,
-	PermissionGate,
-	useAsyncAction,
-	useDialogState,
-	withTrigger,
-} from "mantine-blocks";
+import { type DialogStateProps, PermissionGate, useAsyncAction, useDialogState, withTrigger } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { SecretDialog } from "../../shared/SecretDialog";
 
 export interface WebhookEventType {
 	/** Shown as it is, such as "invoice.paid" */
@@ -152,21 +142,16 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 	if (disabledReason)
 		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
 
-	const open = () => {
+	const reset = () => {
 		setUrl("");
 		setEvents([]);
 		setSecret(null);
 		clearFailure();
-		setOpened(true);
-	};
-
-	const close = () => {
-		if (!pending) setOpened(false);
 	};
 
 	const create = () =>
 		run(async () => {
-			const created = secretOf(await onCreate({ url: trimmed, events }));
+			const created = secretOf(await onCreate({ url: new URL(trimmed).href, events }));
 
 			if (created === null) setOpened(false);
 			else setSecret(created);
@@ -174,75 +159,51 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 
 	return (
 		<>
-			{withTrigger(children, open)}
-			<Modal.Root opened={opened} onClose={close} size="lg" closeOnClickOutside={false}>
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{secret === null ? title : createdTitle}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						{secret === null ? (
-							<Stack gap="md" {...getStyles("body")}>
-								<TextInput
-									data-autofocus
-									type="url"
-									label={urlLabel}
-									placeholder={urlPlaceholder}
-									value={url}
-									onChange={(event) => setUrl(event.currentTarget.value)}
-									error={invalid && urlInvalidMessage}
-									readOnly={pending}
-								/>
+			{withTrigger(children, () => setOpened(true))}
+			<SecretDialog
+				opened={opened}
+				onClose={() => setOpened(false)}
+				onExitTransitionEnd={reset}
+				secret={secret}
+				title={title}
+				createdTitle={createdTitle}
+				closeLabel={closeLabel}
+				secretLabel={secretLabel}
+				secretWarning={secretWarning}
+				cancelLabel={cancelLabel}
+				createLabel={createLabel}
+				doneLabel={doneLabel}
+				pending={pending}
+				failure={failure}
+				canCreate={secure(trimmed) && events.length > 0}
+				onCreate={create}
+				getStyles={getStyles}
+			>
+				<TextInput
+					data-autofocus
+					type="url"
+					label={urlLabel}
+					placeholder={urlPlaceholder}
+					value={url}
+					onChange={(event) => setUrl(event.currentTarget.value)}
+					error={invalid && urlInvalidMessage}
+					readOnly={pending}
+				/>
 
-								<Checkbox.Group label={eventsLabel} value={events} onChange={setEvents}>
-									<Stack gap="xs" mt="xs" {...getStyles("events")}>
-										{eventTypes.map(({ value, description }) => (
-											<Checkbox
-												key={value}
-												value={value}
-												label={<Code>{value}</Code>}
-												description={description}
-												disabled={pending}
-											/>
-										))}
-									</Stack>
-								</Checkbox.Group>
-
-								{failure && (
-									<Alert color="danger" variant="light" {...getStyles("error")}>
-										{failure}
-									</Alert>
-								)}
-							</Stack>
-						) : (
-							<Stack gap="md" {...getStyles("body")}>
-								<Alert color="warning" {...getStyles("warning")}>
-									{secretWarning}
-								</Alert>
-								<CopyField label={secretLabel} value={secret} />
-							</Stack>
-						)}
-					</Modal.Body>
-					<Modal.Footer>
-						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-							{secret === null ? (
-								<>
-									<Button variant="default" onClick={close} disabled={pending}>
-										{cancelLabel}
-									</Button>
-									<Button onClick={create} loading={pending} disabled={!secure(trimmed) || events.length === 0}>
-										{createLabel}
-									</Button>
-								</>
-							) : (
-								<Button onClick={close}>{doneLabel}</Button>
-							)}
-						</Group>
-					</Modal.Footer>
-				</Modal.Content>
-			</Modal.Root>
+				<Checkbox.Group label={eventsLabel} value={events} onChange={setEvents}>
+					<Stack gap="xs" mt="xs" {...getStyles("events")}>
+						{eventTypes.map(({ value, description }) => (
+							<Checkbox
+								key={value}
+								value={value}
+								label={<Code>{value}</Code>}
+								description={description}
+								disabled={pending}
+							/>
+						))}
+					</Stack>
+				</Checkbox.Group>
+			</SecretDialog>
 		</>
 	);
 });

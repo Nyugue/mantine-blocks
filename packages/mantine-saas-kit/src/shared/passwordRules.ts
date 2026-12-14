@@ -1,12 +1,18 @@
+import { formatNumber } from "mantine-blocks";
+
 export interface PasswordRule {
-	/** Shown in the checklist */
-	label: string;
+	/** Shown in the checklist, or written from the app's locale */
+	label: string | ((locale: string | undefined) => string);
 	test: (password: string) => boolean;
 }
 
 export const passwordRules = {
-	minLength: (length: number, label = `At least ${length} characters`): PasswordRule => ({
-		label,
+	minLength: (
+		length: number,
+		label: string | ((length: number, formatted: string) => string) = (_length, formatted) =>
+			`At least ${formatted} characters`,
+	): PasswordRule => ({
+		label: typeof label === "string" ? label : (locale) => label(length, formatNumber(length, { locale })),
 		test: (password) => password.length >= length,
 	}),
 

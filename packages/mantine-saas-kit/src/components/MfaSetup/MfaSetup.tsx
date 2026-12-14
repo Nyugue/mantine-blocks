@@ -15,7 +15,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { CopyField, useAsyncAction } from "mantine-blocks";
+import { CopyField, formatNumber, useAsyncAction, useFormatSettings } from "mantine-blocks";
 import { type ReactNode, useState } from "react";
 
 export type MfaSetupStylesNames = "root" | "step" | "stepTitle" | "stepDescription" | "qrCode" | "pin" | "error";
@@ -33,12 +33,14 @@ export interface MfaSetupProps extends BoxProps, StylesApiProps<MfaSetupFactory>
 	scanTitle?: ReactNode;
 	/** @default "Open your authenticator app, such as 1Password or Google Authenticator, and scan this code." */
 	scanDescription?: ReactNode;
+	/** Names the QR code for screen readers, which would otherwise read the address and its key @default "QR code for your authenticator app" */
+	qrCodeLabel?: string;
 	/** Label of the key, for apps that can't scan @default "Can't scan it? Enter this key in the app instead" */
 	secretLabel?: string;
 	/** @default "Enter the code" */
 	verifyTitle?: ReactNode;
-	/** @default (length) => `Type the ${length}-digit code the app shows.` */
-	verifyDescription?: (length: number) => ReactNode;
+	/** @default (length, formattedLength) => `Type the ${formattedLength}-digit code the app shows.` */
+	verifyDescription?: (length: number, formattedLength: string) => ReactNode;
 	/** Read before each digit's position, such as "Code 1 of 6" @default "Code" */
 	codeLabel?: string;
 	/** @default "Verify" */
@@ -59,9 +61,11 @@ const defaultProps = {
 	codeLength: 6,
 	scanTitle: "Scan the QR code",
 	scanDescription: "Open your authenticator app, such as 1Password or Google Authenticator, and scan this code.",
+	qrCodeLabel: "QR code for your authenticator app",
 	secretLabel: "Can't scan it? Enter this key in the app instead",
 	verifyTitle: "Enter the code",
-	verifyDescription: (length: number) => `Type the ${length}-digit code the app shows.`,
+	verifyDescription: (_length: number, formattedLength: string) =>
+		`Type the ${formattedLength}-digit code the app shows.`,
 	codeLabel: "Code",
 	verifyLabel: "Verify",
 	verifiedMessage: "Two-factor authentication is on.",
@@ -79,6 +83,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		codeLength,
 		scanTitle,
 		scanDescription,
+		qrCodeLabel,
 		secretLabel,
 		verifyTitle,
 		verifyDescription,
@@ -110,6 +115,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 	});
 
 	const verification = useAsyncAction(errorMessage);
+	const [{ locale }] = useFormatSettings();
 	const [code, setCode] = useState("");
 	const [attempt, setAttempt] = useState(0);
 	const [verified, setVerified] = useState(false);
@@ -141,7 +147,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 			<Stack gap="xl">
 				<Group align="flex-start" gap="lg" wrap="wrap" {...getStyles("step")}>
 					<Box bg="white" p="xs" bdrs="md" {...getStyles("qrCode")}>
-						<QRCode value={uri} size={160} margin={2} />
+						<QRCode value={uri} margin={2} aria-label={qrCodeLabel} />
 					</Box>
 					<Stack gap="sm" flex="1 1 16rem">
 						<div>
@@ -162,7 +168,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 							{verifyTitle}
 						</Text>
 						<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
-							{verifyDescription(codeLength)}
+							{verifyDescription(codeLength, formatNumber(codeLength, { locale }))}
 						</Text>
 					</div>
 

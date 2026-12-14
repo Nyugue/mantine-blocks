@@ -7,9 +7,9 @@ import {
 	type Factory,
 	factory,
 	Group,
+	Input,
 	Stack,
 	type StylesApiProps,
-	Text,
 	Textarea,
 	TextInput,
 	useProps,
@@ -158,7 +158,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 
 	const save = () => {
 		setSubmitted(true);
-		if (name === "" || taken) return;
+		if (readOnly || name === "" || taken) return;
 		run(() => onSave({ ...role, name, description: role.description.trim() }));
 	};
 
@@ -175,7 +175,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		>
 			<Stack gap="md">
 				{disabledReason && (
-					<Alert variant="light" color="gray" icon={<IconLock size="1.1em" />}>
+					<Alert variant="light" color="neutral" icon={<IconLock size="1.1em" aria-hidden />}>
 						{disabledReason}
 					</Alert>
 				)}
@@ -201,10 +201,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 					/>
 				</Stack>
 
-				<div>
-					<Text size="sm" fw={500} mb={4}>
-						{permissionsLabel}
-					</Text>
+				<Input.Wrapper label={permissionsLabel} labelElement="div">
 					<PermissionMatrix
 						roles={[{ value: column, label: name || newRoleLabel }]}
 						permissions={permissions}
@@ -214,7 +211,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 						permissionLabel={permissionLabel}
 						{...getStyles("permissions")}
 					/>
-				</div>
+				</Input.Wrapper>
 
 				{failure && (
 					<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>

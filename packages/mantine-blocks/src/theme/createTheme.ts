@@ -9,8 +9,10 @@ import {
 	type CSSVariablesResolver,
 	colorsTuple,
 	DEFAULT_THEME,
+	Drawer,
 	type MantineRadius,
 	type MantineThemeOverride,
+	Modal,
 	mergeThemeOverrides,
 	NumberInput,
 	Radio,
@@ -23,6 +25,7 @@ import { Notifications } from "@mantine/notifications";
 import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
 import appShellClasses from "./AppShell.module.css";
+import buttonClasses from "./Button.module.css";
 import { MANTINE_HUES } from "./palettes/mantine";
 import typographyClasses from "./Typography.module.css";
 
@@ -199,6 +202,12 @@ const dayPicker = {
 	}),
 };
 
+const dialogTitle = {
+	fontSize: "var(--mantine-h4-font-size)",
+	fontWeight: "var(--mantine-h4-font-weight)",
+	lineHeight: "var(--mantine-h4-line-height)",
+};
+
 function bothSchemes(color: SchemeColor, darkReference: string) {
 	return typeof color === "string" ? { light: color, dark: withLightnessOf(color, darkReference) } : color;
 }
@@ -253,6 +262,12 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 					}),
 				}),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
+				Button: Button.extend({
+					classNames: buttonClasses,
+					...(buttonShadow && { styles: { root: { boxShadow: buttonShadow } } }),
+				}),
+				Modal: Modal.extend({ styles: { title: dialogTitle } }),
+				Drawer: Drawer.extend({ styles: { title: dialogTitle } }),
 				Typography: Typography.extend({ classNames: typographyClasses }),
 				Notifications: Notifications.extend({
 					defaultProps: { presentation: "snackbar", limit: 3, autoClose: 5000 },
@@ -273,7 +288,6 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				NumberInput: NumberInput.extend({ styles: { input: tabularStyle } }),
 				...Object.fromEntries(dayPickers.map((name) => [name, dayPicker])),
 				...(accentColor && { Anchor: Anchor.extend({ defaultProps: { c: "accent" } }) }),
-				...(buttonShadow && { Button: Button.extend({ styles: { root: { boxShadow: buttonShadow } } }) }),
 				...(cardShadow && { Card: Card.extend({ defaultProps: { shadow: cardShadow } }) }),
 			},
 			...(page && { surfaces: { light: { page: page.light }, dark: { page: page.dark } } }),

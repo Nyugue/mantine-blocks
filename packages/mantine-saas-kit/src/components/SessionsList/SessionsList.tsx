@@ -114,7 +114,7 @@ function SessionRow({
 				label={joined(session.device, session.browser)}
 				description={joined(session.location, session.ip)}
 				leftSection={
-					<ThemeIcon variant="light" color="gray" size="lg" radius="md">
+					<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
 						<Icon size="1.25em" aria-hidden />
 					</ThemeIcon>
 				}

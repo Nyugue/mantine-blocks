@@ -26,7 +26,7 @@ function Demo() {
 						await wait();
 						close();
 					}}
-					onCancel={close}
+					onBack={close}
 				/>
 			</Modal>
 		</>
@@ -59,7 +59,7 @@ function Demo() {
             await api.changePlan("pro");
             close();
           }}
-          onCancel={close}
+          onBack={close}
         />
       </Modal>
     </>

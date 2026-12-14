@@ -24,7 +24,7 @@ import { PermissionMatrix } from "mantine-saas-kit";
 | `permissionLabel` | `string`                                       | `"Permission"`                                       | Heads the permissions' column                                     |
 | `permissions`     | `PermissionMatrixPermission[]`                 | required                                             | The rows, grouped by `group` in the order the groups first appear |
 | `readOnly`        | `boolean`                                      |                                                      |                                                                   |
-| `roles`           | `PermissionMatrixRole[]`                       | required                                             | The columns                                                       |
+| `roles`           | `Role[]`                                       | required                                             | The columns                                                       |
 | `value`           | `PermissionMatrixValue`                        |                                                      |                                                                   |
 
 <!-- props:end -->

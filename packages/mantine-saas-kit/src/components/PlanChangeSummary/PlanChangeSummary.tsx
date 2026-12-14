@@ -59,8 +59,8 @@ export interface PlanChangeSummaryProps
 	nextRenewal?: { amount: number; date: DateLike };
 	/** Changes the plan. It may be async: the button stays pending and the error shows if it throws. */
 	onConfirm: () => unknown;
-	/** Shows a button to go back, such as to close the modal */
-	onCancel?: () => void;
+	/** Shows a button to go back, such as to the plans or out of the modal */
+	onBack?: () => void;
 	/** @default (amount, interval) => interval ? `${amount} / ${interval}` : amount */
 	priceLabel?: (amount: string, interval: string | undefined) => string;
 	/** Above the plan the customer is on @default "Current plan" */
@@ -73,8 +73,8 @@ export interface PlanChangeSummaryProps
 	nextRenewalLabel?: (amount: string, date: string) => string;
 	/** @default "Confirm change" */
 	confirmLabel?: string;
-	/** @default "Cancel" */
-	cancelLabel?: string;
+	/** @default "Back" */
+	backLabel?: string;
 	/** Shown when `onConfirm` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -92,7 +92,7 @@ const defaultProps = {
 	dueTodayLabel: "Due today",
 	nextRenewalLabel: (amount: string, date: string) => `Then ${amount} on ${date}`,
 	confirmLabel: "Confirm change",
-	cancelLabel: "Cancel",
+	backLabel: "Back",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<PlanChangeSummaryProps>;
 
@@ -108,14 +108,14 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 		currency,
 		nextRenewal,
 		onConfirm,
-		onCancel,
+		onBack,
 		priceLabel,
 		fromLabel,
 		toLabel,
 		dueTodayLabel,
 		nextRenewalLabel,
 		confirmLabel,
-		cancelLabel,
+		backLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -213,9 +213,9 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 				)}
 
 				<Group justify="flex-end" gap="sm" {...getStyles("footer")}>
-					{onCancel && (
-						<Button variant="default" disabled={pending} onClick={onCancel}>
-							{cancelLabel}
+					{onBack && (
+						<Button variant="default" disabled={pending} onClick={onBack}>
+							{backLabel}
 						</Button>
 					)}
 					<Button loading={pending} onClick={() => run(onConfirm)}>

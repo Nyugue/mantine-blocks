@@ -1,21 +1,17 @@
 import {
 	Box,
 	type BoxProps,
-	Center,
-	Checkbox,
 	type ElementProps,
 	type Factory,
 	factory,
 	type StylesApiProps,
-	Table,
-	Text,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { byGroup, Locked } from "mantine-blocks";
-import { Fragment, type ReactNode } from "react";
-import classes from "./NotificationPreferences.module.css";
+import type { ReactNode } from "react";
+import { CheckMatrix, toggleIn } from "../../shared/CheckMatrix";
+import classes from "../../shared/CheckMatrix.module.css";
 
 export interface NotificationChannel {
 	value: string;
@@ -53,6 +49,8 @@ export interface NotificationPreferencesProps
 	readOnly?: boolean;
 	/** Heads the notifications' column @default "Notification" */
 	typeLabel?: string;
+	/** Read in place of a channel a notification can't go to @default "Not available" */
+	unavailableLabel?: string;
 	/** Accessible name of a checkbox @default (channel, type) => `${type}, ${channel}` */
 	checkboxLabel?: (channel: string, type: string) => string;
 }
@@ -65,6 +63,7 @@ export type NotificationPreferencesFactory = Factory<{
 
 const defaultProps = {
 	typeLabel: "Notification",
+	unavailableLabel: "Not available",
 	checkboxLabel: (channel: string, type: string) => `${type}, ${channel}`,
 } satisfies Partial<NotificationPreferencesProps>;
 
@@ -82,6 +81,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 		onChange,
 		readOnly,
 		typeLabel,
+		unavailableLabel,
 		checkboxLabel,
 		classNames,
 		className,
@@ -108,71 +108,20 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPreferences, onChange });
 
-	const has = (type: string, channel: string) => current[type]?.includes(channel) ?? false;
-
-	const toggle = (type: string, channel: string) =>
-		setCurrent({
-			...current,
-			[type]: has(type, channel)
-				? (current[type] ?? []).filter((candidate) => candidate !== channel)
-				: [...(current[type] ?? []), channel],
-		});
-
 	return (
 		<Box {...getStyles("root")} {...others}>
-			<Table.ScrollContainer minWidth={`${14 + channels.length * 6}rem`}>
-				<Table {...getStyles("table")}>
-					<Table.Thead>
-						<Table.Tr>
-							<Table.Th>{typeLabel}</Table.Th>
-							{channels.map((channel) => (
-								<Table.Th key={channel.value} ta="center">
-									{channel.label}
-								</Table.Th>
-							))}
-						</Table.Tr>
-					</Table.Thead>
-					<Table.Tbody>
-						{byGroup(types).map(([group, items]) => (
-							<Fragment key={group ?? ""}>
-								{group && (
-									<Table.Tr {...getStyles("group")}>
-										<Table.Th colSpan={channels.length + 1} scope="colgroup">
-											{group}
-										</Table.Th>
-									</Table.Tr>
-								)}
-								{items.map((type) => (
-									<Table.Tr key={type.value}>
-										<Table.Th scope="row" fw="normal" {...getStyles("label")}>
-											{type.disabledReason ? <Locked label={type.label} reason={type.disabledReason} /> : type.label}
-											{type.description && (
-												<Text size="xs" c="dimmed" {...getStyles("description")}>
-													{type.description}
-												</Text>
-											)}
-										</Table.Th>
-										{channels.map((channel) => (
-											<Table.Td key={channel.value}>
-												{(type.channels?.includes(channel.value) ?? true) && (
-													<Center>
-														<Checkbox
-															aria-label={checkboxLabel(channel.label, type.label)}
-															checked={has(type.value, channel.value)}
-															disabled={readOnly || Boolean(type.disabledReason)}
-															onChange={() => toggle(type.value, channel.value)}
-														/>
-													</Center>
-												)}
-											</Table.Td>
-										))}
-									</Table.Tr>
-								))}
-							</Fragment>
-						))}
-					</Table.Tbody>
-				</Table>
-			</Table.ScrollContainer>
+			<CheckMatrix
+				rows={types}
+				columns={channels}
+				rowsLabel={typeLabel}
+				readOnly={readOnly}
+				checked={(type, channel) => current[type.value]?.includes(channel.value) ?? false}
+				onToggle={(type, channel) => setCurrent(toggleIn(current, type.value, channel.value))}
+				shown={(type, channel) => type.channels?.includes(channel.value) ?? true}
+				unavailableLabel={unavailableLabel}
+				checkboxLabel={(type, channel) => checkboxLabel(channel.label, type.label)}
+				getStyles={getStyles}
+			/>
 		</Box>
 	);
 });

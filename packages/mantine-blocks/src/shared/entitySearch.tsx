@@ -20,6 +20,8 @@ export interface EntityOption {
 	description?: ReactNode;
 	/** Replaces the initials, for things that aren't people */
 	icon?: ReactNode;
+	/** A picture in place of the initials, such as a photo or a logo */
+	image?: string;
 	/** @default a colour picked from the name */
 	color?: MantineColor;
 	/** Shown at the end of the option, such as a StatusBadge */
@@ -57,11 +59,20 @@ export const createValue = "\u0000create";
 
 const noEntities: EntityOption[] = [];
 
-export function EntityAvatar({ entity, size }: { entity: EntityOption; size: MantineSize }) {
+export function EntityAvatar({
+	entity,
+	size,
+	radius,
+}: {
+	entity: EntityOption;
+	size: MantineSize;
+	radius?: MantineSize;
+}) {
 	return (
 		<Avatar
 			size={size}
-			radius={entity.icon ? "sm" : "xl"}
+			radius={radius ?? (entity.icon ? "sm" : "xl")}
+			src={entity.image}
 			name={entity.icon ? undefined : entity.name}
 			color={entity.color ?? "initials"}
 		>
@@ -126,6 +137,37 @@ type EntityDropdownProps = Required<Omit<EntitySearchProps, "search" | "recents"
 	creatable: boolean;
 };
 
+export function EntityOptionBody({
+	avatar,
+	name,
+	description,
+	highlight,
+	children,
+}: {
+	avatar: ReactNode;
+	name: string;
+	description?: ReactNode;
+	highlight: string;
+	children?: ReactNode;
+}) {
+	return (
+		<Group gap="sm" wrap="nowrap">
+			{avatar}
+			<Box miw={0} flex={1}>
+				<Highlight highlight={highlight} inherit truncate>
+					{name}
+				</Highlight>
+				{description && (
+					<Text size="xs" c="dimmed" truncate>
+						{description}
+					</Text>
+				)}
+			</Box>
+			{children}
+		</Group>
+	);
+}
+
 export function EntityDropdown({
 	entities,
 	selected,
@@ -140,20 +182,14 @@ export function EntityDropdown({
 
 	const option = (entity: EntityOption) => (
 		<Combobox.Option key={entity.id} value={entity.id} active={selected.has(entity.id)}>
-			<Group gap="sm" wrap="nowrap">
-				<EntityAvatar entity={entity} size="sm" />
-				<Box miw={0} flex={1}>
-					<Highlight highlight={trimmed} inherit truncate>
-						{entity.name}
-					</Highlight>
-					{entity.description && (
-						<Text size="xs" c="dimmed" truncate>
-							{entity.description}
-						</Text>
-					)}
-				</Box>
+			<EntityOptionBody
+				avatar={<EntityAvatar entity={entity} size="sm" />}
+				name={entity.name}
+				description={entity.description}
+				highlight={trimmed}
+			>
 				{entity.status}
-			</Group>
+			</EntityOptionBody>
 		</Combobox.Option>
 	);
 

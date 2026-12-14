@@ -18,7 +18,6 @@ import type { ReactNode } from "react";
 import { useShortcut } from "../../hooks/useShortcut";
 import { defaultPositionLabel, formatPosition, type PositionLabel } from "../../shared/positionLabel";
 import type { RecordId } from "../../shared/record";
-import { usePreference } from "../../shared/stores";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
 
@@ -58,14 +57,10 @@ export interface RecordDrawerProps
 	positionLabel?: PositionLabel;
 	/** Groups `j` and `k` in the shortcuts dialog @default "Record" */
 	shortcutsGroup?: string;
-	/** The width it opens at, and its first snap point @default "md" */
-	size?: DrawerRootProps["size"];
 	/** Shows a handle on its edge that drags it between `snapPoints` @default true */
 	withHandle?: boolean;
-	/** The widths the handle snaps to, in pixels or as a share of the window @default [size, "60%", "90%"] */
+	/** The widths the handle drags it between, in pixels or as a share of the window. It opens at the first. @default [440, "60%", "90%"] */
 	snapPoints?: (number | string)[];
-	/** Keeps the snap point the user drags it to in the preferences under this key. Without a key, drawers of one `size` share it. */
-	storageKey?: string;
 	/** `false` leaves the page behind it in view and in reach, with `trapFocus`, `lockScroll` and `closeOnClickOutside` off @default true */
 	withOverlay?: boolean;
 }
@@ -76,7 +71,6 @@ export type RecordDrawerFactory = Factory<{
 }>;
 
 const defaultProps = {
-	size: "md",
 	previousLabel: "Previous",
 	nextLabel: "Next",
 	closeLabel: "Close",
@@ -84,9 +78,8 @@ const defaultProps = {
 	shortcutsGroup: "Record",
 	withOverlay: true,
 	withHandle: true,
+	snapPoints: [440, "60%", "90%"],
 } satisfies Partial<RecordDrawerProps>;
-
-const drawerSizes: Record<string, number> = { xs: 320, sm: 380, md: 440, lg: 620, xl: 780 };
 
 export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 	"use memo";
@@ -107,15 +100,11 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		closeLabel,
 		positionLabel,
 		shortcutsGroup,
-		storageKey,
 		withOverlay,
 		withHandle,
 		snapPoints,
-		activeSnapPoint,
 		defaultActiveSnapPoint,
-		onSnapPointChange,
 		opened,
-		size,
 		classNames,
 		styles,
 		unstyled,
@@ -140,12 +129,6 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		styles,
 		props,
 	});
-
-	const [snapPoint, setSnapPoint] = usePreference<number | string | undefined>(
-		storageKey ?? `record-drawer:${size}`,
-		undefined,
-	);
-	const opening = typeof size === "string" ? (drawerSizes[size] ?? size) : size;
 
 	const [{ locale }] = useFormatSettings();
 
@@ -204,15 +187,9 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		<Drawer.Root
 			position="right"
 			opened={opened}
-			size={size}
 			withHandle={withHandle}
-			snapPoints={withHandle ? (snapPoints ?? [opening ?? drawerSizes.md, "60%", "90%"]) : snapPoints}
-			defaultActiveSnapPoint={defaultActiveSnapPoint ?? opening}
-			activeSnapPoint={activeSnapPoint ?? (withHandle ? snapPoint : undefined)}
-			onSnapPointChange={(point) => {
-				setSnapPoint(point);
-				onSnapPointChange?.(point);
-			}}
+			snapPoints={withHandle ? snapPoints : undefined}
+			defaultActiveSnapPoint={defaultActiveSnapPoint ?? (withHandle ? snapPoints?.[0] : undefined)}
 			{...(!withOverlay && { trapFocus: false, lockScroll: false, closeOnClickOutside: false })}
 			classNames={resolvedClassNames}
 			styles={resolvedStyles}
@@ -223,9 +200,7 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 			{withOverlay && <Drawer.Overlay />}
 			<Drawer.Content>
 				<Drawer.Header>
-					<Drawer.Title fz="lg" fw={600} miw={0}>
-						{title}
-					</Drawer.Title>
+					<Drawer.Title miw={0}>{title}</Drawer.Title>
 
 					<Group gap="xs" wrap="nowrap" {...getStyles("controls", { style: { flexShrink: 0 } })}>
 						{actions}

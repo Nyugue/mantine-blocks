@@ -10,7 +10,15 @@ import {
 	type TimelineProps,
 	useProps,
 } from "@mantine/core";
-import { type DateLike, DateText, formatElapsed, StatusBadge, useFormatSettings, useStatusColor } from "mantine-blocks";
+import {
+	type DateLike,
+	DateText,
+	formatElapsed,
+	formatNumber,
+	StatusBadge,
+	useFormatSettings,
+	useStatusColor,
+} from "mantine-blocks";
 import type { ReactNode } from "react";
 
 export interface RunAttempt {
@@ -32,8 +40,8 @@ export interface RunAttemptsProps
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status in words */
 	statusLabels?: Record<string, string>;
-	/** @default (number) => `Attempt ${number}` */
-	attemptLabel?: (number: number) => string;
+	/** @default (number, formattedNumber) => `Attempt ${formattedNumber}` */
+	attemptLabel?: (number: number, formattedNumber: string) => string;
 	/** Draws an attempt under its label and status, in place of the time, the bar and the error */
 	renderAttempt?: (attempt: RunAttempt) => ReactNode;
 }
@@ -47,7 +55,7 @@ const defaultProps = {
 	statusNamespace: "run",
 	bulletSize: 14,
 	lineWidth: 2,
-	attemptLabel: (number: number) => `Attempt ${number}`,
+	attemptLabel: (_number: number, formattedNumber: string) => `Attempt ${formattedNumber}`,
 } satisfies Partial<RunAttemptsProps>;
 
 const noLabels: Record<string, string> = {};
@@ -78,7 +86,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 					title={
 						<Group gap="xs">
 							<Text size="sm" fw={500}>
-								{attemptLabel(attempt.number)}
+								{attemptLabel(attempt.number, formatNumber(attempt.number, { locale }))}
 							</Text>
 							<StatusBadge namespace={statusNamespace} value={attempt.status}>
 								{statusLabels[attempt.status]}
@@ -99,14 +107,19 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 								<Progress
 									value={(attempt.duration / longest) * 100}
 									color={colourOf(attempt.status) ?? "neutral"}
-									size={4}
-									mt={6}
+									size="xs"
+									mt="xs"
 									maw={240}
 									aria-hidden
 								/>
 							)}
 							{attempt.error && (
-								<Code block mt="xs" mah={160} style={{ overflow: "auto" }}>
+								<Code
+									block
+									mt="xs"
+									mah={160}
+									style={{ overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+								>
 									{attempt.error}
 								</Code>
 							)}

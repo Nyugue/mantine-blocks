@@ -2,10 +2,10 @@ import { Button, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { IconUserPlus } from "@tabler/icons-react";
 import { useState } from "react";
-import type { MemberRole } from "../../../shared/members";
+import type { Role } from "../../../shared/members";
 import { InviteMembers } from "../InviteMembers";
 
-const roles: MemberRole[] = [
+const roles: Role[] = [
 	{ value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer" },
 	{ value: "admin", label: "Admin" },
 	{ value: "member", label: "Member" },
@@ -36,10 +36,10 @@ function Demo() {
 const code = `
 import { Button, Stack, Text } from "@mantine/core";
 import { IconUserPlus } from "@tabler/icons-react";
-import { InviteMembers, type MemberRole } from "mantine-saas-kit";
+import { InviteMembers, type Role } from "mantine-saas-kit";
 import { useState } from "react";
 
-const roles: MemberRole[] = [
+const roles: Role[] = [
   { value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer" },
   { value: "admin", label: "Admin" },
   { value: "member", label: "Member" },

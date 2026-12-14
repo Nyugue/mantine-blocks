@@ -34,7 +34,7 @@ export interface SeatsInputProps
 	interval?: string;
 	/** Under the field when it's at the seats in use @default (used, formatted) => `${formatted} ${used === 1 ? "seat is" : "seats are"} in use. Remove members to go lower.` */
 	usedLabel?: (used: number, formatted: string) => ReactNode;
-	/** Under the field when it's at the plan's most @default (max, formatted) => `Your plan allows up to ${formatted} seats.` */
+	/** Under the field when it's at the plan's most @default (max, formatted) => `Your plan allows up to ${formatted} ${max === 1 ? "seat" : "seats"}.` */
 	maxLabel?: (max: number, formatted: string) => ReactNode;
 	/** @default ({ seats, price, total, interval }) => `${seats} × ${price} = ${total}${interval ? ` / ${interval}` : ""}` */
 	totalLabel?: (details: SeatsTotalDetails) => ReactNode;
@@ -49,7 +49,7 @@ const defaultProps = {
 	label: "Seats",
 	usedLabel: (used: number, formatted: string) =>
 		`${formatted} ${used === 1 ? "seat is" : "seats are"} in use. Remove members to go lower.`,
-	maxLabel: (_: number, formatted: string) => `Your plan allows up to ${formatted} seats.`,
+	maxLabel: (max: number, formatted: string) => `Your plan allows up to ${formatted} ${max === 1 ? "seat" : "seats"}.`,
 	totalLabel: ({ seats, price, total, interval }: SeatsTotalDetails) =>
 		`${seats} × ${price} = ${total}${interval ? ` / ${interval}` : ""}`,
 } satisfies Partial<SeatsInputProps>;

@@ -203,7 +203,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 				</Box>
 
 				{onUpdate && (
-					<Button variant="default" size="xs" loading={pending} onClick={() => run(onUpdate)} {...getStyles("action")}>
+					<Button variant="default" loading={pending} onClick={() => run(onUpdate)} {...getStyles("action")}>
 						{method ? updateLabel : addLabel}
 					</Button>
 				)}

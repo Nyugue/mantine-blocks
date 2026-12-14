@@ -1,29 +1,19 @@
-import {
-	Alert,
-	type BoxProps,
-	Button,
-	type ElementProps,
-	type Factory,
-	factory,
-	Group,
-	type StylesApiProps,
-	Text,
-	useProps,
-	useStyles,
-} from "@mantine/core";
+import { Button, type Factory, factory, Text, useProps } from "@mantine/core";
 import { IconCreditCardOff } from "@tabler/icons-react";
 import {
 	type DateLike,
 	formatDate,
 	formatMoney,
+	SystemBanner,
+	type SystemBannerProps,
+	type SystemBannerStylesNames,
 	useAsyncAction,
 	useBlocksSettings,
 	useFormatSettings,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
-import classes from "./PaymentFailedBanner.module.css";
 
-export type PaymentFailedBannerStylesNames = "root" | "inner" | "message" | "action";
+export type PaymentFailedBannerStylesNames = SystemBannerStylesNames;
 
 export interface PaymentFailedDetails {
 	/** The amount that failed, formatted */
@@ -34,10 +24,7 @@ export interface PaymentFailedDetails {
 	suspendsAt?: string;
 }
 
-export interface PaymentFailedBannerProps
-	extends BoxProps,
-		StylesApiProps<PaymentFailedBannerFactory>,
-		ElementProps<"div", "title"> {
+export interface PaymentFailedBannerProps extends Omit<SystemBannerProps, "kind" | "tone" | "children" | "action"> {
 	/** What the failed payment was for, in the currency's smallest unit, such as cents */
 	amount: number;
 	/** ISO 4217 code of the amount @default the provider's currency */
@@ -82,7 +69,6 @@ const defaultProps = {
 export const PaymentFailedBanner = factory<PaymentFailedBannerFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("PaymentFailedBanner", defaultProps, _props);
 	const {
 		amount,
 		currency,
@@ -94,28 +80,8 @@ export const PaymentFailedBanner = factory<PaymentFailedBannerFactory>((_props) 
 		updatePaymentLabel,
 		icon,
 		errorMessage,
-		classNames,
-		className,
-		style,
-		styles,
-		unstyled,
-		vars,
-		attributes,
 		...others
-	} = props;
-
-	const getStyles = useStyles<PaymentFailedBannerFactory>({
-		name: "PaymentFailedBanner",
-		classes,
-		props,
-		className,
-		style,
-		classNames,
-		styles,
-		unstyled,
-		attributes,
-		vars,
-	});
+	} = useProps("PaymentFailedBanner", defaultProps, _props);
 
 	const [settings] = useFormatSettings();
 	const { linkComponent: Link } = useBlocksSettings();
@@ -125,55 +91,34 @@ export const PaymentFailedBanner = factory<PaymentFailedBannerFactory>((_props) 
 		value == null ? undefined : formatDate(value, "date", settings.locale, settings.timeZone, settings);
 
 	const action = updatePaymentHref ? (
-		<Button
-			size="compact-sm"
-			color="danger"
-			renderRoot={(root) => <Link {...root} href={updatePaymentHref} />}
-			{...getStyles("action")}
-		>
+		<Button size="compact-sm" color="danger" renderRoot={(root) => <Link {...root} href={updatePaymentHref} />}>
 			{updatePaymentLabel}
 		</Button>
 	) : onUpdatePayment ? (
-		<Button
-			size="compact-sm"
-			color="danger"
-			loading={pending}
-			onClick={() => run(onUpdatePayment)}
-			{...getStyles("action")}
-		>
+		<Button size="compact-sm" color="danger" loading={pending} onClick={() => run(onUpdatePayment)}>
 			{updatePaymentLabel}
 		</Button>
 	) : null;
 
 	return (
-		<Alert
-			role="alert"
-			color="danger"
-			variant="light"
+		<SystemBanner
+			tone="danger"
 			icon={icon ?? <IconCreditCardOff size="1.25em" aria-hidden />}
-			radius={0}
-			py="xs"
-			{...getStyles("root")}
+			action={action}
 			{...others}
 		>
-			<Group gap="sm" justify="space-between" wrap="nowrap" {...getStyles("inner")}>
-				<Text size="sm" inherit {...getStyles("message")}>
-					{message({
-						amount: formatMoney(amount, currency ?? settings.currency, settings.locale),
-						retryAt: date(retryAt),
-						suspendsAt: date(suspendsAt),
-					})}
-					{failure && (
-						<Text span size="sm" fw={500} display="block">
-							{failure}
-						</Text>
-					)}
+			{message({
+				amount: formatMoney(amount, currency ?? settings.currency, settings.locale),
+				retryAt: date(retryAt),
+				suspendsAt: date(suspendsAt),
+			})}
+			{failure && (
+				<Text span size="sm" fw={500} c="danger" role="alert" display="block">
+					{failure}
 				</Text>
-				{action}
-			</Group>
-		</Alert>
+			)}
+		</SystemBanner>
 	);
 });
 
-PaymentFailedBanner.classes = classes;
 PaymentFailedBanner.displayName = "mantine-saas-kit/PaymentFailedBanner";

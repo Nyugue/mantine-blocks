@@ -3,15 +3,16 @@ import type {
 	ApiScope,
 	ApiScopesValue,
 	Invoice,
-	MemberRole,
 	NotificationChannel,
 	NotificationPreferencesValue,
 	NotificationType,
 	PermissionMatrixPermission,
 	PermissionMatrixValue,
 	PricingPlan,
+	Role,
 	RoleDraft,
 	Run,
+	RunAttempt,
 	WebhookDelivery,
 	WebhookEndpoint,
 	WebhookEventType,
@@ -206,7 +207,7 @@ const db = {
 		{ value: "admin", label: "Admin" },
 		{ value: "member", label: "Member" },
 		{ value: "viewer", label: "Viewer" },
-	] as MemberRole[],
+	] as Role[],
 	grants: {
 		owner: permissions.map((permission) => permission.value),
 		admin: ["reports.run", "reports.export", "members.invite", "members.manage", "developers.keys"],
@@ -365,6 +366,33 @@ const db = {
 		},
 		{ id: "run_2", name: "Usage rollup", status: "queued", attempt: 1 },
 	] as Run[],
+	attempts: {
+		run_5: [{ number: 1, status: "running", startedAt: new Date(now - 90_000) }],
+		run_4: [
+			{
+				number: 1,
+				status: "failed",
+				startedAt: new Date(now - 6 * 3_600_000 - 600_000),
+				duration: 12_400,
+				error: "Timed out after 12s waiting for the storage bucket",
+			},
+			{
+				number: 2,
+				status: "failed",
+				startedAt: new Date(now - 6 * 3_600_000 - 300_000),
+				duration: 9_800,
+				error: "The storage bucket refused the upload: 403 Forbidden",
+			},
+			{
+				number: 3,
+				status: "failed",
+				startedAt: new Date(now - 6 * 3_600_000),
+				duration: 41_000,
+				error: "The storage bucket refused the upload: 403 Forbidden",
+			},
+		],
+		run_3: [{ number: 1, status: "succeeded", startedAt: new Date(now - 30 * 3_600_000), duration: 38_500 }],
+	} as Record<string, RunAttempt[]>,
 };
 
 function codes() {
@@ -606,6 +634,7 @@ export const api = {
 	},
 	jobs: {
 		runs: async () => copy(db.runs),
+		attempts: async (id: string | number) => copy(db.attempts[id] ?? []),
 		retry: async (id: string | number) => {
 			await wait();
 			db.runs = db.runs.map((run) =>

@@ -1,6 +1,7 @@
 import { type Factory, factory, PasswordInput, type PasswordInputProps, useProps, VisuallyHidden } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconCheck, IconPoint, IconX } from "@tabler/icons-react";
+import { useFormatSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
 import type { PasswordRule } from "../../shared/passwordRules";
 import classes from "./NewPasswordInput.module.css";
@@ -8,7 +9,7 @@ import classes from "./NewPasswordInput.module.css";
 export interface NewPasswordInputProps extends Omit<PasswordInputProps, "value" | "defaultValue"> {
 	value?: string;
 	defaultValue?: string;
-	/** Listed under the field, such as `passwordRules.minLength(12)` from core or your own `{ label, test }` */
+	/** Listed under the field, such as `passwordRules.minLength(12)` or your own `{ label, test }` */
 	rules: PasswordRule[];
 	/** Read after a rule the password meets @default "done" */
 	passedLabel?: string;
@@ -44,17 +45,25 @@ export const NewPasswordInput = factory<NewPasswordInputFactory>((_props) => {
 	} = useProps("NewPasswordInput", defaultProps, _props);
 
 	const [password, setPassword] = useUncontrolled({ value, defaultValue, finalValue: "" });
+	const [{ locale }] = useFormatSettings();
 
 	const list = (
 		<ul className={classes.rules} aria-live="polite">
 			{rules.map((rule) => {
 				const passed = password !== "" && rule.test(password);
+				const label = typeof rule.label === "string" ? rule.label : rule.label(locale);
 
 				return (
-					<li key={rule.label} className={classes.rule} data-passed={passed || undefined}>
-						{passed ? <IconCheck size="1em" aria-hidden /> : <IconX size="1em" aria-hidden />}
+					<li key={label} className={classes.rule} data-passed={passed || undefined}>
+						{passed ? (
+							<IconCheck size="1em" aria-hidden />
+						) : password === "" ? (
+							<IconPoint size="1em" aria-hidden />
+						) : (
+							<IconX size="1em" aria-hidden />
+						)}
 						<span>
-							{rule.label}
+							{label}
 							<VisuallyHidden>, {passed ? passedLabel : pendingLabel}</VisuallyHidden>
 						</span>
 					</li>

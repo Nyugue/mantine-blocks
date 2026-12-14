@@ -1,10 +1,11 @@
-import { type Factory, factory, Group, SegmentedControl, Stack, Text, useProps } from "@mantine/core";
+import { type Factory, Flex, factory, SegmentedControl, Stack, Text, useProps } from "@mantine/core";
 import { useInterval, useUncontrolled } from "@mantine/hooks";
-import { IconPlayerStop, IconRefresh } from "@tabler/icons-react";
+import { IconPlayerStopFilled, IconRefresh } from "@tabler/icons-react";
 import {
 	type DateLike,
 	emptyValue,
 	formatElapsed,
+	formatNumber,
 	humanize,
 	RecordTable,
 	type RecordTableProps,
@@ -13,7 +14,8 @@ import {
 	tabularStyle,
 	useFormatSettings,
 } from "mantine-blocks";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { visibleFrom } from "../../shared/visibleFrom";
 
 export interface Run {
 	id: string | number;
@@ -64,9 +66,16 @@ export type RunsTableProps = Omit<
 	statusLabel?: string;
 	/** @default "Attempt" */
 	attemptLabel?: string;
+	/** A run's attempt out of the most it gets @default (attempt, maxAttempts, formattedAttempt, formattedMaxAttempts) => `${formattedAttempt} / ${formattedMaxAttempts}` */
+	attemptOfLabel?: (
+		attempt: number,
+		maxAttempts: number,
+		formattedAttempt: string,
+		formattedMaxAttempts: string,
+	) => string;
 	/** @default "Started" */
 	startedLabel?: string;
-	/** @default "Time" */
+	/** @default "Duration" */
 	durationLabel?: string;
 	/** @default (name) => `Retry ${name}` */
 	retryLabel?: (name: string) => string;
@@ -93,8 +102,10 @@ const defaultProps = {
 	nameLabel: "Run",
 	statusLabel: "Status",
 	attemptLabel: "Attempt",
+	attemptOfLabel: (_attempt: number, _maxAttempts: number, formattedAttempt: string, formattedMaxAttempts: string) =>
+		`${formattedAttempt} / ${formattedMaxAttempts}`,
 	startedLabel: "Started",
-	durationLabel: "Time",
+	durationLabel: "Duration",
 	retryLabel: (name: string) => `Retry ${name}`,
 	cancelLabel: (name: string) => `Cancel ${name}`,
 	cancelConsequence: "It stops where it is and won't be retried.",
@@ -107,6 +118,7 @@ const all = "";
 function Elapsed({ since, locale }: { since: DateLike; locale?: string }) {
 	const [now, setNow] = useState<number | null>(null);
 
+	useEffect(() => setNow(Date.now()), []);
 	useInterval(() => setNow(Date.now()), 1000, { autoInvoke: true });
 
 	return now === null ? emptyValue : formatElapsed(Math.max(0, now - new Date(since).getTime()), locale);
@@ -132,6 +144,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 		nameLabel,
 		statusLabel,
 		attemptLabel,
+		attemptOfLabel,
 		startedLabel,
 		durationLabel,
 		retryLabel,
@@ -160,16 +173,17 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 				{
 					accessor: "name",
 					title: nameLabel,
+					noWrap: false,
 					render: (run) => (
 						<div>
-							<Group gap="xs" wrap="nowrap">
+							<Flex columnGap="xs" wrap="wrap" align="baseline">
 								<Text size="sm" fw={500}>
 									{run.name}
 								</Text>
 								<Text size="xs" c="dimmed" ff="monospace">
 									{run.id}
 								</Text>
-							</Group>
+							</Flex>
 							{run.error && <TruncatedText value={run.error} size="xs" c="danger" />}
 						</div>
 					),
@@ -180,22 +194,32 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 					title: attemptLabel,
 					textAlign: "right",
 					hidden: !runs.some((run) => run.attempt !== undefined),
+					visibleMediaQuery: visibleFrom("sm"),
 					render: (run) =>
 						run.attempt !== undefined && (
 							<Text size="sm" style={tabularStyle}>
-								{run.maxAttempts === undefined ? run.attempt : `${run.attempt} / ${run.maxAttempts}`}
+								{run.maxAttempts === undefined
+									? formatNumber(run.attempt, { locale })
+									: attemptOfLabel(
+											run.attempt,
+											run.maxAttempts,
+											formatNumber(run.attempt, { locale }),
+											formatNumber(run.maxAttempts, { locale }),
+										)}
 							</Text>
 						),
 				},
 				{
 					accessor: "startedAt",
 					title: startedLabel,
+					visibleMediaQuery: visibleFrom("sm"),
 					render: (run) => <RelativeTime value={run.startedAt} size="sm" />,
 				},
 				{
 					accessor: "duration",
 					title: durationLabel,
 					textAlign: "right",
+					visibleMediaQuery: visibleFrom("xs"),
 					render: (run) => (
 						<Text size="sm" style={tabularStyle}>
 							{run.duration == null && run.startedAt != null && runningStatuses.includes(run.status) ? (
@@ -217,7 +241,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 				onCancel &&
 					cancelStatuses.includes(run.status) && {
 						label: cancelLabel(run.name),
-						icon: <IconPlayerStop size="1em" aria-hidden />,
+						icon: <IconPlayerStopFilled size="1em" aria-hidden />,
 						tone: "danger",
 						confirm: cancelConsequence,
 						run: () => onCancel(run),

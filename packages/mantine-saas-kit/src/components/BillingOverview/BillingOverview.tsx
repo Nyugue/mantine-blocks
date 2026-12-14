@@ -50,7 +50,7 @@ export interface BillingOverviewProps extends BoxProps, StylesApiProps<BillingOv
 	/** Shows a button to change plan, which may be async: it stays pending and shows the error if it throws */
 	onChangePlan?: () => unknown;
 	/** Shows a button to update the payment method, which may be async */
-	onManagePayment?: () => unknown;
+	onUpdatePayment?: () => unknown;
 	/** Under the figures, such as usage meters */
 	children?: ReactNode;
 	/** @default (amount, interval) => interval ? `${amount} / ${interval}` : amount */
@@ -104,7 +104,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 		nextInvoice,
 		paymentMethod,
 		onChangePlan,
-		onManagePayment,
+		onUpdatePayment,
 		children,
 		priceLabel,
 		renewsLabel,
@@ -180,7 +180,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 			)}
 
 			{nextInvoice && (
-				<SimpleGrid cols={2} mt="lg" {...getStyles("figures")}>
+				<SimpleGrid cols={{ base: 1, xs: 2 }} mt="lg" {...getStyles("figures")}>
 					<Stat size="sm" label={nextInvoiceLabel} value={money(nextInvoice.amount, nextInvoice.currency)} />
 					<Stat size="sm" label={dueLabel} value={date(nextInvoice.dueAt)} />
 				</SimpleGrid>
@@ -196,7 +196,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 					</Text>
 					<PaymentMethodCard
 						method={paymentMethod}
-						onUpdate={onManagePayment}
+						onUpdate={onUpdatePayment}
 						withBorder={false}
 						p={0}
 						{...getStyles("paymentMethod")}

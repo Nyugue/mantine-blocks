@@ -1,9 +1,9 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
-import type { MemberRole, WorkspaceInvite, WorkspaceMember } from "../../../shared/members";
+import type { Role, WorkspaceInvite, WorkspaceMember } from "../../../shared/members";
 import { MembersTable } from "../MembersTable";
 
-const roles: MemberRole[] = [
+const roles: Role[] = [
 	{ value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer, in the workspace settings" },
 	{ value: "admin", label: "Admin" },
 	{ value: "member", label: "Member" },
@@ -88,11 +88,11 @@ function Demo() {
 }
 
 const code = `
-import type { MemberRole, WorkspaceInvite, WorkspaceMember } from "mantine-saas-kit";
+import type { Role, WorkspaceInvite, WorkspaceMember } from "mantine-saas-kit";
 import { MembersTable } from "mantine-saas-kit";
 import { useState } from "react";
 
-const roles: MemberRole[] = [
+const roles: Role[] = [
   { value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer, in the workspace settings" },
   { value: "admin", label: "Admin" },
   { value: "member", label: "Member" },

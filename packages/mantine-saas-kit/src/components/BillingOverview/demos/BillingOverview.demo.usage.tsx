@@ -21,7 +21,7 @@ function Demo() {
       nextInvoice={{ amount: 14700, currency: "EUR", dueAt: "2027-01-14" }}
       paymentMethod={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028, holder: "Ada Moreau" }}
       onChangePlan={() => setPricingOpened(true)}
-      onManagePayment={() => api.openPaymentPortal()}
+      onUpdatePayment={() => api.openPaymentPortal()}
     >
       <UsageMeter label="Seats" used={3} limit={5} mt="lg" />
     </BillingOverview>
@@ -39,7 +39,7 @@ function Demo(props: Partial<BillingOverviewProps>) {
 			nextInvoice={{ amount: 14700, currency: "EUR", dueAt: "2027-01-14" }}
 			paymentMethod={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028, holder: "Ada Moreau" }}
 			onChangePlan={wait}
-			onManagePayment={wait}
+			onUpdatePayment={wait}
 			{...props}
 		>
 			<UsageMeter label="Seats" used={3} limit={5} mt="lg" />

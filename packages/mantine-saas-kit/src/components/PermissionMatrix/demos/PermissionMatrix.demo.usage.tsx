@@ -1,13 +1,9 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
-import {
-	PermissionMatrix,
-	type PermissionMatrixPermission,
-	type PermissionMatrixRole,
-	type PermissionMatrixValue,
-} from "../PermissionMatrix";
+import type { Role } from "../../../shared/members";
+import { PermissionMatrix, type PermissionMatrixPermission, type PermissionMatrixValue } from "../PermissionMatrix";
 
-const roles: PermissionMatrixRole[] = [
+const roles: Role[] = [
 	{ value: "owner", label: "Owner", disabledReason: "The owner can do everything" },
 	{ value: "admin", label: "Admin" },
 	{ value: "member", label: "Member" },
@@ -41,10 +37,10 @@ function Demo() {
 }
 
 const code = `
-import { PermissionMatrix, type PermissionMatrixPermission, type PermissionMatrixRole, type PermissionMatrixValue } from "mantine-saas-kit";
+import { PermissionMatrix, type PermissionMatrixPermission, type PermissionMatrixValue, type Role } from "mantine-saas-kit";
 import { useState } from "react";
 
-const roles: PermissionMatrixRole[] = [
+const roles: Role[] = [
   { value: "owner", label: "Owner", disabledReason: "The owner can do everything" },
   { value: "admin", label: "Admin" },
   { value: "member", label: "Member" },

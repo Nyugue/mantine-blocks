@@ -11,10 +11,9 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { byGroup } from "mantine-blocks";
-import { Fragment } from "react";
 import type { ApiScope, ApiScopeAccess, ApiScopesValue } from "../../shared/apiKeys";
-import classes from "./ApiScopesPicker.module.css";
+import { GroupedRows } from "../../shared/CheckMatrix";
+import classes from "../../shared/CheckMatrix.module.css";
 
 export type ApiScopesPickerStylesNames = "root" | "table" | "group" | "row" | "label" | "control";
 
@@ -95,41 +94,30 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<Table {...getStyles("table")}>
-				<Table.Tbody>
-					{byGroup(scopes).map(([group, items]) => (
-						<Fragment key={group ?? ""}>
-							{group && (
-								<Table.Tr {...getStyles("group")}>
-									<Table.Th colSpan={2} scope="colgroup">
-										{group}
-									</Table.Th>
-								</Table.Tr>
-							)}
-							{items.map((scope) => (
-								<Table.Tr key={scope.value} {...getStyles("row")}>
-									<Table.Th scope="row" fw="normal" {...getStyles("label")}>
-										{scope.label}
-									</Table.Th>
-									<Table.Td ta="right">
-										<SegmentedControl
-											size="xs"
-											aria-label={accessLabel(scope.label)}
-											readOnly={readOnly}
-											value={current[scope.value] ?? "none"}
-											onChange={(access) => setCurrent({ ...current, [scope.value]: access as ApiScopeAccess })}
-											data={[
-												{ value: "none", label: noneLabel },
-												{ value: "read", label: readLabel },
-												...(scope.readOnly ? [] : [{ value: "write", label: writeLabel }]),
-											]}
-											{...getStyles("control")}
-										/>
-									</Table.Td>
-								</Table.Tr>
-							))}
-						</Fragment>
-					))}
-				</Table.Tbody>
+				<GroupedRows rows={scopes} span={2} groupStyles={getStyles("group")}>
+					{(scope) => (
+						<Table.Tr key={scope.value} {...getStyles("row")}>
+							<Table.Th scope="row" fw="normal" {...getStyles("label")}>
+								{scope.label}
+							</Table.Th>
+							<Table.Td w="1%">
+								<SegmentedControl
+									fullWidth
+									aria-label={accessLabel(scope.label)}
+									readOnly={readOnly}
+									value={current[scope.value] ?? "none"}
+									onChange={(access) => setCurrent({ ...current, [scope.value]: access as ApiScopeAccess })}
+									data={[
+										{ value: "none", label: noneLabel },
+										{ value: "read", label: readLabel },
+										...(scope.readOnly ? [] : [{ value: "write", label: writeLabel }]),
+									]}
+									{...getStyles("control")}
+								/>
+							</Table.Td>
+						</Table.Tr>
+					)}
+				</GroupedRows>
 			</Table>
 		</Box>
 	);

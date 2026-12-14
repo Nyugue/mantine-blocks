@@ -191,28 +191,35 @@ export function formatDuration(minutes: number | Empty, locale?: string) {
 export function formatElapsed(milliseconds: number | Empty, locale?: string) {
 	if (!isNumber(milliseconds)) return emptyValue;
 
-	const unit = (value: number, name: "millisecond" | "second", digits = 0) =>
-		new Intl.NumberFormat(locale, {
-			style: "unit",
-			unit: name,
-			unitDisplay: "short",
-			maximumFractionDigits: digits,
-		}).format(value);
+	if (milliseconds < 999.5)
+		return new Intl.DurationFormat(locale, { style: "narrow" }).format({ milliseconds: Math.round(milliseconds) });
+	if (milliseconds < 10_000) {
+		const tenths = Math.round(milliseconds / 100);
+		return new Intl.DurationFormat(locale, { style: "narrow", milliseconds: "numeric", fractionalDigits: 1 }).format({
+			seconds: Math.floor(tenths / 10),
+			milliseconds: (tenths % 10) * 100,
+		});
+	}
 
-	if (milliseconds < 1000) return unit(Math.round(milliseconds), "millisecond");
-	if (milliseconds < 60_000) return unit(milliseconds / 1000, "second", milliseconds < 10_000 ? 1 : 0);
-
+	const narrow = new Intl.DurationFormat(locale, { style: "narrow" });
 	const seconds = Math.round(milliseconds / 1000);
 	const hours = Math.floor(seconds / 3600);
 	const minutes = Math.floor((seconds % 3600) / 60);
 
-	return new Intl.DurationFormat(locale, { style: "narrow" }).format(
-		hours > 0 ? { hours, minutes } : { minutes, seconds: seconds % 60 },
-	);
+	return narrow.format(hours > 0 ? { hours, minutes } : minutes > 0 ? { minutes, seconds: seconds % 60 } : { seconds });
 }
 
 function dayKey(date: Date, timeZone?: string) {
 	return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(date);
+}
+
+export function daysBetween(from: DateLike | Empty, to: DateLike | Empty, timeZone?: string) {
+	const start = toDate(from);
+	const end = toDate(to);
+
+	if (!start || !end) return null;
+
+	return Math.round((Date.parse(dayKey(end, timeZone)) - Date.parse(dayKey(start, timeZone))) / 86_400_000);
 }
 
 /** Items with an invalid date are left out */

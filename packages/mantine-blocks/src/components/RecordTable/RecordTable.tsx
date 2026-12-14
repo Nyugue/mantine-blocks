@@ -14,7 +14,7 @@ import {
 	VisuallyHidden,
 } from "@mantine/core";
 import { IconDots } from "@tabler/icons-react";
-import { DataTable, type DataTableColumn, type DataTableProps } from "mantine-datatable";
+import { DataTable, type DataTableColumn, type DataTableProps, getRecordId } from "mantine-datatable";
 import { type ReactNode, type Ref, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
@@ -25,10 +25,12 @@ import { displayColumn } from "../../shared/fieldColumn";
 import { useFieldTypes } from "../../shared/fieldTypes";
 import { useFilters } from "../../shared/filterScope";
 import { linkRoot } from "../../shared/linkRoot";
+import type { RecordId } from "../../shared/record";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
+import { RecordDrawer } from "../RecordDrawer/RecordDrawer";
 
 export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	/** Shows each value as this field type does, such as "money" or "date". `render` replaces it. */
@@ -110,6 +112,10 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	noMatchText?: string;
 	/** Keeps the order and visibility of the columns in the preferences under this key, where `ColumnsMenu` and `SavedViews` change them */
 	storageKey?: string;
+	/** Opens a record in a `RecordDrawer` with this as its body, from its row or its first column, which becomes a button. The drawer's arrows step through the table's records. */
+	renderDetails?: (record: Row) => ReactNode;
+	/** Heads the drawer @default the first column's value */
+	detailsTitle?: (record: Row) => ReactNode;
 };
 
 export type RecordTableFactory = Factory<{
@@ -336,6 +342,8 @@ function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 
 const isAction = (action: RowAction | false | null | undefined): action is RowAction => Boolean(action);
 
+const interactive = "a, button, input, select, textarea, label, [role='button'], [role='combobox'], [role='switch']";
+
 export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: RecordTableProps<Row>) => {
 	"use memo";
 
@@ -347,6 +355,8 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		moreActionsLabel,
 		errorMessage,
 		storageKey,
+		renderDetails,
+		detailsTitle,
 		minHeight: ownMinHeight,
 		noRecordsText: ownNoRecordsText,
 		noMatchText,
@@ -357,10 +367,13 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const { search, where } = useFilters();
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
+	const records = others.records ?? [];
+	const [details, setDetails] = useState<{ id: RecordId; opened: boolean } | null>(null);
+	const openDetails = (id: RecordId) => setDetails({ id, opened: true });
 
-	const actions = new Map(
-		(others.records ?? []).map((record) => [record, rowActions?.(record).filter(isAction) ?? []]),
-	);
+	const idOf = (record: Row) => getRecordId(record, others.idAccessor ?? "id") as RecordId;
+
+	const actions = new Map(records.map((record) => [record, rowActions?.(record).filter(isAction) ?? []]));
 	const counts = [...actions.values()].map((list) => list.length);
 	const withActions = counts.some((count) => count > 0);
 	const folded = counts.some((count) => count > inlineRowActions);
@@ -395,17 +408,38 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	};
 
 	const identity = columns.findIndex(({ href }) => href !== undefined);
+	const opener = renderDetails && identity === -1 ? 0 : -1;
+	const cellOf = (column: DataTableColumn<Row>, record: Row, row: number) =>
+		column.render ? column.render(record, row) : (readPath(record, String(column.accessor)) as ReactNode);
 
 	const typed = columns.map(({ href, ...entry }, index): DataTableColumn<Row> => {
 		const column = shown(entry);
+
+		if (index === opener)
+			return {
+				...column,
+				render: (record, row) => (
+					<Anchor
+						component="button"
+						type="button"
+						inherit
+						ta="start"
+						onClick={(event) => {
+							event.stopPropagation();
+							openDetails(idOf(record));
+						}}
+					>
+						{cellOf(column, record, row)}
+					</Anchor>
+				),
+			};
+
 		if (href === undefined) return column;
 
 		return {
 			...column,
 			render: (record, row) => {
-				const content = column.render
-					? column.render(record, row)
-					: (readPath(record, String(column.accessor)) as ReactNode);
+				const content = cellOf(column, record, row);
 				const to = href(record);
 				if (to === undefined) return content;
 
@@ -428,7 +462,21 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const layout = useColumnLayout<Row>({ columns: typed, storageKey });
 
-	if (others.fetching && (others.records ?? []).length === 0)
+	const detailed = details && records.find((record) => idOf(record) === details.id);
+	const titleOf = (record: Row) => {
+		if (detailsTitle) return detailsTitle(record);
+		const value = columns[0] && readPath(record, String(columns[0].accessor));
+		return typeof value === "string" || typeof value === "number" ? value : undefined;
+	};
+
+	const onRowClick: DataTableProps<Row>["onRowClick"] = renderDetails
+		? (click) => {
+				others.onRowClick?.(click);
+				if (!(click.event.target as Element).closest(interactive)) openDetails(idOf(click.record));
+			}
+		: others.onRowClick;
+
+	if (others.fetching && records.length === 0)
 		return (
 			<DataTable
 				{...(pick(others, placeholderProps) as object)}
@@ -442,66 +490,82 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 					isRecordSelectable: () => false,
 				})}
 				columns={[
-					...layout.effectiveColumns.map(({ accessor, title, width, textAlign, hidden }, column) => ({
-						accessor: String(accessor),
-						title,
-						width,
-						textAlign,
-						hidden,
-						render: ({ row }: { row: number }) => (
-							<Skeleton
-								height={12}
-								radius="xl"
-								width={`${45 + ((row * 3 + column * 5) % 7) * 7}%`}
-								display="inline-block"
-							/>
-						),
-					})),
+					...layout.effectiveColumns.map(
+						({ accessor, title, width, textAlign, hidden, visibleMediaQuery }, column) => ({
+							accessor: String(accessor),
+							title,
+							width,
+							textAlign,
+							hidden,
+							visibleMediaQuery,
+							render: ({ row }: { row: number }) => (
+								<Skeleton
+									height={12}
+									radius="xl"
+									width={`${45 + ((row * 3 + column * 5) % 7) * 7}%`}
+									display="inline-block"
+								/>
+							),
+						}),
+					),
 					{ ...actionsColumn, hidden: !rowActions, render: () => <Skeleton height={28} width={28} /> },
 				]}
 			/>
 		);
 
-	if (!rowActions)
-		return (
-			<DataTable<Row>
-				{...(others as object)}
-				minHeight={minHeight}
-				noRecordsText={noRecordsText}
-				columns={layout.effectiveColumns}
-			/>
-		);
-
-	return (
+	const table = (
 		<DataTable<Row>
 			pinLastColumn={withActions}
 			{...(others as object)}
+			onRowClick={onRowClick}
 			minHeight={minHeight}
 			noRecordsText={noRecordsText}
 			columns={[
 				...layout.effectiveColumns,
-				{
-					...actionsColumn,
-					textAlign: "right",
-					hidden: !withActions,
-					render: (record) => {
-						const own = actions.get(record) ?? [];
+				...(rowActions
+					? [
+							{
+								...actionsColumn,
+								textAlign: "right" as const,
+								hidden: !withActions,
+								render: (record: Row) => {
+									const own = actions.get(record) ?? [];
 
-						return (
-							<Group gap={2} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
-								{folded
-									? own.length > 0 && (
-											<RowActionsMenu actions={own} label={moreActionsLabel} errorMessage={errorMessage} />
-										)
-									: own.map((action) => (
-											<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
-										))}
-							</Group>
-						);
-					},
-				},
+									return (
+										<Group gap={2} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
+											{folded
+												? own.length > 0 && (
+														<RowActionsMenu actions={own} label={moreActionsLabel} errorMessage={errorMessage} />
+													)
+												: own.map((action) => (
+														<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
+													))}
+										</Group>
+									);
+								},
+							},
+						]
+					: []),
 			]}
 		/>
+	);
+
+	if (!renderDetails) return table;
+
+	return (
+		<>
+			{table}
+			<RecordDrawer
+				opened={Boolean(details?.opened && detailed)}
+				onClose={() => setDetails((current) => current && { ...current, opened: false })}
+				title={detailed && titleOf(detailed)}
+				ids={records.map(idOf)}
+				recordId={details?.id}
+				onNavigate={openDetails}
+			>
+				{detailed && renderDetails(detailed)}
+			</RecordDrawer>
+		</>
 	);
 });
 

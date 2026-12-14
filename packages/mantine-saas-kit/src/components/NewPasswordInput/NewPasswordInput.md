@@ -20,12 +20,12 @@ import { NewPasswordInput, passwordRules } from "mantine-saas-kit";
 
 <!-- Generated from NewPasswordInput.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop           | Type             | Default     | Description                                                                                           |
-| -------------- | ---------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
-| `defaultValue` | `string`         |             |                                                                                                       |
-| `passedLabel`  | `string`         | `"done"`    | Read after a rule the password meets                                                                  |
-| `pendingLabel` | `string`         | `"not yet"` | Read after a rule it doesn't meet yet                                                                 |
-| `rules`        | `PasswordRule[]` | required    | Listed under the field, such as `passwordRules.minLength(12)` from core or your own `{ label, test }` |
-| `value`        | `string`         |             |                                                                                                       |
+| Prop           | Type             | Default     | Description                                                                                 |
+| -------------- | ---------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| `defaultValue` | `string`         |             |                                                                                             |
+| `passedLabel`  | `string`         | `"done"`    | Read after a rule the password meets                                                        |
+| `pendingLabel` | `string`         | `"not yet"` | Read after a rule it doesn't meet yet                                                       |
+| `rules`        | `PasswordRule[]` | required    | Listed under the field, such as `passwordRules.minLength(12)` or your own `{ label, test }` |
+| `value`        | `string`         |             |                                                                                             |
 
 <!-- props:end -->

@@ -725,14 +725,7 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	RecordDrawer: (
 		<Frame scale={0.55}>
-			<RecordDrawer
-				opened
-				onClose={noop}
-				title="Fix the invoice export"
-				size={360}
-				storageKey="mantine-blocks:preview-record-drawer"
-				{...inFrame}
-			>
+			<RecordDrawer opened onClose={noop} title="Fix the invoice export" snapPoints={[360, "90%"]} {...inFrame}>
 				<DataList>
 					<DataList.Item>
 						<DataList.ItemLabel>Status</DataList.ItemLabel>
@@ -966,7 +959,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			nextInvoice={{ amount: 14700, currency: "EUR", dueAt: "2027-01-14" }}
 			paymentMethod={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028 }}
 			onChangePlan={noop}
-			onManagePayment={noop}
+			onUpdatePayment={noop}
 			maw={480}
 			mx="auto"
 		/>
@@ -991,7 +984,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			currency="EUR"
 			nextRenewal={{ amount: 4900, date: "2027-01-14" }}
 			onConfirm={noop}
-			onCancel={noop}
+			onBack={noop}
 			maw={420}
 			mx="auto"
 		/>

@@ -13,18 +13,19 @@ import {
 	useAsyncAction,
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic } from "react";
-import type { MemberRole, MemberStatus, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
+import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
+import { visibleFrom } from "../../shared/visibleFrom";
 
 export type MemberAction = "roleChange" | "resendInvite" | "revokeInvite" | "resetTwoStep" | "remove";
 
 export type MembersTableProps = Omit<
 	RecordTableProps<WorkspaceMember>,
-	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
+	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor" | "renderDetails" | "detailsTitle"
 > & {
 	members: WorkspaceMember[];
 	/** Listed after the members, as invited */
 	invites?: WorkspaceInvite[];
-	roles: MemberRole[];
+	roles: Role[];
 	/** Their own row can't change its role or be removed */
 	currentUserId?: WorkspaceMember["id"];
 	/** Changes a role from its row. It may be async: the row shows the new role until it settles, and the error if it throws. */
@@ -115,7 +116,7 @@ const defaultProps = {
 
 interface RoleCellProps {
 	member: WorkspaceMember;
-	roles: MemberRole[];
+	roles: Role[];
 	label: string;
 	errorMessage: ReactNode;
 	onChange: (member: WorkspaceMember, role: string) => unknown;
@@ -209,7 +210,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 	};
 
 	const actionsOf = (member: MemberRow): (RowAction | false | undefined)[] => {
-		if (own(member) || roleOf(member)?.disabledReason) return [];
+		if (own(member)) return [];
 
 		const name = member.user.name;
 		const { invite } = member;
@@ -231,6 +232,8 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 						run: () => onRevokeInvite(invite),
 					}),
 			];
+
+		if (roleOf(member)?.disabledReason) return [];
 
 		return [
 			member.twoStep &&
@@ -269,7 +272,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					title: memberLabel,
 					sortable,
 					render: (member) => (
-						<Group gap="xs" wrap="nowrap">
+						<Group gap="xs" wrap="nowrap" align="baseline">
 							<UserChip user={member.user} withEmail={member.user.email !== member.user.name} />
 							{own(member) && (
 								<Text size="xs" c="dimmed">
@@ -283,7 +286,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					accessor: "role",
 					title: roleLabel,
 					sortable,
-					width: "7.5rem",
+					visibleMediaQuery: visibleFrom("xs"),
 					render: (member) => {
 						const role = roleOf(member);
 						const label = role?.label ?? member.role;
@@ -313,6 +316,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					accessor: "twoStep",
 					title: twoStepLabel,
 					hidden: !withTwoStep,
+					visibleMediaQuery: visibleFrom("sm"),
 					render: (member) =>
 						member.invite || member.twoStep === undefined ? (
 							emptyValue
@@ -330,6 +334,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					title: lastActiveLabel,
 					sortable,
 					hidden: !withLastActive,
+					visibleMediaQuery: visibleFrom("sm"),
 					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
 				},
 			]}

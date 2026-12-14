@@ -11,6 +11,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { formatNumber, tabularStyle, useFormatSettings } from "mantine-blocks";
 import { type ReactNode, useId } from "react";
 
@@ -88,7 +89,7 @@ export const UsageMeter = factory<UsageMeterFactory>((_props) => {
 	const format = (value: number) => formatNumber(value, { locale, compact });
 
 	const limited = limit !== undefined && limit !== null;
-	const ratio = limited && limit > 0 ? used / limit : 0;
+	const ratio = limited && used > 0 ? used / limit : 0;
 	const tone = !limited ? undefined : ratio > 1 ? "danger" : ratio >= warnAt ? "warning" : undefined;
 	const amount = limited ? usedLabel(used, limit, format(used), format(limit)) : unlimitedLabel(used, format(used));
 
@@ -98,19 +99,22 @@ export const UsageMeter = factory<UsageMeterFactory>((_props) => {
 				<Text id={id} size="sm" fw={500} {...getStyles("label")}>
 					{label}
 				</Text>
-				<Text
-					size="sm"
-					c={tone ?? "dimmed"}
-					fw={tone ? 500 : undefined}
-					{...getStyles("value", { style: tabularStyle })}
-				>
-					{amount}
-				</Text>
+				<Group gap="0.3em" wrap="nowrap" c={tone ?? "dimmed"} {...getStyles("value", { style: tabularStyle })}>
+					{tone && <IconAlertTriangle size="1em" aria-hidden />}
+					<Text size="sm" fw={tone ? 500 : undefined}>
+						{amount}
+					</Text>
+				</Group>
 			</Group>
 
 			{limited && (
 				<Progress.Root size="sm" {...getStyles("bar")}>
-					<Progress.Section value={Math.min(ratio, 1) * 100} color={tone} aria-labelledby={id} />
+					<Progress.Section
+						value={Math.min(ratio, 1) * 100}
+						color={tone}
+						aria-labelledby={id}
+						aria-valuetext={amount}
+					/>
 				</Progress.Root>
 			)}
 

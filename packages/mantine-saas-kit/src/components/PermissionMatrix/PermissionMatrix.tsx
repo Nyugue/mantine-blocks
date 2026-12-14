@@ -1,28 +1,18 @@
 import {
 	Box,
 	type BoxProps,
-	Center,
-	Checkbox,
 	type ElementProps,
 	type Factory,
 	factory,
 	type StylesApiProps,
-	Table,
-	Text,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { byGroup, Locked } from "mantine-blocks";
-import { Fragment, type ReactNode } from "react";
-import classes from "./PermissionMatrix.module.css";
-
-export interface PermissionMatrixRole {
-	value: string;
-	label: string;
-	/** Keeps the role's permissions as they are, such as the owner's, and says why */
-	disabledReason?: ReactNode;
-}
+import type { ReactNode } from "react";
+import { CheckMatrix, toggleIn } from "../../shared/CheckMatrix";
+import classes from "../../shared/CheckMatrix.module.css";
+import type { Role } from "../../shared/members";
 
 export interface PermissionMatrixPermission {
 	value: string;
@@ -42,7 +32,7 @@ export interface PermissionMatrixProps
 		StylesApiProps<PermissionMatrixFactory>,
 		ElementProps<"div", "onChange" | "defaultValue" | "value"> {
 	/** The columns */
-	roles: PermissionMatrixRole[];
+	roles: Role[];
 	/** The rows, grouped by `group` in the order the groups first appear */
 	permissions: PermissionMatrixPermission[];
 	value?: PermissionMatrixValue;
@@ -106,75 +96,18 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPermissions, onChange });
 
-	const has = (role: string, key: string) => current[role]?.includes(key) ?? false;
-
-	const toggle = (role: string, key: string) =>
-		setCurrent({
-			...current,
-			[role]: has(role, key)
-				? (current[role] ?? []).filter((candidate) => candidate !== key)
-				: [...(current[role] ?? []), key],
-		});
-
 	return (
 		<Box {...getStyles("root")} {...others}>
-			<Table.ScrollContainer minWidth={`${12 + roles.length * 6}rem`}>
-				<Table {...getStyles("table")}>
-					<Table.Thead>
-						<Table.Tr>
-							<Table.Th>{permissionLabel}</Table.Th>
-							{roles.map((role) => (
-								<Table.Th key={role.value} ta="center">
-									{role.disabledReason ? (
-										<Center>
-											<Locked label={role.label} reason={role.disabledReason} />
-										</Center>
-									) : (
-										role.label
-									)}
-								</Table.Th>
-							))}
-						</Table.Tr>
-					</Table.Thead>
-					<Table.Tbody>
-						{byGroup(permissions).map(([group, items]) => (
-							<Fragment key={group ?? ""}>
-								{group && (
-									<Table.Tr {...getStyles("group")}>
-										<Table.Th colSpan={roles.length + 1} scope="colgroup">
-											{group}
-										</Table.Th>
-									</Table.Tr>
-								)}
-								{items.map((permission) => (
-									<Table.Tr key={permission.value}>
-										<Table.Th scope="row" fw="normal" {...getStyles("label")}>
-											{permission.label}
-											{permission.description && (
-												<Text size="xs" c="dimmed" {...getStyles("description")}>
-													{permission.description}
-												</Text>
-											)}
-										</Table.Th>
-										{roles.map((role) => (
-											<Table.Td key={role.value}>
-												<Center>
-													<Checkbox
-														aria-label={checkboxLabel(role.label, permission.label)}
-														checked={has(role.value, permission.value)}
-														disabled={readOnly || Boolean(role.disabledReason)}
-														onChange={() => toggle(role.value, permission.value)}
-													/>
-												</Center>
-											</Table.Td>
-										))}
-									</Table.Tr>
-								))}
-							</Fragment>
-						))}
-					</Table.Tbody>
-				</Table>
-			</Table.ScrollContainer>
+			<CheckMatrix
+				rows={permissions}
+				columns={roles}
+				rowsLabel={permissionLabel}
+				readOnly={readOnly}
+				checked={(permission, role) => current[role.value]?.includes(permission.value) ?? false}
+				onToggle={(permission, role) => setCurrent(toggleIn(current, role.value, permission.value))}
+				checkboxLabel={(permission, role) => checkboxLabel(role.label, permission.label)}
+				getStyles={getStyles}
+			/>
 		</Box>
 	);
 });

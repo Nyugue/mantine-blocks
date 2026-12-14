@@ -6,6 +6,7 @@ import {
 	type Factory,
 	factory,
 	Group,
+	Loader,
 	type StylesApiProps,
 	Text,
 	Tooltip,
@@ -14,27 +15,34 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { useUncontrolled } from "@mantine/hooks";
-import { IconCheck, IconSelector, IconStack2 } from "@tabler/icons-react";
-import { useState } from "react";
-import { EntityAvatar, type EntityOption } from "../../shared/entitySearch";
+import { useMergedRef, useUncontrolled } from "@mantine/hooks";
+import { IconCheck, IconPlus, IconSelector, IconStack2 } from "@tabler/icons-react";
+import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useAsyncAction } from "../../shared/asyncAction";
+import { createValue, EntityAvatar, type EntityOption, EntityOptionBody } from "../../shared/entitySearch";
 
-export type TenantSwitcherStylesNames = "root" | "label" | "icon";
+export type TenantSwitcherStylesNames = "root" | "label" | "icon" | "error";
 
 export interface TenantSwitcherProps
 	extends BoxProps,
 		StylesApiProps<TenantSwitcherFactory>,
 		ElementProps<"button", "value" | "defaultValue" | "onChange" | "children"> {
-	/** The tenants to pick from, with their `id`, `name` and, for a logo, `icon` */
+	/** The tenants to pick from, with their `id`, `name` and, for a logo, `icon` or `image` */
 	tenants: EntityOption[];
 	/** The picked tenant's id. `null` is every tenant with `withAll`, and none without it. */
 	value?: string | null;
 	defaultValue?: string | null;
-	onChange?: (value: string | null) => void;
+	/** Switches to the picked tenant. It may be async: the list stays open and pending until it resolves, and shows the error if it throws. */
+	onChange?: (value: string | null) => unknown;
 	/** Offers every tenant at once, as `null`, for backends that can read across tenants */
 	withAll?: boolean;
+	/** Adds an entry at the end of the list that runs it, such as opening a form to create a tenant */
+	onCreate?: () => void;
 	/** Shows the avatar only, as `AppFrame` does while its sidebar is collapsed */
 	collapsed?: boolean;
+	/** Adds a search box over the list @default true */
+	searchable?: boolean;
 	/** Names the list of tenants for screen readers @default "Tenants" */
 	label?: string;
 	/** @default "All tenants" */
@@ -45,6 +53,10 @@ export interface TenantSwitcherProps
 	searchPlaceholder?: string;
 	/** @default "No tenant matches" */
 	nothingFoundLabel?: string;
+	/** @default "Create a tenant" */
+	createLabel?: string;
+	/** Shown when `onChange` throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
 }
 
 export type TenantSwitcherFactory = Factory<{
@@ -54,11 +66,14 @@ export type TenantSwitcherFactory = Factory<{
 }>;
 
 const defaultProps = {
+	searchable: true,
 	label: "Tenants",
 	allLabel: "All tenants",
 	placeholder: "Pick a tenant",
 	searchPlaceholder: "Search tenants",
 	nothingFoundLabel: "No tenant matches",
+	createLabel: "Create a tenant",
+	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<TenantSwitcherProps>;
 
 const all = "\0all";
@@ -73,12 +88,16 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		defaultValue,
 		onChange,
 		withAll,
+		onCreate,
 		collapsed,
+		searchable,
 		label,
 		allLabel,
 		placeholder,
 		searchPlaceholder,
 		nothingFoundLabel,
+		createLabel,
+		errorMessage,
 		classNames,
 		className,
 		style,
@@ -86,6 +105,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		unstyled,
 		vars,
 		attributes,
+		ref,
 		...others
 	} = props;
 
@@ -102,15 +122,28 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		vars,
 	});
 
-	const [tenant, setTenant] = useUncontrolled<string | null>({ value, defaultValue, finalValue: null, onChange });
+	const [tenant, setTenant] = useUncontrolled<string | null>({ value, defaultValue, finalValue: null });
 	const [search, setSearch] = useState("");
+	const [opened, setOpened] = useState(false);
+	const [picked, setPicked] = useState<string | null>(null);
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
+	const buttonRef = useRef<HTMLButtonElement>(null);
+	const mergedRef = useMergedRef(ref, buttonRef);
+
+	const close = () => {
+		setOpened(false);
+		setSearch("");
+		clearFailure();
+	};
 
 	const combobox = useCombobox({
-		onDropdownOpen: () => combobox.focusSearchInput(),
-		onDropdownClose: () => {
-			combobox.resetSelectedOption();
-			setSearch("");
+		opened,
+		onOpenedChange: (next) => {
+			if (next) setOpened(true);
+			else if (!pending) close();
 		},
+		onDropdownOpen: () => searchable && combobox.focusSearchInput(),
+		onDropdownClose: () => combobox.resetSelectedOption(),
 	});
 
 	const current =
@@ -120,8 +153,30 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	const words = search.trim().toLowerCase();
 	const matching = tenants.filter((option) => option.name.toLowerCase().includes(words));
 
+	const pick = (id: string) => {
+		if (id === createValue) {
+			close();
+			onCreate?.();
+			return;
+		}
+
+		const next = id === all ? null : id;
+
+		if (next === tenant) {
+			close();
+			return;
+		}
+
+		setPicked(id);
+		run(async () => {
+			await onChange?.(next);
+			setTenant(next);
+			close();
+		});
+	};
+
 	const avatar = current ? (
-		<EntityAvatar entity={current} size="sm" />
+		<EntityAvatar entity={current} size="sm" radius="sm" />
 	) : (
 		<Avatar size="sm" radius="sm">
 			{withAll && <IconStack2 size="1.1em" aria-hidden />}
@@ -129,20 +184,26 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	);
 
 	const target = collapsed ? (
-		<Tooltip label={name} position="right" disabled={combobox.dropdownOpened}>
-			<UnstyledButton
-				display="flex"
-				mx="auto"
-				aria-label={name}
-				onClick={() => combobox.toggleDropdown()}
-				{...getStyles("root")}
-				{...others}
-			>
-				{avatar}
-			</UnstyledButton>
-		</Tooltip>
+		<UnstyledButton
+			ref={mergedRef}
+			display="flex"
+			mx="auto"
+			aria-label={name}
+			onClick={() => combobox.toggleDropdown()}
+			{...getStyles("root")}
+			{...others}
+		>
+			{avatar}
+		</UnstyledButton>
 	) : (
-		<UnstyledButton w="100%" p={4} onClick={() => combobox.toggleDropdown()} {...getStyles("root")} {...others}>
+		<UnstyledButton
+			ref={mergedRef}
+			w="100%"
+			p={4}
+			onClick={() => combobox.toggleDropdown()}
+			{...getStyles("root")}
+			{...others}
+		>
 			<Group gap="sm" wrap="nowrap">
 				{avatar}
 				<Text size="sm" fw={500} truncate flex={1} {...getStyles("label")}>
@@ -153,64 +214,78 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		</UnstyledButton>
 	);
 
-	const option = (id: string, picked: boolean, content: React.ReactNode) => (
-		<Combobox.Option key={id} value={id} active={picked}>
-			<Group gap="sm" wrap="nowrap">
-				{content}
-				{picked && <IconCheck size="1em" aria-hidden />}
-			</Group>
+	const option = (id: string, active: boolean, avatar: ReactNode, name: string, entry?: EntityOption) => (
+		<Combobox.Option key={id} value={id} active={active} disabled={pending}>
+			<EntityOptionBody avatar={avatar} name={name} description={entry?.description} highlight={entry ? words : ""}>
+				{entry?.status}
+				{pending && id === picked ? <Loader size="xs" /> : active && <IconCheck size="1em" aria-hidden />}
+			</EntityOptionBody>
 		</Combobox.Option>
 	);
 
 	return (
-		<Combobox
-			store={combobox}
-			position={collapsed ? "right-start" : "bottom-start"}
-			width={collapsed ? 260 : "target"}
-			onOptionSubmit={(id) => {
-				setTenant(id === all ? null : id);
-				combobox.closeDropdown();
-			}}
-		>
-			<Combobox.Target targetType="button">{target}</Combobox.Target>
-			<Combobox.Dropdown>
-				<Combobox.Search
-					value={search}
-					placeholder={searchPlaceholder}
-					aria-label={searchPlaceholder}
-					onChange={(event) => setSearch(event.currentTarget.value)}
-				/>
-				<Combobox.Options aria-label={label} mah={320} style={{ overflowY: "auto" }}>
-					{withAll &&
-						words === "" &&
-						option(
-							all,
-							tenant === null,
-							<>
+		<>
+			<Combobox
+				store={combobox}
+				position={collapsed ? "right-start" : "bottom-start"}
+				width={collapsed ? "16rem" : "target"}
+				onOptionSubmit={pick}
+			>
+				<Combobox.Target targetType="button">{target}</Combobox.Target>
+				<Combobox.Dropdown>
+					{searchable && (
+						<Combobox.Search
+							value={search}
+							placeholder={searchPlaceholder}
+							aria-label={searchPlaceholder}
+							onChange={(event) => {
+								const next = event.currentTarget.value;
+
+								flushSync(() => setSearch(next));
+								combobox.selectFirstOption();
+							}}
+						/>
+					)}
+					{failure && (
+						<Text size="xs" c="danger" role="alert" px="xs" py="xs" {...getStyles("error")}>
+							{failure}
+						</Text>
+					)}
+					<Combobox.Options aria-label={label} mah="20rem" style={{ overflowY: "auto" }}>
+						{withAll &&
+							words === "" &&
+							option(
+								all,
+								tenant === null,
 								<Avatar size="sm" radius="sm">
 									<IconStack2 size="1.1em" aria-hidden />
-								</Avatar>
-								<Text size="sm" truncate flex={1}>
-									{allLabel}
-								</Text>
-							</>,
+								</Avatar>,
+								allLabel,
+							)}
+						{matching.map((entry) =>
+							option(
+								entry.id,
+								entry.id === tenant,
+								<EntityAvatar entity={entry} size="sm" radius="sm" />,
+								entry.name,
+								entry,
+							),
 						)}
-					{matching.map((entry) =>
-						option(
-							entry.id,
-							entry.id === tenant,
-							<>
-								<EntityAvatar entity={entry} size="sm" />
-								<Text size="sm" truncate flex={1}>
-									{entry.name}
-								</Text>
-							</>,
-						),
-					)}
-					{matching.length === 0 && <Combobox.Empty>{nothingFoundLabel}</Combobox.Empty>}
-				</Combobox.Options>
-			</Combobox.Dropdown>
-		</Combobox>
+						{matching.length === 0 && <Combobox.Empty>{nothingFoundLabel}</Combobox.Empty>}
+						{onCreate &&
+							option(
+								createValue,
+								false,
+								<Avatar size="sm" radius="sm" variant="transparent">
+									<IconPlus size="1.1em" aria-hidden />
+								</Avatar>,
+								createLabel,
+							)}
+					</Combobox.Options>
+				</Combobox.Dropdown>
+			</Combobox>
+			{collapsed && <Tooltip target={buttonRef} label={name} position="right" disabled={opened} />}
+		</>
 	);
 });
 

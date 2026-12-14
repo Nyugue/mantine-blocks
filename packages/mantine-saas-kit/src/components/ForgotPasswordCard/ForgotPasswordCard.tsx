@@ -4,6 +4,7 @@ import {
 	type BoxProps,
 	Button,
 	type ElementProps,
+	extractStyleProps,
 	type Factory,
 	factory,
 	Paper,
@@ -75,6 +76,8 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ForgotPasswordCardProps>;
 
+const focus = (node: HTMLElement | null) => node?.focus();
+
 export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) => {
 	"use memo";
 
@@ -125,8 +128,12 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 	const emailInput = useRef<HTMLInputElement>(null);
 
 	if (sentTo !== null) {
+		const { styleProps } = extractStyleProps(others);
+
 		return (
 			<CheckEmailCard
+				ref={focus}
+				tabIndex={-1}
 				email={sentTo}
 				onResend={() => onSubmit(sentTo)}
 				resendCooldown={resendCooldown}
@@ -141,7 +148,7 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 				styles={styles as CheckEmailCardProps["styles"]}
 				unstyled={unstyled}
 				attributes={attributes as CheckEmailCardProps["attributes"]}
-				{...(others as object)}
+				{...styleProps}
 			/>
 		);
 	}

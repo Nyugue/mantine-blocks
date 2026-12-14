@@ -25,7 +25,7 @@ import {
 	withTrigger,
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
-import type { MemberRole } from "../../shared/members";
+import type { Role } from "../../shared/members";
 
 export type InviteMembersStylesNames = "body" | "seats" | "actions";
 
@@ -34,7 +34,7 @@ export interface InviteMembersProps extends DialogStateProps, StylesApiProps<Inv
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
-	roles: MemberRole[];
+	roles: Role[];
 	defaultRole: string;
 	/** Addresses already in the workspace or invited, which can't be invited again */
 	existingEmails?: string[];
@@ -98,6 +98,19 @@ const defaultProps = {
 
 const noEmails: string[] = [];
 
+const addresses = (values: string[]) => [
+	...new Set(
+		values
+			.flatMap((value) => {
+				const bracketed = /<([^<>]*)>/.exec(value);
+
+				return bracketed ? [bracketed[1] ?? ""] : value.split(/\s+/);
+			})
+			.map((value) => value.trim().toLowerCase())
+			.filter(Boolean),
+	),
+];
+
 export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 	"use memo";
 
@@ -158,11 +171,10 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 	const valid = emails.filter((email) => isEmail(email) && !existing.has(email));
 	const left = seats === undefined ? undefined : seats.total - seats.used - valid.length;
 
-	const open = () => {
+	const reset = () => {
 		setEmails([]);
 		setRole(defaultRole);
 		clearFailure();
-		setOpened(true);
 	};
 
 	const close = () => {
@@ -180,8 +192,8 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 
 	return (
 		<>
-			{withTrigger(children, open)}
-			<Modal.Root opened={opened} onClose={close} closeOnClickOutside={false}>
+			{withTrigger(children, () => setOpened(true))}
+			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset}>
 				<Modal.Overlay />
 				<Modal.Content>
 					<Modal.Header>
@@ -196,8 +208,8 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 								description={emailsDescription}
 								placeholder={emails.length === 0 ? emailsPlaceholder : undefined}
 								value={emails}
-								onChange={(values) => setEmails([...new Set(values.map((value) => value.trim().toLowerCase()))])}
-								splitChars={[",", " ", ";"]}
+								onChange={(values) => setEmails(addresses(values))}
+								splitChars={[",", ";", "\n", "\r", "\t"]}
 								acceptValueOnBlur
 								readOnly={pending}
 								error={

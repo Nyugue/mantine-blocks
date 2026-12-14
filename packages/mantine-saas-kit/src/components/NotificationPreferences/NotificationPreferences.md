@@ -16,16 +16,17 @@ import { NotificationPreferences } from "mantine-saas-kit";
 
 <!-- Generated from NotificationPreferences.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop            | Type                                            | Default                                        | Description                                                       |
-| --------------- | ----------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
-| `channels`      | `NotificationChannel[]`                         | required                                       | The columns, such as email, in-app and push                       |
-| `checkboxLabel` | `(channel: string, type: string) => string`     | `` (channel, type) => `${type}, ${channel}` `` | Accessible name of a checkbox                                     |
-| `defaultValue`  | `NotificationPreferencesValue`                  |                                                |                                                                   |
-| `onChange`      | `(value: NotificationPreferencesValue) => void` |                                                |                                                                   |
-| `readOnly`      | `boolean`                                       |                                                |                                                                   |
-| `typeLabel`     | `string`                                        | `"Notification"`                               | Heads the notifications' column                                   |
-| `types`         | `NotificationType[]`                            | required                                       | The rows, grouped by `group` in the order the groups first appear |
-| `value`         | `NotificationPreferencesValue`                  |                                                |                                                                   |
+| Prop               | Type                                            | Default                                        | Description                                                       |
+| ------------------ | ----------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
+| `channels`         | `NotificationChannel[]`                         | required                                       | The columns, such as email, in-app and push                       |
+| `checkboxLabel`    | `(channel: string, type: string) => string`     | `` (channel, type) => `${type}, ${channel}` `` | Accessible name of a checkbox                                     |
+| `defaultValue`     | `NotificationPreferencesValue`                  |                                                |                                                                   |
+| `onChange`         | `(value: NotificationPreferencesValue) => void` |                                                |                                                                   |
+| `readOnly`         | `boolean`                                       |                                                |                                                                   |
+| `typeLabel`        | `string`                                        | `"Notification"`                               | Heads the notifications' column                                   |
+| `types`            | `NotificationType[]`                            | required                                       | The rows, grouped by `group` in the order the groups first appear |
+| `unavailableLabel` | `string`                                        | `"Not available"`                              | Read in place of a channel a notification can't go to             |
+| `value`            | `NotificationPreferencesValue`                  |                                                |                                                                   |
 
 <!-- props:end -->
 

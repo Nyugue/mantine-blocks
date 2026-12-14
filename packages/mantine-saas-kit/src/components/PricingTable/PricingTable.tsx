@@ -207,7 +207,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 									</div>
 
 									<Group gap="xs" align="baseline" {...getStyles("price")}>
-										<Text fz={32} fw={700} lh={1}>
+										<Text fz="h1" fw={700} lh={1}>
 											{priceText(at(plan.price, shownInterval))}
 										</Text>
 										{period && (
@@ -226,8 +226,8 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 													key={label}
 													c={included ? undefined : "dimmed"}
 													icon={
-														<ThemeIcon size={18} radius="xl" variant="light" color={included ? "success" : "neutral"}>
-															{included ? <IconCheck size={12} aria-hidden /> : <IconMinus size={12} aria-hidden />}
+														<ThemeIcon size="xs" radius="xl" variant="light" color={included ? "success" : "neutral"}>
+															{included ? <IconCheck size="70%" aria-hidden /> : <IconMinus size="70%" aria-hidden />}
 														</ThemeIcon>
 													}
 												>
@@ -240,12 +240,11 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 							)}
 
 							{onSelect && current && (
-								<Group gap={6} justify="center" mih={36} c="dimmed" {...getStyles("footer")}>
-									<IconCheck size={16} aria-hidden />
-									<Text size="sm" fw={500}>
+								<div {...getStyles("footer")}>
+									<Button fullWidth variant="default" disabled leftSection={<IconCheck size="1em" aria-hidden />}>
 										{currentLabel}
-									</Text>
-								</Group>
+									</Button>
+								</div>
 							)}
 
 							{onSelect && !current && (

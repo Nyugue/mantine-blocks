@@ -1,4 +1,4 @@
-import { Button, Group, Modal, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Button, Group, Modal, Paper, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
 	IconBell,
 	IconCode,
@@ -28,6 +28,7 @@ import {
 	PricingTable,
 	RecoveryCodes,
 	RoleEditor,
+	RunAttempts,
 	RunsTable,
 	SeatsInput,
 	SessionsList,
@@ -97,7 +98,11 @@ export function OverviewPage() {
 				description="How the workspace is used this month"
 				actions={[{ id: "invite", label: "Invite members", href: `${base}/settings/members` }]}
 			/>
-			{subscription.data && <Usage plan={subscription.data.plan} seats={subscription.data.seats} />}
+			{subscription.data && (
+				<Panel title="Usage">
+					<Usage plan={subscription.data.plan} seats={subscription.data.seats} />
+				</Panel>
+			)}
 			<Panel title="Latest jobs">
 				<AsyncState query={runs} loading={runs.isPending}>
 					<RunsTable runs={runs.data?.slice(0, 3) ?? []} />
@@ -119,6 +124,7 @@ export function JobsPage() {
 					runs={runs.data ?? []}
 					withTableBorder
 					borderRadius="md"
+					renderDetails={(run) => <Attempts runId={run.id} />}
 					onRetry={async (run) => {
 						await api.jobs.retry(run.id);
 						await refetch("runs");
@@ -133,7 +139,23 @@ export function JobsPage() {
 	);
 }
 
+function Attempts({ runId }: { runId: string | number }) {
+	const attempts = useQuery({ queryKey: ["attempts", runId], queryFn: () => api.jobs.attempts(runId) });
+
+	return (
+		<AsyncState
+			query={attempts}
+			loading={attempts.isPending}
+			empty={attempts.data?.length === 0}
+			emptyTitle="Waiting for its first try"
+		>
+			<RunAttempts attempts={attempts.data ?? []} />
+		</AsyncState>
+	);
+}
+
 function MembersPage() {
+	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const members = useQuery({ queryKey: ["members"], queryFn: api.members.list });
 	const invites = useQuery({ queryKey: ["invites"], queryFn: api.members.invites });
@@ -149,13 +171,18 @@ function MembersPage() {
 						...(members.data ?? []).flatMap((member) => member.user.email ?? []),
 						...(invites.data ?? []).map((invite) => invite.email),
 					]}
-					seats={{ used: members.data?.length ?? 0, total: 10 }}
+					seats={
+						subscription.data && {
+							used: (members.data?.length ?? 0) + (invites.data?.length ?? 0),
+							total: subscription.data.seats,
+						}
+					}
 					onSubmit={async (invite) => {
 						await api.members.invite(invite);
 						await refetch("invites");
 					}}
 				>
-					<Button leftSection={<IconPlus size={16} />}>Invite</Button>
+					<Button leftSection={<IconPlus size={16} />}>Invite members</Button>
 				</InviteMembers>
 			</PageHeader>
 			<AsyncState query={members} loading={members.isPending}>
@@ -190,6 +217,7 @@ function MembersPage() {
 }
 
 function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangeProps) {
+	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 	const [interval, setInterval] = useState(currentInterval);
 	const [chosen, setChosen] = useState<PricingPlan | null>(null);
 	const refetch = useRefetch();
@@ -197,7 +225,7 @@ function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangePr
 	if (!chosen) {
 		return (
 			<PricingTable
-				plans={plans}
+				plans={plans.map((plan) => ({ ...plan, disabledReason: tooSmall(plan.id, usage.data) }))}
 				currentPlan={interval === currentInterval ? current : undefined}
 				intervals={intervals}
 				interval={interval}
@@ -211,6 +239,7 @@ function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangePr
 	const to = priceOf(chosen.id, interval);
 	const credit = -Math.round((from * 12) / 30);
 	const charge = Math.round((to * 12) / 30);
+	const kept = Math.max(0, -(credit + charge));
 
 	return (
 		<PlanChangeSummary
@@ -222,6 +251,7 @@ function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangePr
 			lines={[
 				{ label: "Unused time on your current plan", amount: credit },
 				{ label: `${chosen.name} for the rest of this period`, amount: charge },
+				...(kept > 0 ? [{ label: "Kept as credit for your next invoices", amount: kept }] : []),
 			]}
 			dueToday={Math.max(0, credit + charge)}
 			currency="EUR"
@@ -231,9 +261,18 @@ function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangePr
 				await refetch("subscription");
 				onDone();
 			}}
-			onCancel={() => setChosen(null)}
+			onBack={() => setChosen(null)}
 		/>
 	);
+}
+
+function tooSmall(plan: string, usage: { seats: number; events: number } | undefined) {
+	const limits = limitsOf(plan);
+	if (!usage) return undefined;
+	if (limits.seats !== null && usage.seats > limits.seats)
+		return `Allows ${limits.seats} seats, and ${usage.seats} are in use`;
+	if (usage.events > limits.events) return "Allows fewer events than you sent this month";
+	return undefined;
 }
 
 interface PlanChangeProps {
@@ -268,13 +307,15 @@ function BillingPage() {
 						}}
 						renewsAt={subscription.data.renewsAt}
 						nextInvoice={{
-							amount: priceOf(plan.id, subscription.data.interval),
+							amount:
+								priceOf(plan.id, subscription.data.interval) +
+								subscription.data.seats * seatPriceOf(plan.id, subscription.data.interval),
 							currency: "EUR",
 							dueAt: subscription.data.renewsAt,
 						}}
 						paymentMethod={paymentMethod.data}
 						onChangePlan={() => setChanging(true)}
-						onManagePayment={async () => {
+						onUpdatePayment={async () => {
 							await api.billing.updatePaymentMethod();
 							await refetch("payment-method");
 						}}
@@ -301,18 +342,15 @@ function BillingPage() {
 					/>
 				)}
 			</Modal>
-			<Title order={3} size="h4">
-				Invoices
-			</Title>
-			<AsyncState query={invoices} loading={invoices.isPending}>
-				<InvoicesTable
-					invoices={invoices.data ?? []}
-					statusLabels={invoiceStatuses}
-					withTableBorder
-					borderRadius="md"
-					onDownload={api.billing.invoiceFile}
-				/>
-			</AsyncState>
+			<Panel title="Invoices">
+				<AsyncState query={invoices} loading={invoices.isPending}>
+					<InvoicesTable
+						invoices={invoices.data ?? []}
+						statusLabels={invoiceStatuses}
+						onDownload={api.billing.invoiceFile}
+					/>
+				</AsyncState>
+			</Panel>
 			{current && plan && current.status !== "canceled" && (
 				<Group>
 					<CancelSubscriptionFlow
@@ -326,7 +364,7 @@ function BillingPage() {
 							await refetch("subscription");
 						}}
 					>
-						<Button variant="default" color="danger">
+						<Button variant="light" color="danger">
 							Cancel subscription
 						</Button>
 					</CancelSubscriptionFlow>
@@ -419,17 +457,19 @@ function RolesPage() {
 			</PageHeader>
 			<AsyncState query={grants} loading={grants.isPending || roles.isPending}>
 				{roles.data && grants.data && (
-					<PermissionMatrix
-						roles={roles.data.map((role) =>
-							role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
-						)}
-						permissions={permissions}
-						value={grants.data}
-						onChange={(value) => {
-							queryClient.setQueryData(["grants"], value);
-							void api.roles.setGrants(value);
-						}}
-					/>
+					<Paper withBorder style={{ overflow: "hidden" }}>
+						<PermissionMatrix
+							roles={roles.data.map((role) =>
+								role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
+							)}
+							permissions={permissions}
+							value={grants.data}
+							onChange={(value) => {
+								queryClient.setQueryData(["grants"], value);
+								void api.roles.setGrants(value);
+							}}
+						/>
+					</Paper>
 				)}
 			</AsyncState>
 			<Modal opened={creating} onClose={() => setCreating(false)} title="New role" size="lg">
@@ -457,15 +497,17 @@ function NotificationsPage() {
 			<PageHeader title="Notifications" description="What Northwind tells you about, and where" />
 			<AsyncState query={preferences} loading={preferences.isPending}>
 				{preferences.data && (
-					<NotificationPreferences
-						channels={notificationChannels}
-						types={notificationTypes}
-						value={preferences.data}
-						onChange={(value) => {
-							queryClient.setQueryData(["notifications"], value);
-							void api.account.setNotifications(value);
-						}}
-					/>
+					<Paper withBorder style={{ overflow: "hidden" }}>
+						<NotificationPreferences
+							channels={notificationChannels}
+							types={notificationTypes}
+							value={preferences.data}
+							onChange={(value) => {
+								queryClient.setQueryData(["notifications"], value);
+								void api.account.setNotifications(value);
+							}}
+						/>
+					</Paper>
 				)}
 			</AsyncState>
 		</Stack>
@@ -495,10 +537,11 @@ function TwoFactorSetup({ onDone }: { onDone: () => void }) {
 
 function SecurityPage() {
 	const mfa = useQuery({ queryKey: ["mfa"], queryFn: api.security.mfa });
+	const [showingCodes, setShowingCodes] = useState(false);
 	const codes = useQuery({
 		queryKey: ["recovery-codes"],
 		queryFn: api.security.recoveryCodes,
-		enabled: !!mfa.data?.enabled,
+		enabled: !!mfa.data?.enabled && showingCodes,
 	});
 	const sessions = useQuery({ queryKey: ["sessions"], queryFn: api.security.sessions });
 	const [settingUp, setSettingUp] = useState(false);
@@ -520,7 +563,9 @@ function SecurityPage() {
 								await refetch("mfa");
 							}}
 						>
-							<Button variant="default">Turn off</Button>
+							<Button variant="light" color="danger">
+								Turn off
+							</Button>
 						</ConfirmAction>
 					) : (
 						<Button onClick={() => setSettingUp(true)}>Set up</Button>
@@ -529,18 +574,29 @@ function SecurityPage() {
 			>
 				<AsyncState query={mfa} loading={mfa.isPending}>
 					{mfa.data?.enabled ? (
-						<AsyncState query={codes} loading={codes.isPending}>
-							{codes.data && (
-								<RecoveryCodes
-									codes={codes.data}
-									fileName="northwind-recovery-codes.txt"
-									onRegenerate={async () => {
-										await api.security.regenerate();
-										await refetch("recovery-codes");
-									}}
-								/>
+						<Stack gap="md" align="flex-start">
+							<Text size="sm" c="dimmed">
+								On. Signing in also asks for a code from your authenticator app.
+							</Text>
+							{showingCodes ? (
+								<AsyncState query={codes} loading={codes.isPending}>
+									{codes.data && (
+										<RecoveryCodes
+											codes={codes.data}
+											fileName="northwind-recovery-codes.txt"
+											onRegenerate={async () => {
+												await api.security.regenerate();
+												await refetch("recovery-codes");
+											}}
+										/>
+									)}
+								</AsyncState>
+							) : (
+								<Button variant="default" onClick={() => setShowingCodes(true)}>
+									Show recovery codes
+								</Button>
 							)}
-						</AsyncState>
+						</Stack>
 					) : (
 						<Text size="sm" c="dimmed">
 							Off. Signing in only asks for your password.
@@ -639,19 +695,18 @@ function WebhooksPage() {
 					}}
 				/>
 			</AsyncState>
-			<Title order={3} size="h4">
-				Recent deliveries
-			</Title>
-			<AsyncState query={deliveries} loading={deliveries.isPending}>
-				<WebhookDeliveries
-					deliveries={deliveries.data ?? []}
-					h={420}
-					onReplay={async (delivery) => {
-						await api.developers.replay(delivery);
-						await refetch("deliveries");
-					}}
-				/>
-			</AsyncState>
+			<Panel title="Recent deliveries">
+				<AsyncState query={deliveries} loading={deliveries.isPending}>
+					<WebhookDeliveries
+						deliveries={deliveries.data ?? []}
+						withBorder={false}
+						onReplay={async (delivery) => {
+							await api.developers.replay(delivery);
+							await refetch("deliveries");
+						}}
+					/>
+				</AsyncState>
+			</Panel>
 		</Stack>
 	);
 }

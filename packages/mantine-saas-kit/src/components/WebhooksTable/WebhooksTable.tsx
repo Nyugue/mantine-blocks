@@ -1,4 +1,5 @@
 import {
+	Button,
 	Code,
 	type Factory,
 	factory,
@@ -8,12 +9,12 @@ import {
 	Stack,
 	Switch,
 	Text,
-	UnstyledButton,
 	useProps,
 } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import {
 	type DateLike,
+	formatNumber,
 	RecordTable,
 	type RecordTableProps,
 	RelativeTime,
@@ -21,6 +22,7 @@ import {
 	TruncatedText,
 	tabularStyle,
 	useAsyncAction,
+	useFormatSettings,
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic } from "react";
 
@@ -58,8 +60,8 @@ export type WebhooksTableProps = Omit<
 	allEventsLabel?: string;
 	/** The most event types a row shows, fewer when they don't fit, before it counts the rest @default 3 */
 	maxEvents?: number;
-	/** Names the button that shows the rest @default (count) => `${count} more events` */
-	moreEventsLabel?: (count: number) => string;
+	/** Names the button that shows the rest @default (count, formatted) => `${formatted} more events` */
+	moreEventsLabel?: (count: number, formatted: string) => string;
 	/** @default "Last delivery" */
 	lastDeliveryLabel?: string;
 	/** For an endpoint that never received anything @default "Never" */
@@ -87,7 +89,7 @@ const defaultProps = {
 	eventsLabel: "Events",
 	allEventsLabel: "All events",
 	maxEvents: 3,
-	moreEventsLabel: (count: number) => `${count} more events`,
+	moreEventsLabel: (_count: number, formatted: string) => `${formatted} more events`,
 	lastDeliveryLabel: "Last delivery",
 	neverLabel: "Never",
 	enabledLabel: "Enabled",
@@ -153,10 +155,13 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 		...others
 	} = useProps("WebhooksTable", defaultProps, _props);
 
+	const [{ locale }] = useFormatSettings();
+
 	return (
 		<RecordTable<WebhookEndpoint>
 			records={endpoints}
 			errorMessage={errorMessage}
+			detailsTitle={(endpoint) => endpoint.name ?? endpoint.url}
 			{...(others as object)}
 			columns={[
 				{
@@ -192,25 +197,24 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 							<OverflowList
 								data={endpoint.events}
 								maxVisibleItems={maxEvents}
-								gap={4}
+								gap="xs"
 								renderItem={(event) => <Code key={event}>{event}</Code>}
 								renderOverflow={(hidden) => (
 									<Popover withArrow shadow="md">
 										<Popover.Target>
-											<UnstyledButton
-												fz="xs"
-												c="dimmed"
-												px={4}
-												mih={24}
+											<Button
+												size="compact-xs"
+												variant="subtle"
+												color="neutral"
 												style={tabularStyle}
-												aria-label={moreEventsLabel(hidden.length)}
+												aria-label={moreEventsLabel(hidden.length, formatNumber(hidden.length, { locale }))}
 												onClick={(event) => event.stopPropagation()}
 											>
-												+{hidden.length}
-											</UnstyledButton>
+												+{formatNumber(hidden.length, { locale })}
+											</Button>
 										</Popover.Target>
 										<Popover.Dropdown>
-											<Stack gap={4} align="flex-start">
+											<Stack gap="xs" align="flex-start">
 												{hidden.map((event) => (
 													<Code key={event}>{event}</Code>
 												))}

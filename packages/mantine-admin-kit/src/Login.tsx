@@ -19,7 +19,7 @@ export function Login(props: LoginProps) {
 					title={translate("ra.auth.sign_in")}
 					emailLabel={translate("ra.auth.email")}
 					passwordLabel={translate("ra.auth.password")}
-					signInLabel={translate("ra.auth.sign_in")}
+					submitLabel={translate("ra.auth.sign_in")}
 					invalidEmailMessage={translate("ra.validation.email")}
 					errorMessage={translate("ra.auth.sign_in_error")}
 					onSubmit={async ({ email, password }) => {

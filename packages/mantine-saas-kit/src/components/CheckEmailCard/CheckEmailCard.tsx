@@ -17,8 +17,8 @@ import {
 } from "@mantine/core";
 import { useCountdown } from "@mantine/hooks";
 import { IconMail } from "@tabler/icons-react";
-import { useAsyncAction, useBlocksSettings } from "mantine-blocks";
-import { type ReactNode, useState } from "react";
+import { formatNumber, useAsyncAction, useBlocksSettings, useFormatSettings } from "mantine-blocks";
+import { type ReactNode, useId, useState } from "react";
 
 export type CheckEmailCardStylesNames = "root" | "inner" | "icon" | "header" | "title" | "description";
 
@@ -40,8 +40,8 @@ export interface CheckEmailCardProps
 	description?: (email: string) => ReactNode;
 	/** @default "Resend the email" */
 	resendLabel?: string;
-	/** The resend button during the cooldown @default (seconds) => `Resend in ${seconds}s` */
-	resendCountdownLabel?: (seconds: number) => string;
+	/** The resend button during the cooldown @default (seconds, formattedSeconds) => `Resend in ${formattedSeconds}s` */
+	resendCountdownLabel?: (seconds: number, formattedSeconds: string) => string;
 	/** Shown once the email went again @default "We sent the email again." */
 	resentMessage?: ReactNode;
 	/** @default "Back to sign in" */
@@ -61,7 +61,7 @@ const defaultProps = {
 	title: "Check your email",
 	description: (email: string) => `We sent an email to ${email}. Open the link in it to continue.`,
 	resendLabel: "Resend the email",
-	resendCountdownLabel: (seconds: number) => `Resend in ${seconds}s`,
+	resendCountdownLabel: (_seconds: number, formattedSeconds: string) => `Resend in ${formattedSeconds}s`,
 	resentMessage: "We sent the email again.",
 	signInLabel: "Back to sign in",
 	errorMessage: "That didn't work. Try again.",
@@ -107,9 +107,13 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 	});
 
 	const { linkComponent: Link } = useBlocksSettings();
+	const id = useId();
+	const [{ locale }] = useFormatSettings();
 	const resend = useAsyncAction(errorMessage);
 	const cooldown = useCountdown({ countStart: resendCooldown * 1000, autoStart: true });
 	const [resent, setResent] = useState(false);
+
+	const seconds = Math.ceil(cooldown.count / 1000);
 
 	const resendNow = () =>
 		resend.run(async () => {
@@ -120,17 +124,25 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 		});
 
 	return (
-		<Paper withBorder p="xl" {...getStyles("root")} {...others}>
+		<Paper
+			component="section"
+			withBorder
+			p="xl"
+			aria-labelledby={`${id}-title`}
+			aria-describedby={`${id}-description`}
+			{...getStyles("root")}
+			{...others}
+		>
 			<Stack gap="md" {...getStyles("inner")}>
 				<ThemeIcon size="xl" radius="xl" variant="light" {...getStyles("icon")}>
 					<IconMail size="1.4em" aria-hidden />
 				</ThemeIcon>
 
 				<div {...getStyles("header")}>
-					<Title order={1} size="h3" {...getStyles("title")}>
+					<Title id={`${id}-title`} order={1} size="h3" {...getStyles("title")}>
 						{title}
 					</Title>
-					<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
+					<Text id={`${id}-description`} size="sm" c="dimmed" mt={4} {...getStyles("description")}>
 						{description(email)}
 					</Text>
 				</div>
@@ -149,7 +161,7 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 
 				{onResend && (
 					<Button fullWidth variant="default" loading={resend.pending} disabled={cooldown.running} onClick={resendNow}>
-						{cooldown.running ? resendCountdownLabel(Math.ceil(cooldown.count / 1000)) : resendLabel}
+						{cooldown.running ? resendCountdownLabel(seconds, formatNumber(seconds, { locale })) : resendLabel}
 					</Button>
 				)}
 

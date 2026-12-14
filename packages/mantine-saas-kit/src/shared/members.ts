@@ -1,10 +1,11 @@
 import type { DateLike, UserChipUser } from "mantine-blocks";
 import type { ReactNode } from "react";
 
-export interface MemberRole {
+/** A role, as members, invites and the permission matrix take it */
+export interface Role {
 	value: string;
 	label: string;
-	/** Keeps the role out of the choices, such as the owner's, and says why it can't be given or changed */
+	/** Locks the role, such as the owner's, and says why: it can't be given, changed or have its permissions edited */
 	disabledReason?: ReactNode;
 }
 
