@@ -1,6 +1,8 @@
 import {
 	ActionIcon,
 	Anchor,
+	DownloadTrigger,
+	type DownloadTriggerData,
 	type Factory,
 	Group,
 	genericFactory,
@@ -52,7 +54,7 @@ interface RowActionBase {
 	disabledReason?: ReactNode;
 }
 
-/** A row's button, which runs `run` or opens `href` as a link */
+/** A row's button, which runs `run`, opens `href` as a link or saves `download` as a file */
 export type RowAction = RowActionBase &
 	(
 		| (ActionForm & {
@@ -60,6 +62,8 @@ export type RowAction = RowActionBase &
 				confirm?: ReactNode;
 				href?: never;
 				target?: never;
+				download?: never;
+				fileName?: never;
 		  })
 		| {
 				/** Opens it through the provider's `linkComponent` */
@@ -71,13 +75,28 @@ export type RowAction = RowActionBase &
 				fields?: never;
 				schema?: never;
 				defaultValues?: never;
+				download?: never;
+				fileName?: never;
+		  }
+		| {
+				/** Saves it through Mantine's `DownloadTrigger`: a `Blob`, a `File`, a string, or a function that fetches one */
+				download: DownloadTriggerData;
+				/** @default the name of the `File` it gets */
+				fileName?: string;
+				run?: never;
+				confirm?: never;
+				fields?: never;
+				schema?: never;
+				defaultValues?: never;
+				href?: never;
+				target?: never;
 		  }
 	);
 
 export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns" | "groups"> & {
 	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `resource`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. `href` links each cell. */
 	columns: RecordTableColumn<Row>[];
-	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. Their column shows while a row has one, and stays in view when the table scrolls sideways. */
+	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, download, fileName, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. `download` saves a file, or what a function fetches. Their column shows while a row has one, and stays in view when the table scrolls sideways. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
 	/** How many actions a row shows as buttons. When a row on the page has more, every row shows one menu of all its actions. @default 3 */
 	inlineRowActions?: number;
@@ -143,25 +162,30 @@ const pick = (props: object, names: readonly string[]) =>
 
 function RowActionButton({ action, errorMessage }: { action: RowAction; errorMessage: ReactNode }) {
 	const { linkComponent: Link } = useBlocksSettings();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [confirming, setConfirming] = useState(false);
 
 	const { label, icon, tone, run: act, confirm, fields, schema, defaultValues, disabledReason } = action;
 
 	const button = (
-		<ActionIcon
-			variant="subtle"
-			color={failure ? "danger" : (tone ?? "neutral")}
-			aria-label={label}
-			loading={pending}
-			renderRoot={linkRoot(Link, action)}
-			onClick={() => {
-				if (asks(action)) setConfirming(true);
-				else if (act) run(() => act({}));
-			}}
-		>
-			{icon}
-		</ActionIcon>
+		<RowDownload action={action} onStart={clearFailure} onError={(error) => run(() => Promise.reject(error))}>
+			{(download, downloading) => (
+				<ActionIcon
+					variant="subtle"
+					color={failure ? "danger" : (tone ?? "neutral")}
+					aria-label={label}
+					loading={pending || downloading}
+					renderRoot={linkRoot(Link, action)}
+					onClick={() => {
+						if (download) download();
+						else if (asks(action)) setConfirming(true);
+						else if (act) run(() => act({}));
+					}}
+				>
+					{icon}
+				</ActionIcon>
+			)}
+		</RowDownload>
 	);
 
 	if (disabledReason) return <PermissionGate disabledReason={disabledReason}>{button}</PermissionGate>;
@@ -192,6 +216,37 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 	);
 }
 
+interface RowDownloadProps {
+	action: RowAction;
+	onStart: () => void;
+	onSettle?: () => void;
+	onError: (error: unknown) => void;
+	children: (download: (() => void) | undefined, downloading: boolean) => ReactNode;
+}
+
+function RowDownload({ action, onStart, onSettle, onError, children }: RowDownloadProps) {
+	if (action.download === undefined) return children(undefined, false);
+
+	return (
+		<DownloadTrigger
+			data={action.download}
+			fileName={action.fileName}
+			onDownloadComplete={onSettle}
+			onError={(error) => {
+				onSettle?.();
+				onError(error);
+			}}
+		>
+			{({ download, loading }) =>
+				children(() => {
+					onStart();
+					download();
+				}, loading)
+			}
+		</DownloadTrigger>
+	);
+}
+
 interface RowActionsMenuProps {
 	actions: RowAction[];
 	label: string;
@@ -200,41 +255,60 @@ interface RowActionsMenuProps {
 
 function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 	const { linkComponent: Link } = useBlocksSettings();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [confirming, setConfirming] = useState<{ action: RowAction; opened: boolean }>();
+	const [downloads, setDownloads] = useState(0);
 
 	return (
 		<>
 			<Menu position="bottom-end">
 				<Menu.Target>
 					<Tooltip label={failure ?? label} color={failure ? "danger" : undefined}>
-						<ActionIcon variant="subtle" color={failure ? "danger" : "neutral"} aria-label={label} loading={pending}>
+						<ActionIcon
+							variant="subtle"
+							color={failure ? "danger" : "neutral"}
+							aria-label={label}
+							loading={pending || downloads > 0}
+						>
 							<IconDots size="1.1em" aria-hidden />
 						</ActionIcon>
 					</Tooltip>
 				</Menu.Target>
 				<Menu.Dropdown>
 					{actions.map((action) => (
-						<Menu.Item
+						<RowDownload
 							key={action.label}
-							leftSection={action.icon}
-							color={action.tone}
-							disabled={Boolean(action.disabledReason)}
-							renderRoot={linkRoot(Link, action)}
-							onClick={() => {
-								const { run: act } = action;
-
-								if (asks(action)) setConfirming({ action, opened: true });
-								else if (act) run(() => act({}));
+							action={action}
+							onStart={() => {
+								clearFailure();
+								setDownloads((count) => count + 1);
 							}}
+							onSettle={() => setDownloads((count) => count - 1)}
+							onError={(error) => run(() => Promise.reject(error))}
 						>
-							{action.label}
-							{action.disabledReason && (
-								<Text size="xs" c="dimmed">
-									{action.disabledReason}
-								</Text>
+							{(download) => (
+								<Menu.Item
+									leftSection={action.icon}
+									color={action.tone}
+									disabled={Boolean(action.disabledReason)}
+									renderRoot={linkRoot(Link, action)}
+									onClick={() => {
+										const { run: act } = action;
+
+										if (download) download();
+										else if (asks(action)) setConfirming({ action, opened: true });
+										else if (act) run(() => act({}));
+									}}
+								>
+									{action.label}
+									{action.disabledReason && (
+										<Text size="xs" c="dimmed">
+											{action.disabledReason}
+										</Text>
+									)}
+								</Menu.Item>
 							)}
-						</Menu.Item>
+						</RowDownload>
 					))}
 				</Menu.Dropdown>
 			</Menu>

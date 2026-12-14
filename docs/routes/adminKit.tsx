@@ -1,4 +1,5 @@
 import guideSource from "../admin-kit.md?raw";
+import { Examples } from "../Catalogue";
 import { GuidePage } from "../GuidePage";
 import { markdownBlocks } from "../pages";
 
@@ -11,5 +12,5 @@ export function meta() {
 }
 
 export default function AdminKitGuide() {
-	return <GuidePage title="Admin kit" description={description} blocks={guide} />;
+	return <GuidePage title="Admin kit" description={description} blocks={guide} intro={<Examples />} />;
 }

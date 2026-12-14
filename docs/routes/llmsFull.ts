@@ -4,12 +4,14 @@ import blocksGuide from "../blocks.md?raw";
 import fieldsGuide from "../fields.md?raw";
 import gettingStartedGuide from "../getting-started.md?raw";
 import { findPage, plainMarkdown, siteDescription, tabs } from "../pages";
+import saasKitGuide from "../saas-kit.md?raw";
 import translatingGuide from "../translating.md?raw";
 
 const guides: Record<string, string> = {
 	"/": gettingStartedGuide,
 	"/blocks": blocksGuide,
 	"/admin-kit": adminKitGuide,
+	"/saas-kit": saasKitGuide,
 	"/fields": fieldsGuide,
 	"/adopting": adoptingGuide,
 	"/translating": translatingGuide,

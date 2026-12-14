@@ -1,6 +1,5 @@
 import { Button, Group, Text } from "@mantine/core";
-import { hideNotification, type NotificationsStore, showNotification } from "@mantine/notifications";
-import type { Tone } from "mantine-blocks";
+import { type NotificationsStore, type Tone, notifications as toasts } from "mantine-blocks";
 import { type NotificationType, useNotificationContext, useTakeUndoableMutation, useTranslate } from "ra-core";
 import { useEffect, useRef } from "react";
 
@@ -26,7 +25,7 @@ export function AdminNotifications({ store }: { store: NotificationsStore }) {
 		const autoClose = autoHideDuration === undefined ? {} : { autoClose: autoHideDuration ?? false };
 
 		if (!mutation) {
-			showNotification({ message: text, color: tones[type], ...autoClose }, store);
+			toasts.show({ message: text, color: tones[type], ...autoClose }, store);
 			return;
 		}
 
@@ -40,7 +39,7 @@ export function AdminNotifications({ store }: { store: NotificationsStore }) {
 
 		if (pending.current++ === 0) window.addEventListener("beforeunload", warnBeforeUnload);
 
-		const id = showNotification(
+		const id = toasts.show(
 			{
 				message: (
 					<Group justify="space-between" wrap="nowrap" gap="xs">
@@ -50,7 +49,7 @@ export function AdminNotifications({ store }: { store: NotificationsStore }) {
 							variant="subtle"
 							onClick={() => {
 								settle(true);
-								hideNotification(id, store);
+								toasts.hide(id, store);
 							}}
 						>
 							{translate("ra.action.undo")}

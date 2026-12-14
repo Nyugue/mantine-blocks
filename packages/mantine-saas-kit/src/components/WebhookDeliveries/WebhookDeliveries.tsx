@@ -1,0 +1,222 @@
+import { JsonViewer } from "@mantine/code-highlight";
+import { Button, Code, type Factory, factory, Group, Stack, Text, Title, useProps } from "@mantine/core";
+import { IconRefresh } from "@tabler/icons-react";
+import {
+	type DateLike,
+	DateText,
+	formatElapsed,
+	ListRow,
+	RecordDetails,
+	RelativeTime,
+	SplitView,
+	type SplitViewProps,
+	StatusBadge,
+	tabularStyle,
+	useAsyncAction,
+	useFormatSettings,
+} from "mantine-blocks";
+import type { ReactNode } from "react";
+
+export interface WebhookDelivery {
+	id: string | number;
+	/** The event type that was sent */
+	event: string;
+	status: string;
+	/** The HTTP status the endpoint answered with */
+	responseStatus?: number | null;
+	/** How long the endpoint took, in milliseconds */
+	duration?: number | null;
+	/** Which try this was, from 1 */
+	attempt?: number;
+	at: DateLike;
+	/** When a failed or pending delivery is tried again, shown under its status */
+	nextRetryAt?: DateLike | null;
+	/** What was sent, such as the payload */
+	request?: Record<string, unknown> | null;
+	/** What the endpoint answered */
+	response?: Record<string, unknown> | null;
+}
+
+export interface WebhookDeliveriesProps
+	extends Omit<SplitViewProps<WebhookDelivery>, "items" | "itemKey" | "renderItem" | "children"> {
+	deliveries: WebhookDelivery[];
+	/** Draws a delivery's row in the list, in place of the event, the time and the status */
+	renderDelivery?: SplitViewProps<WebhookDelivery>["renderItem"];
+	/** Adds a button that sends a delivery again. It may be async. */
+	onReplay?: (delivery: WebhookDelivery) => unknown;
+	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "delivery" */
+	statusNamespace?: string;
+	/** Shown in the status badges, by status @default the status in words */
+	statusLabels?: Record<string, string>;
+	/** @default "Event" */
+	eventLabel?: string;
+	/** @default "Status" */
+	statusLabel?: string;
+	/** Heads the answer @default "Response" */
+	responseLabel?: string;
+	/** Heads what was sent @default "Request" */
+	requestLabel?: string;
+	/** Before the time of the next try @default "Next retry" */
+	nextRetryLabel?: string;
+	/** @default "Attempt" */
+	attemptLabel?: string;
+	/** @default "Time" */
+	durationLabel?: string;
+	/** @default "Sent" */
+	sentLabel?: string;
+	/** @default "Send again" */
+	replayLabel?: string;
+	/** Shown when `onReplay` throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
+}
+
+export type WebhookDeliveriesFactory = Factory<{
+	props: WebhookDeliveriesProps;
+	ref: HTMLDivElement;
+}>;
+
+const defaultProps = {
+	h: 480,
+	statusNamespace: "delivery",
+	eventLabel: "Event",
+	statusLabel: "Status",
+	responseLabel: "Response",
+	requestLabel: "Request",
+	nextRetryLabel: "Next retry",
+	attemptLabel: "Attempt",
+	durationLabel: "Time",
+	sentLabel: "Sent",
+	replayLabel: "Send again",
+	errorMessage: "That didn't work. Try again.",
+} satisfies Partial<WebhookDeliveriesProps>;
+
+const noLabels: Record<string, string> = {};
+
+export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
+	"use memo";
+
+	const {
+		deliveries,
+		renderDelivery,
+		onReplay,
+		statusNamespace,
+		statusLabels = noLabels,
+		eventLabel,
+		statusLabel,
+		responseLabel,
+		requestLabel,
+		nextRetryLabel,
+		attemptLabel,
+		durationLabel,
+		sentLabel,
+		replayLabel,
+		errorMessage,
+		...others
+	} = useProps("WebhookDeliveries", defaultProps, _props);
+
+	const [{ locale }] = useFormatSettings();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+
+	const badge = (delivery: WebhookDelivery) => (
+		<StatusBadge namespace={statusNamespace} value={delivery.status}>
+			{statusLabels[delivery.status]}
+		</StatusBadge>
+	);
+
+	return (
+		<SplitView<WebhookDelivery>
+			items={deliveries}
+			{...others}
+			renderItem={
+				renderDelivery ??
+				((delivery) => (
+					<ListRow
+						label={
+							<Text span inherit ff="monospace">
+								{delivery.event}
+							</Text>
+						}
+						description={
+							<>
+								<RelativeTime value={delivery.at} inherit />
+								{delivery.responseStatus != null && ` · ${delivery.responseStatus}`}
+							</>
+						}
+						rightSection={badge(delivery)}
+					/>
+				))
+			}
+		>
+			{(delivery) => (
+				<Stack p="lg" gap="md">
+					<Group justify="space-between" align="flex-start" wrap="nowrap">
+						<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
+							{delivery.event}
+						</Title>
+						{onReplay && (
+							<Button
+								variant="default"
+								size="xs"
+								flex="none"
+								leftSection={<IconRefresh size="1em" aria-hidden />}
+								loading={pending}
+								onClick={() => run(() => onReplay(delivery))}
+							>
+								{replayLabel}
+							</Button>
+						)}
+					</Group>
+
+					{failure && (
+						<Text size="sm" c="danger" role="alert">
+							{failure}
+						</Text>
+					)}
+
+					<RecordDetails>
+						<RecordDetails.Item label={statusLabel}>{badge(delivery)}</RecordDetails.Item>
+						<RecordDetails.Item label={sentLabel}>
+							<DateText value={delivery.at} format="datetime" />
+						</RecordDetails.Item>
+						<RecordDetails.Item label={nextRetryLabel}>
+							{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}
+						</RecordDetails.Item>
+						<RecordDetails.Item label={responseLabel}>
+							{delivery.responseStatus != null && (
+								<Code c={delivery.responseStatus >= 400 ? "danger" : undefined}>{delivery.responseStatus}</Code>
+							)}
+						</RecordDetails.Item>
+						<RecordDetails.Item label={attemptLabel}>{delivery.attempt}</RecordDetails.Item>
+						<RecordDetails.Item label={durationLabel}>
+							{delivery.duration != null && (
+								<Text size="sm" style={tabularStyle}>
+									{formatElapsed(delivery.duration, locale)}
+								</Text>
+							)}
+						</RecordDetails.Item>
+					</RecordDetails>
+
+					{delivery.request != null && (
+						<div key={requestLabel}>
+							<Text size="sm" fw={500} mb={6}>
+								{requestLabel}
+							</Text>
+							<JsonViewer value={delivery.request} defaultExpandDepth={5} />
+						</div>
+					)}
+
+					{delivery.response != null && (
+						<div key={responseLabel}>
+							<Text size="sm" fw={500} mb={6}>
+								{responseLabel}
+							</Text>
+							<JsonViewer value={delivery.response} defaultExpandDepth={5} />
+						</div>
+					)}
+				</Stack>
+			)}
+		</SplitView>
+	);
+});
+
+WebhookDeliveries.displayName = "mantine-saas-kit/WebhookDeliveries";

@@ -1,9 +1,14 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { Marked, type Token, type Tokens } from "marked";
-import { blockNavigation, examples, fieldNavigation, navigation } from "./navigation";
+import { blockNavigation, examples, fieldNavigation, navigation, saasKitNavigation } from "./navigation";
 
 const markdownFiles = import.meta.glob<string>(
-	["../packages/mantine-blocks/src/components/*/*.md", "./hooks/*/*.md", "./fields/*/*.md"],
+	[
+		"../packages/mantine-blocks/src/components/*/*.md",
+		"../packages/mantine-saas-kit/src/components/*/*.md",
+		"./hooks/*/*.md",
+		"./fields/*/*.md",
+	],
 	{
 		query: "?raw",
 		import: "default",
@@ -14,6 +19,7 @@ const markdownFiles = import.meta.glob<string>(
 const demoModules = import.meta.glob<Record<string, MantineDemo>>(
 	[
 		"../packages/mantine-blocks/src/components/*/demos/index.ts",
+		"../packages/mantine-saas-kit/src/components/*/demos/index.ts",
 		"./hooks/*/demos/index.ts",
 		"./fields/*/demos/index.ts",
 	],
@@ -88,7 +94,8 @@ function findDemo(demo: string, demos: Record<string, MantineDemo>) {
 	const [component, name] = demo.split("/");
 
 	return name
-		? demoModules[`../packages/mantine-blocks/src/components/${component}/demos/index.ts`]?.[name]
+		? (demoModules[`../packages/mantine-blocks/src/components/${component}/demos/index.ts`] ??
+				demoModules[`../packages/mantine-saas-kit/src/components/${component}/demos/index.ts`])?.[name]
 		: demos[demo];
 }
 
@@ -213,6 +220,8 @@ export function pageContent(page: DocsPage) {
 
 const blockPaths = new Set(blockNavigation.flatMap((group) => group.components));
 
+const saasKitPaths = new Set(saasKitNavigation.flatMap((group) => group.components));
+
 const allPages = Object.entries(markdownFiles)
 	.map(([file, source]) => {
 		const [entry, name = file] = file.split("/").slice(-3, -1);
@@ -221,7 +230,7 @@ const allPages = Object.entries(markdownFiles)
 		return {
 			name: source.match(/^# (.+)$/m)?.[1] ?? name,
 			path,
-			to: blockPaths.has(path) ? `/blocks/${name}` : `/${path}`,
+			to: blockPaths.has(path) ? `/blocks/${name}` : saasKitPaths.has(path) ? `/saas-kit/${name}` : `/${path}`,
 			description: source.match(descriptionPattern)?.[1] ?? "",
 			markdown: source,
 			demos: demoModules[file.replace(/[^/]+\.md$/, "demos/index.ts")] ?? {},
@@ -229,7 +238,9 @@ const allPages = Object.entries(markdownFiles)
 	})
 	.sort((first, second) => first.path.localeCompare(second.path));
 
-const listed = new Set([...navigation, ...blockNavigation, ...fieldNavigation].flatMap((group) => group.components));
+const listed = new Set(
+	[...navigation, ...blockNavigation, ...fieldNavigation, ...saasKitNavigation].flatMap((group) => group.components),
+);
 
 const groupsOf = (groups: { label: string; components: string[] }[]) =>
 	groups.map(({ label, components }) => ({
@@ -251,6 +262,8 @@ export const groups = [
 export const fieldGroups = groupsOf(fieldNavigation);
 
 export const blockGroups = groupsOf(blockNavigation);
+
+export const saasKitGroups = groupsOf(saasKitNavigation);
 
 export interface DocsTab {
 	label: string;
@@ -310,6 +323,22 @@ export const tabs: DocsTab[] = [
 			{ label: "Examples", links: examples },
 		],
 	},
+	{
+		label: "SaaS kit",
+		to: "/saas-kit",
+		sections: [
+			{
+				links: [
+					{
+						name: "Getting started",
+						description: "Common SaaS components for simple, modern and coherent experience",
+						to: "/saas-kit",
+					},
+				],
+			},
+			...sectionsOf(saasKitGroups),
+		],
+	},
 ];
 
 export function tabOf(pathname: string) {
@@ -320,7 +349,7 @@ export function tabOf(pathname: string) {
 	);
 }
 
-const pages = [...groups, ...blockGroups, ...fieldGroups].flatMap((group) => group.pages);
+const pages = [...groups, ...blockGroups, ...fieldGroups, ...saasKitGroups].flatMap((group) => group.pages);
 
 export function findPage(to: string) {
 	return pages.find((page) => page.to === to);
@@ -340,5 +369,4 @@ const movedPages = new Map<string, string>([
 	...allPages.filter((page) => page.to !== `/${page.path}`).map((page) => [`/${page.path}`, page.to] as const),
 ]);
 
-/** Where a page that used to be at this address is now */
 export const movedTo = (to: string) => movedPages.get(to);

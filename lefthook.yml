@@ -5,7 +5,7 @@ pre-commit:
       run: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
     docgen:
-      glob: "packages/mantine-blocks/src/**/*.{ts,tsx}"
+      glob: "packages/{mantine-blocks,mantine-saas-kit}/src/**/*.{ts,tsx}"
       run: node scripts/docgen.mjs --stage
 
 pre-push:

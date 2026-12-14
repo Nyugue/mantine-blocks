@@ -21,12 +21,14 @@ import {
 	IconExternalLink,
 	IconFolder,
 	IconInbox,
+	IconKey,
 	IconListDetails,
 	IconPencil,
 	IconPlus,
 	IconSend,
 	IconSettings,
 	IconUser,
+	IconUserPlus,
 	IconUsers,
 	IconX,
 } from "@tabler/icons-react";
@@ -45,10 +47,12 @@ import {
 	CommentsThread,
 	ConfirmAction,
 	CopyableText,
+	CopyField,
 	CountrySelect,
 	CurrencySelect,
 	Dashboard,
 	DateFilter,
+	DevTools,
 	DiffView,
 	DurationInput,
 	EnumFilter,
@@ -106,11 +110,27 @@ import {
 	TruncatedText,
 	UserChip,
 	UserMenu,
+	UserStack,
 	useShortcutScope,
 	VatNumberInput,
 	ViewScope,
 	WorkflowGraph,
 } from "mantine-blocks";
+import {
+	ApiKeysTable,
+	ApiScopesPicker,
+	CreateApiKey,
+	CreateWebhook,
+	InviteMembers,
+	InvoicesTable,
+	MembersTable,
+	PricingTable,
+	RunAttempts,
+	RunsTable,
+	UsageMeter,
+	WebhookDeliveries,
+	WebhooksTable,
+} from "mantine-saas-kit";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
@@ -209,6 +229,12 @@ const orderStatuses = [
 	{ value: "paid", label: "Paid" },
 ];
 
+const apiScopes = [
+	{ value: "issues", label: "Issues" },
+	{ value: "comments", label: "Comments" },
+	{ value: "members", label: "Members", readOnly: true },
+];
+
 const ada = { id: "usr_1", name: "Ada Moreau", email: "ada@example.com" };
 
 const places = [
@@ -294,6 +320,14 @@ const componentPreviews: Record<string, ReactNode> = {
 		</Stack>
 	),
 	UserChip: <UserChip user={{ name: "Ada Moreau", email: "ada@example.com" }} withEmail />,
+	UserStack: (
+		<UserStack
+			users={["Ada Moreau", "Bilal Haddad", "Chen Wei", "Dana Okafor", "Emil Lindqvist"].map((name) => ({ name }))}
+			size="md"
+		/>
+	),
+	CopyField: <CopyField value="sk_live_51Hx8f2KqLmN0pQrStUv" w="100%" />,
+	DevTools: <DevTools shortcut={null} panels={[{ label: "Background jobs", badge: 2, content: null }]} />,
 	PercentDelta: (
 		<Group gap="lg">
 			<PercentDelta value={0.042} />
@@ -1013,8 +1047,199 @@ const componentPreviews: Record<string, ReactNode> = {
 	"fields/duration": <DurationInput label="Send a reminder after" defaultValue={120} w="100%" />,
 };
 
+const saasKitPreviews: Record<string, ReactNode> = {
+	UsageMeter: (
+		<Zoom factor={0.8}>
+			<Stack gap="md" w={260}>
+				<UsageMeter label="Seats" used={7} limit={10} />
+				<UsageMeter label="API calls" used={9240} limit={10000} compact />
+			</Stack>
+		</Zoom>
+	),
+	InviteMembers: (
+		<InviteMembers roles={[{ value: "member", label: "Member" }]} defaultRole="member" onSubmit={noop}>
+			<Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
+		</InviteMembers>
+	),
+	MembersTable: (
+		<Zoom factor={0.5}>
+			<MembersTable
+				withTableBorder
+				members={[
+					{ id: 1, user: ada, role: "owner", status: "active", twoStep: true },
+					{
+						id: 2,
+						user: { name: "Bilal Haddad", email: "bilal@example.com" },
+						role: "admin",
+						status: "active",
+						twoStep: true,
+					},
+				]}
+				invites={[{ id: 3, email: "chen@example.com", role: "member" }]}
+				roles={[
+					{ value: "owner", label: "Owner", disabledReason: "Ownership moves with a transfer" },
+					{ value: "admin", label: "Admin" },
+					{ value: "member", label: "Member" },
+				]}
+				currentUserId={1}
+			/>
+		</Zoom>
+	),
+	ApiKeysTable: (
+		<Zoom factor={0.5}>
+			<ApiKeysTable
+				withTableBorder
+				scopes={apiScopes}
+				keys={[
+					{
+						id: 1,
+						name: "Deploy bot",
+						hint: "trk_live_…7c2e",
+						scopes: { issues: "write", comments: "write" },
+						lastUsedAt: minutes(-180),
+					},
+					{ id: 2, name: "Weekly report", hint: "trk_live_…41ad", scopes: { issues: "read" }, lastUsedAt: null },
+				]}
+			/>
+		</Zoom>
+	),
+	ApiScopesPicker: (
+		<Zoom factor={0.6}>
+			<ApiScopesPicker scopes={apiScopes} defaultValue={{ issues: "write", members: "read" }} />
+		</Zoom>
+	),
+	CreateApiKey: (
+		<CreateApiKey scopes={apiScopes} onCreate={() => ({ secret: "" })}>
+			<Button leftSection={<IconKey size="1em" />}>Create key</Button>
+		</CreateApiKey>
+	),
+	InvoicesTable: (
+		<Zoom factor={0.55}>
+			<InvoicesTable
+				withTableBorder
+				statusLabels={{ paid: "Paid", due: "Due" }}
+				invoices={[
+					{ id: 2, number: "INV-0048", issuedAt: minutes(-3 * 1440), amount: 12000, currency: "EUR", status: "due" },
+					{ id: 1, number: "INV-0047", issuedAt: minutes(-33 * 1440), amount: 12000, currency: "EUR", status: "paid" },
+				]}
+			/>
+		</Zoom>
+	),
+	WebhooksTable: (
+		<Zoom factor={0.5}>
+			<WebhooksTable
+				withTableBorder
+				endpoints={[
+					{ id: 1, url: "https://hooks.acme.example/accounting", events: ["invoice.paid"], enabled: true },
+					{ id: 2, url: "https://crm.acme.example/customers", events: ["customer.created"], enabled: false },
+				]}
+				onToggle={noop}
+			/>
+		</Zoom>
+	),
+	CreateWebhook: (
+		<CreateWebhook eventTypes={[]} onCreate={noop}>
+			<Button leftSection={<IconPlus size="1em" />}>Add endpoint</Button>
+		</CreateWebhook>
+	),
+	WebhookDeliveries: (
+		<Zoom factor={0.5}>
+			<WebhookDeliveries
+				defaultValue={1}
+				h={260}
+				deliveries={[
+					{
+						id: 1,
+						event: "invoice.paid",
+						status: "succeeded",
+						responseStatus: 200,
+						duration: 184,
+						at: "2026-12-07T09:11:00Z",
+					},
+					{
+						id: 2,
+						event: "invoice.paid",
+						status: "failed",
+						responseStatus: 503,
+						duration: 30000,
+						at: "2026-12-07T09:12:00Z",
+					},
+				]}
+				onReplay={noop}
+			/>
+		</Zoom>
+	),
+	PricingTable: (
+		<Zoom factor={0.4}>
+			<PricingTable
+				w={560}
+				cols={2}
+				plans={[
+					{ id: "starter", name: "Starter", price: "Free", features: ["3 members", "1 project"] },
+					{
+						id: "team",
+						name: "Team",
+						price: "€29",
+						period: "per month",
+						featured: true,
+						features: ["Unlimited members", "Audit log"],
+					},
+				]}
+				onSelect={noop}
+			/>
+		</Zoom>
+	),
+	RunsTable: (
+		<Zoom factor={0.5}>
+			<RunsTable
+				withTableBorder
+				runs={[
+					{
+						id: 1,
+						name: "Send reminders",
+						status: "running",
+						attempt: 1,
+						maxAttempts: 3,
+						startedAt: "2026-12-07T09:13:00Z",
+					},
+					{
+						id: 2,
+						name: "Export invoices",
+						status: "failed",
+						attempt: 3,
+						maxAttempts: 3,
+						startedAt: "2026-12-07T09:14:00Z",
+						duration: 92400,
+					},
+					{
+						id: 3,
+						name: "Rebuild search index",
+						status: "succeeded",
+						attempt: 1,
+						maxAttempts: 3,
+						startedAt: "2026-12-07T09:15:00Z",
+						duration: 4180,
+					},
+				]}
+				onRetry={noop}
+			/>
+		</Zoom>
+	),
+	RunAttempts: (
+		<Zoom factor={0.7}>
+			<RunAttempts
+				attempts={[
+					{ number: 1, status: "failed", startedAt: "2026-12-07T09:16:00Z", duration: 30000 },
+					{ number: 2, status: "succeeded", startedAt: "2026-12-07T09:17:00Z", duration: 4180 },
+				]}
+			/>
+		</Zoom>
+	),
+};
+
 export const previews: Record<string, ReactNode> = {
 	...componentPreviews,
+	...saasKitPreviews,
 	"hooks/useFieldColumns": componentPreviews.RecordTable,
 	"hooks/useView": componentPreviews.SavedViews,
 	"hooks/useAutosave": componentPreviews.AutosaveStatus,

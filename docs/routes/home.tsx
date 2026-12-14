@@ -1,4 +1,3 @@
-import { Examples } from "../Catalogue";
 import { GuidePage } from "../GuidePage";
 import guideSource from "../getting-started.md?raw";
 import { siteDescription as description, markdownBlocks } from "../pages";
@@ -10,5 +9,5 @@ export function meta() {
 }
 
 export default function Home() {
-	return <GuidePage title="Mantine blocks" description={description} blocks={guide} intro={<Examples />} />;
+	return <GuidePage title="Mantine blocks" description={description} blocks={guide} />;
 }

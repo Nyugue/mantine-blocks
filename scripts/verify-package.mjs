@@ -44,12 +44,18 @@ const styles = readFileSync("dist/styles.css", "utf8");
 if (readFileSync("dist/styles.layer.css", "utf8") !== `@layer ${manifest.name} {${styles}}`) {
 	problems.push(`styles.layer.css is not styles.css inside @layer ${manifest.name}`);
 }
+const packageOf = (path) =>
+	path
+		.split("/")
+		.slice(0, path.startsWith("@") ? 2 : 1)
+		.join("/");
 for (const [, path] of readFileSync("dist/all.layer.css", "utf8").matchAll(/@import "([^"]+)";/g)) {
-	const name = path.split("/styles.layer.css")[0];
-	if (!path.startsWith(".") && !(name in manifest.peerDependencies)) {
-		problems.push(`all.layer.css imports ${name}, which is not a peer`);
+	const name = packageOf(path);
+	if (!path.startsWith(".") && !(name in manifest.peerDependencies) && !(name in manifest.dependencies)) {
+		problems.push(`all.layer.css imports ${name}, which is neither a peer nor a dependency`);
 	}
 }
+
 for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {
 	const name = basename(file, ".module.css");
 	const own = `dist/styles/${name}.css`;

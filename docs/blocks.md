@@ -3,7 +3,7 @@
 Install the package with its peers:
 
 ```bash
-pnpm add mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/dates @mantine/dropzone @mantine/lightbox embla-carousel embla-carousel-react @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
+pnpm add mantine-blocks @mantine/core @mantine/hooks @tanstack/react-query nuqs
 ```
 
 Lists keep their filters, sort and page in the URL through [nuqs](https://nuqs.dev), so wrap your app in [its adapter for your router](https://nuqs.dev/docs/adapters).
@@ -28,6 +28,8 @@ export function App() {
 }
 ```
 
+It also renders Mantine's toasts. Show one with `notifications.show` from `mantine-blocks`, which takes [Mantine's options](https://mantine.dev/x/notifications/), so your app doesn't install `@mantine/notifications`.
+
 When rendering on a server, add Mantine's `ColorSchemeScript` as [Mantine's guide for your framework](https://mantine.dev/getting-started/) shows, and set `defaultFormats={{ locale: "en-US" }}` so dates and numbers format the same on the server and in the browser.
 
 Blocks, hooks, formatters and the filter model all come from `mantine-blocks`. A `SchemaForm` validates with a [Standard Schema](https://standardschema.dev) library such as Zod or Valibot.
@@ -37,8 +39,8 @@ Blocks, hooks, formatters and the filter model all come from `mantine-blocks`. A
 1. Add the package, and those of its peers from the [install line above](#new-project) that your app lacks. The blocks need Mantine 10 and React 19, and [nuqs's adapter for your router](https://nuqs.dev/docs/adapters) around your app.
 2. Import the stylesheets, in one of three ways:
    - `mantine-blocks/all.layer.css` in place of your Mantine imports: it holds Mantine's, mantine-datatable's and the blocks' styles, each in its CSS layer.
-   - `mantine-blocks/styles.layer.css`, the blocks' styles alone, after your own imports of each peer's `styles.layer.css`.
-   - `mantine-blocks/styles.css` after your imports, if you import Mantine's styles without layers (`@mantine/core/styles.css`).
+   - `mantine-blocks/styles.layer.css`, the blocks' styles alone, after your own imports of `styles.layer.css` from `@mantine/core`, `@mantine/charts`, `@mantine/dates`, `@mantine/dropzone`, `@mantine/lightbox`, `@mantine/notifications`, `@mantine/spotlight` and mantine-datatable, which you then install too.
+   - `mantine-blocks/styles.css` after those imports, if you import Mantine's styles without layers (`@mantine/core/styles.css`).
 3. Replace `MantineProvider` with `BlocksProvider`, and move your theme to `override`. Other props stay as they are.
 
 ```diff

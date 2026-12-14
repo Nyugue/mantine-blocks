@@ -5,7 +5,7 @@
 Install the package with ra-core, the blocks and their peers:
 
 ```bash
-pnpm add mantine-admin-kit ra-core react-hook-form react-router react-router-dom mantine-blocks @mantine/core @mantine/hooks @mantine/charts recharts @mantine/dates @mantine/dropzone @mantine/lightbox embla-carousel embla-carousel-react @mantine/notifications @mantine/spotlight @tanstack/react-query dayjs mantine-datatable clsx nuqs
+pnpm add mantine-admin-kit ra-core react-hook-form react-router react-router-dom mantine-blocks @mantine/core @mantine/hooks @tanstack/react-query nuqs
 ```
 
 Import the stylesheet once, at the root of your app:

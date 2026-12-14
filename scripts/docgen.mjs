@@ -10,7 +10,10 @@ const stage = process.argv.includes("--stage");
 const outputPath = "node_modules/.cache/docgen";
 const blocks = "packages/mantine-blocks";
 
-const roots = [{ root: join(blocks, "src/components"), prefix: "" }].map(({ root, prefix }) => ({
+const roots = [
+	{ root: join(blocks, "src/components"), prefix: "" },
+	{ root: "packages/mantine-saas-kit/src/components", prefix: "" },
+].map(({ root, prefix }) => ({
 	root,
 	prefix,
 	components: readdirSync(root, { withFileTypes: true })

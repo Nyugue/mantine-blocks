@@ -33,30 +33,33 @@
 		"verify": "node ../../scripts/verify-package.mjs"
 	},
 	"peerDependencies": {
-		"@mantine/charts": ">=10.0.0-alpha.0",
 		"@mantine/core": ">=10.0.0-alpha.0",
-		"@mantine/dates": ">=10.0.0-alpha.0",
-		"@mantine/dropzone": ">=10.0.0-alpha.0",
 		"@mantine/hooks": ">=10.0.0-alpha.0",
-		"@mantine/lightbox": ">=10.0.0-alpha.0",
-		"@mantine/notifications": ">=10.0.0-alpha.0",
-		"@mantine/spotlight": ">=10.0.0-alpha.0",
 		"@tanstack/react-query": "^5.0.0",
-		"mantine-datatable": "^9.0.0",
 		"nuqs": "^2.10.0",
 		"react": "^19.0.0",
-		"react-dom": "^19.0.0",
-		"recharts": "^3.11.0"
+		"react-dom": "^19.0.0"
 	},
 	"dependencies": {
 		"@dagrejs/dagre": "^3.1.4",
+		"@mantine/charts": ">=10.0.0-alpha.0",
+		"@mantine/dates": ">=10.0.0-alpha.0",
+		"@mantine/dropzone": ">=10.0.0-alpha.0",
 		"@mantine/form": ">=10.0.0-alpha.0",
+		"@mantine/lightbox": ">=10.0.0-alpha.0",
+		"@mantine/notifications": ">=10.0.0-alpha.0",
+		"@mantine/spotlight": ">=10.0.0-alpha.0",
 		"@mantine/store": ">=10.0.0-alpha.0",
 		"@tabler/icons-react": "^3.53.0",
 		"@xyflow/react": "^13.0.3",
 		"chroma-js": "^3.3.0",
+		"clsx": "^2.1.1",
 		"dayjs": "^1.11.23",
+		"embla-carousel": "^8.6.0",
+		"embla-carousel-react": "^8.6.0",
 		"ibantools": "4.5.4",
+		"mantine-datatable": "^9.0.0",
+		"recharts": "^3.11.0",
 		"stdnum": "1.17.5"
 	}
 }

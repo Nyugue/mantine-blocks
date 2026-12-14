@@ -8,6 +8,7 @@ export interface DialogStateProps {
 	onClose?: () => void;
 }
 
+/** Whether a dialog is open, from its own trigger or from `opened` */
 export function useDialogState({ opened, onOpen, onClose }: DialogStateProps) {
 	return useUncontrolled({
 		value: opened,

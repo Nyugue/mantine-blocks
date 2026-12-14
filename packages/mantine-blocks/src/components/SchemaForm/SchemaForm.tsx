@@ -16,10 +16,13 @@ import {
 } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
 import { type ReactNode, type Ref, useState } from "react";
-import type { FieldDefinition } from "../../core/filters";
+import { type FieldDefinition, fieldLabel } from "../../core/filters";
+import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
 import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
+import { FormErrorSummary } from "../../shared/FormErrorSummary";
 import { type FieldErrorMessages, fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
+import { useFormatSettings } from "../../theme/BlocksProvider";
 import { FieldInput } from "../FieldInput/FieldInput";
 import { FormSection } from "../FormSection/FormSection";
 import { SaveBar } from "../SaveBar/SaveBar";
@@ -39,7 +42,7 @@ export interface SchemaFormSection {
 	fields: string[];
 }
 
-export type SchemaFormStylesNames = "root" | "header" | "section" | "fields" | "footer" | "actions";
+export type SchemaFormStylesNames = "root" | "header" | "errorSummary" | "section" | "fields" | "footer" | "actions";
 
 export interface SchemaFormProps<S extends StandardSchema = never>
 	extends BoxProps,
@@ -74,6 +77,10 @@ export interface SchemaFormProps<S extends StandardSchema = never>
 	children?: ReactNode;
 	/** Shown when `onSubmit` throws something other than an Error @default "Couldn't save. Try again." */
 	errorMessage?: ReactNode;
+	/** Lists the fields that have an error, each with a link to it, above or below them @default false */
+	errorSummary?: "top" | "bottom" | false;
+	/** The error summary's title @default (count, formatted) => count === 1 ? "There's 1 problem" : `There are ${formatted} problems` */
+	errorSummaryLabel?: (count: number, formatted: string) => string;
 }
 
 export type SchemaFormFactory = Factory<{
@@ -91,6 +98,9 @@ const defaultProps = {
 	submitLabel: "Create",
 	cancelLabel: "Cancel",
 	errorMessage: "Couldn't save. Try again.",
+	errorSummary: false,
+	errorSummaryLabel: (count: number, formatted: string) =>
+		count === 1 ? "There's 1 problem" : `There are ${formatted} problems`,
 	...fieldErrorDefaults,
 } satisfies Partial<SchemaFormProps>;
 
@@ -132,6 +142,8 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		cancelLabel,
 		children,
 		errorMessage,
+		errorSummary,
+		errorSummaryLabel,
 		requiredError,
 		invalidError,
 		classNames,
@@ -158,6 +170,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 	});
 
 	const fieldType = useFieldTypes();
+	const [{ locale }] = useFormatSettings();
 	const [failure, setFailure] = useState<ReactNode>(null);
 	const edited = sections
 		? sections.flatMap((section) => section.fields)
@@ -203,10 +216,22 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 				setFailure(error instanceof Error ? error.message : errorMessage);
 			}
 		},
-		(errors) => form.focusInput(Object.keys(errors)[0] ?? ""),
+		(errors) => {
+			if (!errorSummary) form.focusInput(Object.keys(errors)[0] ?? "");
+		},
 	);
 
 	const visible = shown(form.values);
+
+	const summary = errorSummary && (
+		<FormErrorSummary
+			errors={form.errors}
+			labels={Object.fromEntries(fields.map((field) => [field.name, fieldLabel(field)]))}
+			title={(count) => errorSummaryLabel(count, formatNumber(count, { locale }))}
+			mb={errorSummary === "top" ? "md" : undefined}
+			{...getStyles("errorSummary")}
+		/>
+	);
 	const grid = { cols: { base: 1, sm: columns }, spacing: "md" };
 
 	const input = (name: string) => {
@@ -230,6 +255,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 
 	return (
 		<Box component="form" noValidate onSubmit={submit} {...getStyles("root")} {...others}>
+			{errorSummary === "top" && summary}
 			{children && (
 				<Box mb="md" {...getStyles("header")}>
 					{children}
@@ -256,6 +282,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 
 			{mode === "create" ? (
 				<Stack gap="md" mt="xl" {...getStyles("footer")}>
+					{errorSummary === "bottom" && summary}
 					{failure && (
 						<Alert color="danger" variant="light">
 							{failure}
@@ -273,15 +300,18 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 					</Group>
 				</Stack>
 			) : (
-				<SaveBar
-					dirty={form.isDirty()}
-					saving={form.submitting}
-					error={failure}
-					onDiscard={() => {
-						setFailure(null);
-						form.reset();
-					}}
-				/>
+				<>
+					{errorSummary === "bottom" && <Box mt="xl">{summary}</Box>}
+					<SaveBar
+						dirty={form.isDirty()}
+						saving={form.submitting}
+						error={failure}
+						onDiscard={() => {
+							setFailure(null);
+							form.reset();
+						}}
+					/>
+				</>
 			)}
 		</Box>
 	);

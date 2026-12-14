@@ -1,0 +1,51 @@
+{
+	"name": "mantine-saas-kit",
+	"version": "0.0.0",
+	"description": "Ready-made Mantine pages of a SaaS app: members, billing, API keys, webhooks and job runs",
+	"license": "MIT",
+	"sideEffects": [
+		"*.css"
+	],
+	"files": [
+		"dist"
+	],
+	"main": "./dist/cjs/index.cjs",
+	"module": "./dist/esm/index.mjs",
+	"types": "./dist/lib/index.d.ts",
+	"exports": {
+		".": {
+			"import": {
+				"types": "./dist/lib/index.d.mts",
+				"default": "./dist/esm/index.mjs"
+			},
+			"require": {
+				"types": "./dist/lib/index.d.ts",
+				"default": "./dist/cjs/index.cjs"
+			}
+		},
+		"./styles.css": "./dist/styles.css",
+		"./styles.layer.css": "./dist/styles.layer.css",
+		"./all.layer.css": "./dist/all.layer.css",
+		"./styles/*": "./dist/styles/*",
+		"./package.json": "./package.json"
+	},
+	"scripts": {
+		"build": "node ../../scripts/build.mjs",
+		"verify": "node ../../scripts/verify-package.mjs"
+	},
+	"peerDependencies": {
+		"@mantine/core": ">=10.0.0-alpha.0",
+		"@mantine/hooks": ">=10.0.0-alpha.0",
+		"mantine-blocks": "workspace:^",
+		"react": "^19.0.0",
+		"react-dom": "^19.0.0"
+	},
+	"dependencies": {
+		"@mantine/code-highlight": ">=10.0.0-alpha.0",
+		"@tabler/icons-react": "^3.53.0"
+	},
+	"devDependencies": {
+		"@mantine/form": "10.0.0-alpha.0",
+		"mantine-blocks": "workspace:*"
+	}
+}

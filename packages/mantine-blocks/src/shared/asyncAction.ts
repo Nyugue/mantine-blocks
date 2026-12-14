@@ -2,6 +2,7 @@ import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useSt
 
 export type Trigger = ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 
+/** Opens a dialog from its trigger element, keeping the trigger's own `onClick` */
 export function withTrigger(trigger: Trigger | undefined, open: () => void) {
 	return (
 		trigger &&
@@ -14,6 +15,7 @@ export function withTrigger(trigger: Trigger | undefined, open: () => void) {
 	);
 }
 
+/** Runs an async action in a transition: `pending` while it runs, and `failure` holds its error's message, or `errorMessage` */
 export function useAsyncAction(errorMessage: ReactNode) {
 	const [failure, setFailure] = useState<ReactNode>(null);
 	const [pending, startTransition] = useTransition();

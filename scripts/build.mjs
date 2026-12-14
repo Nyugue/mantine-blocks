@@ -56,26 +56,37 @@ if (existsSync("dist/esm/node_modules")) {
 	throw new Error("A dependency was bundled into dist/esm/node_modules. Add it to peerDependencies or dependencies.");
 }
 
-const flowStyles = readFileSync(requireFromPackage.resolve("@xyflow/react/base.css"), "utf8");
+const flowStyles = manifest.dependencies?.["@xyflow/react"]
+	? readFileSync(requireFromPackage.resolve("@xyflow/react/base.css"), "utf8")
+	: "";
 writeFileSync("dist/styles.css", flowStyles + readFileSync("dist/esm/index.css", "utf8"));
 rmSync("dist/esm/index.css");
 rmSync("dist/cjs/index.css", { force: true });
 writeFileSync("dist/styles.layer.css", `@layer ${layer} {${readFileSync("dist/styles.css", "utf8")}}`);
 
-const peerStyles = [
-	"@mantine/core",
-	"@mantine/dates",
-	"@mantine/charts",
-	"@mantine/dropzone",
-	"@mantine/lightbox",
-	"@mantine/notifications",
-	"@mantine/spotlight",
-	"mantine-datatable",
-];
-writeFileSync(
-	"dist/all.layer.css",
-	`${peerStyles.map((name) => `@import "${name}/styles.layer.css";`).join("\n")}\n@import "./styles.layer.css";\n`,
-);
+const layerStyles = {
+	"mantine-blocks": {
+		"all.layer.css": [
+			"@mantine/core/styles.layer.css",
+			"@mantine/charts/styles.layer.css",
+			"@mantine/dates/styles.layer.css",
+			"@mantine/dropzone/styles.layer.css",
+			"@mantine/lightbox/styles.layer.css",
+			"@mantine/notifications/styles.layer.css",
+			"@mantine/spotlight/styles.layer.css",
+			"mantine-datatable/styles.layer.css",
+			"./styles.layer.css",
+		],
+	},
+	"mantine-saas-kit": {
+		"all.layer.css": ["mantine-blocks/all.layer.css", "@mantine/code-highlight/styles.layer.css", "./styles.layer.css"],
+	},
+}[manifest.name];
+for (const [file, imports] of Object.entries(layerStyles ?? {})) {
+	if (manifest.exports[`./${file}`]) {
+		writeFileSync(join("dist", file), imports.map((path) => `@import "${path}";\n`).join(""));
+	}
+}
 
 mkdirSync("dist/styles", { recursive: true });
 for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {

@@ -2,6 +2,7 @@ import { Group, Text, Tooltip, VisuallyHidden } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { type ReactNode, useId } from "react";
 
+/** A value the user can't change, with a lock and the reason in a tooltip */
 export function Locked({ label, reason }: { label: ReactNode; reason: ReactNode }) {
 	const id = useId();
 

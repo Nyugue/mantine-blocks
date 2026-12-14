@@ -1,6 +1,5 @@
 import { Center, Loader } from "@mantine/core";
-import { notificationsStore } from "@mantine/notifications";
-import { BlocksProvider, type BlocksProviderProps, useFormatSettings } from "mantine-blocks";
+import { BlocksProvider, type BlocksProviderProps, notificationsStore, useFormatSettings } from "mantine-blocks";
 import {
 	CoreAdminContext,
 	type CoreAdminContextProps,

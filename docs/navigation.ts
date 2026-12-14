@@ -59,6 +59,24 @@ export const blockNavigation = [
 	{ label: "Operations", components: ["AuditLog", "StepGraph", "WorkflowGraph"] },
 ];
 
+/** SaaS kit: the pages every SaaS app has */
+export const saasKitNavigation = [
+	{ label: "Members", components: ["InviteMembers", "MembersTable"] },
+	{ label: "Billing", components: ["InvoicesTable", "PricingTable", "UsageMeter"] },
+	{
+		label: "Developers",
+		components: [
+			"ApiKeysTable",
+			"ApiScopesPicker",
+			"CreateApiKey",
+			"CreateWebhook",
+			"WebhooksTable",
+			"WebhookDeliveries",
+		],
+	},
+	{ label: "Jobs", components: ["RunsTable", "RunAttempts"] },
+];
+
 /** Primitives: what Mantine lacks, usable without a resource */
 export const navigation = [
 	{
@@ -72,6 +90,7 @@ export const navigation = [
 			"StatusBadge",
 			"TruncatedText",
 			"UserChip",
+			"UserStack",
 		],
 	},
 	{ label: "Containers", components: ["AsyncState", "InfiniteFeed", "ListRow", "Panel", "SplitView"] },
@@ -79,6 +98,7 @@ export const navigation = [
 		label: "Forms",
 		components: [
 			"AutosaveStatus",
+			"CopyField",
 			"FieldInput",
 			"FormSection",
 			"InlineEdit",
@@ -96,6 +116,7 @@ export const navigation = [
 		components: [
 			"AppFrame",
 			"CommandPalette",
+			"DevTools",
 			"PageHeader",
 			"SettingsLayout",
 			"ShortcutsDialog",

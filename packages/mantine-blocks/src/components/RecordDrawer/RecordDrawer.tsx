@@ -1,12 +1,10 @@
 import {
 	ActionIcon,
-	Box,
 	Drawer,
 	type DrawerRootProps,
 	type DrawerStylesNames,
 	type Factory,
 	factory,
-	type GetStylesApi,
 	Group,
 	type StylesApiProps,
 	Text,
@@ -16,24 +14,15 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
-import {
-	type CSSProperties,
-	createContext,
-	type KeyboardEvent,
-	type PointerEvent,
-	type ReactNode,
-	use,
-	useState,
-} from "react";
+import type { ReactNode } from "react";
 import { useShortcut } from "../../hooks/useShortcut";
 import { defaultPositionLabel, formatPosition, type PositionLabel } from "../../shared/positionLabel";
 import type { RecordId } from "../../shared/record";
 import { usePreference } from "../../shared/stores";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
-import classes from "./RecordDrawer.module.css";
 
-export type RecordDrawerStylesNames = DrawerStylesNames | "controls" | "position" | "step" | "resizeHandle";
+export type RecordDrawerStylesNames = DrawerStylesNames | "controls" | "position" | "step";
 
 export interface RecordDrawerProps
 	extends Omit<
@@ -69,12 +58,16 @@ export interface RecordDrawerProps
 	positionLabel?: PositionLabel;
 	/** Groups `j` and `k` in the shortcuts dialog @default "Record" */
 	shortcutsGroup?: string;
-	/** Keeps the width the user drags it to in the preferences under this key. Double-click the edge to go back to `size`. Without a key, drawers of one `size` share their width. */
+	/** The width it opens at, and its first snap point @default "md" */
+	size?: DrawerRootProps["size"];
+	/** Shows a handle on its edge that drags it between `snapPoints` @default true */
+	withHandle?: boolean;
+	/** The widths the handle snaps to, in pixels or as a share of the window @default [size, "60%", "90%"] */
+	snapPoints?: (number | string)[];
+	/** Keeps the snap point the user drags it to in the preferences under this key. Without a key, drawers of one `size` share it. */
 	storageKey?: string;
 	/** `false` leaves the page behind it in view and in reach, with `trapFocus`, `lockScroll` and `closeOnClickOutside` off @default true */
 	withOverlay?: boolean;
-	/** Accessible name of the edge that resizes it @default "Resize" */
-	resizeLabel?: string;
 }
 
 export type RecordDrawerFactory = Factory<{
@@ -90,96 +83,10 @@ const defaultProps = {
 	positionLabel: defaultPositionLabel,
 	shortcutsGroup: "Record",
 	withOverlay: true,
-	resizeLabel: "Resize",
+	withHandle: true,
 } satisfies Partial<RecordDrawerProps>;
 
-const minWidth = 320;
-
-const clampWidth = (width: number) => Math.round(Math.min(Math.max(width, minWidth), window.innerWidth - 80));
-
-interface ResizeHandleProps {
-	width: number | undefined;
-	label: string;
-	onResize: (width: number) => void;
-	onReset: () => void;
-	getStyles: GetStylesApi<RecordDrawerFactory>;
-}
-
-const ResizeContext = createContext<ResizeHandleProps | null>(null);
-
-const drawerWidth = (handle: HTMLElement) => handle.parentElement?.getBoundingClientRect().width ?? minWidth;
-
-function ResizeHandle({ width, label, onResize, onReset, getStyles }: ResizeHandleProps) {
-	const [active, setActive] = useState(false);
-
-	const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-		if (event.button !== 0) return;
-
-		event.preventDefault();
-
-		const handle = event.currentTarget;
-		const start = drawerWidth(handle);
-		const startX = event.clientX;
-
-		const move = (moved: globalThis.PointerEvent) => onResize(clampWidth(start + startX - moved.clientX));
-		const stop = () => {
-			handle.removeEventListener("pointermove", move);
-			handle.removeEventListener("pointerup", stop);
-			handle.removeEventListener("pointercancel", stop);
-			setActive(false);
-		};
-
-		handle.setPointerCapture(event.pointerId);
-		handle.addEventListener("pointermove", move);
-		handle.addEventListener("pointerup", stop);
-		handle.addEventListener("pointercancel", stop);
-		setActive(true);
-	};
-
-	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		const step = event.shiftKey ? 50 : 10;
-		const current = drawerWidth(event.currentTarget);
-		const sizes: Record<string, number> = {
-			ArrowLeft: current + step,
-			ArrowRight: current - step,
-			Home: minWidth,
-			End: window.innerWidth,
-		};
-		const next = sizes[event.key];
-
-		if (next === undefined) return;
-
-		event.preventDefault();
-		onResize(clampWidth(next));
-	};
-
-	return (
-		<Box
-			role="separator"
-			tabIndex={0}
-			aria-label={label}
-			aria-orientation="vertical"
-			aria-valuemin={minWidth}
-			aria-valuenow={width}
-			data-active={active || undefined}
-			{...getStyles("resizeHandle")}
-			onPointerDown={onPointerDown}
-			onKeyDown={onKeyDown}
-			onDoubleClick={onReset}
-		/>
-	);
-}
-
-function DrawerScroll({ children, style }: { children?: ReactNode; style?: CSSProperties }) {
-	const handle = use(ResizeContext);
-
-	return (
-		<>
-			<div style={{ ...style, overflowY: "auto" }}>{children}</div>
-			{handle && <ResizeHandle {...handle} />}
-		</>
-	);
-}
+const drawerSizes: Record<string, number> = { xs: 320, sm: 380, md: 440, lg: 620, xl: 780 };
 
 export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 	"use memo";
@@ -202,7 +109,11 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		shortcutsGroup,
 		storageKey,
 		withOverlay,
-		resizeLabel,
+		withHandle,
+		snapPoints,
+		activeSnapPoint,
+		defaultActiveSnapPoint,
+		onSnapPointChange,
 		opened,
 		size,
 		classNames,
@@ -215,7 +126,7 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 
 	const getStyles = useStyles<RecordDrawerFactory>({
 		name: "RecordDrawer",
-		classes,
+		classes: {},
 		props,
 		classNames,
 		styles,
@@ -230,10 +141,11 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		props,
 	});
 
-	const [width, setWidth, resetWidth] = usePreference<number | undefined>(
+	const [snapPoint, setSnapPoint] = usePreference<number | string | undefined>(
 		storageKey ?? `record-drawer:${size}`,
 		undefined,
 	);
+	const opening = typeof size === "string" ? (drawerSizes[size] ?? size) : size;
 
 	const [{ locale }] = useFormatSettings();
 
@@ -289,45 +201,49 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		);
 
 	return (
-		<ResizeContext value={{ width, label: resizeLabel, onResize: setWidth, onReset: resetWidth, getStyles }}>
-			<Drawer.Root
-				position="right"
-				opened={opened}
-				size={width ?? size}
-				scrollAreaComponent={DrawerScroll}
-				{...(!withOverlay && { trapFocus: false, lockScroll: false, closeOnClickOutside: false })}
-				classNames={resolvedClassNames}
-				styles={resolvedStyles}
-				unstyled={unstyled}
-				attributes={attributes}
-				{...others}
-			>
-				{withOverlay && <Drawer.Overlay />}
-				<Drawer.Content pos="relative">
-					<Drawer.Header>
-						<Drawer.Title fz="lg" fw={600} miw={0}>
-							{title}
-						</Drawer.Title>
+		<Drawer.Root
+			position="right"
+			opened={opened}
+			size={size}
+			withHandle={withHandle}
+			snapPoints={withHandle ? (snapPoints ?? [opening ?? drawerSizes.md, "60%", "90%"]) : snapPoints}
+			defaultActiveSnapPoint={defaultActiveSnapPoint ?? opening}
+			activeSnapPoint={activeSnapPoint ?? (withHandle ? snapPoint : undefined)}
+			onSnapPointChange={(point) => {
+				setSnapPoint(point);
+				onSnapPointChange?.(point);
+			}}
+			{...(!withOverlay && { trapFocus: false, lockScroll: false, closeOnClickOutside: false })}
+			classNames={resolvedClassNames}
+			styles={resolvedStyles}
+			unstyled={unstyled}
+			attributes={attributes}
+			{...others}
+		>
+			{withOverlay && <Drawer.Overlay />}
+			<Drawer.Content>
+				<Drawer.Header>
+					<Drawer.Title fz="lg" fw={600} miw={0}>
+						{title}
+					</Drawer.Title>
 
-						<Group gap="xs" wrap="nowrap" {...getStyles("controls", { style: { flexShrink: 0 } })}>
-							{actions}
-							{record && (
-								<Text size="xs" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
-									{formatPosition(record, positionLabel, locale)}
-								</Text>
-							)}
-							{arrow(previousLabel, "k", hasPrevious, onPrevious && previous, <IconChevronUp size="1em" aria-hidden />)}
-							{arrow(nextLabel, "j", hasNext, onNext && next, <IconChevronDown size="1em" aria-hidden />)}
-							<Drawer.CloseButton aria-label={closeLabel} />
-						</Group>
-					</Drawer.Header>
+					<Group gap="xs" wrap="nowrap" {...getStyles("controls", { style: { flexShrink: 0 } })}>
+						{actions}
+						{record && (
+							<Text size="xs" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
+								{formatPosition(record, positionLabel, locale)}
+							</Text>
+						)}
+						{arrow(previousLabel, "k", hasPrevious, onPrevious && previous, <IconChevronUp size="1em" aria-hidden />)}
+						{arrow(nextLabel, "j", hasNext, onNext && next, <IconChevronDown size="1em" aria-hidden />)}
+						<Drawer.CloseButton aria-label={closeLabel} />
+					</Group>
+				</Drawer.Header>
 
-					<Drawer.Body>{children}</Drawer.Body>
-				</Drawer.Content>
-			</Drawer.Root>
-		</ResizeContext>
+				<Drawer.Body>{children}</Drawer.Body>
+			</Drawer.Content>
+		</Drawer.Root>
 	);
 });
 
-RecordDrawer.classes = classes;
 RecordDrawer.displayName = "mantine-blocks/RecordDrawer";

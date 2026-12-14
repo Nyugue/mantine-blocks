@@ -5,6 +5,7 @@ export default [
 		index("routes/home.tsx"),
 		route("blocks", "routes/blocks.tsx"),
 		route("admin-kit", "routes/adminKit.tsx"),
+		route("saas-kit", "routes/saasKit.tsx"),
 		route("components", "routes/components.tsx"),
 		route("adopting", "routes/adopting.tsx"),
 		route("fields", "routes/fields.tsx"),

@@ -1,9 +1,10 @@
-Two packages build on the same foundation:
+Three packages build on the same foundation:
 
 - [Blocks](blocks), `mantine-blocks`: components for any Mantine app, from a status badge to a whole list page, fed through props.
 - [Admin kit](admin-kit), `mantine-admin-kit`: a whole admin panel built from definitions of your resources, on [ra-core](https://marmelab.com/ra-core/), react-admin's headless core.
+- [SaaS kit](saas-kit), `mantine-saas-kit`: the pages every SaaS app has, such as members, billing, API keys and webhooks, fed through props like the blocks.
 
-Install either one from its page. Both take the theme and the settings below: the blocks through `BlocksProvider`, the admin kit through `Admin`, which renders it.
+Install each from its page. All take the theme and the settings below: the blocks and the SaaS kit through `BlocksProvider`, the admin kit through `Admin`, which renders it.
 
 ## Theming
 
@@ -156,7 +157,7 @@ Blocks keep their shared state in stores, and `stores` swaps any of them for one
 | Store           | Holds                                                                                                                                    |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `preferences`   | What blocks remember for a user, by key: saved views, column layouts, the sidebar, drawer widths, and the theme and formats once changed |
-| `notifications` | The toasts, as `@mantine/notifications` stores them                                                                                      |
+| `notifications` | The toasts that `notifications.show` adds, from `createNotificationsStore`                                                               |
 | `actions`       | What the command palette lists, from `createActionStore`                                                                                 |
 | `shortcuts`     | What the shortcuts dialog lists, from `createShortcutStore`                                                                              |
 
