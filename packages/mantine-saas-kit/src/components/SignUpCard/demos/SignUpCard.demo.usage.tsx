@@ -1,5 +1,6 @@
 import { Button, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
+import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
 import { useState } from "react";
 import { passwordRules } from "../../../shared/passwordRules";
 import { SignUpCard } from "../SignUpCard";
@@ -7,6 +8,11 @@ import { SignUpCard } from "../SignUpCard";
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
 const rules = [passwordRules.minLength(12), passwordRules.number()];
+
+const providers = [
+	{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
+	{ value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
+];
 
 function Demo() {
 	const [message, setMessage] = useState<string | null>(null);
@@ -29,6 +35,11 @@ function Demo() {
 			passwordRules={rules}
 			signInHref="#sign-in"
 			terms="By creating an account, you agree to the terms of service."
+			providers={providers}
+			onProvider={async (provider) => {
+				await wait();
+				setMessage(`Signed up with ${provider}`);
+			}}
 			onSubmit={async ({ name, email }) => {
 				await wait();
 
@@ -41,13 +52,19 @@ function Demo() {
 }
 
 const code = `
-import { Anchor, Button, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
+import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
 import { passwordRules, SignUpCard } from "mantine-saas-kit";
 import { useState } from "react";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
 const rules = [passwordRules.minLength(12), passwordRules.number()];
+
+const providers = [
+  { value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
+  { value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
+];
 
 function Demo() {
   const [message, setMessage] = useState<string | null>(null);
@@ -70,6 +87,11 @@ function Demo() {
       passwordRules={rules}
       signInHref="#sign-in"
       terms="By creating an account, you agree to the terms of service."
+      providers={providers}
+      onProvider={async (provider) => {
+        await wait();
+        setMessage(\`Signed up with \${provider}\`);
+      }}
       onSubmit={async ({ name, email }) => {
         await wait();
 
