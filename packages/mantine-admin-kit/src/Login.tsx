@@ -1,5 +1,5 @@
 import { Center, Stack, Text } from "@mantine/core";
-import { SignInCard, type SignInCardProps } from "mantine-blocks";
+import { SignInCard, type SignInCardProps } from "mantine-saas-kit";
 import { useDefaultTitle, useLogin, useTranslate } from "ra-core";
 
 export type LoginProps = Partial<SignInCardProps>;

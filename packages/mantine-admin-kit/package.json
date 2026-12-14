@@ -3,6 +3,11 @@
 	"version": "0.0.0",
 	"description": "Ready-made Mantine admin panels on ra-core, react-admin's headless core",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Nyugue/mantine-blocks.git",
+		"directory": "packages/mantine-admin-kit"
+	},
 	"sideEffects": [
 		"*.css"
 	],
@@ -12,6 +17,10 @@
 	"main": "./dist/cjs/index.cjs",
 	"module": "./dist/esm/index.mjs",
 	"types": "./dist/lib/index.d.ts",
+	"scripts": {
+		"build": "node ../../scripts/build.mjs",
+		"verify": "node ../../scripts/verify-package.mjs"
+	},
 	"exports": {
 		".": {
 			"import": {
@@ -23,10 +32,12 @@
 				"default": "./dist/cjs/index.cjs"
 			}
 		},
+		"./all.css": "./dist/all.css",
+		"./all.layer.css": "./dist/all.layer.css",
 		"./package.json": "./package.json"
 	},
 	"peerDependencies": {
-		"@mantine/core": ">=10.0.0-alpha.0",
+		"@mantine/core": "catalog:",
 		"mantine-blocks": "workspace:^",
 		"ra-core": "^5.15.0",
 		"react": "^19.0.0",
@@ -35,6 +46,7 @@
 	},
 	"dependencies": {
 		"@tabler/icons-react": "^3.53.0",
+		"mantine-saas-kit": "workspace:^",
 		"ra-i18n-polyglot": "^5.15.8",
 		"ra-language-english": "^5.15.8"
 	},

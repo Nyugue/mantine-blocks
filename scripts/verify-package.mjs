@@ -40,8 +40,8 @@ for (const [directory, extension] of [
 	}
 }
 
-const styles = readFileSync("dist/styles.css", "utf8");
-if (readFileSync("dist/styles.layer.css", "utf8") !== `@layer ${manifest.name} {${styles}}`) {
+const styles = existsSync("dist/styles.css") ? readFileSync("dist/styles.css", "utf8") : "";
+if (styles && readFileSync("dist/styles.layer.css", "utf8") !== `@layer ${manifest.name} {${styles}}`) {
 	problems.push(`styles.layer.css is not styles.css inside @layer ${manifest.name}`);
 }
 const packageOf = (path) =>
@@ -49,12 +49,16 @@ const packageOf = (path) =>
 		.split("/")
 		.slice(0, path.startsWith("@") ? 2 : 1)
 		.join("/");
-for (const [, path] of readFileSync("dist/all.layer.css", "utf8").matchAll(/@import "([^"]+)";/g)) {
+const layered = [...readFileSync("dist/all.layer.css", "utf8").matchAll(/@import "([^"]+)";/g)].map(([, path]) => path);
+for (const path of layered) {
 	const name = packageOf(path);
 	if (!path.startsWith(".") && !(name in manifest.peerDependencies) && !(name in manifest.dependencies)) {
 		problems.push(`all.layer.css imports ${name}, which is neither a peer nor a dependency`);
 	}
 }
+const unlayered = layered.map((path) => `@import "${path.replace(/\.layer\.css$/, ".css")}";\n`).join("");
+if (readFileSync("dist/all.css", "utf8") !== unlayered)
+	problems.push("all.css doesn't import what all.layer.css does, without layers");
 
 for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {
 	const name = basename(file, ".module.css");

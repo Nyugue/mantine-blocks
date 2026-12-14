@@ -78,7 +78,6 @@ export * from "./components/SettingsLayout/index.js";
 export * from "./components/ShortcutHint/index.js";
 export * from "./components/ShortcutsDialog/index.js";
 export * from "./components/SidebarNav/index.js";
-export * from "./components/SignInCard/index.js";
 export * from "./components/SirenFilter/index.js";
 export * from "./components/SirenInput/index.js";
 export * from "./components/SiretFilter/index.js";

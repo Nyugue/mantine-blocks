@@ -2,6 +2,11 @@
 	"name": "mantine-blocks",
 	"version": "0.0.0",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Nyugue/mantine-blocks.git",
+		"directory": "packages/mantine-blocks"
+	},
 	"sideEffects": [
 		"*.css"
 	],
@@ -25,6 +30,7 @@
 		"./styles.css": "./dist/styles.css",
 		"./styles.layer.css": "./dist/styles.layer.css",
 		"./all.layer.css": "./dist/all.layer.css",
+		"./all.css": "./dist/all.css",
 		"./styles/*": "./dist/styles/*",
 		"./package.json": "./package.json"
 	},
@@ -33,8 +39,8 @@
 		"verify": "node ../../scripts/verify-package.mjs"
 	},
 	"peerDependencies": {
-		"@mantine/core": ">=10.0.0-alpha.0",
-		"@mantine/hooks": ">=10.0.0-alpha.0",
+		"@mantine/core": "catalog:",
+		"@mantine/hooks": "catalog:",
 		"@tanstack/react-query": "^5.0.0",
 		"nuqs": "^2.10.0",
 		"react": "^19.0.0",
@@ -42,14 +48,14 @@
 	},
 	"dependencies": {
 		"@dagrejs/dagre": "^3.1.4",
-		"@mantine/charts": ">=10.0.0-alpha.0",
-		"@mantine/dates": ">=10.0.0-alpha.0",
-		"@mantine/dropzone": ">=10.0.0-alpha.0",
-		"@mantine/form": ">=10.0.0-alpha.0",
-		"@mantine/lightbox": ">=10.0.0-alpha.0",
-		"@mantine/notifications": ">=10.0.0-alpha.0",
-		"@mantine/spotlight": ">=10.0.0-alpha.0",
-		"@mantine/store": ">=10.0.0-alpha.0",
+		"@mantine/charts": "catalog:",
+		"@mantine/dates": "catalog:",
+		"@mantine/dropzone": "catalog:",
+		"@mantine/form": "catalog:",
+		"@mantine/lightbox": "catalog:",
+		"@mantine/notifications": "catalog:",
+		"@mantine/spotlight": "catalog:",
+		"@mantine/store": "catalog:",
 		"@tabler/icons-react": "^3.53.0",
 		"@xyflow/react": "^13.0.3",
 		"chroma-js": "^3.3.0",

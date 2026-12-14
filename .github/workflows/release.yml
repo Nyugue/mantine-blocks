@@ -1,0 +1,26 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r exec npm pkg set version="${TAG#v}"
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+      - run: pnpm verify
+      - run: pnpm -r publish --no-git-checks --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}

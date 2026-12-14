@@ -19,10 +19,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconMail } from "@tabler/icons-react";
+import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
-import { useAsyncAction } from "../../shared/asyncAction";
-import { isEmail } from "../../shared/email";
-import { useBlocksSettings } from "../../theme/BlocksProvider";
 
 export type SignInMethod = "password" | "link";
 
@@ -282,4 +280,4 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	);
 });
 
-SignInCard.displayName = "mantine-blocks/SignInCard";
+SignInCard.displayName = "mantine-saas-kit/SignInCard";

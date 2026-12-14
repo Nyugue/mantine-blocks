@@ -1,0 +1,168 @@
+import { Anchor, Text } from "@mantine/core";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { AsyncState, notifications, passwordRules } from "mantine-blocks";
+import {
+	CheckEmailCard,
+	ForgotPasswordCard,
+	InviteAcceptCard,
+	MfaChallenge,
+	ResetPasswordCard,
+	SignInCard,
+	SignUpCard,
+} from "mantine-saas-kit";
+import { Link, useLocation, useNavigate } from "react-router";
+import { api } from "./api";
+import { base } from "./base";
+
+const rules = [passwordRules.minLength(12), passwordRules.number()];
+
+function useEnter() {
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+
+	return async () => {
+		await queryClient.invalidateQueries({ queryKey: ["session"], refetchType: "all" });
+		navigate(base);
+	};
+}
+
+export function SignInPage() {
+	const navigate = useNavigate();
+	const enter = useEnter();
+
+	return (
+		<SignInCard
+			description='Any email signs in, and the password "wrong" fails.'
+			defaultEmail="ada@northwind.dev"
+			methods={["password", "link"]}
+			forgotPasswordHref={`${base}/forgot-password`}
+			signUpHref={`${base}/sign-up`}
+			onSubmit={async (values) => {
+				if (values.method === "link") {
+					await api.auth.sendReset(values.email);
+					navigate(`${base}/check-email`, { state: { email: values.email } });
+					return;
+				}
+				const { mfa } = await api.auth.signIn(values);
+				if (mfa) {
+					navigate(`${base}/two-factor`);
+					return;
+				}
+				await api.auth.completeSignIn();
+				await enter();
+			}}
+		/>
+	);
+}
+
+export function TwoFactorPage() {
+	const enter = useEnter();
+
+	return (
+		<MfaChallenge
+			description="Enter the code from your authenticator app. Any code but 000000 works here."
+			signInHref={`${base}/sign-in`}
+			onSubmit={async ({ code }) => {
+				await api.auth.verify(code);
+				await enter();
+			}}
+		/>
+	);
+}
+
+export function SignUpPage() {
+	const navigate = useNavigate();
+
+	return (
+		<SignUpCard
+			passwordRules={rules}
+			signInHref={`${base}/sign-in`}
+			terms={
+				<>
+					By creating an account, you agree to the <Anchor inherit>terms of service</Anchor>.
+				</>
+			}
+			onSubmit={async ({ email }) => {
+				await api.auth.signUp({ email });
+				navigate(`${base}/check-email`, { state: { email } });
+			}}
+		/>
+	);
+}
+
+export function CheckEmailPage() {
+	const { state } = useLocation();
+	const email = (state as { email?: string } | null)?.email ?? "ada@northwind.dev";
+
+	return (
+		<CheckEmailCard
+			email={email}
+			description={(address) => `We sent a link to ${address}. Open it on this device to carry on.`}
+			onResend={() => api.auth.sendReset(email)}
+			signInHref={`${base}/sign-in`}
+		/>
+	);
+}
+
+export function ForgotPasswordPage() {
+	return (
+		<>
+			<ForgotPasswordCard
+				defaultEmail="ada@northwind.dev"
+				signInHref={`${base}/sign-in`}
+				onSubmit={api.auth.sendReset}
+			/>
+			<Text size="sm" c="dimmed" ta="center">
+				This example sends no email:{" "}
+				<Anchor inherit renderRoot={(props) => <Link {...props} to={`${base}/reset-password`} />}>
+					open the reset link
+				</Anchor>
+				.
+			</Text>
+		</>
+	);
+}
+
+export function ResetPasswordPage() {
+	const navigate = useNavigate();
+
+	return (
+		<ResetPasswordCard
+			email="ada@northwind.dev"
+			passwordRules={rules}
+			signInHref={`${base}/sign-in`}
+			onSubmit={async (password) => {
+				await api.auth.resetPassword(password);
+				notifications.show({ color: "success", message: "Your password is changed. Sign in with it." });
+				navigate(`${base}/sign-in`);
+			}}
+		/>
+	);
+}
+
+export function InvitePage() {
+	const navigate = useNavigate();
+	const invite = useQuery({ queryKey: ["invite"], queryFn: api.invite.get });
+
+	return (
+		<AsyncState query={invite} loading={invite.isPending}>
+			{invite.data && (
+				<InviteAcceptCard
+					workspace={invite.data.workspace}
+					invitedBy={invite.data.invitedBy}
+					memberRole={invite.data.role}
+					email={invite.data.email}
+					onAccept={async () => {
+						await api.invite.accept();
+						notifications.show({ color: "success", message: `You joined ${invite.data.workspace.name}.` });
+						navigate(`${base}/sign-in`);
+					}}
+					onDecline={async () => {
+						await api.invite.decline();
+						navigate(`${base}/sign-in`);
+					}}
+				/>
+			)}
+		</AsyncState>
+	);
+}

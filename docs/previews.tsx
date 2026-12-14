@@ -95,7 +95,6 @@ import {
 	ShortcutHint,
 	ShortcutsDialog,
 	SidebarNav,
-	SignInCard,
 	SirenInput,
 	SiretInput,
 	SplitView,
@@ -119,14 +118,27 @@ import {
 import {
 	ApiKeysTable,
 	ApiScopesPicker,
+	BillingOverview,
+	CheckEmailCard,
 	CreateApiKey,
 	CreateWebhook,
+	ForgotPasswordCard,
+	InviteAcceptCard,
 	InviteMembers,
 	InvoicesTable,
 	MembersTable,
+	MfaChallenge,
+	MfaSetup,
+	PaymentMethodCard,
+	PlanChangeSummary,
 	PricingTable,
+	RecoveryCodes,
+	ResetPasswordCard,
 	RunAttempts,
 	RunsTable,
+	SessionsList,
+	SignInCard,
+	SignUpCard,
 	UsageMeter,
 	WebhookDeliveries,
 	WebhooksTable,
@@ -883,6 +895,136 @@ const componentPreviews: Record<string, ReactNode> = {
 		<Zoom factor={0.4}>
 			<SignInCard defaultEmail="ada@example.com" onSso={noop} onSubmit={noop} maw={380} mx="auto" />
 		</Zoom>
+	),
+	SignUpCard: (
+		<Zoom factor={0.4}>
+			<SignUpCard
+				onSubmit={noop}
+				passwordRules={[passwordRules.minLength(12), passwordRules.number()]}
+				signInHref="#"
+				maw={380}
+				mx="auto"
+			/>
+		</Zoom>
+	),
+	ForgotPasswordCard: (
+		<Zoom factor={0.4}>
+			<ForgotPasswordCard defaultEmail="ada@example.com" onSubmit={noop} signInHref="#" maw={380} mx="auto" />
+		</Zoom>
+	),
+	ResetPasswordCard: (
+		<Zoom factor={0.4}>
+			<ResetPasswordCard
+				onSubmit={noop}
+				passwordRules={[passwordRules.minLength(12), passwordRules.number()]}
+				signInHref="#"
+				maw={380}
+				mx="auto"
+			/>
+		</Zoom>
+	),
+	CheckEmailCard: (
+		<Zoom factor={0.4}>
+			<CheckEmailCard email="ada@example.com" onResend={noop} signInHref="#" maw={380} mx="auto" />
+		</Zoom>
+	),
+	InviteAcceptCard: (
+		<Zoom factor={0.4}>
+			<InviteAcceptCard
+				workspace={{ name: "Acme" }}
+				invitedBy={{ name: "Ada Moreau" }}
+				memberRole="Admin"
+				email="bruno@acme.com"
+				onAccept={noop}
+				onDecline={noop}
+				maw={400}
+				mx="auto"
+			/>
+		</Zoom>
+	),
+	BillingOverview: (
+		<BillingOverview
+			plan="Pro"
+			status="active"
+			price={{ amount: 4900, currency: "EUR", interval: "month" }}
+			renewsAt="2027-01-14"
+			nextInvoice={{ amount: 14700, currency: "EUR", dueAt: "2027-01-14" }}
+			paymentMethod={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028 }}
+			onChangePlan={noop}
+			onManagePayment={noop}
+			maw={480}
+			mx="auto"
+		/>
+	),
+	PaymentMethodCard: (
+		<PaymentMethodCard
+			method={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028, holder: "Ada Moreau" }}
+			onUpdate={noop}
+			maw={400}
+			mx="auto"
+		/>
+	),
+	PlanChangeSummary: (
+		<PlanChangeSummary
+			from={{ name: "Starter", price: { amount: 1900, currency: "EUR", interval: "month" } }}
+			to={{ name: "Pro", price: { amount: 4900, currency: "EUR", interval: "month" } }}
+			lines={[
+				{ label: "Unused time on Starter", amount: -1200 },
+				{ label: "Pro until Jan 14", amount: 4900 },
+			]}
+			dueToday={3700}
+			currency="EUR"
+			nextRenewal={{ amount: 4900, date: "2027-01-14" }}
+			onConfirm={noop}
+			onCancel={noop}
+			maw={420}
+			mx="auto"
+		/>
+	),
+	MfaChallenge: (
+		<Zoom factor={0.4}>
+			<MfaChallenge maw={380} mx="auto" signInHref="#" onSubmit={noop} />
+		</Zoom>
+	),
+	MfaSetup: (
+		<MfaSetup
+			maw={520}
+			uri="otpauth://totp/Acme:ada@acme.com?secret=JBSWY3DPEHPK3PXP&issuer=Acme"
+			secret="JBSWY3DPEHPK3PXP"
+			onVerify={noop}
+		/>
+	),
+	RecoveryCodes: (
+		<RecoveryCodes
+			maw={420}
+			codes={["7KQ2-M9XD", "P4TR-8HNW", "C3ZB-L6VE", "Y9FJ-2SQA", "H5WM-K7RU", "N8DG-4XPC"]}
+			onRegenerate={noop}
+		/>
+	),
+	SessionsList: (
+		<SessionsList
+			maw={560}
+			sessions={[
+				{
+					id: 1,
+					device: "MacBook Pro",
+					browser: "Chrome 131",
+					location: "Paris, France",
+					lastActiveAt: "2026-12-14T09:40:00Z",
+					current: true,
+				},
+				{
+					id: 2,
+					device: "iPhone 16",
+					kind: "mobile",
+					browser: "Safari",
+					location: "Lyon, France",
+					lastActiveAt: "2026-12-13T18:05:00Z",
+				},
+			]}
+			onRevoke={noop}
+			onRevokeOthers={noop}
+		/>
 	),
 
 	PermissionMatrix: (

@@ -113,7 +113,7 @@ These blocks render their links through it:
 - `PageHeader` breadcrumbs
 - `RecordTable` columns and row actions with an `href`
 - `MetricCard` with an `href`
-- `SignInCard`'s sign-up and forgotten password links
+- the SaaS kit's sign-in cards and `MfaChallenge`, for their links to the other sign-in pages
 
 ### Statuses
 

@@ -37,7 +37,12 @@ for (const { root, prefix, components } of roots) {
 }
 
 const cell = (text) => text.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
-const code = (text) => (!text ? "" : text.includes("`") ? `\`\` ${cell(text)} \`\`` : `\`${cell(text)}\``);
+const code = (text) => {
+	if (!text) return "";
+	if (!text.includes("`")) return `\`${cell(text)}\``;
+	const padding = /^`|`$/.test(text) ? " " : "";
+	return `\`\`${padding}${cell(text)}${padding}\`\``;
+};
 const markdown = (html) => html.replace(/<code>(.*?)<\/code>/g, "`$1`");
 
 function table(header, rows) {

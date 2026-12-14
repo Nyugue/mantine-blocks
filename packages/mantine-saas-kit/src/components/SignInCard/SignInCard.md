@@ -3,7 +3,7 @@
 <!-- description: An email sign-in with a password or a link, single sign-on, and links to reset the password or create an account -->
 
 ```tsx
-import { SignInCard } from "mantine-blocks";
+import { SignInCard } from "mantine-saas-kit";
 ```
 
 ## Usage

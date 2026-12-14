@@ -12,7 +12,7 @@ Import the stylesheet once, at the root of your app, in place of the blocks' `al
 import "mantine-saas-kit/all.layer.css";
 ```
 
-In an app that imports each package's styles itself, as the [blocks' guide](blocks#existing-mantine-project) lists them, import `@mantine/code-highlight/styles.layer.css` and then `mantine-saas-kit/styles.layer.css` after them.
+In an app that imports Mantine's styles without layers, import `mantine-saas-kit/all.css` instead.
 
 Its components take their theme and settings from `BlocksProvider`, set up as [the blocks' guide](blocks) shows.
 

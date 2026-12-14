@@ -56,37 +56,38 @@ if (existsSync("dist/esm/node_modules")) {
 	throw new Error("A dependency was bundled into dist/esm/node_modules. Add it to peerDependencies or dependencies.");
 }
 
-const flowStyles = manifest.dependencies?.["@xyflow/react"]
-	? readFileSync(requireFromPackage.resolve("@xyflow/react/base.css"), "utf8")
-	: "";
-writeFileSync("dist/styles.css", flowStyles + readFileSync("dist/esm/index.css", "utf8"));
-rmSync("dist/esm/index.css");
-rmSync("dist/cjs/index.css", { force: true });
-writeFileSync("dist/styles.layer.css", `@layer ${layer} {${readFileSync("dist/styles.css", "utf8")}}`);
-
-const layerStyles = {
-	"mantine-blocks": {
-		"all.layer.css": [
-			"@mantine/core/styles.layer.css",
-			"@mantine/charts/styles.layer.css",
-			"@mantine/dates/styles.layer.css",
-			"@mantine/dropzone/styles.layer.css",
-			"@mantine/lightbox/styles.layer.css",
-			"@mantine/notifications/styles.layer.css",
-			"@mantine/spotlight/styles.layer.css",
-			"mantine-datatable/styles.layer.css",
-			"./styles.layer.css",
-		],
-	},
-	"mantine-saas-kit": {
-		"all.layer.css": ["mantine-blocks/all.layer.css", "@mantine/code-highlight/styles.layer.css", "./styles.layer.css"],
-	},
-}[manifest.name];
-for (const [file, imports] of Object.entries(layerStyles ?? {})) {
-	if (manifest.exports[`./${file}`]) {
-		writeFileSync(join("dist", file), imports.map((path) => `@import "${path}";\n`).join(""));
-	}
+if (existsSync("dist/esm/index.css")) {
+	const flowStyles = manifest.dependencies?.["@xyflow/react"]
+		? readFileSync(requireFromPackage.resolve("@xyflow/react/base.css"), "utf8")
+		: "";
+	writeFileSync("dist/styles.css", flowStyles + readFileSync("dist/esm/index.css", "utf8"));
+	rmSync("dist/esm/index.css");
+	rmSync("dist/cjs/index.css", { force: true });
+	writeFileSync("dist/styles.layer.css", `@layer ${layer} {${readFileSync("dist/styles.css", "utf8")}}`);
 }
+
+const allStyles = {
+	"mantine-blocks": [
+		"@mantine/core/styles.layer.css",
+		"@mantine/charts/styles.layer.css",
+		"@mantine/dates/styles.layer.css",
+		"@mantine/dropzone/styles.layer.css",
+		"@mantine/lightbox/styles.layer.css",
+		"@mantine/notifications/styles.layer.css",
+		"@mantine/spotlight/styles.layer.css",
+		"mantine-datatable/styles.layer.css",
+		"./styles.layer.css",
+	],
+	"mantine-saas-kit": [
+		"mantine-blocks/all.layer.css",
+		"@mantine/code-highlight/styles.layer.css",
+		"./styles.layer.css",
+	],
+	"mantine-admin-kit": ["mantine-saas-kit/all.layer.css"],
+}[manifest.name];
+const imports = (paths) => paths.map((path) => `@import "${path}";\n`).join("");
+writeFileSync("dist/all.layer.css", imports(allStyles));
+writeFileSync("dist/all.css", imports(allStyles.map((path) => path.replace(/\.layer\.css$/, ".css"))));
 
 mkdirSync("dist/styles", { recursive: true });
 for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {

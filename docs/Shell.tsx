@@ -51,6 +51,7 @@ const shikiAdapter = createShikiAdapter(async () => {
 const statuses = {
 	invoice: { draft: "neutral", sent: "info", paid: "success", due: "warning", overdue: "danger" },
 	member: { active: "success", invited: "info", suspended: "neutral" },
+	subscription: { trialing: "info", active: "success", past_due: "warning", unpaid: "danger", canceled: "neutral" },
 	order: { pending: "warning", paid: "success", canceled: "neutral" },
 	step: { completed: "success", running: "info", failed: "danger" },
 	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger", canceled: "neutral" },

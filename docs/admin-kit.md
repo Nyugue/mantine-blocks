@@ -11,8 +11,10 @@ pnpm add mantine-admin-kit ra-core react-hook-form react-router react-router-dom
 Import the stylesheet once, at the root of your app:
 
 ```tsx
-import "mantine-blocks/all.layer.css";
+import "mantine-admin-kit/all.layer.css";
 ```
+
+It holds Mantine's, the blocks' and the SaaS kit's styles, each in its CSS layer. In an app that imports Mantine's styles without layers, import `mantine-admin-kit/all.css` instead.
 
 ra-core takes React Router 6 or 7, through `react-router-dom`. On React Router 8, point `react-router-dom` at `react-router` in your `package.json`:
 
@@ -170,7 +172,7 @@ A sum or a chart loads every record of its period, a page at a time. For large t
 
 With an `authProvider`, `Admin` signs people in at `/login` with an email and a password, and shows who is signed in at the bottom of the sidebar, from the provider's `getIdentity`, with a way to sign out. The provider's `login` receives the email as `email`, and as `username` for a provider written for react-admin's own form, and the `password`. `requireAuth` waits for the provider's `checkAuth` before showing any page.
 
-`loginPage` takes a page of your own, or `Login` with the props of [`SignInCard`](blocks/SignInCard), such as a `description`:
+`loginPage` takes a page of your own, or `Login` with the props of [`SignInCard`](saas-kit/SignInCard), such as a `description`:
 
 ```tsx
 <Admin authProvider={authProvider} requireAuth loginPage={<Login description="Use your work email" />} />;

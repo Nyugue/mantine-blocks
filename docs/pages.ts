@@ -1,6 +1,6 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { Marked, type Token, type Tokens } from "marked";
-import { blockNavigation, examples, fieldNavigation, navigation, saasKitNavigation } from "./navigation";
+import { blockNavigation, examples, fieldNavigation, navigation, saasExamples, saasKitNavigation } from "./navigation";
 
 const markdownFiles = import.meta.glob<string>(
 	[
@@ -308,6 +308,23 @@ export const tabs: DocsTab[] = [
 	},
 	blocksTab,
 	{
+		label: "SaaS kit",
+		to: "/saas-kit",
+		sections: [
+			{
+				links: [
+					{
+						name: "Getting started",
+						description: "Common SaaS components for simple, modern and coherent experience",
+						to: "/saas-kit",
+					},
+				],
+			},
+			{ label: "Examples", links: saasExamples },
+			...sectionsOf(saasKitGroups),
+		],
+	},
+	{
 		label: "Admin kit",
 		to: "/admin-kit",
 		sections: [
@@ -321,22 +338,6 @@ export const tabs: DocsTab[] = [
 				],
 			},
 			{ label: "Examples", links: examples },
-		],
-	},
-	{
-		label: "SaaS kit",
-		to: "/saas-kit",
-		sections: [
-			{
-				links: [
-					{
-						name: "Getting started",
-						description: "Common SaaS components for simple, modern and coherent experience",
-						to: "/saas-kit",
-					},
-				],
-			},
-			...sectionsOf(saasKitGroups),
 		],
 	},
 ];

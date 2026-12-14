@@ -3,6 +3,11 @@
 	"version": "0.0.0",
 	"description": "Ready-made Mantine pages of a SaaS app: members, billing, API keys, webhooks and job runs",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Nyugue/mantine-blocks.git",
+		"directory": "packages/mantine-saas-kit"
+	},
 	"sideEffects": [
 		"*.css"
 	],
@@ -26,6 +31,7 @@
 		"./styles.css": "./dist/styles.css",
 		"./styles.layer.css": "./dist/styles.layer.css",
 		"./all.layer.css": "./dist/all.layer.css",
+		"./all.css": "./dist/all.css",
 		"./styles/*": "./dist/styles/*",
 		"./package.json": "./package.json"
 	},
@@ -34,18 +40,18 @@
 		"verify": "node ../../scripts/verify-package.mjs"
 	},
 	"peerDependencies": {
-		"@mantine/core": ">=10.0.0-alpha.0",
-		"@mantine/hooks": ">=10.0.0-alpha.0",
+		"@mantine/core": "catalog:",
+		"@mantine/hooks": "catalog:",
 		"mantine-blocks": "workspace:^",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	},
 	"dependencies": {
-		"@mantine/code-highlight": ">=10.0.0-alpha.0",
+		"@mantine/code-highlight": "catalog:",
 		"@tabler/icons-react": "^3.53.0"
 	},
 	"devDependencies": {
-		"@mantine/form": "10.0.0-alpha.0",
+		"@mantine/form": "catalog:",
 		"mantine-blocks": "workspace:*"
 	}
 }

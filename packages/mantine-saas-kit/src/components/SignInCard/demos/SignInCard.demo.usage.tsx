@@ -43,7 +43,7 @@ function Demo() {
 
 const code = `
 import { Button, Stack, Text } from "@mantine/core";
-import { SignInCard } from "mantine-blocks";
+import { SignInCard } from "mantine-saas-kit";
 import { useState } from "react";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 600));

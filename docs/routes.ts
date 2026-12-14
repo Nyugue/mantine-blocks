@@ -15,4 +15,5 @@ export default [
 	route("llms.txt", "routes/llms.ts"),
 	route("llms-full.txt", "routes/llmsFull.ts"),
 	route("examples/ecommerce/*", "examples/ecommerce/EcommerceApp.tsx"),
+	route("examples/saas/*", "examples/saas/SaasApp.tsx"),
 ] satisfies RouteConfig;

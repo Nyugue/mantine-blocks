@@ -181,6 +181,42 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@mantine/charts':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/code-highlight':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/core':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/dates':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/dropzone':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/form':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/hooks':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/lightbox':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/notifications':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/spotlight':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+    '@mantine/store':
+      specifier: 10.0.0-alpha.0
+      version: 10.0.0-alpha.0
+
 packageExtensionsChecksum: sha256-iPOtTzX1KO21+z2o7n/o2b9hy2ZyItKCdn7DYcqR7K8=
 
 importers:
@@ -197,31 +233,31 @@ importers:
         specifier: 2.6.9
         version: 2.6.9
       '@mantine/charts':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1))
       '@mantine/code-highlight':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/core':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/dates':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/dropzone':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/hooks':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(react@19.3.1)
       '@mantine/lightbox':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(embla-carousel-react@8.6.0(react@19.3.1))(embla-carousel@8.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/notifications':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/spotlight':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantinex/demo':
         specifier: 2.0.0
@@ -231,10 +267,10 @@ importers:
         version: 2.0.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-router/dev':
         specifier: ^8.5.3
-        version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))
+        version: 8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
       '@rolldown/plugin-babel':
         specifier: ^0.3.2
-        version: 0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))
+        version: 0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
       '@tabler/icons-react':
         specifier: ^3.53.0
         version: 3.53.0(react@19.3.1)
@@ -246,7 +282,7 @@ importers:
         version: 10.4.2
       '@testing-library/jest-dom':
         specifier: ^8.0.0
-        version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))))
+        version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)))
       '@testing-library/react':
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -267,7 +303,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: ^6.3.0
-        version: 6.3.0(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))))(babel-plugin-react-compiler@1.0.0)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))
+        version: 6.3.0(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
       '@xyflow/react':
         specifier: ^13.0.3
         version: 13.0.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(immer@11.2.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -369,10 +405,10 @@ importers:
         version: 7.0.2
       vite:
         specifier: ^8.3.6
-        version: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))
+        version: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -380,11 +416,14 @@ importers:
   packages/mantine-admin-kit:
     dependencies:
       '@mantine/core':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tabler/icons-react':
         specifier: ^3.53.0
         version: 3.53.0(react@19.3.1)
+      mantine-saas-kit:
+        specifier: workspace:^
+        version: link:../mantine-saas-kit
       ra-core:
         specifier: ^5.15.0
         version: 5.15.8(@tanstack/react-query@5.108.4(@types/react@19.3.3)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -414,34 +453,34 @@ importers:
         specifier: ^3.1.4
         version: 3.1.4
       '@mantine/charts':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(recharts@3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1))
       '@mantine/core':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/dates':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(dayjs@1.11.23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/dropzone':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/form':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(react@19.3.1)
       '@mantine/hooks':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(react@19.3.1)
       '@mantine/lightbox':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(embla-carousel-react@8.6.0(react@19.3.1))(embla-carousel@8.6.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/notifications':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/spotlight':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/store':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(react@19.3.1)
       '@tabler/icons-react':
         specifier: ^3.53.0
@@ -492,13 +531,13 @@ importers:
   packages/mantine-saas-kit:
     dependencies:
       '@mantine/code-highlight':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/core@10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/core':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(@mantine/hooks@10.0.0-alpha.0(react@19.3.1))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@mantine/hooks':
-        specifier: '>=10.0.0-alpha.0'
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(react@19.3.1)
       '@tabler/icons-react':
         specifier: ^3.53.0
@@ -511,7 +550,7 @@ importers:
         version: 19.3.1(react@19.3.1)
     devDependencies:
       '@mantine/form':
-        specifier: 10.0.0-alpha.0
+        specifier: 'catalog:'
         version: 10.0.0-alpha.0(react@19.3.1)
       mantine-blocks:
         specifier: workspace:*
@@ -3135,6 +3174,11 @@ packages:
     resolution: {integrity: sha512-vIYeF1u3CjlhAFekPPAk2h/Kv4T3mAkMox5OymRiJQB0spDP10LHvt+K7G9Ny6NuuMAb25/6n1qyUjAcGNf/AA==}
     engines: {node: '>= 6'}
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -3494,7 +3538,7 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@react-router/dev@8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))':
+  '@react-router/dev@8.5.3(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@7.2.0)(typescript@7.0.2)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.13(supports-color@7.2.0)
       '@babel/generator': 7.29.15
@@ -3521,7 +3565,7 @@ snapshots:
       signal-exit: 4.1.0
       tinyglobby: 0.2.17
       valibot: 1.5.0(typescript@7.0.2)
-      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))
+      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)
     optionalDependencies:
       typescript: 7.0.2
     transitivePeerDependencies:
@@ -3602,7 +3646,7 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.3.4':
     optional: true
 
-  '@rolldown/plugin-babel@0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))':
+  '@rolldown/plugin-babel@0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.13(supports-color@7.2.0)
       artichokie: 0.4.5
@@ -3610,7 +3654,7 @@ snapshots:
       rolldown: 1.3.4
     optionalDependencies:
       '@babel/runtime': 7.29.15
-      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))
+      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)
 
   '@rolldown/pluginutils@1.1.1': {}
 
@@ -3685,7 +3729,7 @@ snapshots:
       picocolors: 1.1.1
       pretty-format: 27.5.1
 
-  '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))))':
+  '@testing-library/jest-dom@8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)))':
     dependencies:
       '@adobe/css-tools': 4.5.0
       '@testing-library/dom': 10.4.2
@@ -3695,7 +3739,7 @@ snapshots:
       picocolors: 1.1.1
       redent: 3.0.0
     optionalDependencies:
-      vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))
+      vitest: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
 
   '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -3849,22 +3893,22 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitejs/plugin-react@6.3.0(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))))(babel-plugin-react-compiler@1.0.0)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))':
+  '@vitejs/plugin-react@6.3.0(@rolldown/plugin-babel@0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))
+      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)
     optionalDependencies:
-      '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))
+      '@rolldown/plugin-babel': 0.3.2(@babel/core@7.29.13(supports-color@7.2.0))(@babel/runtime@7.29.15)(rolldown@1.3.4)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
       babel-plugin-react-compiler: 1.0.0
 
-  '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))':
+  '@vitest/mocker@5.1.2(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))
+      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)
 
   '@vitest/spy@5.1.2': {}
 
@@ -5514,7 +5558,7 @@ snapshots:
       d3-time: 3.1.1
       d3-timer: 3.0.2
 
-  vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)):
+  vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -5526,11 +5570,12 @@ snapshots:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
       sugarss: 5.0.2(postcss@8.5.34)
+      yaml: 2.9.1
 
-  vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))):
+  vitest@5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34)))
+      '@vitest/mocker': 5.1.2(vite@8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -5541,7 +5586,7 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))
+      vite: 8.4.0(@types/node@26.6.11)(sugarss@5.0.2(postcss@8.5.34))(yaml@2.9.1)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.11
@@ -5578,6 +5623,9 @@ snapshots:
   yallist@3.1.1: {}
 
   yaml@1.10.3: {}
+
+  yaml@2.9.1:
+    optional: true
 
   zod@4.6.7: {}
 

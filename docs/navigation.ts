@@ -54,15 +54,35 @@ export const blockNavigation = [
 	{ label: "Dashboards", components: ["Dashboard", "MetricCard"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDetails", "RecordDrawer"] },
 	{ label: "Access", components: ["PermissionMatrix"] },
-	{ label: "Sign-in", components: ["SignInCard"] },
 	{ label: "Files", components: ["FileList", "FilePreview"] },
 	{ label: "Operations", components: ["AuditLog", "StepGraph", "WorkflowGraph"] },
 ];
 
 /** SaaS kit: the pages every SaaS app has */
 export const saasKitNavigation = [
-	{ label: "Members", components: ["InviteMembers", "MembersTable"] },
-	{ label: "Billing", components: ["InvoicesTable", "PricingTable", "UsageMeter"] },
+	{
+		label: "Sign-in",
+		components: [
+			"SignInCard",
+			"SignUpCard",
+			"ForgotPasswordCard",
+			"CheckEmailCard",
+			"ResetPasswordCard",
+			"MfaChallenge",
+		],
+	},
+	{ label: "Members", components: ["InviteMembers", "InviteAcceptCard", "MembersTable"] },
+	{
+		label: "Billing",
+		components: [
+			"BillingOverview",
+			"PaymentMethodCard",
+			"PricingTable",
+			"PlanChangeSummary",
+			"InvoicesTable",
+			"UsageMeter",
+		],
+	},
 	{
 		label: "Developers",
 		components: [
@@ -74,6 +94,7 @@ export const saasKitNavigation = [
 			"WebhookDeliveries",
 		],
 	},
+	{ label: "Security", components: ["MfaSetup", "RecoveryCodes", "SessionsList"] },
 	{ label: "Jobs", components: ["RunsTable", "RunAttempts"] },
 ];
 
@@ -134,5 +155,13 @@ export const examples = [
 		name: "E-commerce",
 		description: "react-admin's e-commerce demo",
 		to: "/examples/ecommerce",
+	},
+];
+
+export const saasExamples = [
+	{
+		name: "Northwind Analytics",
+		description: "Sign-in, members, billing, security and developer settings",
+		to: "/examples/saas",
 	},
 ];

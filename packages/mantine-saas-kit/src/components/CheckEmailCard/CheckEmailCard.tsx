@@ -1,0 +1,166 @@
+import {
+	Alert,
+	Anchor,
+	type BoxProps,
+	Button,
+	type ElementProps,
+	type Factory,
+	factory,
+	Paper,
+	Stack,
+	type StylesApiProps,
+	Text,
+	ThemeIcon,
+	Title,
+	useProps,
+	useStyles,
+} from "@mantine/core";
+import { useCountdown } from "@mantine/hooks";
+import { IconMail } from "@tabler/icons-react";
+import { useAsyncAction, useBlocksSettings } from "mantine-blocks";
+import { type ReactNode, useState } from "react";
+
+export type CheckEmailCardStylesNames = "root" | "inner" | "icon" | "header" | "title" | "description";
+
+export interface CheckEmailCardProps
+	extends BoxProps,
+		StylesApiProps<CheckEmailCardFactory>,
+		ElementProps<"div", "title"> {
+	/** Where the email went */
+	email: string;
+	/** Sends the email again, and may be async: the button stays pending and the card shows the error if it throws. Without it, there's no resend button. */
+	onResend?: () => unknown;
+	/** Seconds before the email can be sent again, counted from when the card shows and from each resend @default 30 */
+	resendCooldown?: number;
+	/** Shows a link back to sign in, through the provider's `linkComponent` */
+	signInHref?: string;
+	/** @default "Check your email" */
+	title?: ReactNode;
+	/** @default (email) => `We sent an email to ${email}. Open the link in it to continue.` */
+	description?: (email: string) => ReactNode;
+	/** @default "Resend the email" */
+	resendLabel?: string;
+	/** The resend button during the cooldown @default (seconds) => `Resend in ${seconds}s` */
+	resendCountdownLabel?: (seconds: number) => string;
+	/** Shown once the email went again @default "We sent the email again." */
+	resentMessage?: ReactNode;
+	/** @default "Back to sign in" */
+	signInLabel?: string;
+	/** Shown when `onResend` throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
+}
+
+export type CheckEmailCardFactory = Factory<{
+	props: CheckEmailCardProps;
+	ref: HTMLDivElement;
+	stylesNames: CheckEmailCardStylesNames;
+}>;
+
+const defaultProps = {
+	resendCooldown: 30,
+	title: "Check your email",
+	description: (email: string) => `We sent an email to ${email}. Open the link in it to continue.`,
+	resendLabel: "Resend the email",
+	resendCountdownLabel: (seconds: number) => `Resend in ${seconds}s`,
+	resentMessage: "We sent the email again.",
+	signInLabel: "Back to sign in",
+	errorMessage: "That didn't work. Try again.",
+} satisfies Partial<CheckEmailCardProps>;
+
+export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
+	"use memo";
+
+	const props = useProps("CheckEmailCard", defaultProps, _props);
+	const {
+		email,
+		onResend,
+		resendCooldown,
+		signInHref,
+		title,
+		description,
+		resendLabel,
+		resendCountdownLabel,
+		resentMessage,
+		signInLabel,
+		errorMessage,
+		classNames,
+		className,
+		style,
+		styles,
+		unstyled,
+		vars,
+		attributes,
+		...others
+	} = props;
+
+	const getStyles = useStyles<CheckEmailCardFactory>({
+		name: "CheckEmailCard",
+		classes: {},
+		props,
+		className,
+		style,
+		classNames,
+		styles,
+		unstyled,
+		attributes,
+		vars,
+	});
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const resend = useAsyncAction(errorMessage);
+	const cooldown = useCountdown({ countStart: resendCooldown * 1000, autoStart: true });
+	const [resent, setResent] = useState(false);
+
+	const resendNow = () =>
+		resend.run(async () => {
+			setResent(false);
+			await onResend?.();
+			setResent(true);
+			cooldown.start();
+		});
+
+	return (
+		<Paper withBorder p="xl" {...getStyles("root")} {...others}>
+			<Stack gap="md" {...getStyles("inner")}>
+				<ThemeIcon size="xl" radius="xl" variant="light" {...getStyles("icon")}>
+					<IconMail size="1.4em" aria-hidden />
+				</ThemeIcon>
+
+				<div {...getStyles("header")}>
+					<Title order={1} size="h3" {...getStyles("title")}>
+						{title}
+					</Title>
+					<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
+						{description(email)}
+					</Text>
+				</div>
+
+				{resend.failure && (
+					<Alert color="danger" variant="light" role="alert">
+						{resend.failure}
+					</Alert>
+				)}
+
+				{resent && !resend.pending && (
+					<Alert color="success" variant="light" role="status">
+						{resentMessage}
+					</Alert>
+				)}
+
+				{onResend && (
+					<Button fullWidth variant="default" loading={resend.pending} disabled={cooldown.running} onClick={resendNow}>
+						{cooldown.running ? resendCountdownLabel(Math.ceil(cooldown.count / 1000)) : resendLabel}
+					</Button>
+				)}
+
+				{signInHref && (
+					<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+						{signInLabel}
+					</Anchor>
+				)}
+			</Stack>
+		</Paper>
+	);
+});
+
+CheckEmailCard.displayName = "mantine-saas-kit/CheckEmailCard";
