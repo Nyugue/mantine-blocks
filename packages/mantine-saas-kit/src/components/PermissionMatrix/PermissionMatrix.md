@@ -3,7 +3,7 @@
 <!-- description: What each role can do, as a checkbox per role and permission, grouped by area -->
 
 ```tsx
-import { PermissionMatrix } from "mantine-blocks";
+import { PermissionMatrix } from "mantine-saas-kit";
 ```
 
 ## Usage

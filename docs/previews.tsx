@@ -74,14 +74,11 @@ import {
 	MetricCard,
 	MoneyInput,
 	MoneyText,
-	NewPasswordInput,
 	NumberFilter,
 	PageHeader,
 	Panel,
 	PercentDelta,
 	PermissionGate,
-	PermissionMatrix,
-	passwordRules,
 	RecordDetails,
 	RecordDrawer,
 	RecordTable,
@@ -119,6 +116,7 @@ import {
 	ApiKeysTable,
 	ApiScopesPicker,
 	BillingOverview,
+	CancelSubscriptionFlow,
 	CheckEmailCard,
 	CreateApiKey,
 	CreateWebhook,
@@ -129,19 +127,28 @@ import {
 	MembersTable,
 	MfaChallenge,
 	MfaSetup,
+	NewPasswordInput,
+	NotificationPreferences,
+	PaymentFailedBanner,
 	PaymentMethodCard,
+	PermissionMatrix,
 	PlanChangeSummary,
 	PricingTable,
+	passwordRules,
 	RecoveryCodes,
 	ResetPasswordCard,
+	RoleEditor,
 	RunAttempts,
 	RunsTable,
+	SeatsInput,
 	SessionsList,
 	SignInCard,
 	SignUpCard,
+	TrialEndingBanner,
 	UsageMeter,
 	WebhookDeliveries,
 	WebhooksTable,
+	WorkspaceSwitcher,
 } from "mantine-saas-kit";
 import type { ReactNode } from "react";
 import { z } from "zod";
@@ -981,6 +988,82 @@ const componentPreviews: Record<string, ReactNode> = {
 			mx="auto"
 		/>
 	),
+	TrialEndingBanner: (
+		<Zoom factor={0.6}>
+			<Stack gap="sm" w={520}>
+				<TrialEndingBanner endsAt={minutes(12 * 1440)} onChoosePlan={noop} />
+				<TrialEndingBanner endsAt={minutes(2 * 1440)} onChoosePlan={noop} />
+			</Stack>
+		</Zoom>
+	),
+	PaymentFailedBanner: (
+		<Zoom factor={0.6}>
+			<PaymentFailedBanner w={520} amount={4900} suspendsAt={minutes(5 * 1440)} onUpdatePayment={noop} />
+		</Zoom>
+	),
+	SeatsInput: (
+		<Zoom factor={0.8}>
+			<SeatsInput w={260} defaultValue={8} used={6} max={50} pricePerSeat={1200} interval="month" />
+		</Zoom>
+	),
+	CancelSubscriptionFlow: (
+		<CancelSubscriptionFlow reasons={[{ value: "price", label: "It costs too much" }]} onCancel={noop}>
+			<Button variant="default" color="danger">
+				Cancel subscription
+			</Button>
+		</CancelSubscriptionFlow>
+	),
+	WorkspaceSwitcher: (
+		<WorkspaceSwitcher
+			workspaces={[
+				{ id: "ws_northwind", name: "Northwind", description: "Pro · Owner" },
+				{ id: "ws_kestrel", name: "Kestrel Analytics", description: "Starter · Member" },
+			]}
+			value="ws_northwind"
+			onChange={noop}
+			w="100%"
+		/>
+	),
+	RoleEditor: (
+		<Zoom factor={0.5}>
+			<RoleEditor
+				maw={520}
+				permissions={[
+					{ value: "invoices.send", group: "Invoices", label: "Send invoices" },
+					{ value: "invoices.refund", group: "Invoices", label: "Refund payments" },
+					{ value: "members.invite", group: "Members", label: "Invite people" },
+				]}
+				defaultValue={{
+					name: "Billing manager",
+					description: "Sends invoices and refunds payments",
+					permissions: ["invoices.send", "invoices.refund"],
+				}}
+				onSave={noop}
+			/>
+		</Zoom>
+	),
+	NotificationPreferences: (
+		<Zoom factor={0.55}>
+			<NotificationPreferences
+				channels={[
+					{ value: "email", label: "Email" },
+					{ value: "app", label: "In the app" },
+					{ value: "push", label: "Push" },
+				]}
+				types={[
+					{ value: "mentions", group: "Activity", label: "Mentions" },
+					{ value: "digest", group: "Activity", label: "Weekly digest", channels: ["email"] },
+					{
+						value: "sign_in",
+						group: "Security",
+						label: "New sign-ins",
+						disabledReason: "Security alerts always reach you",
+					},
+				]}
+				defaultValue={{ mentions: ["email", "app"], digest: ["email"], sign_in: ["email", "app"] }}
+			/>
+		</Zoom>
+	),
 	MfaChallenge: (
 		<Zoom factor={0.4}>
 			<MfaChallenge maw={380} mx="auto" signInHref="#" onSubmit={noop} />
@@ -1317,11 +1400,11 @@ const saasKitPreviews: Record<string, ReactNode> = {
 				w={560}
 				cols={2}
 				plans={[
-					{ id: "starter", name: "Starter", price: "Free", features: ["3 members", "1 project"] },
+					{ id: "starter", name: "Starter", price: 0, features: ["3 members", "1 project"] },
 					{
 						id: "team",
 						name: "Team",
-						price: "€29",
+						price: 2900,
 						period: "per month",
 						featured: true,
 						features: ["Unlimited members", "Audit log"],

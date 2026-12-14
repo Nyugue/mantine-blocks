@@ -2,10 +2,11 @@ import { Anchor, Center, Group, Loader, Stack, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppFrame, BlocksProvider, type Statuses, SystemBanner, UserMenu } from "mantine-blocks";
+import { PaymentFailedBanner, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
-import { api } from "./api";
+import { api, workspaces } from "./api";
 import {
 	CheckEmailPage,
 	ForgotPasswordPage,
@@ -115,6 +116,8 @@ function AppLayout() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
+	const workspace = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
+	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 
 	if (session.isPending) {
 		return (
@@ -132,10 +135,36 @@ function AppLayout() {
 			sections={sections}
 			bottomSections={bottomSections}
 			currentPath={pathname}
+			switcher={
+				<WorkspaceSwitcher
+					workspaces={workspaces}
+					value={workspace.data ?? null}
+					onChange={async (id) => {
+						await api.workspaces.switch(id);
+						await queryClient.invalidateQueries();
+					}}
+				/>
+			}
 			banner={
-				<SystemBanner kind="environment">
-					A made-up analytics product built with the SaaS kit, on data that resets when you reload.
-				</SystemBanner>
+				<>
+					<SystemBanner kind="environment">
+						A made-up analytics product built with the SaaS kit, on data that resets when you reload.
+					</SystemBanner>
+					{subscription.data?.trialEndsAt && (
+						<TrialEndingBanner endsAt={subscription.data.trialEndsAt} choosePlanHref={`${base}/settings/billing`} />
+					)}
+					{subscription.data?.failedPayment && (
+						<PaymentFailedBanner
+							amount={subscription.data.failedPayment.amount}
+							suspendsAt={subscription.data.failedPayment.suspendsAt}
+							onUpdatePayment={async () => {
+								await api.billing.updatePaymentMethod();
+								await queryClient.invalidateQueries({ queryKey: ["subscription"] });
+								await queryClient.invalidateQueries({ queryKey: ["payment-method"] });
+							}}
+						/>
+					)}
+				</>
 			}
 			userMenu={
 				<UserMenu

@@ -131,6 +131,7 @@ function RoleCell({ member, roles, label, errorMessage, onChange }: RoleCellProp
 			data={roles.filter((candidate) => !candidate.disabledReason)}
 			value={role}
 			allowDeselect={false}
+			comboboxProps={{ width: "max-content" }}
 			aria-label={label}
 			readOnly={pending}
 			rightSection={pending ? <Loader size="xs" /> : undefined}
@@ -282,7 +283,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					accessor: "role",
 					title: roleLabel,
 					sortable,
-					width: "10.8rem",
+					width: "7.5rem",
 					render: (member) => {
 						const role = roleOf(member);
 						const label = role?.label ?? member.role;

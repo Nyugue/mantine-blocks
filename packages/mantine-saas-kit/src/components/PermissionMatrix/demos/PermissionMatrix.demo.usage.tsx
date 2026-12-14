@@ -41,7 +41,7 @@ function Demo() {
 }
 
 const code = `
-import { PermissionMatrix, type PermissionMatrixPermission, type PermissionMatrixRole, type PermissionMatrixValue } from "mantine-blocks";
+import { PermissionMatrix, type PermissionMatrixPermission, type PermissionMatrixRole, type PermissionMatrixValue } from "mantine-saas-kit";
 import { useState } from "react";
 
 const roles: PermissionMatrixRole[] = [

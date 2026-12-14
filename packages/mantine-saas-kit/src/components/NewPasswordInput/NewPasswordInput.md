@@ -3,7 +3,7 @@
 <!-- description: Password field with a checklist of rules under it, from passwordRules in core or your own -->
 
 ```tsx
-import { NewPasswordInput, passwordRules } from "mantine-blocks";
+import { NewPasswordInput, passwordRules } from "mantine-saas-kit";
 ```
 
 ## Usage

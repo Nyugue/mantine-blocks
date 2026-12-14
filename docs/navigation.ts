@@ -53,7 +53,6 @@ export const blockNavigation = [
 	},
 	{ label: "Dashboards", components: ["Dashboard", "MetricCard"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDetails", "RecordDrawer"] },
-	{ label: "Access", components: ["PermissionMatrix"] },
 	{ label: "Files", components: ["FileList", "FilePreview"] },
 	{ label: "Operations", components: ["AuditLog", "StepGraph", "WorkflowGraph"] },
 ];
@@ -69,9 +68,11 @@ export const saasKitNavigation = [
 			"CheckEmailCard",
 			"ResetPasswordCard",
 			"MfaChallenge",
+			"NewPasswordInput",
 		],
 	},
-	{ label: "Members", components: ["InviteMembers", "InviteAcceptCard", "MembersTable"] },
+	{ label: "Workspaces", components: ["WorkspaceSwitcher", "InviteMembers", "InviteAcceptCard", "MembersTable"] },
+	{ label: "Access", components: ["PermissionMatrix", "RoleEditor"] },
 	{
 		label: "Billing",
 		components: [
@@ -81,6 +82,10 @@ export const saasKitNavigation = [
 			"PlanChangeSummary",
 			"InvoicesTable",
 			"UsageMeter",
+			"SeatsInput",
+			"TrialEndingBanner",
+			"PaymentFailedBanner",
+			"CancelSubscriptionFlow",
 		],
 	},
 	{
@@ -94,7 +99,7 @@ export const saasKitNavigation = [
 			"WebhookDeliveries",
 		],
 	},
-	{ label: "Security", components: ["MfaSetup", "RecoveryCodes", "SessionsList"] },
+	{ label: "Account", components: ["MfaSetup", "RecoveryCodes", "SessionsList", "NotificationPreferences"] },
 	{ label: "Jobs", components: ["RunsTable", "RunAttempts"] },
 ];
 
@@ -123,7 +128,6 @@ export const navigation = [
 			"FieldInput",
 			"FormSection",
 			"InlineEdit",
-			"NewPasswordInput",
 			"SaveBar",
 			"SchemaForm",
 			"StepFlow",

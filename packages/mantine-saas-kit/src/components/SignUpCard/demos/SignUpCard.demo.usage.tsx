@@ -1,7 +1,7 @@
 import { Button, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { passwordRules } from "mantine-blocks";
 import { useState } from "react";
+import { passwordRules } from "../../../shared/passwordRules";
 import { SignUpCard } from "../SignUpCard";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
@@ -42,8 +42,7 @@ function Demo() {
 
 const code = `
 import { Anchor, Button, Stack, Text } from "@mantine/core";
-import { passwordRules } from "mantine-blocks";
-import { SignUpCard } from "mantine-saas-kit";
+import { passwordRules, SignUpCard } from "mantine-saas-kit";
 import { useState } from "react";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));

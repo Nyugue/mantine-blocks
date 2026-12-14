@@ -2,7 +2,7 @@ import { type Factory, factory, PasswordInput, type PasswordInputProps, useProps
 import { useUncontrolled } from "@mantine/hooks";
 import { IconCheck, IconX } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import type { PasswordRule } from "../../core/passwordRules";
+import type { PasswordRule } from "../../shared/passwordRules";
 import classes from "./NewPasswordInput.module.css";
 
 export interface NewPasswordInputProps extends Omit<PasswordInputProps, "value" | "defaultValue"> {
@@ -83,4 +83,4 @@ export const NewPasswordInput = factory<NewPasswordInputFactory>((_props) => {
 	);
 });
 
-NewPasswordInput.displayName = "mantine-blocks/NewPasswordInput";
+NewPasswordInput.displayName = "mantine-saas-kit/NewPasswordInput";

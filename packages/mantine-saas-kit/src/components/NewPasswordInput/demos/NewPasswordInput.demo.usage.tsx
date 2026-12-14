@@ -1,13 +1,13 @@
 import { Button, Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
-import { passwordRules } from "../../../core/passwordRules";
+import { passwordRules } from "../../../shared/passwordRules";
 import { NewPasswordInput } from "../NewPasswordInput";
 
 const code = `
 import { Button, Stack } from "@mantine/core";
 import { useState } from "react";
-import { NewPasswordInput, passwordRules } from "mantine-blocks";
+import { NewPasswordInput, passwordRules } from "mantine-saas-kit";
 
 const common = new Set(["password1234", "qwertyuiop12", "letmein12345"]);
 

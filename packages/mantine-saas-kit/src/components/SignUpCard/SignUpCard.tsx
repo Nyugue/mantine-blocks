@@ -16,8 +16,10 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { isEmail, NewPasswordInput, type PasswordRule, useAsyncAction, useBlocksSettings } from "mantine-blocks";
+import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import type { PasswordRule } from "../../shared/passwordRules";
+import { NewPasswordInput } from "../NewPasswordInput/NewPasswordInput";
 
 export interface SignUpValues {
 	/** Without `withName={false}` */

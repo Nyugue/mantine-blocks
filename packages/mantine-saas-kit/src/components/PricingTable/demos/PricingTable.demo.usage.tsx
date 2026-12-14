@@ -10,14 +10,14 @@ const plans: PricingPlan[] = [
 	{
 		id: "starter",
 		name: "Starter",
-		price: "Free",
+		price: 0,
 		description: "For trying things out",
 		features: ["3 members", "1 project", { label: "Audit log", included: false }],
 	},
 	{
 		id: "team",
 		name: "Team",
-		price: { month: "€29", year: "€24" },
+		price: { month: 2900, year: 2400 },
 		period: { month: "per member, per month", year: "per member, per month, billed yearly" },
 		description: "For a team that ships every week",
 		badge: "Most popular",
@@ -27,7 +27,6 @@ const plans: PricingPlan[] = [
 	{
 		id: "enterprise",
 		name: "Enterprise",
-		price: "Custom",
 		description: "For companies with their own rules",
 		actionLabel: "Talk to sales",
 		features: ["Everything in Team", "Single sign-on", "A named contact"],
@@ -58,14 +57,14 @@ const plans: PricingPlan[] = [
 	{
 		id: "starter",
 		name: "Starter",
-		price: "Free",
+		price: 0,
 		description: "For trying things out",
 		features: ["3 members", "1 project", { label: "Audit log", included: false }],
 	},
 	{
 		id: "team",
 		name: "Team",
-		price: { month: "€29", year: "€24" },
+		price: { month: 2900, year: 2400 },
 		period: { month: "per member, per month", year: "per member, per month, billed yearly" },
 		description: "For a team that ships every week",
 		badge: "Most popular",
@@ -75,7 +74,6 @@ const plans: PricingPlan[] = [
 	{
 		id: "enterprise",
 		name: "Enterprise",
-		price: "Custom",
 		description: "For companies with their own rules",
 		actionLabel: "Talk to sales",
 		features: ["Everything in Team", "Single sign-on", "A named contact"],

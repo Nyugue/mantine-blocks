@@ -3,7 +3,7 @@
 Install the package with its peers:
 
 ```bash
-pnpm add mantine-blocks @mantine/core @mantine/hooks @tanstack/react-query nuqs
+pnpm add mantine-blocks @mantine/core@10.0.0-alpha.0 @mantine/hooks@10.0.0-alpha.0 @tanstack/react-query nuqs
 ```
 
 Lists keep their filters, sort and page in the URL through [nuqs](https://nuqs.dev), so wrap your app in [its adapter for your router](https://nuqs.dev/docs/adapters).

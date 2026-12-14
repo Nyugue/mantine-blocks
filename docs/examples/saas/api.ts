@@ -4,11 +4,18 @@ import type {
 	ApiScopesValue,
 	Invoice,
 	MemberRole,
+	NotificationChannel,
+	NotificationPreferencesValue,
+	NotificationType,
+	PermissionMatrixPermission,
+	PermissionMatrixValue,
 	PricingPlan,
+	RoleDraft,
 	Run,
 	WebhookDelivery,
 	WebhookEndpoint,
 	WebhookEventType,
+	Workspace,
 	WorkspaceInvite,
 	WorkspaceMember,
 } from "mantine-saas-kit";
@@ -23,11 +30,46 @@ const day = 86_400_000;
 const now = Date.now();
 let nextId = 100;
 
-export const roles: MemberRole[] = [
-	{ value: "owner", label: "Owner", disabledReason: "A workspace has one owner, who can hand it over" },
-	{ value: "admin", label: "Admin" },
-	{ value: "member", label: "Member" },
-	{ value: "viewer", label: "Viewer" },
+export const workspaces: Workspace[] = [
+	{ id: "ws_northwind", name: "Northwind", description: "Owner" },
+	{ id: "ws_kestrel", name: "Kestrel Labs", description: "Owner" },
+	{ id: "ws_harbor", name: "Harbor Studio", description: "Admin" },
+];
+
+export const permissions: PermissionMatrixPermission[] = [
+	{ value: "reports.run", label: "Run and schedule reports", group: "Reports" },
+	{ value: "reports.export", label: "Export data", group: "Reports" },
+	{ value: "members.invite", label: "Invite people", group: "Workspace" },
+	{ value: "members.manage", label: "Change roles and remove members", group: "Workspace" },
+	{ value: "billing.manage", label: "Change the plan and payment method", group: "Workspace" },
+	{ value: "developers.keys", label: "Manage API keys and webhooks", group: "Developers" },
+];
+
+export const notificationChannels: NotificationChannel[] = [
+	{ value: "email", label: "Email" },
+	{ value: "app", label: "In the app" },
+];
+
+export const notificationTypes: NotificationType[] = [
+	{ value: "report.ready", label: "A report is ready", group: "Reports" },
+	{ value: "run.failed", label: "A job failed", group: "Reports" },
+	{ value: "digest", label: "Weekly digest", group: "Reports", channels: ["email"] },
+	{ value: "member.joined", label: "Someone joins the workspace", group: "Workspace" },
+	{ value: "invoice", label: "Invoices and payments", group: "Workspace", channels: ["email"] },
+	{
+		value: "sign_in",
+		label: "A new device signs in",
+		group: "Security",
+		disabledReason: "Security alerts always reach you",
+	},
+];
+
+export const cancellationReasons = [
+	{ value: "price", label: "It costs too much" },
+	{ value: "features", label: "It's missing something we need" },
+	{ value: "switching", label: "We're moving to another tool" },
+	{ value: "unused", label: "We don't use it enough" },
+	{ value: "other", label: "Something else" },
 ];
 
 export const scopes: ApiScope[] = [
@@ -50,7 +92,7 @@ export const plans: PricingPlan[] = [
 	{
 		id: "starter",
 		name: "Starter",
-		price: { month: "€19", year: "€15" },
+		price: { month: 1900, year: 1500 },
 		period: "per month",
 		description: "For a first dashboard",
 		features: [
@@ -63,7 +105,7 @@ export const plans: PricingPlan[] = [
 	{
 		id: "pro",
 		name: "Pro",
-		price: { month: "€49", year: "€39" },
+		price: { month: 4900, year: 3900 },
 		period: "per month",
 		description: "For a team that reports every week",
 		features: ["10 seats", "1M events a month", "A year of history", "Scheduled reports"],
@@ -73,20 +115,18 @@ export const plans: PricingPlan[] = [
 	{
 		id: "business",
 		name: "Business",
-		price: { month: "€149", year: "€119" },
+		price: { month: 14900, year: 11900 },
 		period: "per month",
 		description: "For several teams, with single sign-on",
 		features: ["Unlimited seats", "10M events a month", "Unlimited history", "Single sign-on"],
 	},
 ];
 
-const planPrices: Record<string, Record<string, number> | undefined> = {
-	starter: { month: 1900, year: 18000 },
-	pro: { month: 4900, year: 46800 },
-	business: { month: 14900, year: 142800 },
+export const priceOf = (plan: string, interval: string) => {
+	const price = plans.find((candidate) => candidate.id === plan)?.price;
+	const perMonth = typeof price === "object" ? (price[interval] ?? 0) : (price ?? 0);
+	return interval === "year" ? perMonth * 12 : perMonth;
 };
-
-export const priceOf = (plan: string, interval: string) => planPrices[plan]?.[interval] ?? 0;
 
 const limits: Record<string, { seats: number | null; events: number } | undefined> = {
 	starter: { seats: 3, events: 100_000 },
@@ -95,6 +135,20 @@ const limits: Record<string, { seats: number | null; events: number } | undefine
 };
 
 export const limitsOf = (plan: string) => limits[plan] ?? { seats: null, events: 0 };
+
+const seatPrices: Record<string, number | undefined> = { starter: 500, pro: 900, business: 1200 };
+
+export const seatPriceOf = (plan: string, interval: string) => (seatPrices[plan] ?? 0) * (interval === "year" ? 12 : 1);
+
+interface Subscription {
+	plan: string;
+	interval: string;
+	status: string;
+	renewsAt: Date;
+	seats: number;
+	trialEndsAt?: Date;
+	failedPayment?: { amount: number; suspendsAt: Date };
+}
 
 const user = { id: "usr_1", name: "Ada Moreau", email: "ada@northwind.dev" };
 
@@ -127,12 +181,46 @@ const db = {
 		},
 	] as WorkspaceMember[],
 	invites: [{ id: "inv_1", email: "emma@northwind.dev", role: "member" }] as WorkspaceInvite[],
-	subscription: {
-		plan: "pro",
-		interval: "month",
-		status: "active",
-		renewsAt: new Date(now + 12 * day),
-	},
+	workspace: "ws_northwind",
+	subscriptions: {
+		ws_northwind: { plan: "pro", interval: "month", status: "active", renewsAt: new Date(now + 12 * day), seats: 6 },
+		ws_kestrel: {
+			plan: "pro",
+			interval: "month",
+			status: "trialing",
+			renewsAt: new Date(now + 2 * day),
+			trialEndsAt: new Date(now + 2 * day),
+			seats: 5,
+		},
+		ws_harbor: {
+			plan: "business",
+			interval: "year",
+			status: "past_due",
+			renewsAt: new Date(now + 340 * day),
+			seats: 20,
+			failedPayment: { amount: priceOf("business", "year"), suspendsAt: new Date(now + 5 * day) },
+		},
+	} as Record<string, Subscription>,
+	roles: [
+		{ value: "owner", label: "Owner", disabledReason: "A workspace has one owner, who can hand it over" },
+		{ value: "admin", label: "Admin" },
+		{ value: "member", label: "Member" },
+		{ value: "viewer", label: "Viewer" },
+	] as MemberRole[],
+	grants: {
+		owner: permissions.map((permission) => permission.value),
+		admin: ["reports.run", "reports.export", "members.invite", "members.manage", "developers.keys"],
+		member: ["reports.run", "reports.export"],
+		viewer: [],
+	} as PermissionMatrixValue,
+	notifications: {
+		"report.ready": ["app"],
+		"run.failed": ["email", "app"],
+		digest: ["email"],
+		"member.joined": ["app"],
+		invoice: ["email"],
+		sign_in: ["email", "app"],
+	} as NotificationPreferencesValue,
 	paymentMethod: {
 		type: "card" as const,
 		brand: "visa",
@@ -151,7 +239,7 @@ const db = {
 			status: "paid",
 		}),
 	),
-	usage: { seats: 4, events: 812_400 },
+	events: 812_400,
 	mfa: { enabled: true, recoveryCodes: codes() },
 	sessions: [
 		{
@@ -291,6 +379,12 @@ function codes() {
 
 let signedIn = false;
 
+const currentSubscription = () => {
+	const subscription = db.subscriptions[db.workspace];
+	if (!subscription) throw new Error(`No subscription for ${db.workspace}`);
+	return subscription;
+};
+
 export const api = {
 	auth: {
 		session: async () => (signedIn ? copy(user) : null),
@@ -341,6 +435,27 @@ export const api = {
 			db.invites = db.invites.filter((invite) => invite.email !== "emma@northwind.dev");
 		},
 	},
+	workspaces: {
+		current: async () => db.workspace,
+		switch: async (id: string) => {
+			await wait(700);
+			db.workspace = id;
+		},
+	},
+	roles: {
+		list: async () => copy(db.roles),
+		grants: async () => copy(db.grants),
+		setGrants: async (grants: PermissionMatrixValue) => {
+			await wait();
+			db.grants = copy(grants);
+		},
+		create: async ({ name, permissions }: RoleDraft) => {
+			await wait();
+			const value = `role_${nextId++}`;
+			db.roles.push({ value, label: name });
+			db.grants = { ...db.grants, [value]: permissions };
+		},
+	},
 	members: {
 		list: async () => copy(db.members),
 		invites: async () => copy(db.invites),
@@ -367,21 +482,43 @@ export const api = {
 		resendInvite: async (_id: string | number) => wait(),
 	},
 	billing: {
-		subscription: async () => copy(db.subscription),
+		subscription: async () => copy(currentSubscription()),
 		paymentMethod: async () => copy(db.paymentMethod),
 		invoices: async () => copy(db.invoices),
-		usage: async () => copy(db.usage),
+		usage: async () => ({ seats: db.members.length, events: db.events }),
 		changePlan: async (plan: string, interval: string) => {
 			await wait(900);
-			db.subscription = { ...db.subscription, plan, interval };
+			const { trialEndsAt: _, ...current } = currentSubscription();
+			db.subscriptions[db.workspace] = { ...current, plan, interval, status: "active" };
+		},
+		setSeats: async (seats: number) => {
+			await wait();
+			if (seats > 20) fail("Above 20 seats, talk to us for a quote.");
+			db.subscriptions[db.workspace] = { ...currentSubscription(), seats };
+		},
+		cancel: async (_details: { reason: string; comment: string }) => {
+			await wait(900);
+			db.subscriptions[db.workspace] = { ...currentSubscription(), status: "canceled" };
 		},
 		updatePaymentMethod: async () => {
 			await wait();
 			db.paymentMethod = { ...db.paymentMethod, brand: "mastercard", last4: "5100", expMonth: 3, expYear: 2030 };
+			const { failedPayment: _, ...current } = currentSubscription();
+			db.subscriptions[db.workspace] = {
+				...current,
+				status: current.status === "past_due" ? "active" : current.status,
+			};
 		},
 		invoiceFile: async (invoice: Invoice) => {
 			await wait();
 			return new File([`Northwind Analytics\n${invoice.number}\n`], `${invoice.number}.txt`, { type: "text/plain" });
+		},
+	},
+	account: {
+		notifications: async () => copy(db.notifications),
+		setNotifications: async (preferences: NotificationPreferencesValue) => {
+			await wait();
+			db.notifications = copy(preferences);
 		},
 	},
 	security: {

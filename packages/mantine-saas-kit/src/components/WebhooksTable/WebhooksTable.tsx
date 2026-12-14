@@ -182,6 +182,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 					accessor: "events",
 					title: eventsLabel,
 					noWrap: false,
+					width: "40%",
 					render: (endpoint) =>
 						endpoint.events.length === 0 ? (
 							<Text size="sm" c="dimmed">

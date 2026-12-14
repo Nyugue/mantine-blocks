@@ -20,15 +20,15 @@ import {
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { IconCheck, IconMinus } from "@tabler/icons-react";
-import { useAsyncAction } from "mantine-blocks";
+import { currencyFractionDigits, formatMoney, useAsyncAction, useFormatSettings } from "mantine-blocks";
 import { type ReactNode, useState } from "react";
 import classes from "./PricingTable.module.css";
 
 export interface PricingPlan {
 	id: string;
 	name: string;
-	/** Already formatted, such as "€29" or "Free". With `intervals`, a price per interval such as `{ month: "€29", year: "€24" }`. */
-	price: string | Record<string, string>;
+	/** In the currency's smallest unit, such as cents: `2900` shows €29 and `0` shows `freeLabel`. With `intervals`, one per interval, such as `{ month: 2900, year: 2400 }`. Without it, the plan shows `customPriceLabel`, as for a plan sold by quote. */
+	price?: number | Record<string, number>;
 	/** After the price, such as "per seat, per month", or one per interval */
 	period?: string | Record<string, string>;
 	description?: ReactNode;
@@ -59,6 +59,8 @@ export interface PricingTableProps
 		StylesApiProps<PricingTableFactory>,
 		ElementProps<"div", "children" | "onSelect" | "defaultValue"> {
 	plans: PricingPlan[];
+	/** ISO 4217 code of the prices @default the provider's currency */
+	currency?: string;
 	/** Billing intervals to switch between, such as monthly and yearly, shown over the plans */
 	intervals?: { value: string; label: string }[];
 	interval?: string;
@@ -75,6 +77,10 @@ export interface PricingTableProps
 	selectLabel?: (name: string) => string;
 	/** @default "Current plan" */
 	currentLabel?: string;
+	/** A price of 0 @default "Free" */
+	freeLabel?: string;
+	/** A plan without a price @default "Custom" */
+	customPriceLabel?: string;
 	/** Shown when `onSelect` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -90,11 +96,15 @@ const defaultProps = {
 	spacing: "md",
 	selectLabel: (name: string) => `Choose ${name}`,
 	currentLabel: "Current plan",
+	freeLabel: "Free",
+	customPriceLabel: "Custom",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<PricingTableProps>;
 
-const at = (value: string | Record<string, string> | undefined, interval: string | undefined) =>
-	typeof value === "object" ? value[interval ?? ""] : value;
+const at = <Value,>(value: Value | Record<string, Value> | undefined, interval: string | undefined) =>
+	typeof value === "object" && value !== null
+		? (value as Record<string, Value>)[interval ?? ""]
+		: (value as Value | undefined);
 
 const columnsFor = (count: number) => ({ base: 1, [`${count * 220}px`]: count });
 
@@ -104,6 +114,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 	const props = useProps("PricingTable", defaultProps, _props);
 	const {
 		plans,
+		currency,
 		intervals,
 		interval,
 		defaultInterval,
@@ -113,6 +124,8 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		renderPlan,
 		selectLabel,
 		currentLabel,
+		freeLabel,
+		customPriceLabel,
 		errorMessage,
 		cols,
 		classNames,
@@ -143,6 +156,15 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		defaultValue: defaultInterval ?? intervals?.[0]?.value,
 		onChange: onIntervalChange,
 	});
+
+	const [settings] = useFormatSettings();
+	const priceText = (amount: number | undefined) => {
+		if (amount === undefined) return customPriceLabel;
+		if (amount === 0) return freeLabel;
+		const code = currency ?? settings.currency;
+		const whole = amount % 10 ** currencyFractionDigits(code, settings.locale) === 0;
+		return formatMoney(amount, code, settings.locale, { decimals: whole ? 0 : undefined });
+	};
 
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const { pending, failure, run } = useAsyncAction(errorMessage);
@@ -186,7 +208,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 
 									<Group gap="xs" align="baseline" {...getStyles("price")}>
 										<Text fz={32} fw={700} lh={1}>
-											{at(plan.price, shownInterval)}
+											{priceText(at(plan.price, shownInterval))}
 										</Text>
 										{period && (
 											<Text size="sm" c="dimmed">

@@ -13,9 +13,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
+import { byGroup, Locked } from "mantine-blocks";
 import { Fragment, type ReactNode } from "react";
-import { byGroup } from "../../shared/byGroup";
-import { Locked } from "../../shared/Locked";
 import classes from "./PermissionMatrix.module.css";
 
 export interface PermissionMatrixRole {
@@ -119,7 +118,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 
 	return (
 		<Box {...getStyles("root")} {...others}>
-			<Table.ScrollContainer minWidth={`${12 + roles.length * 7}rem`}>
+			<Table.ScrollContainer minWidth={`${12 + roles.length * 6}rem`}>
 				<Table {...getStyles("table")}>
 					<Table.Thead>
 						<Table.Tr>
@@ -181,4 +180,4 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 });
 
 PermissionMatrix.classes = classes;
-PermissionMatrix.displayName = "mantine-blocks/PermissionMatrix";
+PermissionMatrix.displayName = "mantine-saas-kit/PermissionMatrix";

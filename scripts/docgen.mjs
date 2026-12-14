@@ -239,6 +239,22 @@ if (hookPages.length > 0) {
 	}
 }
 
+const mantine = /"@mantine\/core": (\S+)/.exec(readFileSync("pnpm-workspace.yaml", "utf8"))[1];
+for (const page of globSync("docs/*.md")) {
+	const content = readFileSync(page, "utf8");
+	const updated = content.replace(/^pnpm add .*$/gm, (line) =>
+		line.replace(/(@mantine\/(?:core|hooks))(@\S+)?/g, `$1@${mantine}`),
+	);
+	if (updated === content) continue;
+	if (check) {
+		stale.push(`${page}: Mantine's version in pnpm add is out of date, run pnpm docgen`);
+	} else {
+		writeFileSync(page, updated);
+		written.push(page);
+		console.log(`updated ${page}`);
+	}
+}
+
 if (stage && written.length) execFileSync("git", ["add", ...written]);
 
 if (stale.length) {

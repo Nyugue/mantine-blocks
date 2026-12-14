@@ -1,21 +1,35 @@
-import { Button, Modal, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { IconCode, IconCreditCard, IconPlus, IconShieldLock, IconUsers, IconWebhook } from "@tabler/icons-react";
+import { Button, Group, Modal, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import {
+	IconBell,
+	IconCode,
+	IconCreditCard,
+	IconPlus,
+	IconShieldLock,
+	IconUserShield,
+	IconUsers,
+	IconWebhook,
+} from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AsyncState, ConfirmAction, PageHeader, Panel, SettingsLayout } from "mantine-blocks";
+import { AsyncState, ConfirmAction, PageHeader, Panel, SettingsLayout, useAsyncAction } from "mantine-blocks";
 import {
 	ApiKeysTable,
 	BillingOverview,
+	CancelSubscriptionFlow,
 	CreateApiKey,
 	CreateWebhook,
 	InviteMembers,
 	InvoicesTable,
 	MembersTable,
 	MfaSetup,
+	NotificationPreferences,
+	PermissionMatrix,
 	PlanChangeSummary,
 	type PricingPlan,
 	PricingTable,
 	RecoveryCodes,
+	RoleEditor,
 	RunsTable,
+	SeatsInput,
 	SessionsList,
 	UsageMeter,
 	WebhookDeliveries,
@@ -23,7 +37,19 @@ import {
 } from "mantine-saas-kit";
 import { useState } from "react";
 import { Route, Routes, useLocation } from "react-router";
-import { api, eventTypes, limitsOf, plans, priceOf, roles, scopes } from "./api";
+import {
+	api,
+	cancellationReasons,
+	eventTypes,
+	limitsOf,
+	notificationChannels,
+	notificationTypes,
+	permissions,
+	plans,
+	priceOf,
+	scopes,
+	seatPriceOf,
+} from "./api";
 import { base } from "./base";
 
 const intervals = [
@@ -39,14 +65,14 @@ function useRefetch() {
 	return (...keys: string[]) => Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
 }
 
-function Usage({ plan }: { plan: string }) {
+function Usage({ plan, seats }: { plan: string; seats: number }) {
 	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 
 	return (
 		<AsyncState query={usage} loading={usage.isPending}>
 			{usage.data && (
 				<SimpleGrid cols={{ base: 1, sm: 2 }}>
-					<UsageMeter label="Seats" used={usage.data.seats} limit={limitsOf(plan).seats} />
+					<UsageMeter label="Seats" used={usage.data.seats} limit={seats} />
 					<UsageMeter
 						label="Events this month"
 						description="Counts again on the 1st"
@@ -68,10 +94,10 @@ export function OverviewPage() {
 		<Stack p="lg" gap="lg">
 			<PageHeader
 				title="Overview"
-				description="How Northwind is used this month"
+				description="How the workspace is used this month"
 				actions={[{ id: "invite", label: "Invite members", href: `${base}/settings/members` }]}
 			/>
-			{subscription.data && <Usage plan={subscription.data.plan} />}
+			{subscription.data && <Usage plan={subscription.data.plan} seats={subscription.data.seats} />}
 			<Panel title="Latest jobs">
 				<AsyncState query={runs} loading={runs.isPending}>
 					<RunsTable runs={runs.data?.slice(0, 3) ?? []} />
@@ -108,6 +134,7 @@ export function JobsPage() {
 }
 
 function MembersPage() {
+	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const members = useQuery({ queryKey: ["members"], queryFn: api.members.list });
 	const invites = useQuery({ queryKey: ["invites"], queryFn: api.members.invites });
 	const refetch = useRefetch();
@@ -116,7 +143,7 @@ function MembersPage() {
 		<Stack gap="lg">
 			<PageHeader title="Members" description="Who's in the workspace, and what they can do">
 				<InviteMembers
-					roles={roles}
+					roles={roles.data ?? []}
 					defaultRole="member"
 					existingEmails={[
 						...(members.data ?? []).flatMap((member) => member.user.email ?? []),
@@ -135,7 +162,7 @@ function MembersPage() {
 				<MembersTable
 					members={members.data ?? []}
 					invites={invites.data}
-					roles={roles}
+					roles={roles.data ?? []}
 					currentUserId="usr_1"
 					withTableBorder
 					borderRadius="md"
@@ -222,7 +249,8 @@ function BillingPage() {
 	const invoices = useQuery({ queryKey: ["invoices"], queryFn: api.billing.invoices });
 	const [changing, setChanging] = useState(false);
 	const refetch = useRefetch();
-	const plan = subscription.data && plans.find((candidate) => candidate.id === subscription.data.plan);
+	const current = subscription.data;
+	const plan = current && plans.find((candidate) => candidate.id === current.plan);
 
 	return (
 		<Stack gap="lg">
@@ -251,10 +279,18 @@ function BillingPage() {
 							await refetch("payment-method");
 						}}
 					>
-						<Usage plan={plan.id} />
+						<Usage plan={plan.id} seats={subscription.data.seats} />
 					</BillingOverview>
 				)}
 			</AsyncState>
+			{subscription.data && (
+				<Seats
+					key={subscription.data.seats}
+					plan={subscription.data.plan}
+					interval={subscription.data.interval}
+					defaultSeats={subscription.data.seats}
+				/>
+			)}
 			<Modal opened={changing} onClose={() => setChanging(false)} title="Change plan" size="xl">
 				{subscription.data && (
 					<PlanChange
@@ -276,6 +312,161 @@ function BillingPage() {
 					borderRadius="md"
 					onDownload={api.billing.invoiceFile}
 				/>
+			</AsyncState>
+			{current && plan && current.status !== "canceled" && (
+				<Group>
+					<CancelSubscriptionFlow
+						reasons={cancellationReasons}
+						endsAt={current.renewsAt}
+						offer={({ reason, close }) =>
+							reason === "price" && current.interval === "month" ? <YearlyOffer plan={plan.id} onDone={close} /> : null
+						}
+						onCancel={async (details) => {
+							await api.billing.cancel(details);
+							await refetch("subscription");
+						}}
+					>
+						<Button variant="default" color="danger">
+							Cancel subscription
+						</Button>
+					</CancelSubscriptionFlow>
+				</Group>
+			)}
+		</Stack>
+	);
+}
+
+function Seats({ plan, interval, defaultSeats }: { plan: string; interval: string; defaultSeats: number }) {
+	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
+	const [seats, setSeats] = useState<number | string>(defaultSeats);
+	const { pending, failure, run } = useAsyncAction("That didn't work. Try again.");
+	const refetch = useRefetch();
+
+	return (
+		<Panel
+			title="Seats"
+			description="The seats you pay for, up to your plan's limit"
+			actions={
+				<Button
+					loading={pending}
+					disabled={Number(seats) === defaultSeats}
+					onClick={() =>
+						run(async () => {
+							await api.billing.setSeats(Number(seats));
+							await refetch("subscription");
+						})
+					}
+				>
+					Save
+				</Button>
+			}
+		>
+			<SeatsInput
+				value={seats}
+				onChange={setSeats}
+				used={usage.data?.seats}
+				max={limitsOf(plan).seats ?? undefined}
+				pricePerSeat={seatPriceOf(plan, interval)}
+				interval={interval}
+				error={failure}
+				maw={320}
+			/>
+		</Panel>
+	);
+}
+
+function YearlyOffer({ plan, onDone }: { plan: string; onDone: () => void }) {
+	const { pending, failure, run } = useAsyncAction("That didn't work. Try again.");
+	const refetch = useRefetch();
+
+	return (
+		<Stack gap="sm" align="flex-start">
+			<Text size="sm">Paying yearly costs 20% less, for the same plan.</Text>
+			<Button
+				loading={pending}
+				onClick={() =>
+					run(async () => {
+						await api.billing.changePlan(plan, "year");
+						await refetch("subscription");
+						onDone();
+					})
+				}
+			>
+				Switch to yearly billing
+			</Button>
+			{failure && (
+				<Text size="sm" c="danger">
+					{failure}
+				</Text>
+			)}
+		</Stack>
+	);
+}
+
+function RolesPage() {
+	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
+	const grants = useQuery({ queryKey: ["grants"], queryFn: api.roles.grants });
+	const [creating, setCreating] = useState(false);
+	const queryClient = useQueryClient();
+	const refetch = useRefetch();
+
+	return (
+		<Stack gap="lg">
+			<PageHeader title="Roles" description="What each role can do in the workspace">
+				<Button leftSection={<IconPlus size={16} />} onClick={() => setCreating(true)}>
+					New role
+				</Button>
+			</PageHeader>
+			<AsyncState query={grants} loading={grants.isPending || roles.isPending}>
+				{roles.data && grants.data && (
+					<PermissionMatrix
+						roles={roles.data.map((role) =>
+							role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
+						)}
+						permissions={permissions}
+						value={grants.data}
+						onChange={(value) => {
+							queryClient.setQueryData(["grants"], value);
+							void api.roles.setGrants(value);
+						}}
+					/>
+				)}
+			</AsyncState>
+			<Modal opened={creating} onClose={() => setCreating(false)} title="New role" size="lg">
+				<RoleEditor
+					permissions={permissions}
+					existingNames={roles.data?.map((role) => role.label)}
+					onSave={async (role) => {
+						await api.roles.create(role);
+						await refetch("roles", "grants");
+						setCreating(false);
+					}}
+					onCancel={() => setCreating(false)}
+				/>
+			</Modal>
+		</Stack>
+	);
+}
+
+function NotificationsPage() {
+	const preferences = useQuery({ queryKey: ["notifications"], queryFn: api.account.notifications });
+	const queryClient = useQueryClient();
+
+	return (
+		<Stack gap="lg">
+			<PageHeader title="Notifications" description="What Northwind tells you about, and where" />
+			<AsyncState query={preferences} loading={preferences.isPending}>
+				{preferences.data && (
+					<NotificationPreferences
+						channels={notificationChannels}
+						types={notificationTypes}
+						value={preferences.data}
+						onChange={(value) => {
+							queryClient.setQueryData(["notifications"], value);
+							void api.account.setNotifications(value);
+						}}
+					/>
+				)}
 			</AsyncState>
 		</Stack>
 	);
@@ -470,12 +661,16 @@ const settingsSections = [
 		label: "Workspace",
 		items: [
 			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers size={18} /> },
+			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield size={18} /> },
 			{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard size={18} /> },
 		],
 	},
 	{
 		label: "Account",
-		items: [{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock size={18} /> }],
+		items: [
+			{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock size={18} /> },
+			{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell size={18} /> },
+		],
 	},
 	{
 		label: "Developers",
@@ -493,8 +688,10 @@ export function SettingsPages() {
 		<SettingsLayout sections={settingsSections} currentPath={pathname} backHref={`${base}/settings`} p="lg">
 			<Routes>
 				<Route path="members" element={<MembersPage />} />
+				<Route path="roles" element={<RolesPage />} />
 				<Route path="billing" element={<BillingPage />} />
 				<Route path="security" element={<SecurityPage />} />
+				<Route path="notifications" element={<NotificationsPage />} />
 				<Route path="api-keys" element={<ApiKeysPage />} />
 				<Route path="webhooks" element={<WebhooksPage />} />
 			</Routes>

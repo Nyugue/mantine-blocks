@@ -1,11 +1,12 @@
 import { Anchor, Text } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AsyncState, notifications, passwordRules } from "mantine-blocks";
+import { AsyncState, notifications } from "mantine-blocks";
 import {
 	CheckEmailCard,
 	ForgotPasswordCard,
 	InviteAcceptCard,
 	MfaChallenge,
+	passwordRules,
 	ResetPasswordCard,
 	SignInCard,
 	SignUpCard,
