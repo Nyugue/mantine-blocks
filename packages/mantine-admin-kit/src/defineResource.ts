@@ -105,9 +105,13 @@ export const defineResource = <Row>(definition: ResourceDefinition<Row>) => defi
 
 export const DefinitionsContext = createContext<ResourceDefinition[]>([]);
 
+export function useDefinitionOf(resource: string | undefined) {
+	return use(DefinitionsContext).find(({ name }) => name === resource);
+}
+
 export function useDefinition(component: string) {
 	const resource = useResourceContext();
-	const definition = use(DefinitionsContext).find(({ name }) => name === resource);
+	const definition = useDefinitionOf(resource);
 	if (!definition) throw new Error(`${component}: give "${resource}" to Admin's resources, from defineResource`);
 
 	return definition;

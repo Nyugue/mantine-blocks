@@ -1,17 +1,7 @@
-import {
-	Alert,
-	Button,
-	type Factory,
-	factory,
-	Group,
-	Modal,
-	Stack,
-	type StylesApiProps,
-	useProps,
-	useStyles,
-} from "@mantine/core";
-import { type DialogStateProps, PermissionGate, useAsyncAction, useDialogState, withTrigger } from "mantine-blocks";
+import { Alert, Button, type Factory, factory, Stack, type StylesApiProps, useProps, useStyles } from "@mantine/core";
+import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
 import { PlanChangeSummary, type PlanChangeSummaryProps } from "../PlanChangeSummary/PlanChangeSummary";
 import { type PricingPlan, PricingTable } from "../PricingTable/PricingTable";
 
@@ -126,10 +116,6 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 		clearFailure();
 	};
 
-	const close = () => {
-		if (!pending) setOpened(false);
-	};
-
 	const pick = async (plan: PricingPlan, interval: string | undefined) => {
 		const summary = await preview(plan, interval);
 		setChoice({ plan, interval, summary, session });
@@ -141,67 +127,63 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 			setOpened(false);
 		});
 
-	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
-
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset} size="xl">
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{title}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<Stack gap="md" {...getStyles("body")}>
-							{chosen ? (
-								<PlanChangeSummary {...chosen.summary} currency={currency} {...getStyles("summary")} />
-							) : (
-								<PricingTable
-									plans={plans}
-									intervals={intervals}
-									interval={shownInterval}
-									onIntervalChange={setShownInterval}
-									currentPlan={currentPlan}
-									currentInterval={currentInterval}
-									currency={currency}
-									onSelect={pick}
-									errorMessage={errorMessage}
-									{...getStyles("plans")}
-								/>
-							)}
+		<DialogFrame
+			trigger={children}
+			disabledReason={disabledReason}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			size="xl"
+			pending={pending}
+			title={title}
+			closeLabel={closeLabel}
+			actions={
+				chosen && (
+					<>
+						<Button
+							variant="default"
+							disabled={pending}
+							onClick={() => {
+								clearFailure();
+								setChoice(null);
+							}}
+						>
+							{backLabel}
+						</Button>
+						<Button loading={pending} onClick={() => confirm(chosen)}>
+							{confirmLabel}
+						</Button>
+					</>
+				)
+			}
+			getStyles={getStyles}
+		>
+			<Stack gap="md" {...getStyles("body")}>
+				{chosen ? (
+					<PlanChangeSummary {...chosen.summary} currency={currency} {...getStyles("summary")} />
+				) : (
+					<PricingTable
+						plans={plans}
+						intervals={intervals}
+						interval={shownInterval}
+						onIntervalChange={setShownInterval}
+						currentPlan={currentPlan}
+						currentInterval={currentInterval}
+						currency={currency}
+						onSelect={pick}
+						errorMessage={errorMessage}
+						{...getStyles("plans")}
+					/>
+				)}
 
-							{failure && (
-								<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
-									{failure}
-								</Alert>
-							)}
-						</Stack>
-					</Modal.Body>
-					{chosen && (
-						<Modal.Footer>
-							<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-								<Button
-									variant="default"
-									disabled={pending}
-									onClick={() => {
-										clearFailure();
-										setChoice(null);
-									}}
-								>
-									{backLabel}
-								</Button>
-								<Button loading={pending} onClick={() => confirm(chosen)}>
-									{confirmLabel}
-								</Button>
-							</Group>
-						</Modal.Footer>
-					)}
-				</Modal.Content>
-			</Modal.Root>
-		</>
+				{failure && (
+					<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
+						{failure}
+					</Alert>
+				)}
+			</Stack>
+		</DialogFrame>
 	);
 });
 

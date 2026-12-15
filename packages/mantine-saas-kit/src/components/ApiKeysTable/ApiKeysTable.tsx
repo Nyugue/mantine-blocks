@@ -1,8 +1,9 @@
 import { type Factory, factory, Text, useProps } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import type { ActionAccess } from "mantine-blocks";
-import { accessTo, RecordTable, RelativeTime, TruncatedText, useFormatSettings } from "mantine-blocks";
+import { RecordTable, RelativeTime, TruncatedText, useFormatSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
+import { gatedAction } from "../../shared/access";
 import type { ApiKey, ApiScope } from "../../shared/apiKeys";
 import type { TableBlockProps } from "../../shared/tableProps";
 
@@ -126,21 +127,16 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 						),
 				},
 			]}
-			rowActions={(key) => {
-				const { allowed, disabledReason } = accessTo(access, "revoke", key);
-
-				return [
-					onRevoke &&
-						allowed && {
-							label: revokeLabel(key.name),
-							icon: <IconTrash size="1em" aria-hidden />,
-							tone: "danger",
-							confirm: revokeConsequence,
-							disabledReason,
-							run: () => onRevoke(key),
-						},
-				];
-			}}
+			rowActions={(key) => [
+				onRevoke &&
+					gatedAction(access, "revoke", key, {
+						label: revokeLabel(key.name),
+						icon: <IconTrash size="1em" aria-hidden />,
+						tone: "danger",
+						confirm: revokeConsequence,
+						run: () => onRevoke(key),
+					}),
+			]}
 		/>
 	);
 });

@@ -4,9 +4,7 @@ import {
 	type ElementProps,
 	type Factory,
 	factory,
-	Input,
 	Loader,
-	SegmentedControl,
 	Select,
 	Stack,
 	type StylesApiProps,
@@ -18,11 +16,12 @@ import {
 	type FormatSettings,
 	formatDate,
 	TimezoneSelect,
-	useAsyncAction,
 	useFormatSettings,
 	useNow,
 } from "mantine-blocks";
-import { type ReactNode, useId, useOptimistic } from "react";
+import type { ReactNode } from "react";
+import { useOptimisticSettings } from "../../shared/optimisticSettings";
+import { SegmentedField } from "../../shared/SegmentedField";
 
 export type RegionalSettingsValue = Pick<FormatSettings, "locale" | "timeZone" | "dateFormat" | "hourCycle">;
 
@@ -120,34 +119,23 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 		vars,
 	});
 
-	const id = useId();
 	const now = useNow();
 	const [formats, setFormats] = useFormatSettings();
-	const saving = useAsyncAction<keyof RegionalSettingsValue>(errorMessage);
-	const [shown, setShown] = useOptimistic<RegionalSettingsValue>(
-		value ?? {
+	const { shown, change, failure, saving } = useOptimisticSettings<RegionalSettingsValue>({
+		value,
+		applied: {
 			locale: formats.locale,
 			timeZone: formats.timeZone,
 			dateFormat: formats.dateFormat,
 			hourCycle: formats.hourCycle,
 		},
-	);
-
-	const change = <Field extends keyof RegionalSettingsValue>(field: Field, next: RegionalSettingsValue[Field]) => {
-		if (next === shown[field]) return;
-
-		const settings = { ...shown, [field]: next };
-
-		saving.run(async () => {
-			setShown(settings);
-			await onChange?.(settings);
-			if (value === undefined) setFormats((current) => ({ ...current, [field]: next }));
-		}, field);
-	};
+		onChange,
+		apply: (field, settings) => setFormats((current) => ({ ...current, [field]: settings[field] })),
+		errorMessage,
+	});
 
 	const pending = (field: keyof RegionalSettingsValue) =>
 		saving.pending && saving.key === field ? <Loader size="xs" /> : undefined;
-	const failure = (field: keyof RegionalSettingsValue) => saving.key === field && saving.failure;
 
 	return (
 		<Box {...getStyles("root")} {...others}>
@@ -192,26 +180,18 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 					{...getStyles("dateFormat")}
 				/>
 
-				<Input.Wrapper
+				<SegmentedField
 					label={hourCycleLabel}
-					labelElement="div"
-					labelProps={{ id: `${id}-hourCycle` }}
-					withBlockChildren
 					error={failure("hourCycle")}
+					data={[
+						{ value: "h12" as const, label: hourCycleLabels.h12 },
+						{ value: "h23" as const, label: hourCycleLabels.h23 },
+					]}
+					value={shown.hourCycle ?? hourCycleOf(shown.locale)}
+					readOnly={saving.pending}
+					onChange={(cycle) => change("hourCycle", cycle)}
 					{...getStyles("hourCycle")}
-				>
-					<SegmentedControl
-						fullWidth
-						aria-labelledby={`${id}-hourCycle`}
-						data={[
-							{ value: "h12" as const, label: hourCycleLabels.h12 },
-							{ value: "h23" as const, label: hourCycleLabels.h23 },
-						]}
-						value={shown.hourCycle ?? hourCycleOf(shown.locale)}
-						readOnly={saving.pending}
-						onChange={(cycle) => change("hourCycle", cycle)}
-					/>
-				</Input.Wrapper>
+				/>
 			</Stack>
 		</Box>
 	);

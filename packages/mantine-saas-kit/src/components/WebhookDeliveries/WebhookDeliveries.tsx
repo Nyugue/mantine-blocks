@@ -156,86 +156,82 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 				))
 			}
 		>
-			{(delivery) => {
-				const { allowed, disabledReason } = accessTo(access, "replay", delivery);
-
-				return (
-					<Stack key={delivery.id} p="lg" gap="md">
-						<Group justify="space-between" align="flex-start" wrap="nowrap">
-							<div>
-								<Text size="xs" c="dimmed">
-									{eventLabel}
-								</Text>
-								<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
-									{delivery.event}
-								</Title>
-							</div>
-							{onReplay && (
-								<PermissionGate allowed={allowed} disabledReason={disabledReason}>
-									<Button
-										variant="default"
-										size="xs"
-										flex="none"
-										leftSection={<IconRefresh size="1em" aria-hidden />}
-										loading={pending && replaying === delivery.id}
-										disabled={pending && replaying !== delivery.id}
-										onClick={() => run(() => onReplay(delivery), delivery.id)}
-									>
-										{replayLabel}
-									</Button>
-								</PermissionGate>
-							)}
-						</Group>
-
-						{failure && replaying === delivery.id && (
-							<Text size="sm" c="danger" role="alert">
-								{failure}
+			{(delivery) => (
+				<Stack key={delivery.id} p="lg" gap="md">
+					<Group justify="space-between" align="flex-start" wrap="nowrap">
+						<div>
+							<Text size="xs" c="dimmed">
+								{eventLabel}
 							</Text>
+							<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
+								{delivery.event}
+							</Title>
+						</div>
+						{onReplay && (
+							<PermissionGate {...accessTo(access, "replay", delivery)}>
+								<Button
+									variant="default"
+									size="xs"
+									flex="none"
+									leftSection={<IconRefresh size="1em" aria-hidden />}
+									loading={pending && replaying === delivery.id}
+									disabled={pending && replaying !== delivery.id}
+									onClick={() => run(() => onReplay(delivery), delivery.id)}
+								>
+									{replayLabel}
+								</Button>
+							</PermissionGate>
 						)}
+					</Group>
 
-						<RecordDetails>
-							<RecordDetails.Item label={statusLabel}>{badge(delivery)}</RecordDetails.Item>
-							<RecordDetails.Item label={sentLabel}>
-								<DateText value={delivery.sentAt} format="datetime" />
-							</RecordDetails.Item>
-							<RecordDetails.Item label={nextRetryLabel}>
-								{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}
-							</RecordDetails.Item>
-							<RecordDetails.Item label={responseLabel}>
-								{delivery.responseStatus != null && (
-									<Code c={delivery.responseStatus >= 400 ? "danger" : undefined}>{delivery.responseStatus}</Code>
-								)}
-							</RecordDetails.Item>
-							<RecordDetails.Item label={attemptLabel}>{delivery.attempt}</RecordDetails.Item>
-							<RecordDetails.Item label={durationLabel}>
-								{delivery.duration != null && (
-									<Text size="sm" style={tabularStyle}>
-										{formatElapsed(delivery.duration, locale)}
-									</Text>
-								)}
-							</RecordDetails.Item>
-						</RecordDetails>
+					{failure && replaying === delivery.id && (
+						<Text size="sm" c="danger" role="alert">
+							{failure}
+						</Text>
+					)}
 
-						{delivery.request != null && (
-							<div>
-								<Text size="sm" fw={500} mb="xs">
-									{requestLabel}
+					<RecordDetails>
+						<RecordDetails.Item label={statusLabel}>{badge(delivery)}</RecordDetails.Item>
+						<RecordDetails.Item label={sentLabel}>
+							<DateText value={delivery.sentAt} format="datetime" />
+						</RecordDetails.Item>
+						<RecordDetails.Item label={nextRetryLabel}>
+							{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}
+						</RecordDetails.Item>
+						<RecordDetails.Item label={responseLabel}>
+							{delivery.responseStatus != null && (
+								<Code c={delivery.responseStatus >= 400 ? "danger" : undefined}>{delivery.responseStatus}</Code>
+							)}
+						</RecordDetails.Item>
+						<RecordDetails.Item label={attemptLabel}>{delivery.attempt}</RecordDetails.Item>
+						<RecordDetails.Item label={durationLabel}>
+							{delivery.duration != null && (
+								<Text size="sm" style={tabularStyle}>
+									{formatElapsed(delivery.duration, locale)}
 								</Text>
-								<JsonViewer value={delivery.request} defaultExpandDepth={5} />
-							</div>
-						)}
+							)}
+						</RecordDetails.Item>
+					</RecordDetails>
 
-						{delivery.response != null && (
-							<div>
-								<Text size="sm" fw={500} mb="xs">
-									{responseLabel}
-								</Text>
-								<JsonViewer value={delivery.response} defaultExpandDepth={5} />
-							</div>
-						)}
-					</Stack>
-				);
-			}}
+					{delivery.request != null && (
+						<div>
+							<Text size="sm" fw={500} mb="xs">
+								{requestLabel}
+							</Text>
+							<JsonViewer value={delivery.request} defaultExpandDepth={5} />
+						</div>
+					)}
+
+					{delivery.response != null && (
+						<div>
+							<Text size="sm" fw={500} mb="xs">
+								{responseLabel}
+							</Text>
+							<JsonViewer value={delivery.response} defaultExpandDepth={5} />
+						</div>
+					)}
+				</Stack>
+			)}
 		</SplitView>
 	);
 });

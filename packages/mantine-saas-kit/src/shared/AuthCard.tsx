@@ -9,11 +9,42 @@ interface AuthCardProps extends PaperProps {
 	title: ReactNode;
 	description?: ReactNode;
 	failure?: ReactNode;
-	onSubmit: (form: HTMLFormElement) => void;
+	onSubmit?: (form: HTMLFormElement) => void;
 	children: ReactNode;
 }
 
 export function AuthCard({ getStyles, title, description, failure, onSubmit, children, ...others }: AuthCardProps) {
+	const content = (
+		<Stack gap="md" {...getStyles("inner")}>
+			<div {...getStyles("header")}>
+				<Title order={1} size="h3" {...getStyles("title")}>
+					{title}
+				</Title>
+				{description && (
+					<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
+						{description}
+					</Text>
+				)}
+			</div>
+
+			{failure && (
+				<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
+					{failure}
+				</Alert>
+			)}
+
+			{children}
+		</Stack>
+	);
+
+	if (!onSubmit) {
+		return (
+			<Paper withBorder p="xl" {...getStyles("root")} {...others}>
+				{content}
+			</Paper>
+		);
+	}
+
 	return (
 		<Paper
 			component="form"
@@ -27,26 +58,7 @@ export function AuthCard({ getStyles, title, description, failure, onSubmit, chi
 			{...getStyles("root")}
 			{...others}
 		>
-			<Stack gap="md" {...getStyles("inner")}>
-				<div {...getStyles("header")}>
-					<Title order={1} size="h3" {...getStyles("title")}>
-						{title}
-					</Title>
-					{description && (
-						<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
-							{description}
-						</Text>
-					)}
-				</div>
-
-				{failure && (
-					<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
-						{failure}
-					</Alert>
-				)}
-
-				{children}
-			</Stack>
+			{content}
 		</Paper>
 	);
 }

@@ -4,6 +4,7 @@ import {
 	type RecordTableColumn,
 	type RecordTableProps,
 	SelectionBar,
+	type SelectionBarProps,
 	useDashboardRefresh,
 } from "mantine-blocks";
 import {
@@ -76,7 +77,6 @@ export function DataTable<RecordType extends RaRecord = any>({
 	bulkActionButtons,
 	...props
 }: DataTableProps<RecordType>) {
-	const bulkDelete = useBulkDeleteAction();
 	const {
 		data,
 		total,
@@ -93,8 +93,6 @@ export function DataTable<RecordType extends RaRecord = any>({
 		refetch,
 		selectedIds,
 		onSelect,
-		onSelectAll,
-		onUnselectItems,
 	} = useListContext<RecordType>();
 	const translate = useTranslate();
 	const translateLabel = useTranslateLabel();
@@ -125,7 +123,6 @@ export function DataTable<RecordType extends RaRecord = any>({
 		);
 
 	const records = data ?? [];
-	const pageSelected = records.length > 0 && records.every(({ id }) => selectedIds.includes(id));
 	const partial = total === undefined && hasNextPage;
 	const known = total ?? (page - 1) * perPage + records.length + (partial ? 1 : 0);
 
@@ -168,26 +165,44 @@ export function DataTable<RecordType extends RaRecord = any>({
 				})}
 				{...props}
 			/>
-			{bulkActionButtons !== false && (
-				<SelectionBar
-					selection={{
-						count: selectedIds.length,
-						total,
-						canSelectAll: pageSelected && selectedIds.length < Math.min(total ?? 0, selectAllLimit),
-						selectAll: () => onSelectAll({ limit: selectAllLimit }),
-						clear: () => onUnselectItems(),
-					}}
-					countLabel={(count) => translate("ra.action.bulk_actions", { smart_count: count })}
-					selectAllLabel={() => translate("ra.action.select_all_button")}
-					clearLabel={translate("ra.action.unselect")}
-					actions={bulkActions ?? (bulkActionButtons === undefined ? bulkDelete : undefined)}
-					errorMessage={translate("ra.notification.http_error")}
-				>
-					{bulkActionButtons}
-				</SelectionBar>
-			)}
+			{bulkActionButtons !== false &&
+				(bulkActions === undefined && bulkActionButtons === undefined ? (
+					<BulkDeleteBar />
+				) : (
+					<DataTableSelectionBar actions={bulkActions}>{bulkActionButtons}</DataTableSelectionBar>
+				))}
 		</>
 	);
+}
+
+function DataTableSelectionBar({ actions, children }: Pick<SelectionBarProps, "actions" | "children">) {
+	const { data, total, selectedIds, onSelectAll, onUnselectItems } = useListContext();
+	const translate = useTranslate();
+	const records = data ?? [];
+	const pageSelected = records.length > 0 && records.every(({ id }) => selectedIds.includes(id));
+
+	return (
+		<SelectionBar
+			selection={{
+				count: selectedIds.length,
+				total,
+				canSelectAll: pageSelected && selectedIds.length < Math.min(total ?? 0, selectAllLimit),
+				selectAll: () => onSelectAll({ limit: selectAllLimit }),
+				clear: () => onUnselectItems(),
+			}}
+			countLabel={(count) => translate("ra.action.bulk_actions", { smart_count: count })}
+			selectAllLabel={() => translate("ra.action.select_all_button")}
+			clearLabel={translate("ra.action.unselect")}
+			actions={actions}
+			errorMessage={translate("ra.notification.http_error")}
+		>
+			{children}
+		</SelectionBar>
+	);
+}
+
+function BulkDeleteBar() {
+	return <DataTableSelectionBar actions={useBulkDeleteAction()} />;
 }
 
 DataTable.Col = DataTableCol;

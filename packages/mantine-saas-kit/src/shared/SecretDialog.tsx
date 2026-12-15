@@ -1,10 +1,13 @@
-import { Alert, Button, Group, Modal, Stack } from "@mantine/core";
-import { CopyField } from "mantine-blocks";
+import { Alert, Button, Stack } from "@mantine/core";
+import { CopyField, type Trigger } from "mantine-blocks";
 import { type CSSProperties, type ReactNode, useState } from "react";
+import { DialogFrame } from "./DialogFrame";
 
 interface SecretDialogProps {
+	trigger: Trigger | undefined;
+	disabledReason: ReactNode;
 	opened: boolean;
-	onClose: () => void;
+	onChange: (opened: boolean) => void;
 	onExitTransitionEnd: () => void;
 	secret: string | null;
 	title: ReactNode;
@@ -24,8 +27,10 @@ interface SecretDialogProps {
 }
 
 export function SecretDialog({
+	trigger,
+	disabledReason,
 	opened,
-	onClose,
+	onChange,
 	onExitTransitionEnd,
 	secret,
 	title,
@@ -45,14 +50,13 @@ export function SecretDialog({
 }: SecretDialogProps) {
 	const [copied, setCopied] = useState(false);
 	const locked = secret !== null && !copied;
-	const close = () => {
-		if (!pending) onClose();
-	};
 
 	return (
-		<Modal.Root
+		<DialogFrame
+			trigger={trigger}
+			disabledReason={disabledReason}
 			opened={opened}
-			onClose={close}
+			onChange={onChange}
 			onExitTransitionEnd={() => {
 				setCopied(false);
 				onExitTransitionEnd();
@@ -60,51 +64,40 @@ export function SecretDialog({
 			size="lg"
 			closeOnClickOutside={!locked}
 			closeOnEscape={!locked}
+			withCloseButton={!locked}
+			pending={pending}
+			title={secret === null ? title : createdTitle}
+			closeLabel={closeLabel}
+			cancelLabel={secret === null ? cancelLabel : undefined}
+			actions={
+				secret === null && (
+					<Button loading={pending} disabled={!canCreate} onClick={onCreate}>
+						{createLabel}
+					</Button>
+				)
+			}
+			doneLabel={secret === null ? undefined : doneLabel}
+			getStyles={getStyles}
 		>
-			<Modal.Overlay />
-			<Modal.Content>
-				<Modal.Header>
-					<Modal.Title>{secret === null ? title : createdTitle}</Modal.Title>
-					{!locked && <Modal.CloseButton aria-label={closeLabel} />}
-				</Modal.Header>
-				<Modal.Body>
-					<Stack gap="md" {...getStyles("body")}>
-						{secret === null ? (
-							<>
-								{children}
-								{failure && (
-									<Alert color="danger" variant="light" {...getStyles("error")}>
-										{failure}
-									</Alert>
-								)}
-							</>
-						) : (
-							<>
-								<Alert color="warning" variant="light" {...getStyles("warning")}>
-									{secretWarning}
-								</Alert>
-								<CopyField label={secretLabel} value={secret} onCopy={() => setCopied(true)} />
-							</>
+			<Stack gap="md" {...getStyles("body")}>
+				{secret === null ? (
+					<>
+						{children}
+						{failure && (
+							<Alert color="danger" variant="light" {...getStyles("error")}>
+								{failure}
+							</Alert>
 						)}
-					</Stack>
-				</Modal.Body>
-				<Modal.Footer>
-					<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-						{secret === null ? (
-							<>
-								<Button variant="default" disabled={pending} onClick={close}>
-									{cancelLabel}
-								</Button>
-								<Button loading={pending} disabled={!canCreate} onClick={onCreate}>
-									{createLabel}
-								</Button>
-							</>
-						) : (
-							<Button onClick={close}>{doneLabel}</Button>
-						)}
-					</Group>
-				</Modal.Footer>
-			</Modal.Content>
-		</Modal.Root>
+					</>
+				) : (
+					<>
+						<Alert color="warning" variant="light" {...getStyles("warning")}>
+							{secretWarning}
+						</Alert>
+						<CopyField label={secretLabel} value={secret} onCopy={() => setCopied(true)} />
+					</>
+				)}
+			</Stack>
+		</DialogFrame>
 	);
 }

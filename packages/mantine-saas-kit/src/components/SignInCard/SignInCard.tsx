@@ -4,7 +4,6 @@ import {
 	Button,
 	Divider,
 	type ElementProps,
-	extractStyleProps,
 	type Factory,
 	factory,
 	PasswordInput,
@@ -18,8 +17,8 @@ import { IconMail } from "@tabler/icons-react";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
+import { CheckEmailStep, checkEmailDefaults } from "../../shared/CheckEmailStep";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
-import { CheckEmailCard, type CheckEmailCardProps } from "../CheckEmailCard/CheckEmailCard";
 
 export type SignInMethod = "password" | "link";
 
@@ -104,7 +103,6 @@ export type SignInCardFactory = Factory<{
 const defaultProps = {
 	title: "Sign in",
 	methods: ["password"],
-	resendCooldown: 30,
 	emailLabel: "Email",
 	emailPlaceholder: "name@company.com",
 	invalidEmailMessage: "Enter an email address like name@company.com",
@@ -117,15 +115,10 @@ const defaultProps = {
 	signUpLabel: "Create an account",
 	providerLabel: (label: string) => `Continue with ${label}`,
 	orLabel: "or",
-	sentTitle: "Check your email",
+	...checkEmailDefaults,
 	sentDescription: (email: string) => `If an account uses ${email}, we sent it a link to sign in.`,
-	resendLabel: "Resend the email",
-	resendCountdownLabel: (_seconds: number, formattedSeconds: string) => `Resend in ${formattedSeconds}s`,
-	resentMessage: "We sent the email again.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SignInCardProps>;
-
-const focus = (node: HTMLElement | null) => node?.focus();
 
 export const SignInCard = factory<SignInCardFactory>((_props) => {
 	"use memo";
@@ -204,29 +197,12 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const pending = action.pending;
 
 	if (sentTo !== null) {
-		const { styleProps } = extractStyleProps(others);
-
 		return (
-			<CheckEmailCard
-				__staticSelector="SignInCard"
-				ref={focus}
-				tabIndex={-1}
+			<CheckEmailStep
+				selector="SignInCard"
+				card={props}
 				email={sentTo}
 				onResend={() => onSubmit?.({ method: "link", email: sentTo })}
-				resendCooldown={resendCooldown}
-				title={sentTitle}
-				description={sentDescription}
-				resendLabel={resendLabel}
-				resendCountdownLabel={resendCountdownLabel}
-				resentMessage={resentMessage}
-				errorMessage={errorMessage}
-				className={className}
-				style={style}
-				classNames={classNames as CheckEmailCardProps["classNames"]}
-				styles={styles as CheckEmailCardProps["styles"]}
-				unstyled={unstyled}
-				attributes={attributes as CheckEmailCardProps["attributes"]}
-				{...styleProps}
 			/>
 		);
 	}

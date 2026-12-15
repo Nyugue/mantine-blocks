@@ -94,28 +94,32 @@ export function CheckMatrix<R extends Row, C extends Item>({
 									</Text>
 								)}
 							</Table.Th>
-							{columns.map((column) => (
-								<Table.Td key={column.value}>
-									<Center>
-										{shown(row, column) ? (
-											<Checkbox
-												aria-label={checkboxLabel(row, column)}
-												aria-busy={saving === cellKey(row.value, column.value) || undefined}
-												mod={{ pending: saving === cellKey(row.value, column.value) }}
-												checked={checked(row, column)}
-												disabled={readOnly || Boolean(row.disabledReason || column.disabledReason)}
-												readOnly={saving !== undefined}
-												onChange={() => onToggle(row, column)}
-											/>
-										) : (
-											<Text size="sm" c="dimmed">
-												<span aria-hidden>{emptyValue}</span>
-												{unavailableLabel && <VisuallyHidden>{unavailableLabel}</VisuallyHidden>}
-											</Text>
-										)}
-									</Center>
-								</Table.Td>
-							))}
+							{columns.map((column) => {
+								const pending = saving !== undefined && saving === cellKey(row.value, column.value);
+
+								return (
+									<Table.Td key={column.value}>
+										<Center>
+											{shown(row, column) ? (
+												<Checkbox
+													aria-label={checkboxLabel(row, column)}
+													aria-busy={pending || undefined}
+													mod={{ pending }}
+													checked={checked(row, column)}
+													disabled={readOnly || Boolean(row.disabledReason || column.disabledReason)}
+													readOnly={saving !== undefined}
+													onChange={() => onToggle(row, column)}
+												/>
+											) : (
+												<Text size="sm" c="dimmed">
+													<span aria-hidden>{emptyValue}</span>
+													{unavailableLabel && <VisuallyHidden>{unavailableLabel}</VisuallyHidden>}
+												</Text>
+											)}
+										</Center>
+									</Table.Td>
+								);
+							})}
 						</Table.Tr>
 					)}
 				</GroupedRows>

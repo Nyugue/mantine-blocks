@@ -1,5 +1,5 @@
 import { type Factory, factory, Input, type StylesApiProps, TextInput, useProps, useStyles } from "@mantine/core";
-import { type DialogStateProps, PermissionGate, useAsyncAction, useDialogState, withTrigger } from "mantine-blocks";
+import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import type { ApiScope, ApiScopesValue } from "../../shared/apiKeys";
 import { SecretDialog } from "../../shared/SecretDialog";
@@ -129,9 +129,6 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 	const taken = existingNames.some((existing) => existing.trim().toLowerCase() === trimmed.toLowerCase());
 	const granted = Object.values(access).some((level) => level !== "none");
 
-	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
-
 	const reset = () => {
 		setName("");
 		setAccess({});
@@ -147,48 +144,47 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 		});
 
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<SecretDialog
-				opened={opened}
-				onClose={() => setOpened(false)}
-				onExitTransitionEnd={reset}
-				secret={secret}
-				title={title}
-				createdTitle={createdTitle}
-				closeLabel={closeLabel}
-				secretLabel={secretLabel}
-				secretWarning={secretWarning}
-				cancelLabel={cancelLabel}
-				createLabel={createLabel}
-				doneLabel={doneLabel}
-				pending={pending}
-				failure={failure}
-				canCreate={trimmed !== "" && !taken && granted}
-				onCreate={create}
-				getStyles={getStyles}
-			>
-				<TextInput
-					data-autofocus
-					label={nameLabel}
-					description={nameDescription}
-					value={name}
-					onChange={(event) => setName(event.currentTarget.value)}
-					error={taken && nameTakenMessage(trimmed)}
+		<SecretDialog
+			trigger={children}
+			disabledReason={disabledReason}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			secret={secret}
+			title={title}
+			createdTitle={createdTitle}
+			closeLabel={closeLabel}
+			secretLabel={secretLabel}
+			secretWarning={secretWarning}
+			cancelLabel={cancelLabel}
+			createLabel={createLabel}
+			doneLabel={doneLabel}
+			pending={pending}
+			failure={failure}
+			canCreate={trimmed !== "" && !taken && granted}
+			onCreate={create}
+			getStyles={getStyles}
+		>
+			<TextInput
+				data-autofocus
+				label={nameLabel}
+				description={nameDescription}
+				value={name}
+				onChange={(event) => setName(event.currentTarget.value)}
+				error={taken && nameTakenMessage(trimmed)}
+				readOnly={pending}
+			/>
+
+			<Input.Wrapper label={scopesLabel} labelElement="div">
+				<ApiScopesPicker
+					{...scopesPickerProps}
+					scopes={scopes}
+					value={access}
+					onChange={setAccess}
 					readOnly={pending}
 				/>
-
-				<Input.Wrapper label={scopesLabel} labelElement="div">
-					<ApiScopesPicker
-						{...scopesPickerProps}
-						scopes={scopes}
-						value={access}
-						onChange={setAccess}
-						readOnly={pending}
-					/>
-				</Input.Wrapper>
-			</SecretDialog>
-		</>
+			</Input.Wrapper>
+		</SecretDialog>
 	);
 });
 

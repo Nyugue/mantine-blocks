@@ -11,8 +11,8 @@ import {
 	useResourceDefinition,
 	useShowContext,
 } from "ra-core";
-import { type ReactNode, use } from "react";
-import { DefinitionsContext } from "./defineResource";
+import type { ReactNode } from "react";
+import { useDefinitionOf } from "./defineResource";
 import { useRecordActions } from "./pageActions";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -53,8 +53,8 @@ export function ShowView<RecordType extends RaRecord>({
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const { hasList } = useResourceDefinition({ resource });
-	const definition = use(DefinitionsContext).find(({ name }) => name === resource);
-	const recordActions = useRecordActions(definition, "show");
+	const definition = useDefinitionOf(resource);
+	const recordActions = useRecordActions("show", actions);
 
 	if (!record) return <PageSkeleton />;
 
@@ -74,9 +74,7 @@ export function ShowView<RecordType extends RaRecord>({
 						: undefined
 				}
 				status={status === undefined && statusField ? <RecordValue field={statusField} /> : status}
-				actions={
-					actions === undefined ? recordActions(record) : typeof actions === "function" ? actions(record) : actions
-				}
+				actions={recordActions}
 			/>
 			{children}
 		</Stack>

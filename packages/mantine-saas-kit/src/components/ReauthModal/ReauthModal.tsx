@@ -5,18 +5,17 @@ import {
 	Divider,
 	type Factory,
 	factory,
-	Group,
-	Modal,
 	PasswordInput,
-	PinInput,
 	Stack,
 	type StylesApiProps,
 	Text,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { type DialogStateProps, UserChip, useAsyncAction, useDialogState, withTrigger } from "mantine-blocks";
+import { type DialogStateProps, UserChip, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useRef, useState } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
+import { focusFirstDigit, OneTimeCodeInput, useOneTimeCode } from "../../shared/oneTimeCode";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
 
 export type ReauthMethod = "password" | "code";
@@ -102,8 +101,6 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ReauthModalProps>;
 
-const focusFirstDigit = (index: number) => (index === 0 ? { "data-autofocus": true } : {});
-
 export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 	"use memo";
 
@@ -158,8 +155,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 	const { pending, failure, key, run, clearFailure } = useAsyncAction<string>(errorMessage);
 	const [chosen, setChosen] = useState<ReauthMethod | null>(null);
 	const [password, setPassword] = useState("");
-	const [code, setCode] = useState("");
-	const [attempt, setAttempt] = useState(0);
+	const code = useOneTimeCode(codeLength);
 	const [incomplete, setIncomplete] = useState(false);
 
 	const method = chosen !== null && methods.includes(chosen) ? chosen : (methods[0] ?? "password");
@@ -170,13 +166,9 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 	const reset = () => {
 		setChosen(null);
 		setPassword("");
-		setCode("");
+		code.setValue("");
 		setIncomplete(false);
 		clearFailure();
-	};
-
-	const close = () => {
-		if (!pending) setOpened(false);
 	};
 
 	const confirm = (action: () => unknown, runKey?: string) =>
@@ -193,10 +185,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 			try {
 				await onSubmit(values);
 			} catch (error) {
-				if (values.method === "code") {
-					setCode("");
-					setAttempt((current) => current + 1);
-				}
+				if (values.method === "code") code.retry();
 				throw error;
 			}
 		});
@@ -209,120 +198,106 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 	};
 
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset}>
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{title}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<form
-							id={formId}
-							noValidate
-							onSubmit={(event) => {
-								event.preventDefault();
-								const complete =
-									method === "password" ? password !== "" : code.replace(/\s/g, "").length === codeLength;
+		<DialogFrame
+			trigger={children}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			pending={pending}
+			title={title}
+			closeLabel={closeLabel}
+			cancelLabel={cancelLabel}
+			actions={
+				onSubmit && (
+					<Button type="submit" form={formId} loading={submitting} disabled={provider !== undefined}>
+						{submitLabel}
+					</Button>
+				)
+			}
+			getStyles={getStyles}
+		>
+			<form
+				id={formId}
+				noValidate
+				onSubmit={(event) => {
+					event.preventDefault();
+					const complete = method === "password" ? password !== "" : code.complete;
 
-								setIncomplete(!complete);
-								if (!complete) return field.current?.focus();
-								submit(method === "password" ? { method, password } : { method, code });
-							}}
+					setIncomplete(!complete);
+					if (!complete) return field.current?.focus();
+					submit(method === "password" ? { method, password } : { method, code: code.value });
+				}}
+			>
+				<Stack gap="md" {...getStyles("body")}>
+					<Text size="sm" c="dimmed" {...getStyles("description")}>
+						{!onSubmit ? providersDescription : method === "code" ? codeDescription : description}
+					</Text>
+
+					{email && <UserChip user={{ name: email }} {...getStyles("account")} />}
+
+					{providers && onProvider && (
+						<ProviderButtons
+							providers={providers}
+							label={providerLabel}
+							pending={provider}
+							disabled={submitting}
+							onPick={(picked) => confirm(() => onProvider(picked), picked)}
+						/>
+					)}
+
+					{providers && onProvider && onSubmit && <Divider label={orLabel} labelPosition="center" />}
+
+					{onSubmit && method === "password" && (
+						<>
+							{email && <input hidden readOnly name="username" autoComplete="username" value={email} />}
+							<PasswordInput
+								ref={field}
+								data-autofocus
+								autoFocus={chosen !== null}
+								label={passwordLabel}
+								autoComplete="current-password"
+								value={password}
+								onChange={(event) => setPassword(event.currentTarget.value)}
+								error={incomplete}
+								readOnly={pending}
+							/>
+						</>
+					)}
+
+					{onSubmit && method === "code" && (
+						<OneTimeCodeInput
+							code={code}
+							ref={field}
+							autoFocus={chosen !== null}
+							getInputProps={focusFirstDigit}
+							onComplete={(value) => submit({ method: "code", code: value })}
+							ariaLabel={codeLabel}
+							error={incomplete || Boolean(failure)}
+							disabled={pending}
+						/>
+					)}
+
+					{onSubmit && other && (
+						<Anchor
+							component="button"
+							type="button"
+							size="sm"
+							w="fit-content"
+							disabled={pending}
+							onClick={() => switchMethod(other)}
 						>
-							<Stack gap="md" {...getStyles("body")}>
-								<Text size="sm" c="dimmed" {...getStyles("description")}>
-									{!onSubmit ? providersDescription : method === "code" ? codeDescription : description}
-								</Text>
+							{other === "code" ? useCodeLabel : usePasswordLabel}
+						</Anchor>
+					)}
 
-								{email && <UserChip user={{ name: email }} {...getStyles("account")} />}
-
-								{providers && onProvider && (
-									<ProviderButtons
-										providers={providers}
-										label={providerLabel}
-										pending={provider}
-										disabled={submitting}
-										onPick={(picked) => confirm(() => onProvider(picked), picked)}
-									/>
-								)}
-
-								{providers && onProvider && onSubmit && <Divider label={orLabel} labelPosition="center" />}
-
-								{onSubmit && method === "password" && (
-									<>
-										{email && <input hidden readOnly name="username" autoComplete="username" value={email} />}
-										<PasswordInput
-											ref={field}
-											data-autofocus
-											autoFocus={chosen !== null}
-											label={passwordLabel}
-											autoComplete="current-password"
-											value={password}
-											onChange={(event) => setPassword(event.currentTarget.value)}
-											error={incomplete}
-											readOnly={pending}
-										/>
-									</>
-								)}
-
-								{onSubmit && method === "code" && (
-									<PinInput
-										key={attempt}
-										ref={field}
-										autoFocus={chosen !== null || attempt > 0}
-										getInputProps={focusFirstDigit}
-										length={codeLength}
-										value={code}
-										onChange={setCode}
-										onComplete={(value) => submit({ method: "code", code: value })}
-										type="number"
-										oneTimeCode
-										ariaLabel={codeLabel}
-										placeholder=""
-										error={incomplete || Boolean(failure)}
-										disabled={pending}
-									/>
-								)}
-
-								{onSubmit && other && (
-									<Anchor
-										component="button"
-										type="button"
-										size="sm"
-										w="fit-content"
-										disabled={pending}
-										onClick={() => switchMethod(other)}
-									>
-										{other === "code" ? useCodeLabel : usePasswordLabel}
-									</Anchor>
-								)}
-
-								{failure && (
-									<Alert color="danger" variant="light" role="alert">
-										{failure}
-									</Alert>
-								)}
-							</Stack>
-						</form>
-					</Modal.Body>
-					<Modal.Footer>
-						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-							<Button variant="default" disabled={pending} onClick={close}>
-								{cancelLabel}
-							</Button>
-							{onSubmit && (
-								<Button type="submit" form={formId} loading={submitting} disabled={provider !== undefined}>
-									{submitLabel}
-								</Button>
-							)}
-						</Group>
-					</Modal.Footer>
-				</Modal.Content>
-			</Modal.Root>
-		</>
+					{failure && (
+						<Alert color="danger" variant="light" role="alert">
+							{failure}
+						</Alert>
+					)}
+				</Stack>
+			</form>
+		</DialogFrame>
 	);
 });
 

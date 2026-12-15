@@ -1,0 +1,73 @@
+import { Button, Group, type GroupProps, Modal, type ModalRootProps } from "@mantine/core";
+import { PermissionGate, type Trigger, withTrigger } from "mantine-blocks";
+import type { CSSProperties, ReactNode } from "react";
+
+interface DialogFrameProps
+	extends Pick<ModalRootProps, "opened" | "onExitTransitionEnd" | "size" | "closeOnClickOutside" | "closeOnEscape"> {
+	trigger: Trigger | undefined;
+	disabledReason?: ReactNode;
+	onChange: (opened: boolean) => void;
+	pending: boolean;
+	title: ReactNode;
+	closeLabel: string;
+	withCloseButton?: boolean;
+	cancelLabel?: string;
+	actions?: ReactNode;
+	doneLabel?: string;
+	justify?: GroupProps["justify"];
+	getStyles: (selector: "actions") => { className: string; style: CSSProperties };
+	children: ReactNode;
+}
+
+export function DialogFrame({
+	trigger,
+	disabledReason,
+	onChange,
+	pending,
+	title,
+	closeLabel,
+	withCloseButton = true,
+	cancelLabel,
+	actions,
+	doneLabel,
+	justify = "flex-end",
+	getStyles,
+	children,
+	...others
+}: DialogFrameProps) {
+	if (disabledReason)
+		return trigger ? <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate> : null;
+
+	const close = () => {
+		if (!pending) onChange(false);
+	};
+
+	return (
+		<>
+			{withTrigger(trigger, () => onChange(true))}
+			<Modal.Root {...others} onClose={close}>
+				<Modal.Overlay />
+				<Modal.Content>
+					<Modal.Header>
+						<Modal.Title>{title}</Modal.Title>
+						{withCloseButton && <Modal.CloseButton aria-label={closeLabel} />}
+					</Modal.Header>
+					<Modal.Body>{children}</Modal.Body>
+					{(cancelLabel !== undefined || actions || doneLabel !== undefined) && (
+						<Modal.Footer>
+							<Group justify={justify} gap="sm" flex={1} {...getStyles("actions")}>
+								{cancelLabel !== undefined && (
+									<Button variant="default" disabled={pending} onClick={close}>
+										{cancelLabel}
+									</Button>
+								)}
+								{actions}
+								{doneLabel !== undefined && <Button onClick={close}>{doneLabel}</Button>}
+							</Group>
+						</Modal.Footer>
+					)}
+				</Modal.Content>
+			</Modal.Root>
+		</>
+	);
+}

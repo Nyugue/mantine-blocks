@@ -5,10 +5,8 @@ import {
 	type Factory,
 	factory,
 	Group,
-	Input,
 	type MantineColorScheme,
 	Radio,
-	SegmentedControl,
 	SimpleGrid,
 	Stack,
 	type StylesApiProps,
@@ -17,8 +15,10 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { useAsyncAction, useBlocksTheme } from "mantine-blocks";
-import { type ReactNode, useId, useOptimistic } from "react";
+import { useBlocksTheme } from "mantine-blocks";
+import type { ReactNode } from "react";
+import { useOptimisticSettings } from "../../shared/optimisticSettings";
+import { SegmentedField } from "../../shared/SegmentedField";
 import classes from "./AppearanceSettings.module.css";
 
 type Density = "compact" | "default" | "comfortable";
@@ -114,27 +114,18 @@ export const AppearanceSettings = factory<AppearanceSettingsFactory>((_props) =>
 		vars,
 	});
 
-	const id = useId();
 	const { colorScheme, setColorScheme } = useMantineColorScheme();
 	const [theme, setTheme] = useBlocksTheme();
-	const saving = useAsyncAction<keyof AppearanceSettingsValue>(errorMessage);
-	const [shown, setShown] = useOptimistic<AppearanceSettingsValue>(
-		value ?? { colorScheme, density: theme.density ?? "default" },
-	);
-
-	const change = (field: keyof AppearanceSettingsValue, settings: AppearanceSettingsValue) => {
-		if (settings[field] === shown[field]) return;
-
-		saving.run(async () => {
-			setShown(settings);
-			await onChange?.(settings);
-			if (value !== undefined) return;
+	const { shown, change, failure, saving } = useOptimisticSettings<AppearanceSettingsValue>({
+		value,
+		applied: { colorScheme, density: theme.density ?? "default" },
+		onChange,
+		apply: (field, settings) => {
 			if (field === "colorScheme") setColorScheme(settings.colorScheme);
 			else setTheme((current) => ({ ...current, density: settings.density }));
-		}, field);
-	};
-
-	const failure = (field: keyof AppearanceSettingsValue) => saving.key === field && saving.failure;
+		},
+		errorMessage,
+	});
 
 	const schemes = [
 		{ value: "light" as const, label: lightLabel },
@@ -151,7 +142,7 @@ export const AppearanceSettings = factory<AppearanceSettingsFactory>((_props) =>
 					readOnly={saving.pending}
 					error={failure("colorScheme")}
 					withBlockChildren
-					onChange={(scheme) => change("colorScheme", { ...shown, colorScheme: scheme })}
+					onChange={(scheme) => change("colorScheme", scheme)}
 					{...getStyles("colorScheme")}
 				>
 					<SimpleGrid cols={3} spacing="sm">
@@ -168,23 +159,15 @@ export const AppearanceSettings = factory<AppearanceSettingsFactory>((_props) =>
 				</Radio.Group>
 
 				{withDensity && (
-					<Input.Wrapper
+					<SegmentedField
 						label={densityLabel}
-						labelElement="div"
-						labelProps={{ id: `${id}-density` }}
-						withBlockChildren
 						error={failure("density")}
+						data={densities.map((density) => ({ value: density, label: densityLabels[density] }))}
+						value={shown.density ?? "default"}
+						readOnly={saving.pending}
+						onChange={(density) => change("density", density)}
 						{...getStyles("density")}
-					>
-						<SegmentedControl
-							fullWidth
-							aria-labelledby={`${id}-density`}
-							data={densities.map((density) => ({ value: density, label: densityLabels[density] }))}
-							value={shown.density ?? "default"}
-							readOnly={saving.pending}
-							onChange={(density) => change("density", { ...shown, density })}
-						/>
-					</Input.Wrapper>
+					/>
 				)}
 			</Stack>
 		</Box>

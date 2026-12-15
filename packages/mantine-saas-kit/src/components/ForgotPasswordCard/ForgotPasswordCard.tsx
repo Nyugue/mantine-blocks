@@ -3,7 +3,6 @@ import {
 	type BoxProps,
 	Button,
 	type ElementProps,
-	extractStyleProps,
 	type Factory,
 	factory,
 	type StylesApiProps,
@@ -14,7 +13,7 @@ import {
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
-import { CheckEmailCard, type CheckEmailCardProps } from "../CheckEmailCard/CheckEmailCard";
+import { CheckEmailStep } from "../../shared/CheckEmailStep";
 
 export type ForgotPasswordCardStylesNames =
 	| "root"
@@ -86,8 +85,6 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ForgotPasswordCardProps>;
 
-const focus = (node: HTMLElement | null) => node?.focus();
-
 export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) => {
 	"use memo";
 
@@ -141,31 +138,14 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 	const emailInput = useRef<HTMLInputElement>(null);
 
 	if (sentTo !== null) {
-		const { styleProps } = extractStyleProps(others);
-
 		return (
-			<CheckEmailCard
-				__staticSelector="ForgotPasswordCard"
-				ref={focus}
-				tabIndex={-1}
+			<CheckEmailStep
+				selector="ForgotPasswordCard"
+				card={props}
 				email={sentTo}
 				onResend={() => onSubmit(sentTo)}
-				resendCooldown={resendCooldown}
 				signInHref={signInHref}
 				signInLabel={signInLabel}
-				title={sentTitle}
-				description={sentDescription}
-				resendLabel={resendLabel}
-				resendCountdownLabel={resendCountdownLabel}
-				resentMessage={resentMessage}
-				errorMessage={errorMessage}
-				className={className}
-				style={style}
-				classNames={classNames as CheckEmailCardProps["classNames"]}
-				styles={styles as CheckEmailCardProps["styles"]}
-				unstyled={unstyled}
-				attributes={attributes as CheckEmailCardProps["attributes"]}
-				{...styleProps}
 			/>
 		);
 	}

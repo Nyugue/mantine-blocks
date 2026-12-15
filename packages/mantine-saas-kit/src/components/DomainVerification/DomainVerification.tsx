@@ -11,7 +11,6 @@ import {
 	type GetStylesApi,
 	Grid,
 	Group,
-	Paper,
 	Stack,
 	type StylesApiProps,
 	Text,
@@ -32,7 +31,9 @@ import {
 	useAsyncAction,
 	useFormatSettings,
 } from "mantine-blocks";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
+import { useAddInput } from "../../shared/addInput";
+import { RowList } from "../../shared/RowList";
 
 export type DomainStatus = "pending" | "verified" | "failed";
 
@@ -128,55 +129,32 @@ const isDomain = (value: string) => value.length <= 253 && domainPattern.test(va
 
 interface DomainRowProps {
 	domain: WorkspaceDomain;
-	divided: boolean;
 	description: string | undefined;
-	onVerify: DomainVerificationProps["onVerify"];
-	onRemove: DomainVerificationProps["onRemove"];
-	statusNamespace: string;
-	statusLabels: Record<DomainStatus, string>;
-	recordDescription: ReactNode;
-	recordTypeLabel: string;
-	recordNameLabel: string;
-	recordValueLabel: string;
-	verifyLabel: string;
-	verifyDomainLabel: (domain: string) => string;
-	removeLabel: (domain: string) => string;
-	removeConsequence: ReactNode;
-	errorMessage: ReactNode;
+	props: ReturnType<typeof useProps<DomainVerificationProps, typeof defaultProps>>;
 	getStyles: GetStylesApi<DomainVerificationFactory>;
 }
 
-function DomainRow({
-	domain,
-	divided,
-	description,
-	onVerify,
-	onRemove,
-	statusNamespace,
-	statusLabels,
-	recordDescription,
-	recordTypeLabel,
-	recordNameLabel,
-	recordValueLabel,
-	verifyLabel,
-	verifyDomainLabel,
-	removeLabel,
-	removeConsequence,
-	errorMessage,
-	getStyles,
-}: DomainRowProps) {
+function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
+	const {
+		onVerify,
+		onRemove,
+		statusNamespace,
+		statusLabels,
+		recordDescription,
+		recordTypeLabel,
+		recordNameLabel,
+		recordValueLabel,
+		verifyLabel,
+		verifyDomainLabel,
+		removeLabel,
+		removeConsequence,
+		errorMessage,
+	} = props;
 	const verification = useAsyncAction(errorMessage);
 	const { record } = domain;
 
 	return (
-		<Box
-			role="listitem"
-			px="md"
-			py="sm"
-			{...getStyles("row", {
-				style: divided ? { borderTop: "1px solid var(--mantine-color-default-border)" } : undefined,
-			})}
-		>
+		<Box role="listitem" px="md" py="sm" {...getStyles("row")}>
 			<ListRow
 				label={domain.domain}
 				description={description}
@@ -310,11 +288,7 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 
 	const [settings] = useFormatSettings();
 	const adding = useAsyncAction(errorMessage);
-	const [draft, setDraft] = useState("");
-	const [submitted, setSubmitted] = useState(false);
-
-	const candidate = draft.trim().toLowerCase();
-	const invalid = !isDomain(candidate);
+	const domainInput = useAddInput(adding, isDomain, domainInvalidMessage);
 
 	const verifiedOn = (domain: WorkspaceDomain) =>
 		domain.status === "verified" && domain.verifiedAt !== undefined
@@ -324,75 +298,29 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
-				{domains.length === 0 ? (
-					<Paper withBorder p="lg" {...getStyles("list")}>
-						<EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />
-					</Paper>
-				) : (
-					<Paper withBorder role="list" {...getStyles("list")}>
-						{domains.map((domain, index) => (
-							<DomainRow
-								key={domain.domain}
-								domain={domain}
-								divided={index > 0}
-								description={verifiedOn(domain)}
-								onVerify={onVerify}
-								onRemove={onRemove}
-								statusNamespace={statusNamespace}
-								statusLabels={statusLabels}
-								recordDescription={recordDescription}
-								recordTypeLabel={recordTypeLabel}
-								recordNameLabel={recordNameLabel}
-								recordValueLabel={recordValueLabel}
-								verifyLabel={verifyLabel}
-								verifyDomainLabel={verifyDomainLabel}
-								removeLabel={removeLabel}
-								removeConsequence={removeConsequence}
-								errorMessage={errorMessage}
-								getStyles={getStyles}
-							/>
-						))}
-					</Paper>
-				)}
+				<RowList
+					withBorder
+					empty={domains.length === 0 && <EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />}
+					{...getStyles("list")}
+				>
+					{domains.map((domain) => (
+						<DomainRow
+							key={domain.domain}
+							domain={domain}
+							description={verifiedOn(domain)}
+							props={props}
+							getStyles={getStyles}
+						/>
+					))}
+				</RowList>
 
 				{onAdd && (
-					<Box
-						component="form"
-						noValidate
-						onSubmit={(event) => {
-							event.preventDefault();
-							setSubmitted(true);
-							if (invalid) return;
-							adding.run(async () => {
-								await onAdd(candidate);
-								setDraft("");
-								setSubmitted(false);
-							});
-						}}
-						{...getStyles("form")}
-					>
+					<Box component="form" noValidate onSubmit={domainInput.onSubmit(onAdd)} {...getStyles("form")}>
 						<TextInput
 							label={domainLabel}
 							placeholder={domainPlaceholder}
-							autoComplete="off"
-							spellCheck={false}
-							value={draft}
-							onChange={(event) => {
-								setDraft(event.currentTarget.value);
-								adding.clearFailure();
-							}}
-							error={adding.failure || (submitted && invalid && domainInvalidMessage)}
-							readOnly={adding.pending}
-							inputContainer={(children) => (
-								<Group gap="sm" align="flex-end" wrap="nowrap">
-									<Box flex={1} miw={0}>
-										{children}
-									</Box>
-									<Button type="submit" variant="default" loading={adding.pending}>
-										{addLabel}
-									</Button>
-								</Group>
-							)}
+							{...domainInput.inputProps}
+							inputContainer={domainInput.inputContainer(addLabel)}
 						/>
 					</Box>
 				)}

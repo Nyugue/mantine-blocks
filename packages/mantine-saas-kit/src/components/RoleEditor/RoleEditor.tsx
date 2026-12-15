@@ -3,9 +3,7 @@ import {
 	Button,
 	type Factory,
 	factory,
-	Group,
 	Input,
-	Modal,
 	Stack,
 	type StylesApiProps,
 	Textarea,
@@ -14,8 +12,9 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
-import { type DialogStateProps, useAsyncAction, useDialogState, withTrigger } from "mantine-blocks";
+import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
 import { PermissionMatrix, type PermissionMatrixPermission } from "../PermissionMatrix/PermissionMatrix";
 
 export interface RoleDraft {
@@ -170,10 +169,6 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		clearFailure();
 	};
 
-	const close = () => {
-		if (!pending) setOpened(false);
-	};
-
 	const save = () => {
 		setSubmitted(true);
 		if (readOnly || name === "" || taken) return;
@@ -184,89 +179,83 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 	};
 
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset} size="lg">
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{mode === "create" ? createTitle : editTitle}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<form
-							id={formId}
-							noValidate
-							onSubmit={(event) => {
-								event.preventDefault();
-								save();
-							}}
-						>
-							<Stack gap="md" {...getStyles("body")}>
-								{readOnlyReason && (
-									<Alert variant="light" color="neutral" icon={<IconLock size="1.1em" aria-hidden />}>
-										{readOnlyReason}
-									</Alert>
-								)}
-
-								<Stack gap="sm" {...getStyles("fields")}>
-									<TextInput
-										data-autofocus
-										label={nameLabel}
-										placeholder={namePlaceholder}
-										required
-										readOnly={readOnly || pending}
-										value={role.name}
-										error={nameError}
-										onChange={(event) => setDraft({ ...role, name: event.currentTarget.value })}
-									/>
-									<Textarea
-										label={descriptionLabel}
-										placeholder={descriptionPlaceholder}
-										autosize
-										minRows={2}
-										readOnly={readOnly || pending}
-										value={role.description}
-										onChange={(event) => setDraft({ ...role, description: event.currentTarget.value })}
-									/>
-								</Stack>
-
-								<Input.Wrapper label={permissionsLabel} labelElement="div">
-									<PermissionMatrix
-										roles={[{ value: column, label: name || newRoleLabel }]}
-										permissions={permissions}
-										value={{ [column]: role.permissions }}
-										onChange={(next) => setDraft({ ...role, permissions: next[column] ?? [] })}
-										readOnly={readOnly || pending}
-										withBorder={false}
-										permissionLabel={permissionLabel}
-										{...getStyles("permissions")}
-									/>
-								</Input.Wrapper>
-
-								{failure && (
-									<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
-										{failure}
-									</Alert>
-								)}
-							</Stack>
-						</form>
-					</Modal.Body>
-					{!readOnly && (
-						<Modal.Footer>
-							<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-								<Button variant="default" disabled={pending} onClick={close}>
-									{cancelLabel}
-								</Button>
-								<Button type="submit" form={formId} loading={pending}>
-									{saveLabel}
-								</Button>
-							</Group>
-						</Modal.Footer>
+		<DialogFrame
+			trigger={children}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			size="lg"
+			pending={pending}
+			title={mode === "create" ? createTitle : editTitle}
+			closeLabel={closeLabel}
+			cancelLabel={readOnly ? undefined : cancelLabel}
+			actions={
+				!readOnly && (
+					<Button type="submit" form={formId} loading={pending}>
+						{saveLabel}
+					</Button>
+				)
+			}
+			getStyles={getStyles}
+		>
+			<form
+				id={formId}
+				noValidate
+				onSubmit={(event) => {
+					event.preventDefault();
+					save();
+				}}
+			>
+				<Stack gap="md" {...getStyles("body")}>
+					{readOnlyReason && (
+						<Alert variant="light" color="neutral" icon={<IconLock size="1.1em" aria-hidden />}>
+							{readOnlyReason}
+						</Alert>
 					)}
-				</Modal.Content>
-			</Modal.Root>
-		</>
+
+					<Stack gap="sm" {...getStyles("fields")}>
+						<TextInput
+							data-autofocus
+							label={nameLabel}
+							placeholder={namePlaceholder}
+							required
+							readOnly={readOnly || pending}
+							value={role.name}
+							error={nameError}
+							onChange={(event) => setDraft({ ...role, name: event.currentTarget.value })}
+						/>
+						<Textarea
+							label={descriptionLabel}
+							placeholder={descriptionPlaceholder}
+							autosize
+							minRows={2}
+							readOnly={readOnly || pending}
+							value={role.description}
+							onChange={(event) => setDraft({ ...role, description: event.currentTarget.value })}
+						/>
+					</Stack>
+
+					<Input.Wrapper label={permissionsLabel} labelElement="div">
+						<PermissionMatrix
+							roles={[{ value: column, label: name || newRoleLabel }]}
+							permissions={permissions}
+							value={{ [column]: role.permissions }}
+							onChange={(next) => setDraft({ ...role, permissions: next[column] ?? [] })}
+							readOnly={readOnly || pending}
+							withBorder={false}
+							permissionLabel={permissionLabel}
+							{...getStyles("permissions")}
+						/>
+					</Input.Wrapper>
+
+					{failure && (
+						<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
+							{failure}
+						</Alert>
+					)}
+				</Stack>
+			</form>
+		</DialogFrame>
 	);
 });
 

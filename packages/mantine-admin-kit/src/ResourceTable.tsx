@@ -1,8 +1,7 @@
 import { type FilterPayload, ListBase, type RaRecord, useCreatePath, useRedirect } from "ra-core";
-import { use } from "react";
 import { useResourceBulkActions } from "./bulkActions";
 import { DataTable, type DataTableProps } from "./DataTable";
-import { DefinitionsContext, definedField, useDefinition } from "./defineResource";
+import { definedField, type ResourceDefinition, useDefinition, useDefinitionOf } from "./defineResource";
 import { useRecordPage } from "./pageActions";
 import { titleOf } from "./record";
 
@@ -16,18 +15,12 @@ export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 };
 
 export function ResourceTable({ resource, filter, ...props }: ResourceTableProps) {
-	const definitions = use(DefinitionsContext);
+	const definition = useDefinitionOf(resource);
 
 	if (resource === undefined) return <DefinedTable {...props} />;
 
 	return (
-		<ListBase
-			resource={resource}
-			filter={filter}
-			sort={definitions.find(({ name }) => name === resource)?.sort}
-			disableSyncWithLocation
-			storeKey={false}
-		>
+		<ListBase resource={resource} filter={filter} sort={definition?.sort} disableSyncWithLocation storeKey={false}>
 			<DefinedTable bulkActionButtons={false} {...props} />
 		</ListBase>
 	);
@@ -45,29 +38,44 @@ function DefinedTable({ omit = [], bulkActionButtons, ...props }: Omit<ResourceT
 	const titled = fields.find(({ name }) => name === title) ?? fields[0];
 	const recordPath =
 		page && ((record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: page }));
+	const onRowClick: DataTableProps["onRowClick"] = page && (({ record }) => redirect(page, definition.name, record.id));
+	const columns = fields.map((field) => (
+		<DataTable.Col
+			key={field.name}
+			source={field.name}
+			label={field.label}
+			disableSort={!field.sortable}
+			type={field.type}
+			options={field.options}
+			resource={field.resource}
+			currency={field.currency}
+			statusNamespace={field.statusNamespace}
+			href={field === titled ? recordPath : undefined}
+		/>
+	));
+
+	if (bulkActionButtons === false)
+		return (
+			<DataTable bulkActionButtons={false} onRowClick={onRowClick} {...props}>
+				{columns}
+			</DataTable>
+		);
+
+	return (
+		<BulkTable definition={definition} bulkActionButtons={bulkActionButtons} onRowClick={onRowClick} {...props}>
+			{columns}
+		</BulkTable>
+	);
+}
+
+function BulkTable({ definition, bulkActionButtons, ...props }: DataTableProps & { definition: ResourceDefinition }) {
 	const bulkActions = useResourceBulkActions(definition);
 
 	return (
 		<DataTable
 			bulkActions={bulkActions}
 			bulkActionButtons={bulkActionButtons ?? (bulkActions.length === 0 ? false : undefined)}
-			onRowClick={page && (({ record }) => redirect(page, definition.name, record.id))}
 			{...props}
-		>
-			{fields.map((field) => (
-				<DataTable.Col
-					key={field.name}
-					source={field.name}
-					label={field.label}
-					disableSort={!field.sortable}
-					type={field.type}
-					options={field.options}
-					resource={field.resource}
-					currency={field.currency}
-					statusNamespace={field.statusNamespace}
-					href={field === titled ? recordPath : undefined}
-				/>
-			))}
-		</DataTable>
+		/>
 	);
 }

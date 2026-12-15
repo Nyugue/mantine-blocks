@@ -9,7 +9,6 @@ import {
 	type Factory,
 	factory,
 	Group,
-	Paper,
 	Stack,
 	type StylesApiProps,
 	ThemeIcon,
@@ -29,6 +28,7 @@ import {
 	useNow,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
+import { RowList } from "../../shared/RowList";
 
 export interface Passkey {
 	id: string;
@@ -162,95 +162,89 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
-				{passkeys.length === 0 ? (
-					<Paper withBorder={withBorder} p="lg" {...getStyles("list")}>
-						<EmptyState size="sm" description={emptyLabel} {...getStyles("empty")}>
-							{addButton && <EmptyState.Actions {...getStyles("actions")}>{addButton}</EmptyState.Actions>}
-						</EmptyState>
-					</Paper>
-				) : (
-					<Paper withBorder={withBorder} role="list" {...getStyles("list")}>
-						{passkeys.map((passkey, index) => (
-							<Box
-								key={passkey.id}
-								role="listitem"
-								px="md"
-								py="sm"
-								{...getStyles("row", {
-									style: index > 0 ? { borderTop: "1px solid var(--mantine-color-default-border)" } : undefined,
-								})}
-							>
-								<ListRow
-									label={passkey.name}
-									description={describe(passkey)}
-									leftSection={
-										<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-											<IconKey size="1.25em" aria-hidden />
-										</ThemeIcon>
-									}
-									rightSection={
-										(onRename || onRemove) && (
-											<Group gap={4} wrap="nowrap">
-												{onRename && (
-													<ConfirmAction
-														label={renameLabel(passkey.name)}
-														confirmLabel={saveLabel}
-														fields={[{ name: "name", label: nameLabel, type: "text", required: true }]}
-														defaultValues={{ name: passkey.name }}
-														errorMessage={errorMessage}
-														onConfirm={async ({ values }) => {
-															const name = String(values.name).trim();
-															if (name !== passkey.name) await onRename(passkey, name);
-														}}
-													>
-														{(open) => (
-															<Tooltip label={renameLabel(passkey.name)}>
-																<ActionIcon
-																	variant="subtle"
-																	color="neutral"
-																	aria-label={renameLabel(passkey.name)}
-																	disabled={adding.pending}
-																	onClick={open}
-																>
-																	<IconPencil size="1.1em" aria-hidden />
-																</ActionIcon>
-															</Tooltip>
-														)}
-													</ConfirmAction>
-												)}
-												{onRemove && (
-													<ConfirmAction
-														label={removeLabel(passkey.name)}
-														consequence={removeConsequence}
-														tone="danger"
-														errorMessage={errorMessage}
-														onConfirm={async () => {
-															await onRemove(passkey);
-														}}
-													>
-														{(open) => (
-															<Tooltip label={removeLabel(passkey.name)}>
-																<ActionIcon
-																	variant="subtle"
-																	color="neutral"
-																	aria-label={removeLabel(passkey.name)}
-																	disabled={adding.pending}
-																	onClick={open}
-																>
-																	<IconTrash size="1.1em" aria-hidden />
-																</ActionIcon>
-															</Tooltip>
-														)}
-													</ConfirmAction>
-												)}
-											</Group>
-										)
-									}
-								/>
-							</Box>
-						))}
-					</Paper>
-				)}
+				<RowList
+					withBorder={withBorder}
+					empty={
+						passkeys.length === 0 && (
+							<EmptyState size="sm" description={emptyLabel} {...getStyles("empty")}>
+								{addButton && <EmptyState.Actions {...getStyles("actions")}>{addButton}</EmptyState.Actions>}
+							</EmptyState>
+						)
+					}
+					{...getStyles("list")}
+				>
+					{passkeys.map((passkey) => (
+						<Box key={passkey.id} role="listitem" px="md" py="sm" {...getStyles("row")}>
+							<ListRow
+								label={passkey.name}
+								description={describe(passkey)}
+								leftSection={
+									<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
+										<IconKey size="1.25em" aria-hidden />
+									</ThemeIcon>
+								}
+								rightSection={
+									(onRename || onRemove) && (
+										<Group gap={4} wrap="nowrap">
+											{onRename && (
+												<ConfirmAction
+													label={renameLabel(passkey.name)}
+													confirmLabel={saveLabel}
+													fields={[{ name: "name", label: nameLabel, type: "text", required: true }]}
+													defaultValues={{ name: passkey.name }}
+													errorMessage={errorMessage}
+													onConfirm={async ({ values }) => {
+														const name = String(values.name).trim();
+														if (name !== passkey.name) await onRename(passkey, name);
+													}}
+												>
+													{(open) => (
+														<Tooltip label={renameLabel(passkey.name)}>
+															<ActionIcon
+																variant="subtle"
+																color="neutral"
+																aria-label={renameLabel(passkey.name)}
+																disabled={adding.pending}
+																onClick={open}
+															>
+																<IconPencil size="1.1em" aria-hidden />
+															</ActionIcon>
+														</Tooltip>
+													)}
+												</ConfirmAction>
+											)}
+											{onRemove && (
+												<ConfirmAction
+													label={removeLabel(passkey.name)}
+													consequence={removeConsequence}
+													tone="danger"
+													errorMessage={errorMessage}
+													onConfirm={async () => {
+														await onRemove(passkey);
+													}}
+												>
+													{(open) => (
+														<Tooltip label={removeLabel(passkey.name)}>
+															<ActionIcon
+																variant="subtle"
+																color="neutral"
+																aria-label={removeLabel(passkey.name)}
+																disabled={adding.pending}
+																onClick={open}
+															>
+																<IconTrash size="1.1em" aria-hidden />
+															</ActionIcon>
+														</Tooltip>
+													)}
+												</ConfirmAction>
+											)}
+										</Group>
+									)
+								}
+							/>
+						</Box>
+					))}
+				</RowList>
 
 				{adding.failure && (
 					<Alert color="danger" variant="light" role="alert" p="xs" {...getStyles("error")}>

@@ -9,9 +9,10 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { type DialogStateProps, PermissionGate, useAsyncAction, useDialogState, withTrigger } from "mantine-blocks";
+import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
 import { SecretDialog } from "../../shared/SecretDialog";
+import { secure } from "../../shared/urls";
 
 export interface WebhookEventType {
 	/** Shown as it is, such as "invoice.paid" */
@@ -83,8 +84,6 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<CreateWebhookProps>;
 
-const secure = (url: string) => URL.canParse(url) && new URL(url).protocol === "https:";
-
 const secretOf = (created: unknown) =>
 	typeof created === "object" && created !== null && "secret" in created && typeof created.secret === "string"
 		? created.secret
@@ -145,9 +144,6 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 	const trimmed = url.trim();
 	const invalid = trimmed !== "" && !secure(trimmed);
 
-	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
-
 	const reset = () => {
 		setUrl("");
 		setEvents([]);
@@ -165,61 +161,60 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 		});
 
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<SecretDialog
-				opened={opened}
-				onClose={() => setOpened(false)}
-				onExitTransitionEnd={reset}
-				secret={secret}
-				title={title}
-				createdTitle={createdTitle}
-				closeLabel={closeLabel}
-				secretLabel={secretLabel}
-				secretWarning={secretWarning}
-				cancelLabel={cancelLabel}
-				createLabel={createLabel}
-				doneLabel={doneLabel}
-				pending={pending}
-				failure={failure}
-				canCreate={secure(trimmed) && (allEvents || events.length > 0)}
-				onCreate={create}
-				getStyles={getStyles}
-			>
-				<TextInput
-					data-autofocus
-					type="url"
-					label={urlLabel}
-					placeholder={urlPlaceholder}
-					value={url}
-					onChange={(event) => setUrl(event.currentTarget.value)}
-					error={invalid && urlInvalidMessage}
-					readOnly={pending}
-				/>
+		<SecretDialog
+			trigger={children}
+			disabledReason={disabledReason}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			secret={secret}
+			title={title}
+			createdTitle={createdTitle}
+			closeLabel={closeLabel}
+			secretLabel={secretLabel}
+			secretWarning={secretWarning}
+			cancelLabel={cancelLabel}
+			createLabel={createLabel}
+			doneLabel={doneLabel}
+			pending={pending}
+			failure={failure}
+			canCreate={secure(trimmed) && (allEvents || events.length > 0)}
+			onCreate={create}
+			getStyles={getStyles}
+		>
+			<TextInput
+				data-autofocus
+				type="url"
+				label={urlLabel}
+				placeholder={urlPlaceholder}
+				value={url}
+				onChange={(event) => setUrl(event.currentTarget.value)}
+				error={invalid && urlInvalidMessage}
+				readOnly={pending}
+			/>
 
-				<Checkbox.Group
-					label={eventsLabel}
-					value={allEvents ? [allValue, ...eventTypes.map(({ value }) => value)] : events}
-					onChange={(picked) => {
-						if (allEvents || picked.includes(allValue)) setAllEvents(!allEvents);
-						else setEvents(picked);
-					}}
-				>
-					<Stack gap="xs" mt="xs" {...getStyles("events")}>
-						<Checkbox value={allValue} label={allEventsLabel} disabled={pending} />
-						{eventTypes.map(({ value, description }) => (
-							<Checkbox
-								key={value}
-								value={value}
-								label={<Code>{value}</Code>}
-								description={description}
-								disabled={pending || allEvents}
-							/>
-						))}
-					</Stack>
-				</Checkbox.Group>
-			</SecretDialog>
-		</>
+			<Checkbox.Group
+				label={eventsLabel}
+				value={allEvents ? [allValue, ...eventTypes.map(({ value }) => value)] : events}
+				onChange={(picked) => {
+					if (allEvents || picked.includes(allValue)) setAllEvents(!allEvents);
+					else setEvents(picked);
+				}}
+			>
+				<Stack gap="xs" mt="xs" {...getStyles("events")}>
+					<Checkbox value={allValue} label={allEventsLabel} disabled={pending} />
+					{eventTypes.map(({ value, description }) => (
+						<Checkbox
+							key={value}
+							value={value}
+							label={<Code>{value}</Code>}
+							description={description}
+							disabled={pending || allEvents}
+						/>
+					))}
+				</Stack>
+			</Checkbox.Group>
+		</SecretDialog>
 	);
 });
 

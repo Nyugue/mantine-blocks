@@ -25,7 +25,6 @@ export const createPreferencesStore = (initial: Preferences = {}): PreferencesSt
 
 const storageKey = "mantine-blocks:preferences";
 const localPreferences = createPreferencesStore();
-const nothingStored: Preferences = {};
 let hydrated = false;
 
 const read = (text: string | null): Preferences => {
@@ -57,8 +56,8 @@ export function usePreference<Value>(key: string | undefined, defaultValue: Valu
 	const store = ownStore ?? fromContext;
 	const stored = useSyncExternalStore(
 		store.subscribe,
-		() => store.getState(),
-		() => (store === localPreferences ? nothingStored : store.getState()),
+		() => (key === undefined ? undefined : store.getState()[key]),
+		() => (key === undefined || store === localPreferences ? undefined : store.getState()[key]),
 	);
 	const [unkeyed, setUnkeyed] = useState(defaultValue);
 
@@ -66,7 +65,7 @@ export function usePreference<Value>(key: string | undefined, defaultValue: Valu
 		if (store === localPreferences) hydrateLocalPreferences();
 	}, [store]);
 
-	const value = key === undefined ? unkeyed : ((stored[key] as Value | undefined) ?? defaultValue);
+	const value = key === undefined ? unkeyed : ((stored as Value | undefined) ?? defaultValue);
 
 	const set = useCallback(
 		(next: Value | ((current: Value) => Value)) => {

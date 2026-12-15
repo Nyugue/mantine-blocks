@@ -112,10 +112,8 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 
 	const toMetric = ({ resource, sum, period, filter = {}, ...card }: ResourceMetric): DashboardMetric => {
 		const definition = definitions.find(({ name }) => name === resource);
-		const check = (name: string | undefined) =>
-			definition && name !== undefined ? definedField(definition, name, "ResourceDashboard") : undefined;
-		const field = check(sum);
-		check(period);
+		const field = definition && sum !== undefined ? definedField(definition, sum, "ResourceDashboard") : undefined;
+		if (definition && period !== undefined) definedField(definition, period, "ResourceDashboard");
 		const money = field?.type === "money";
 		const units = money ? 10 ** currencyFractionDigits(field.currency ?? currency, locale) : 1;
 		const chart = (card.type ?? "number") !== "number";

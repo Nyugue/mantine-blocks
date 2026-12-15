@@ -83,19 +83,20 @@ function useRefetch() {
 	return (...keys: string[]) => Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
 }
 
-function Usage({ plan, seats }: { plan: string; seats: number }) {
+function Usage() {
+	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 
 	return (
-		<AsyncState query={usage}>
-			{usage.data && (
+		<AsyncState query={usage} loading={subscription.isPending}>
+			{usage.data && subscription.data && (
 				<SimpleGrid cols={{ base: 1, sm: 2 }}>
-					<UsageMeter label="Seats" used={usage.data.seats} limit={seats} />
+					<UsageMeter label="Seats" used={usage.data.seats} limit={subscription.data.seats} />
 					<UsageMeter
 						label="Events this month"
 						description="Counts again on the 1st"
 						used={usage.data.events}
-						limit={limitsOf(plan).events}
+						limit={limitsOf(subscription.data.plan).events}
 						compact
 					/>
 				</SimpleGrid>
@@ -111,7 +112,6 @@ const shareLevels = [
 ];
 
 export function OverviewPage() {
-	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const runs = useQuery({ queryKey: ["runs"], queryFn: api.jobs.runs });
 	const access = useQuery({ queryKey: ["report-access"], queryFn: api.reports.access });
 	const members = useQuery({ queryKey: ["members"], queryFn: api.members.list });
@@ -149,11 +149,9 @@ export function OverviewPage() {
 					</Button>
 				</ShareDialog>
 			</PageHeader>
-			{subscription.data && (
-				<Panel title="Usage">
-					<Usage plan={subscription.data.plan} seats={subscription.data.seats} />
-				</Panel>
-			)}
+			<Panel title="Usage">
+				<Usage />
+			</Panel>
 			<Panel title="Latest jobs" bodyPadding={0}>
 				<AsyncState query={runs}>
 					<RunsTable runs={runs.data?.slice(0, 3) ?? []} />
@@ -320,7 +318,7 @@ function BillingPage() {
 							await refetch("payment-method");
 						}}
 					>
-						<Usage plan={plan.id} seats={current.seats} />
+						<Usage />
 					</BillingOverview>
 				)}
 			</AsyncState>

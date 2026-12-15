@@ -128,14 +128,7 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 	);
 
 	return (
-		<AuthCard
-			getStyles={getStyles}
-			title={title}
-			description={description}
-			failure={failure}
-			onSubmit={() => undefined}
-			{...others}
-		>
+		<AuthCard getStyles={getStyles} title={title} description={description} failure={failure} {...others}>
 			<Stack gap="xs" {...getStyles("workspaces")}>
 				{workspaces.map((workspace) => (
 					<NavLink

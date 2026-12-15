@@ -22,7 +22,7 @@ import { DataTable, type DataTableColumn, type DataTableProps, getRecordId } fro
 import { type ReactNode, type Ref, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
-import { type ActionForm, asks } from "../../shared/actions";
+import { type ActionForm, asks, confirmProps } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { useColumnLayout } from "../../shared/columnLayout";
 import { displayColumn } from "../../shared/fieldColumn";
@@ -181,7 +181,7 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 	const [confirming, setConfirming] = useState(false);
 	const theme = useMantineTheme();
 
-	const { label, icon, tone, run: act, confirm, fields, schema, defaultValues, disabledReason } = action;
+	const { label, icon, tone, run: act, disabledReason } = action;
 
 	const hover = tone && !failure ? theme.variantColorResolver({ color: tone, variant: "subtle", theme }) : undefined;
 
@@ -225,18 +225,10 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
 			{asks(action) && (
 				<ConfirmAction
+					{...confirmProps(action)}
 					opened={confirming}
 					onClose={() => setConfirming(false)}
-					label={label}
-					consequence={confirm}
-					fields={fields}
-					schema={schema}
-					defaultValues={defaultValues}
-					tone={tone}
 					errorMessage={errorMessage}
-					onConfirm={async ({ values }) => {
-						await act?.(values);
-					}}
 				/>
 			)}
 		</>
@@ -344,17 +336,9 @@ function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 				<ConfirmAction
 					key={confirming.action.label}
 					opened={confirming.opened}
+					{...confirmProps(confirming.action)}
 					onClose={() => setConfirming({ ...confirming, opened: false })}
-					label={confirming.action.label}
-					consequence={confirming.action.confirm}
-					fields={confirming.action.fields}
-					schema={confirming.action.schema}
-					defaultValues={confirming.action.defaultValues}
-					tone={confirming.action.tone}
 					errorMessage={errorMessage}
-					onConfirm={async ({ values }) => {
-						await confirming.action.run?.(values);
-					}}
 				/>
 			)}
 		</>

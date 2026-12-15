@@ -10,7 +10,6 @@ import {
 	Group,
 	Input,
 	Loader,
-	Modal,
 	MultiSelect,
 	type OptionsFilter,
 	Select,
@@ -25,14 +24,13 @@ import { IconBuilding, IconCheck, IconLink, IconLock, IconWorld, IconX } from "@
 import {
 	type DialogStateProps,
 	Locked,
-	PermissionGate,
 	UserChip,
 	type UserChipUser,
 	useAsyncAction,
 	useDialogState,
-	withTrigger,
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useOptimistic, useState } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
 
 export type ShareDialogStylesNames = "body" | "invite" | "people" | "person" | "generalAccess" | "actions" | "error";
 
@@ -146,8 +144,6 @@ const defaultProps = {
 	closeLabel: "Close",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ShareDialogProps>;
-
-const accessIcons = { restricted: IconLock, workspace: IconBuilding, link: IconWorld };
 
 const noCandidates: ShareCandidate[] = [];
 
@@ -293,26 +289,35 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 
 	const grantable = levels.filter((level) => !level.disabledReason);
 	const inviteLevel = pickedLevel ?? grantable[0]?.value ?? null;
-	const available = candidates.filter((candidate) => !people.some((person) => person.id === candidate.id));
-	const candidateOf = (id: ShareCandidate["id"]) => candidates.find((candidate) => candidate.id === id);
+	const peopleIds = new Set(people.map((person) => person.id));
+	const available = candidates.filter((candidate) => !peopleIds.has(candidate.id));
+	const candidatesById = new Map(
+		candidates.map(
+			(candidate) =>
+				[
+					candidate.id,
+					{ candidate, text: `${candidate.user.name} ${candidate.user.email ?? ""}`.toLowerCase() },
+				] as const,
+		),
+	);
 
 	const filter: OptionsFilter<ShareCandidate["id"]> = ({ options, search }) => {
 		const text = search.trim().toLowerCase();
 
 		return options.filter((option) => {
-			const user = "value" in option ? candidateOf(option.value)?.user : undefined;
+			const entry = "value" in option ? candidatesById.get(option.value) : undefined;
 
-			return !user || `${user.name} ${user.email ?? ""}`.toLowerCase().includes(text);
+			return !entry || entry.text.includes(text);
 		});
 	};
 
 	const accessChoices = [
-		{ value: "restricted" as const, label: restrictedLabel, description: restrictedDescription },
-		{ value: "workspace" as const, label: workspaceLabel, description: workspaceDescription },
-		{ value: "link" as const, label: linkLabel, description: linkDescription },
+		{ value: "restricted" as const, label: restrictedLabel, description: restrictedDescription, icon: IconLock },
+		{ value: "workspace" as const, label: workspaceLabel, description: workspaceDescription, icon: IconBuilding },
+		{ value: "link" as const, label: linkLabel, description: linkDescription, icon: IconWorld },
 	];
 	const accessChoice = accessChoices.find((choice) => choice.value === access);
-	const AccessIcon = accessIcons[access ?? "restricted"];
+	const AccessIcon = accessChoice?.icon ?? IconLock;
 
 	const reset = () => {
 		setPicked([]);
@@ -321,12 +326,8 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 		changingAccess.clearFailure();
 	};
 
-	const close = () => {
-		if (!inviting.pending && !changingAccess.pending) setOpened(false);
-	};
-
 	const invite = () => {
-		const users = picked.flatMap((id) => candidateOf(id) ?? []);
+		const users = picked.flatMap((id) => candidatesById.get(id)?.candidate ?? []);
 
 		if (!onInvite || inviteLevel === null) return;
 
@@ -345,148 +346,137 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 		});
 	};
 
-	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
-
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset}>
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{title}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<Stack gap="lg" {...getStyles("body")}>
-							{onInvite && (
-								<div {...getStyles("invite")}>
-									<Group gap="xs" wrap="nowrap" align="flex-start">
-										<MultiSelect<ShareCandidate["id"]>
-											data-autofocus
-											flex={1}
-											miw={0}
-											aria-label={addPeopleLabel}
-											placeholder={picked.length === 0 ? addPeopleLabel : undefined}
-											data={available.map((candidate) => ({ value: candidate.id, label: candidate.user.name }))}
-											value={picked}
-											onChange={setPicked}
-											searchable
-											hidePickedOptions
-											openOnFocus={false}
-											filter={filter}
-											readOnly={inviting.pending}
-											renderOption={({ option }) => {
-												const candidate = candidateOf(option.value);
+		<DialogFrame
+			trigger={children}
+			disabledReason={disabledReason}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			pending={inviting.pending || changingAccess.pending}
+			title={title}
+			closeLabel={closeLabel}
+			actions={
+				link && (
+					<CopyButton value={link}>
+						{({ copied, copy }) => (
+							<Button
+								variant="default"
+								leftSection={copied ? <IconCheck size="1em" aria-hidden /> : <IconLink size="1em" aria-hidden />}
+								onClick={copy}
+							>
+								{copied ? linkCopiedLabel : copyLinkLabel}
+							</Button>
+						)}
+					</CopyButton>
+				)
+			}
+			doneLabel={doneLabel}
+			justify={link ? "space-between" : "flex-end"}
+			getStyles={getStyles}
+		>
+			<Stack gap="lg" {...getStyles("body")}>
+				{onInvite && (
+					<div {...getStyles("invite")}>
+						<Group gap="xs" wrap="nowrap" align="flex-start">
+							<MultiSelect<ShareCandidate["id"]>
+								data-autofocus
+								flex={1}
+								miw={0}
+								aria-label={addPeopleLabel}
+								placeholder={picked.length === 0 ? addPeopleLabel : undefined}
+								data={available.map((candidate) => ({ value: candidate.id, label: candidate.user.name }))}
+								value={picked}
+								onChange={setPicked}
+								searchable
+								hidePickedOptions
+								openOnFocus={false}
+								filter={filter}
+								readOnly={inviting.pending}
+								renderOption={({ option }) => {
+									const candidate = candidatesById.get(option.value)?.candidate;
 
-												return candidate ? <UserChip user={candidate.user} withEmail /> : option.label;
-											}}
-										/>
-										<Select
-											w="8rem"
-											aria-label={inviteLevelLabel}
-											data={grantable}
-											value={inviteLevel}
-											onChange={(value) => value !== null && setPickedLevel(value)}
-											allowDeselect={false}
-											readOnly={inviting.pending}
-											comboboxProps={{ width: "max-content", position: "bottom-end" }}
-										/>
-										<Button
-											loading={inviting.pending}
-											disabled={picked.length === 0 || inviteLevel === null}
-											onClick={invite}
-										>
-											{inviteLabel}
-										</Button>
-									</Group>
-
-									{inviting.failure && (
-										<Alert color="danger" variant="light" role="alert" mt="xs" p="xs" {...getStyles("error")}>
-											{inviting.failure}
-										</Alert>
-									)}
-								</div>
-							)}
-
-							{people.length > 0 && (
-								<Input.Wrapper
-									label={peopleLabel}
-									labelElement="div"
-									labelProps={{ id: peopleId }}
-									{...getStyles("people")}
-								>
-									<Stack gap="sm" mt="xs" role="list" aria-labelledby={peopleId}>
-										{people.map((person) => (
-											<PersonRow
-												key={person.id}
-												person={person}
-												levels={levels}
-												onLevelChange={onLevelChange}
-												levelSelectLabel={levelSelectLabel}
-												removeLabel={removeLabel}
-												errorMessage={errorMessage}
-												getStyles={getStyles}
-											/>
-										))}
-									</Stack>
-								</Input.Wrapper>
-							)}
-
-							{generalAccess !== undefined && (
-								<div {...getStyles("generalAccess")}>
-									<Select<GeneralAccess>
-										label={generalAccessLabel}
-										description={accessChoice?.description}
-										inputWrapperOrder={["label", "input", "description", "error"]}
-										data={accessChoices.map(({ value, label }) => ({ value, label }))}
-										value={access ?? null}
-										onChange={(value) => value !== null && changeAccess(value)}
-										allowDeselect={false}
-										readOnly={!onGeneralAccessChange || changingAccess.pending}
-										leftSection={<AccessIcon size="1em" aria-hidden />}
-										rightSection={changingAccess.pending ? <Loader size="xs" /> : undefined}
-										renderOption={({ option }) => (
-											<div>
-												<Text size="sm">{option.label}</Text>
-												<Text size="xs" c="dimmed">
-													{accessChoices.find((choice) => choice.value === option.value)?.description}
-												</Text>
-											</div>
-										)}
-									/>
-
-									{changingAccess.failure && (
-										<Alert color="danger" variant="light" role="alert" mt="xs" p="xs" {...getStyles("error")}>
-											{changingAccess.failure}
-										</Alert>
-									)}
-								</div>
-							)}
-						</Stack>
-					</Modal.Body>
-					<Modal.Footer>
-						<Group justify={link ? "space-between" : "flex-end"} gap="sm" flex={1} {...getStyles("actions")}>
-							{link && (
-								<CopyButton value={link}>
-									{({ copied, copy }) => (
-										<Button
-											variant="default"
-											leftSection={copied ? <IconCheck size="1em" aria-hidden /> : <IconLink size="1em" aria-hidden />}
-											onClick={copy}
-										>
-											{copied ? linkCopiedLabel : copyLinkLabel}
-										</Button>
-									)}
-								</CopyButton>
-							)}
-							<Button onClick={close}>{doneLabel}</Button>
+									return candidate ? <UserChip user={candidate.user} withEmail /> : option.label;
+								}}
+							/>
+							<Select
+								w="8rem"
+								aria-label={inviteLevelLabel}
+								data={grantable}
+								value={inviteLevel}
+								onChange={(value) => value !== null && setPickedLevel(value)}
+								allowDeselect={false}
+								readOnly={inviting.pending}
+								comboboxProps={{ width: "max-content", position: "bottom-end" }}
+							/>
+							<Button
+								loading={inviting.pending}
+								disabled={picked.length === 0 || inviteLevel === null}
+								onClick={invite}
+							>
+								{inviteLabel}
+							</Button>
 						</Group>
-					</Modal.Footer>
-				</Modal.Content>
-			</Modal.Root>
-		</>
+
+						{inviting.failure && (
+							<Alert color="danger" variant="light" role="alert" mt="xs" p="xs" {...getStyles("error")}>
+								{inviting.failure}
+							</Alert>
+						)}
+					</div>
+				)}
+
+				{people.length > 0 && (
+					<Input.Wrapper label={peopleLabel} labelElement="div" labelProps={{ id: peopleId }} {...getStyles("people")}>
+						<Stack gap="sm" mt="xs" role="list" aria-labelledby={peopleId}>
+							{people.map((person) => (
+								<PersonRow
+									key={person.id}
+									person={person}
+									levels={levels}
+									onLevelChange={onLevelChange}
+									levelSelectLabel={levelSelectLabel}
+									removeLabel={removeLabel}
+									errorMessage={errorMessage}
+									getStyles={getStyles}
+								/>
+							))}
+						</Stack>
+					</Input.Wrapper>
+				)}
+
+				{generalAccess !== undefined && (
+					<div {...getStyles("generalAccess")}>
+						<Select<GeneralAccess>
+							label={generalAccessLabel}
+							description={accessChoice?.description}
+							inputWrapperOrder={["label", "input", "description", "error"]}
+							data={accessChoices.map(({ value, label }) => ({ value, label }))}
+							value={access ?? null}
+							onChange={(value) => value !== null && changeAccess(value)}
+							allowDeselect={false}
+							readOnly={!onGeneralAccessChange || changingAccess.pending}
+							leftSection={<AccessIcon size="1em" aria-hidden />}
+							rightSection={changingAccess.pending ? <Loader size="xs" /> : undefined}
+							renderOption={({ option }) => (
+								<div>
+									<Text size="sm">{option.label}</Text>
+									<Text size="xs" c="dimmed">
+										{accessChoices.find((choice) => choice.value === option.value)?.description}
+									</Text>
+								</div>
+							)}
+						/>
+
+						{changingAccess.failure && (
+							<Alert color="danger" variant="light" role="alert" mt="xs" p="xs" {...getStyles("error")}>
+								{changingAccess.failure}
+							</Alert>
+						)}
+					</div>
+				)}
+			</Stack>
+		</DialogFrame>
 	);
 });
 

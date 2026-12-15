@@ -5,7 +5,6 @@ import {
 	type ElementProps,
 	type Factory,
 	factory,
-	PinInput,
 	Stack,
 	type StylesApiProps,
 	TextInput,
@@ -15,6 +14,7 @@ import {
 import { useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
+import { OneTimeCodeInput, useOneTimeCode } from "../../shared/oneTimeCode";
 
 export type MfaMethod = "totp" | "recovery";
 
@@ -122,23 +122,19 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 	const submission = useAsyncAction(errorMessage);
 
 	const [method, setMethod] = useState<MfaMethod>("totp");
-	const [code, setCode] = useState("");
+	const code = useOneTimeCode(codeLength);
 	const [recoveryCode, setRecoveryCode] = useState("");
-	const [attempt, setAttempt] = useState(0);
 	const [switched, setSwitched] = useState(false);
 	const [incomplete, setIncomplete] = useState(false);
 
-	const complete = method === "totp" ? code.replace(/\s/g, "").length === codeLength : recoveryCode.trim() !== "";
+	const complete = method === "totp" ? code.complete : recoveryCode.trim() !== "";
 
 	const submit = (values: MfaChallengeCardValues) =>
 		submission.run(async () => {
 			try {
 				await onSubmit(values);
 			} catch (error) {
-				if (values.method === "totp") {
-					setCode("");
-					setAttempt((current) => current + 1);
-				}
+				if (values.method === "totp") code.retry();
 				throw error;
 			}
 		});
@@ -159,22 +155,16 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 			onSubmit={(form) => {
 				setIncomplete(!complete);
 				if (!complete) return form.querySelector("input")?.focus();
-				submit(method === "totp" ? { method, code } : { method, code: recoveryCode.trim() });
+				submit(method === "totp" ? { method, code: code.value } : { method, code: recoveryCode.trim() });
 			}}
 			{...others}
 		>
 			{method === "totp" ? (
-				<PinInput
-					key={attempt}
-					autoFocus={switched || attempt > 0}
-					length={codeLength}
-					value={code}
-					onChange={setCode}
+				<OneTimeCodeInput
+					code={code}
+					autoFocus={switched}
 					onComplete={(value) => submit({ method: "totp", code: value })}
-					type="number"
-					oneTimeCode
 					ariaLabel={codeLabel}
-					placeholder=""
 					styles={{ root: { justifyContent: "center" } }}
 					error={incomplete || Boolean(submission.failure)}
 					disabled={submission.pending}

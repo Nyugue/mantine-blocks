@@ -29,6 +29,7 @@ import {
 	useFormatSettings,
 } from "mantine-blocks";
 import { type ReactNode, useId, useOptimistic } from "react";
+import { gatedAction } from "../../shared/access";
 import type { TableBlockProps } from "../../shared/tableProps";
 
 export interface WebhookEndpoint {
@@ -291,21 +292,16 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 					},
 				},
 			]}
-			rowActions={(endpoint) => {
-				const { allowed, disabledReason } = accessTo(access, "remove", endpoint);
-
-				return [
-					onRemove &&
-						allowed && {
-							label: removeLabel(endpoint.name ?? endpoint.url),
-							icon: <IconTrash size="1em" aria-hidden />,
-							tone: "danger",
-							confirm: removeConsequence,
-							disabledReason,
-							run: () => onRemove(endpoint),
-						},
-				];
-			}}
+			rowActions={(endpoint) => [
+				onRemove &&
+					gatedAction(access, "remove", endpoint, {
+						label: removeLabel(endpoint.name ?? endpoint.url),
+						icon: <IconTrash size="1em" aria-hidden />,
+						tone: "danger",
+						confirm: removeConsequence,
+						run: () => onRemove(endpoint),
+					}),
+			]}
 		/>
 	);
 });

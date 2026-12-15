@@ -3,8 +3,6 @@ import {
 	Button,
 	type Factory,
 	factory,
-	Group,
-	Modal,
 	Select,
 	Stack,
 	type StylesApiProps,
@@ -12,15 +10,9 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import {
-	type DialogStateProps,
-	PermissionGate,
-	UserChip,
-	useAsyncAction,
-	useDialogState,
-	withTrigger,
-} from "mantine-blocks";
+import { type DialogStateProps, UserChip, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
 import type { WorkspaceMember } from "../../shared/members";
 
 export type RemoveMemberStylesNames = "body" | "member" | "consequence" | "transfer" | "actions" | "error";
@@ -132,84 +124,66 @@ export const RemoveMember = factory<RemoveMemberFactory>((_props) => {
 		clearFailure();
 	};
 
-	const close = () => {
-		if (!pending) setOpened(false);
-	};
-
 	const remove = () =>
 		run(async () => {
 			await onRemove(details);
 			setOpened(false);
 		});
 
-	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
-
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset}>
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{title}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<Stack gap="md" {...getStyles("body")}>
-							<UserChip user={member.user} withEmail {...getStyles("member")} />
+		<DialogFrame
+			trigger={children}
+			disabledReason={disabledReason}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			pending={pending}
+			title={title}
+			closeLabel={closeLabel}
+			cancelLabel={cancelLabel}
+			actions={
+				<Button color="danger" loading={pending} disabled={receivers.length > 0 && receiver === null} onClick={remove}>
+					{confirmLabel}
+				</Button>
+			}
+			getStyles={getStyles}
+		>
+			<Stack gap="md" {...getStyles("body")}>
+				<UserChip user={member.user} withEmail {...getStyles("member")} />
 
-							<Text size="sm" {...getStyles("consequence")}>
-								{consequence(member.user.name)}
-							</Text>
+				<Text size="sm" {...getStyles("consequence")}>
+					{consequence(member.user.name)}
+				</Text>
 
-							{receivers.length > 0 && (
-								<Select<WorkspaceMember["id"]>
-									data-autofocus
-									required
-									searchable
-									label={transferLabel}
-									description={transferDescription}
-									placeholder={transferPlaceholder}
-									data={receivers.map((other) => ({ value: other.id, label: other.user.name }))}
-									value={receiver}
-									onChange={setReceiver}
-									allowDeselect={false}
-									readOnly={pending}
-									renderOption={({ option }) => {
-										const other = receivers.find((candidate) => candidate.id === option.value);
+				{receivers.length > 0 && (
+					<Select<WorkspaceMember["id"]>
+						data-autofocus
+						required
+						searchable
+						label={transferLabel}
+						description={transferDescription}
+						placeholder={transferPlaceholder}
+						data={receivers.map((other) => ({ value: other.id, label: other.user.name }))}
+						value={receiver}
+						onChange={setReceiver}
+						allowDeselect={false}
+						readOnly={pending}
+						renderOption={({ option }) => {
+							const other = receivers.find((candidate) => candidate.id === option.value);
 
-										return other ? <UserChip user={other.user} withEmail /> : option.label;
-									}}
-									{...getStyles("transfer")}
-								/>
-							)}
+							return other ? <UserChip user={other.user} withEmail /> : option.label;
+						}}
+						{...getStyles("transfer")}
+					/>
+				)}
 
-							{failure && (
-								<Alert color="danger" variant="light" {...getStyles("error")}>
-									{failure}
-								</Alert>
-							)}
-						</Stack>
-					</Modal.Body>
-					<Modal.Footer>
-						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-							<Button variant="default" disabled={pending} onClick={close}>
-								{cancelLabel}
-							</Button>
-							<Button
-								color="danger"
-								loading={pending}
-								disabled={receivers.length > 0 && receiver === null}
-								onClick={remove}
-							>
-								{confirmLabel}
-							</Button>
-						</Group>
-					</Modal.Footer>
-				</Modal.Content>
-			</Modal.Root>
-		</>
+				{failure && (
+					<Alert color="danger" variant="light" {...getStyles("error")}>
+						{failure}
+					</Alert>
+				)}
+			</Stack>
+		</DialogFrame>
 	);
 });
 

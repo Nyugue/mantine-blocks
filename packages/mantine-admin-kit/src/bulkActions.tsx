@@ -6,7 +6,6 @@ import {
 	useBulkDeleteController,
 	useCanAccess,
 	useGetMany,
-	useGetResourceLabel,
 	useListContext,
 	useResourceContext,
 	useTranslate,
@@ -14,7 +13,7 @@ import {
 import { Children, type ReactNode } from "react";
 import type { ResourceDefinition } from "./defineResource";
 import { useAllowedActions } from "./pageActions";
-import { isCommand, type ResourceCommand, startValues, useActionFields, useRunAction } from "./resourceActions";
+import { isCommand, type ResourceCommand, useActionForm } from "./resourceActions";
 
 export function useBulkDeleteAction(): BulkAction[] {
 	const resource = useResourceContext() ?? "";
@@ -34,13 +33,6 @@ export function useBulkDeleteAction(): BulkAction[] {
 	];
 }
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-const agreed = (values: Record<string, unknown>[]) =>
-	Object.fromEntries(
-		Object.entries(values[0] ?? {}).filter(([key, value]) => values.every((other) => same(other[key], value))),
-	);
-
 const oneOf = (nodes: ReactNode[]) => {
 	const distinct = [...new Set(nodes)];
 
@@ -48,53 +40,55 @@ const oneOf = (nodes: ReactNode[]) => {
 };
 
 export function useResourceBulkActions(definition: ResourceDefinition): BulkAction[] {
-	const { selectedIds, onUnselectItems } = useListContext();
-	const { data: records = [], isPending } = useGetMany(definition.name, { ids: selectedIds });
-	const translate = useTranslate();
-	const getResourceLabel = useGetResourceLabel();
-	const actionFields = useActionFields(definition);
-	const runAction = useRunAction(definition);
-	const deleteAction = useBulkDeleteAction();
+	const { data = [], selectedIds, onUnselectItems } = useListContext<RaRecord>();
 	const commands = Object.entries(definition.actions ?? {}).filter((entry): entry is [string, ResourceCommand] =>
 		isCommand(entry[1]),
 	);
+	const missing = selectedIds.filter((id) => !data.some((record) => record.id === id));
+	const fetching = commands.length > 0 && missing.length > 0;
+	const { data: fetched = [], isPending } = useGetMany<RaRecord>(
+		definition.name,
+		{ ids: missing },
+		{ enabled: fetching },
+	);
+	const translate = useTranslate();
+	const actionForm = useActionForm(definition);
+	const deleteAction = useBulkDeleteAction();
 	const allowed = useAllowedActions(
 		definition.name,
 		commands.map(([name]) => name),
 		null,
 	);
 
+	const loading = fetching && isPending;
+	const records = [...data.filter(({ id }) => selectedIds.includes(id)), ...fetched];
+
 	const toBulkAction = (action: ResourceCommand): BulkAction => {
-		const available = records.filter((record: RaRecord) => !action.disabledReason?.(record));
-		const reasons = records.map((record: RaRecord) => action.disabledReason?.(record)).filter(Boolean);
-		const confirms = available.map((record) =>
-			typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
-		);
-		const fields = actionFields(action);
-		const unavailable =
-			available.length === 0 && !isPending
-				? reasons.length > 0
-					? oneOf(reasons)
-					: translate("ra.notification.item_doesnt_exist")
-				: undefined;
+		const available: RaRecord[] = [];
+		const reasons: ReactNode[] = [];
+
+		for (const record of records) {
+			const reason = action.disabledReason?.(record);
+
+			if (reason) reasons.push(reason);
+			else available.push(record);
+		}
+
+		const form = actionForm(action, available);
+		let disabledReason: ReactNode;
+
+		if (available.length === 0 && !loading)
+			disabledReason = reasons.length > 0 ? oneOf(reasons) : translate("ra.notification.item_doesnt_exist");
 
 		return {
 			label: action.label,
 			icon: action.icon,
 			tone: action.tone,
-			loading: isPending,
-			disabledReason: unavailable,
-			confirm:
-				typeof action.confirm === "function" && new Set(confirms).size > 1
-					? translate("ra.message.bulk_update_content", {
-							name: getResourceLabel(definition.name, 1),
-							smart_count: available.length,
-						})
-					: confirms[0],
-			fields,
-			defaultValues: fields && agreed(available.map((record) => startValues(action, record))),
+			loading,
+			disabledReason,
+			...form,
 			run: async (values) => {
-				await runAction(action, available, values);
+				await form.run(values);
 				onUnselectItems();
 			},
 		};

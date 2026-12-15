@@ -15,7 +15,7 @@ import {
 import type { ReactNode } from "react";
 import { formatNumber } from "../../core/format";
 import type { RecordSelection } from "../../hooks/useRecordSelection";
-import { type ActionForm, asks } from "../../shared/actions";
+import { type ActionForm, asks, confirmProps } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
@@ -88,19 +88,7 @@ function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
 	"use memo";
 
 	const { pending, failure, run } = useAsyncAction(errorMessage);
-	const {
-		label,
-		icon,
-		tone,
-		disabledReason,
-		confirm,
-		title,
-		fields,
-		schema,
-		defaultValues,
-		loading,
-		run: act,
-	} = action;
+	const { label, icon, tone, disabledReason, title, loading, run: act } = action;
 
 	const button = (onClick?: () => void) => (
 		<Button
@@ -119,18 +107,10 @@ function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
 	if (asks(action))
 		return (
 			<ConfirmAction
-				label={label}
+				{...confirmProps(action)}
 				title={title}
-				consequence={confirm}
-				fields={fields}
-				schema={schema}
-				defaultValues={defaultValues}
-				tone={tone}
 				disabledReason={disabledReason}
 				errorMessage={errorMessage}
-				onConfirm={async ({ values }) => {
-					await act(values);
-				}}
 			>
 				{button()}
 			</ConfirmAction>

@@ -11,8 +11,7 @@ import {
 	useResourceDefinition,
 	useTranslate,
 } from "ra-core";
-import { type ReactNode, use } from "react";
-import { DefinitionsContext } from "./defineResource";
+import type { ReactNode } from "react";
 import { useRecordActions } from "./pageActions";
 import { PageSkeleton } from "./Show";
 
@@ -56,10 +55,7 @@ function EditView<RecordType extends RaRecord>({
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const { hasList, hasShow } = useResourceDefinition({ resource });
-	const recordActions = useRecordActions(
-		use(DefinitionsContext).find(({ name }) => name === resource),
-		"edit",
-	);
+	const recordActions = useRecordActions("edit", actions);
 
 	if (!record) return <PageSkeleton />;
 
@@ -74,9 +70,7 @@ function EditView<RecordType extends RaRecord>({
 			<PageHeader
 				title={heading}
 				breadcrumbs={trail.length > 0 ? [...trail, { label: translate("ra.action.edit") }] : undefined}
-				actions={
-					actions === undefined ? recordActions(record) : typeof actions === "function" ? actions(record) : actions
-				}
+				actions={recordActions}
 			/>
 			{children}
 		</Stack>

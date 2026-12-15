@@ -9,7 +9,6 @@ import {
 	factory,
 	type GetStylesApi,
 	Group,
-	Paper,
 	Stack,
 	type StylesApiProps,
 	ThemeIcon,
@@ -19,6 +18,7 @@ import {
 import { IconDeviceDesktop, IconDeviceMobile, IconDeviceTablet } from "@tabler/icons-react";
 import { ConfirmAction, type DateLike, ListRow, RelativeTime, useAsyncAction } from "mantine-blocks";
 import type { ReactNode } from "react";
+import { RowList } from "../../shared/RowList";
 
 export interface Session {
 	id: string | number;
@@ -82,7 +82,6 @@ const joined = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(
 
 interface SessionRowProps {
 	session: Session;
-	divided: boolean;
 	onRevoke: SessionsListProps["onRevoke"];
 	currentLabel: string;
 	signOutLabel: string;
@@ -93,7 +92,6 @@ interface SessionRowProps {
 
 function SessionRow({
 	session,
-	divided,
 	onRevoke,
 	currentLabel,
 	signOutLabel,
@@ -105,14 +103,7 @@ function SessionRow({
 	const Icon = icons[session.kind ?? "desktop"];
 
 	return (
-		<Box
-			role="listitem"
-			px="md"
-			py="sm"
-			{...getStyles("row", {
-				style: divided ? { borderTop: "1px solid var(--mantine-color-default-border)" } : undefined,
-			})}
-		>
+		<Box role="listitem" px="md" py="sm" {...getStyles("row")}>
 			<ListRow
 				label={joined(session.device, session.browser)}
 				description={joined(session.location, session.ip)}
@@ -196,12 +187,11 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
-				<Paper withBorder={withBorder} role="list" {...getStyles("list")}>
-					{sessions.map((session, index) => (
+				<RowList withBorder={withBorder} {...getStyles("list")}>
+					{sessions.map((session) => (
 						<SessionRow
 							key={session.id}
 							session={session}
-							divided={index > 0}
 							onRevoke={onRevoke}
 							currentLabel={currentLabel}
 							signOutLabel={signOutLabel}
@@ -210,7 +200,7 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 							getStyles={getStyles}
 						/>
 					))}
-				</Paper>
+				</RowList>
 
 				{onRevokeOthers && hasOthers && (
 					<Group {...getStyles("actions")}>

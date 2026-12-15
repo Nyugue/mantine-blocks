@@ -12,8 +12,8 @@ import {
 	useResourceDefinition,
 	useTranslate,
 } from "ra-core";
-import type { ResourceDefinition } from "./defineResource";
-import { isCommand, startValues, useActionFields, useRunAction } from "./resourceActions";
+import { useDefinitionOf } from "./defineResource";
+import { isCommand, useActionForm } from "./resourceActions";
 
 export function useCreateAction(): PageAction[] {
 	const resource = useResourceContext() as string;
@@ -34,10 +34,10 @@ export function useCreateAction(): PageAction[] {
 	];
 }
 
-export function useEditAction() {
+export function useEditAction(enabled: boolean) {
 	const resource = useResourceContext() as string;
 	const { hasEdit } = useResourceDefinition({ resource });
-	const { canAccess } = useCanAccess({ action: "edit", resource, enabled: hasEdit });
+	const { canAccess } = useCanAccess({ action: "edit", resource, enabled: enabled && hasEdit });
 	const translate = useTranslate();
 	const createPath = useCreatePath();
 
@@ -54,9 +54,9 @@ export function useEditAction() {
 			: [];
 }
 
-export function useDeleteAction(): PageAction[] {
+export function useDeleteAction(enabled: boolean): PageAction[] {
 	const resource = useResourceContext() as string;
-	const { canAccess } = useCanAccess({ action: "delete", resource });
+	const { canAccess } = useCanAccess({ action: "delete", resource, enabled });
 	const translate = useTranslate();
 	const { handleDelete } = useDeleteController({ resource });
 
@@ -106,49 +106,45 @@ export function useAllowedActions(resource: string, names: string[], record: RaR
 	return (name: string) => !checked || allowed?.[name] === true;
 }
 
-export function useRecordActions(definition: ResourceDefinition | undefined, page: "show" | "edit") {
+export function useRecordActions<RecordType extends RaRecord>(
+	page: "show" | "edit",
+	actions: PageAction[] | ((record: RecordType) => PageAction[]) | undefined,
+): PageAction[] {
 	const resource = useResourceContext() as string;
+	const record = useRecordContext<RecordType>();
+	const definition = useDefinitionOf(resource);
 	const { hasShow } = useResourceDefinition({ resource });
-	const deleteAction = useDeleteAction();
-	const editAction = useEditAction();
-	const defined = definition ?? { name: resource, fields: [] };
-	const actionFields = useActionFields(defined);
-	const runAction = useRunAction(defined);
-	const current = useRecordContext();
-	const isAllowed = useAllowedActions(resource, Object.keys(definition?.actions ?? {}), current);
+	const built = actions === undefined && definition !== undefined && (page === "show" || !hasShow);
+	const deleteAction = useDeleteAction(built && definition.delete !== false);
+	const editAction = useEditAction(actions === undefined && page === "show");
+	const actionForm = useActionForm(definition ?? { name: resource, fields: [] });
+	const isAllowed = useAllowedActions(resource, Object.keys(definition?.actions ?? {}), built ? record : undefined);
 
-	return (record: RaRecord): PageAction[] => {
-		const edit = page === "show" ? editAction(record) : [];
+	if (!record) return [];
+	if (actions !== undefined) return typeof actions === "function" ? actions(record) : actions;
 
-		if (!definition || (page === "edit" && hasShow)) return edit;
+	const edit = page === "show" ? editAction(record) : [];
 
-		return [
-			...(definition.delete === false ? [] : deleteAction),
-			...edit,
-			...Object.entries(definition.actions ?? {})
-				.filter(([name]) => isAllowed(name))
-				.map(([name, action]): PageAction => {
-					const { label, icon, tone } = action;
-					const shared = {
-						id: `${definition.name}.${name}`,
-						label,
-						icon,
-						tone,
-						disabledReason: action.disabledReason?.(record),
-					};
+	if (!built) return edit;
 
-					if (!isCommand(action)) return { ...shared, href: action.href(record), target: action.target };
+	return [
+		...(definition.delete === false ? [] : deleteAction),
+		...edit,
+		...Object.entries(definition.actions ?? {})
+			.filter(([name]) => isAllowed(name))
+			.map(([name, action]): PageAction => {
+				const { label, icon, tone } = action;
+				const shared = {
+					id: `${definition.name}.${name}`,
+					label,
+					icon,
+					tone,
+					disabledReason: action.disabledReason?.(record),
+				};
 
-					const fields = actionFields(action);
+				if (!isCommand(action)) return { ...shared, href: action.href(record), target: action.target };
 
-					return {
-						...shared,
-						confirm: typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
-						fields,
-						defaultValues: fields && startValues(action, record),
-						run: (values: Record<string, unknown>) => runAction(action, [record], values),
-					};
-				}),
-		];
-	};
+				return { ...shared, ...actionForm(action, [record]) };
+			}),
+	];
 }

@@ -3,8 +3,6 @@ import {
 	Button,
 	type Factory,
 	factory,
-	Group,
-	Modal,
 	Pill,
 	Select,
 	Stack,
@@ -18,13 +16,12 @@ import {
 	type DialogStateProps,
 	formatNumber,
 	isEmail,
-	PermissionGate,
 	useAsyncAction,
 	useDialogState,
 	useFormatSettings,
-	withTrigger,
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
 import type { Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
 
 export type InviteMembersStylesNames = "body" | "seats" | "actions" | "error";
@@ -186,107 +183,94 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 		clearFailure();
 	};
 
-	const close = () => {
-		if (!pending) setOpened(false);
-	};
-
 	const submit = () =>
 		run(async () => {
 			await onSubmit({ emails: valid, role });
 			setOpened(false);
 		});
 
-	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
-
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset}>
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{title}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<Stack gap="md" {...getStyles("body")}>
-							<TagsInput
-								data-autofocus
-								label={emailsLabel}
-								description={emailsDescription}
-								placeholder={emails.length === 0 ? emailsPlaceholder : undefined}
-								value={emails}
-								onChange={(values) => setEmails(addresses(values))}
-								splitChars={[",", ";", "\n", "\r", "\t"]}
-								acceptValueOnBlur
-								readOnly={pending}
-								error={
-									(invalid.length > 0 || taken.length > 0) && (
-										<>
-											{invalid.length > 0 && invalidEmailsLabel(invalid)}
-											{invalid.length > 0 && taken.length > 0 && " "}
-											{taken.length > 0 && existingEmailsLabel(taken)}
-										</>
-									)
-								}
-								renderPill={({ option, onRemove, disabled }) => {
-									const problem = !valid.includes(String(option.value));
+		<DialogFrame
+			trigger={children}
+			disabledReason={disabledReason}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			pending={pending}
+			title={title}
+			closeLabel={closeLabel}
+			cancelLabel={cancelLabel}
+			actions={
+				<Button
+					loading={pending}
+					disabled={valid.length === 0 || invalid.length > 0 || taken.length > 0 || (left ?? 0) < 0}
+					onClick={submit}
+				>
+					{submitLabel(valid.length, format(valid.length))}
+				</Button>
+			}
+			getStyles={getStyles}
+		>
+			<Stack gap="md" {...getStyles("body")}>
+				<TagsInput
+					data-autofocus
+					label={emailsLabel}
+					description={emailsDescription}
+					placeholder={emails.length === 0 ? emailsPlaceholder : undefined}
+					value={emails}
+					onChange={(values) => setEmails(addresses(values))}
+					splitChars={[",", ";", "\n", "\r", "\t"]}
+					acceptValueOnBlur
+					readOnly={pending}
+					error={
+						(invalid.length > 0 || taken.length > 0) && (
+							<>
+								{invalid.length > 0 && invalidEmailsLabel(invalid)}
+								{invalid.length > 0 && taken.length > 0 && " "}
+								{taken.length > 0 && existingEmailsLabel(taken)}
+							</>
+						)
+					}
+					renderPill={({ option, onRemove, disabled }) => {
+						const problem = !valid.includes(String(option.value));
 
-									return (
-										<Pill
-											withRemoveButton={!disabled}
-											onRemove={onRemove}
-											bg={problem ? "var(--mantine-color-danger-light)" : undefined}
-											c={problem ? "var(--mantine-color-danger-light-color)" : undefined}
-										>
-											{option.label}
-										</Pill>
-									);
-								}}
-							/>
-
-							<Select
-								label={roleLabel}
-								data={roles.filter((candidate) => !candidate.disabledReason)}
-								value={role}
-								onChange={(value) => value && setRole(value)}
-								allowDeselect={false}
-								readOnly={pending}
-							/>
-
-							{seatLimit != null && left !== undefined && (
-								<Text size="sm" c={left < 0 ? "danger" : "dimmed"} {...getStyles("seats")}>
-									{left < 0
-										? overSeatsLabel(-left, format(-left))
-										: seatsLeftLabel(left, seatLimit, format(left), format(seatLimit))}
-								</Text>
-							)}
-
-							{failure && (
-								<Alert color="danger" variant="light" {...getStyles("error")}>
-									{failure}
-								</Alert>
-							)}
-						</Stack>
-					</Modal.Body>
-					<Modal.Footer>
-						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-							<Button variant="default" disabled={pending} onClick={close}>
-								{cancelLabel}
-							</Button>
-							<Button
-								loading={pending}
-								disabled={valid.length === 0 || invalid.length > 0 || taken.length > 0 || (left ?? 0) < 0}
-								onClick={submit}
+						return (
+							<Pill
+								withRemoveButton={!disabled}
+								onRemove={onRemove}
+								bg={problem ? "var(--mantine-color-danger-light)" : undefined}
+								c={problem ? "var(--mantine-color-danger-light-color)" : undefined}
 							>
-								{submitLabel(valid.length, format(valid.length))}
-							</Button>
-						</Group>
-					</Modal.Footer>
-				</Modal.Content>
-			</Modal.Root>
-		</>
+								{option.label}
+							</Pill>
+						);
+					}}
+				/>
+
+				<Select
+					label={roleLabel}
+					data={roles.filter((candidate) => !candidate.disabledReason)}
+					value={role}
+					onChange={(value) => value && setRole(value)}
+					allowDeselect={false}
+					readOnly={pending}
+				/>
+
+				{seatLimit != null && left !== undefined && (
+					<Text size="sm" c={left < 0 ? "danger" : "dimmed"} {...getStyles("seats")}>
+						{left < 0
+							? overSeatsLabel(-left, format(-left))
+							: seatsLeftLabel(left, seatLimit, format(left), format(seatLimit))}
+					</Text>
+				)}
+
+				{failure && (
+					<Alert color="danger" variant="light" {...getStyles("error")}>
+						{failure}
+					</Alert>
+				)}
+			</Stack>
+		</DialogFrame>
 	);
 });
 

@@ -4,7 +4,6 @@ import {
 	Button,
 	Divider,
 	type ElementProps,
-	extractStyleProps,
 	type Factory,
 	factory,
 	type StylesApiProps,
@@ -16,9 +15,9 @@ import {
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
+import { CheckEmailStep, checkEmailDefaults } from "../../shared/CheckEmailStep";
 import type { PasswordRule } from "../../shared/passwordRules";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
-import { CheckEmailCard, type CheckEmailCardProps } from "../CheckEmailCard/CheckEmailCard";
 import { NewPasswordInput } from "../NewPasswordInput/NewPasswordInput";
 
 export interface SignUpValues {
@@ -117,7 +116,6 @@ const noRules: PasswordRule[] = [];
 const defaultProps = {
 	passwordRules: noRules,
 	withName: true,
-	resendCooldown: 30,
 	title: "Create your account",
 	nameLabel: "Name",
 	missingNameMessage: "Enter your name",
@@ -130,15 +128,10 @@ const defaultProps = {
 	signInLabel: "I already have an account",
 	providerLabel: (label: string) => `Continue with ${label}`,
 	orLabel: "or",
-	sentTitle: "Check your email",
+	...checkEmailDefaults,
 	sentDescription: (email: string) => `We sent an email to ${email}. Open the link in it to confirm your address.`,
-	resendLabel: "Resend the email",
-	resendCountdownLabel: (_seconds: number, formattedSeconds: string) => `Resend in ${formattedSeconds}s`,
-	resentMessage: "We sent the email again.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SignUpCardProps>;
-
-const focus = (node: HTMLElement | null) => node?.focus();
 
 type Problem = "name" | "email" | "password";
 
@@ -219,29 +212,12 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	const failure = action.failure ?? error;
 
 	if (sentTo !== null) {
-		const { styleProps } = extractStyleProps(others);
-
 		return (
-			<CheckEmailCard
-				__staticSelector="SignUpCard"
-				ref={focus}
-				tabIndex={-1}
+			<CheckEmailStep
+				selector="SignUpCard"
+				card={props}
 				email={sentTo}
 				onResend={onResend && (() => onResend(sentTo))}
-				resendCooldown={resendCooldown}
-				title={sentTitle}
-				description={sentDescription}
-				resendLabel={resendLabel}
-				resendCountdownLabel={resendCountdownLabel}
-				resentMessage={resentMessage}
-				errorMessage={errorMessage}
-				className={className}
-				style={style}
-				classNames={classNames as CheckEmailCardProps["classNames"]}
-				styles={styles as CheckEmailCardProps["styles"]}
-				unstyled={unstyled}
-				attributes={attributes as CheckEmailCardProps["attributes"]}
-				{...styleProps}
 			/>
 		);
 	}

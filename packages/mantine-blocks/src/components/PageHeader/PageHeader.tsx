@@ -27,6 +27,7 @@ import {
 	type ActionForm,
 	ActionStoreContext,
 	asks,
+	confirmProps,
 	type LinkAction,
 	type RunAction,
 } from "../../shared/actions";
@@ -294,17 +295,9 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 				<ConfirmAction
 					key={confirming.id}
 					opened={confirmOpened}
+					{...confirmProps(confirming)}
 					onClose={() => setConfirmOpened(false)}
-					label={confirming.label}
-					consequence={confirming.confirm}
-					fields={confirming.fields}
-					schema={confirming.schema}
-					defaultValues={confirming.defaultValues}
-					tone={confirming.tone}
 					errorMessage={errorMessage}
-					onConfirm={async ({ values }) => {
-						await confirming.run?.(values);
-					}}
 				/>
 			)}
 		</Box>

@@ -5,8 +5,6 @@ import {
 	type Factory,
 	factory,
 	Group,
-	Modal,
-	PinInput,
 	QRCode,
 	Stack,
 	type StylesApiProps,
@@ -23,9 +21,10 @@ import {
 	useDialogState,
 	useFormatSettings,
 	useNotificationsStore,
-	withTrigger,
 } from "mantine-blocks";
-import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useId } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
+import { focusFirstDigit, OneTimeCodeInput, useOneTimeCode } from "../../shared/oneTimeCode";
 
 export type MfaSetupStylesNames =
 	| "body"
@@ -99,8 +98,6 @@ const defaultProps = {
 	errorMessage: "That code didn't work. Try again.",
 } satisfies Partial<MfaSetupProps>;
 
-const focusFirstDigit = (index: number) => (index === 0 ? { "data-autofocus": true } : {});
-
 export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 	"use memo";
 
@@ -151,17 +148,11 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [{ locale }] = useFormatSettings();
-	const [code, setCode] = useState("");
-	const [attempt, setAttempt] = useState(0);
+	const code = useOneTimeCode(codeLength);
 
 	const reset = () => {
-		setCode("");
-		setAttempt(0);
+		code.reset();
 		clearFailure();
-	};
-
-	const close = () => {
-		if (!pending) setOpened(false);
 	};
 
 	const verify = (value: string) =>
@@ -169,8 +160,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 			try {
 				await onVerify(value);
 			} catch (error) {
-				setCode("");
-				setAttempt((current) => current + 1);
+				code.retry();
 				throw error;
 			}
 
@@ -179,91 +169,78 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		});
 
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset} size="lg">
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{title}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<form
-							id={formId}
-							noValidate
-							onSubmit={(event) => {
-								event.preventDefault();
-								if (code.replace(/\s/g, "").length === codeLength) verify(code);
-							}}
-						>
-							<Stack gap="xl" {...getStyles("body")}>
-								<Group align="flex-start" gap="lg" wrap="wrap" {...getStyles("step")}>
-									<Box bg="white" p="xs" bdrs="md" {...getStyles("qrCode")}>
-										<QRCode value={uri} margin={2} aria-label={qrCodeLabel} />
-									</Box>
-									<Stack gap="sm" flex="1 1 16rem">
-										<div>
-											<Text fw={500} {...getStyles("stepTitle")}>
-												{scanTitle}
-											</Text>
-											<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
-												{scanDescription}
-											</Text>
-										</div>
-										<CopyField label={secretLabel} value={secret} />
-									</Stack>
-								</Group>
+		<DialogFrame
+			trigger={children}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			size="lg"
+			pending={pending}
+			title={title}
+			closeLabel={closeLabel}
+			cancelLabel={cancelLabel}
+			actions={
+				<Button type="submit" form={formId} loading={pending}>
+					{verifyLabel}
+				</Button>
+			}
+			getStyles={getStyles}
+		>
+			<form
+				id={formId}
+				noValidate
+				onSubmit={(event) => {
+					event.preventDefault();
+					if (code.complete) verify(code.value);
+				}}
+			>
+				<Stack gap="xl" {...getStyles("body")}>
+					<Group align="flex-start" gap="lg" wrap="wrap" {...getStyles("step")}>
+						<Box bg="white" p="xs" bdrs="md" {...getStyles("qrCode")}>
+							<QRCode value={uri} margin={2} aria-label={qrCodeLabel} />
+						</Box>
+						<Stack gap="sm" flex="1 1 16rem">
+							<div>
+								<Text fw={500} {...getStyles("stepTitle")}>
+									{scanTitle}
+								</Text>
+								<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
+									{scanDescription}
+								</Text>
+							</div>
+							<CopyField label={secretLabel} value={secret} />
+						</Stack>
+					</Group>
 
-								<Stack gap="sm" {...getStyles("step")}>
-									<div>
-										<Text fw={500} {...getStyles("stepTitle")}>
-											{verifyTitle}
-										</Text>
-										<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
-											{verifyDescription(codeLength, formatNumber(codeLength, { locale }))}
-										</Text>
-									</div>
+					<Stack gap="sm" {...getStyles("step")}>
+						<div>
+							<Text fw={500} {...getStyles("stepTitle")}>
+								{verifyTitle}
+							</Text>
+							<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
+								{verifyDescription(codeLength, formatNumber(codeLength, { locale }))}
+							</Text>
+						</div>
 
-									{failure && (
-										<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
-											{failure}
-										</Alert>
-									)}
+						{failure && (
+							<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
+								{failure}
+							</Alert>
+						)}
 
-									<PinInput
-										key={attempt}
-										autoFocus={attempt > 0}
-										getInputProps={focusFirstDigit}
-										length={codeLength}
-										value={code}
-										onChange={setCode}
-										onComplete={verify}
-										type="number"
-										oneTimeCode
-										ariaLabel={codeLabel}
-										placeholder=""
-										error={Boolean(failure)}
-										disabled={pending}
-										{...getStyles("pin")}
-									/>
-								</Stack>
-							</Stack>
-						</form>
-					</Modal.Body>
-					<Modal.Footer>
-						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-							<Button variant="default" disabled={pending} onClick={close}>
-								{cancelLabel}
-							</Button>
-							<Button type="submit" form={formId} loading={pending}>
-								{verifyLabel}
-							</Button>
-						</Group>
-					</Modal.Footer>
-				</Modal.Content>
-			</Modal.Root>
-		</>
+						<OneTimeCodeInput
+							code={code}
+							getInputProps={focusFirstDigit}
+							onComplete={verify}
+							ariaLabel={codeLabel}
+							error={Boolean(failure)}
+							disabled={pending}
+							{...getStyles("pin")}
+						/>
+					</Stack>
+				</Stack>
+			</form>
+		</DialogFrame>
 	);
 });
 

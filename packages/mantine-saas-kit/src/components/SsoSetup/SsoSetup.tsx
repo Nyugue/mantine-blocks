@@ -7,10 +7,8 @@ import {
 	type Factory,
 	factory,
 	Group,
-	Input,
 	PasswordInput,
 	Radio,
-	SegmentedControl,
 	Stack,
 	type StylesApiProps,
 	Switch,
@@ -21,7 +19,9 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { CopyField, ListRow, Locked, PermissionGate, useAsyncAction, useFormatSettings } from "mantine-blocks";
-import { type ReactNode, useId, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { SegmentedField } from "../../shared/SegmentedField";
+import { secure } from "../../shared/urls";
 
 export type SsoConfig =
 	| {
@@ -224,9 +224,10 @@ const configOf = (draft: Draft): SsoConfig => {
 	};
 };
 
-const sameConfig = (a: SsoConfig, b: SsoConfig) => JSON.stringify(a) === JSON.stringify(b);
-
-const secure = (url: string) => URL.canParse(url) && new URL(url).protocol === "https:";
+const sameConfig = (a: Record<string, unknown>, b: Record<string, unknown>) => {
+	const fields = Object.keys(a);
+	return fields.length === Object.keys(b).length && fields.every((field) => Object.is(a[field], b[field]));
+};
 
 export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 	"use memo";
@@ -291,7 +292,6 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 		vars,
 	});
 
-	const id = useId();
 	const [{ locale }] = useFormatSettings();
 	const saving = useAsyncAction(errorMessage);
 	const testing = useAsyncAction(errorMessage);
@@ -300,11 +300,6 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 	const [saved, setSaved] = useState(() => configOf(draftOf(defaultValues)));
 	const [submitted, setSubmitted] = useState(false);
 	const [tested, setTested] = useState(false);
-	const metadataUrlInput = useRef<HTMLInputElement>(null);
-	const metadataXmlInput = useRef<HTMLTextAreaElement>(null);
-	const issuerInput = useRef<HTMLInputElement>(null);
-	const clientIdInput = useRef<HTMLInputElement>(null);
-	const clientSecretInput = useRef<HTMLInputElement>(null);
 
 	const update = (change: Partial<Draft>) => setDraft({ ...draft, ...change });
 
@@ -327,17 +322,12 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 				};
 	const shown = (field: Field) => submitted && errors[field];
 
-	const submit = () => {
+	const submit = (form: HTMLFormElement) => {
 		setSubmitted(true);
 		const first = (Object.keys(errors) as Field[]).find((field) => errors[field]);
 		if (first) {
-			({
-				metadataUrl: metadataUrlInput,
-				metadataXml: metadataXmlInput,
-				issuer: issuerInput,
-				clientId: clientIdInput,
-				clientSecret: clientSecretInput,
-			})[first].current?.focus();
+			const input = form.elements.namedItem(first);
+			if (input instanceof HTMLElement) input.focus();
 			return;
 		}
 
@@ -347,14 +337,6 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 			setSubmitted(false);
 			setTested(false);
 			testing.clearFailure();
-		});
-	};
-
-	const test = (run: () => unknown) => {
-		setTested(false);
-		testing.run(async () => {
-			await run();
-			setTested(true);
 		});
 	};
 
@@ -387,30 +369,22 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 			noValidate
 			onSubmit={(event) => {
 				event.preventDefault();
-				submit();
+				submit(event.currentTarget);
 			}}
 			{...getStyles("root")}
 			{...others}
 		>
 			<Stack gap="xl">
-				<Input.Wrapper
+				<SegmentedField
 					label={protocolLabel}
-					labelElement="div"
-					labelProps={{ id: `${id}-protocol` }}
-					withBlockChildren
+					data={[
+						{ value: "saml" as const, label: samlLabel },
+						{ value: "oidc" as const, label: oidcLabel },
+					]}
+					value={draft.protocol}
+					onChange={(protocol) => update({ protocol })}
 					{...getStyles("protocol")}
-				>
-					<SegmentedControl
-						fullWidth
-						aria-labelledby={`${id}-protocol`}
-						data={[
-							{ value: "saml" as const, label: samlLabel },
-							{ value: "oidc" as const, label: oidcLabel },
-						]}
-						value={draft.protocol}
-						onChange={(protocol) => update({ protocol })}
-					/>
-				</Input.Wrapper>
+				/>
 
 				{copied.length > 0 &&
 					section(
@@ -436,7 +410,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 							</Radio.Group>
 							{draft.metadataSource === "url" ? (
 								<TextInput
-									ref={metadataUrlInput}
+									name="metadataUrl"
 									type="url"
 									aria-label={metadataLabel}
 									placeholder={metadataUrlPlaceholder}
@@ -447,7 +421,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 								/>
 							) : (
 								<Textarea
-									ref={metadataXmlInput}
+									name="metadataXml"
 									aria-label={metadataLabel}
 									placeholder={metadataXmlPlaceholder}
 									required
@@ -465,7 +439,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 					) : (
 						<>
 							<TextInput
-								ref={issuerInput}
+								name="issuer"
 								type="url"
 								label={issuerLabel}
 								placeholder={issuerPlaceholder}
@@ -475,7 +449,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 								error={shown("issuer")}
 							/>
 							<TextInput
-								ref={clientIdInput}
+								name="clientId"
 								label={clientIdLabel}
 								placeholder={clientIdLabel}
 								required
@@ -486,7 +460,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 								error={shown("clientId")}
 							/>
 							<PasswordInput
-								ref={clientSecretInput}
+								name="clientSecret"
 								label={clientSecretLabel}
 								placeholder={clientSecretLabel}
 								description={keepsSecret && keepSecretDescription}
@@ -535,7 +509,17 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 				<Group justify="flex-end" gap="sm" {...getStyles("actions")}>
 					{onTest && (
 						<PermissionGate disabledReason={changed ? unsavedTestReason : undefined}>
-							<Button variant="default" loading={testing.pending} onClick={() => test(onTest)}>
+							<Button
+								variant="default"
+								loading={testing.pending}
+								onClick={() => {
+									setTested(false);
+									testing.run(async () => {
+										await onTest();
+										setTested(true);
+									});
+								}}
+							>
 								{testLabel}
 							</Button>
 						</PermissionGate>

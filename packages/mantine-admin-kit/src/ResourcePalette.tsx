@@ -1,8 +1,9 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { CommandPalette, type CommandPaletteProps, type CommandPaletteRecord } from "mantine-blocks";
 import {
 	type ResourceDefinition as CoreResourceDefinition,
 	type RaRecord,
-	useCanAccessResources,
+	useCanAccessCallback,
 	useCreatePath,
 	useDataProvider,
 	useGetResourceLabel,
@@ -17,6 +18,8 @@ export type ResourcePaletteProps = Omit<CommandPaletteProps, "search">;
 
 const perResource = 5;
 
+type Opened = CoreResourceDefinition & { page: "show" | "edit" };
+
 const matchesId = (idPattern: string | RegExp | undefined, id: string) =>
 	typeof idPattern === "string" ? id.startsWith(idPattern) : (idPattern?.test(id) ?? false);
 
@@ -27,25 +30,39 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 	const createPath = useCreatePath();
 	const getResourceLabel = useGetResourceLabel();
 	const translate = useTranslate();
-	const names = Object.keys(resources);
-	const { canAccess: canShow } = useCanAccessResources({ action: "show", resources: names });
-	const { canAccess: canEdit } = useCanAccessResources({ action: "edit", resources: names });
+	const canAccess = useCanAccessCallback();
+	const queryClient = useQueryClient();
 
-	const opensShow = ({ name, hasShow }: CoreResourceDefinition) => hasShow && canShow?.[name];
-	const opened = Object.values(resources).filter(
-		(resource) => opensShow(resource) || (resource.hasEdit && canEdit?.[resource.name]),
-	);
+	const allows = (action: string, resource: string) =>
+		queryClient
+			.ensureQueryData({
+				queryKey: ["auth", "canAccess", { action, resource }],
+				queryFn: () => canAccess({ action, resource }),
+			})
+			.catch(() => false);
 
-	const option = (resource: CoreResourceDefinition, record: RaRecord): CommandPaletteRecord => ({
+	const opening = async (resource: CoreResourceDefinition): Promise<Opened[]> => {
+		const [canShow, canEdit] = await Promise.all([
+			resource.hasShow && allows("show", resource.name),
+			resource.hasEdit && allows("edit", resource.name),
+		]);
+
+		if (canShow) return [{ ...resource, page: "show" }];
+		if (canEdit) return [{ ...resource, page: "edit" }];
+		return [];
+	};
+
+	const option = (resource: Opened, record: RaRecord): CommandPaletteRecord => ({
 		id: `${resource.name}:${record.id}`,
 		name: recordName(resource, record),
 		description: getResourceLabel(resource.name, 1),
 		icon: definitions.find(({ name }) => name === resource.name)?.icon,
-		href: createPath({ resource: resource.name, id: record.id, type: opensShow(resource) ? "show" : "edit" }),
+		href: createPath({ resource: resource.name, id: record.id, type: resource.page }),
 	});
 
 	const search = async (query: string) => {
 		const id = query.trim();
+		const opened = (await Promise.all(Object.values(resources).map(opening))).flat();
 		const pasted = /\s/.test(id)
 			? []
 			: opened.filter(({ name }) =>

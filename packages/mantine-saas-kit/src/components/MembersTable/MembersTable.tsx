@@ -12,6 +12,7 @@ import {
 	useAsyncAction,
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic } from "react";
+import { gatedAction } from "../../shared/access";
 import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
 import type { TableBlockProps } from "../../shared/tableProps";
 
@@ -198,12 +199,6 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 	const roleOf = (member: MemberRow) => roles.find((role) => role.value === member.role);
 	const own = (member: MemberRow) => !member.invite && currentUserId !== undefined && member.id === currentUserId;
 
-	const allow = (action: MemberAction, subject: WorkspaceMember | WorkspaceInvite, entry: RowAction) => {
-		const { allowed, disabledReason } = accessTo(access, action, subject);
-
-		return allowed && { ...entry, disabledReason };
-	};
-
 	const actionsOf = (member: MemberRow): (RowAction | false | undefined)[] => {
 		if (own(member)) return [];
 
@@ -213,13 +208,13 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		if (invite)
 			return [
 				onResendInvite &&
-					allow("resendInvite", invite, {
+					gatedAction(access, "resendInvite", invite, {
 						label: resendInviteLabel(name),
 						icon: <IconMail size="1em" aria-hidden />,
 						run: () => onResendInvite(invite),
 					}),
 				onRevokeInvite &&
-					allow("revokeInvite", invite, {
+					gatedAction(access, "revokeInvite", invite, {
 						label: revokeInviteLabel(name),
 						icon: <IconX size="1em" aria-hidden />,
 						tone: "danger",
@@ -233,14 +228,14 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		return [
 			member.mfa &&
 				onResetMfa &&
-				allow("resetMfa", member, {
+				gatedAction(access, "resetMfa", member, {
 					label: resetMfaLabel(name),
 					icon: <IconShieldOff size="1em" aria-hidden />,
 					confirm: resetMfaConsequence,
 					run: () => onResetMfa(member),
 				}),
 			onRemove &&
-				allow("remove", member, {
+				gatedAction(access, "remove", member, {
 					label: removeLabel(name),
 					icon: <IconUserMinus size="1em" aria-hidden />,
 					tone: "danger",

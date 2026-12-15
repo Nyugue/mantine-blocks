@@ -1,7 +1,9 @@
 import type { schemaResolver } from "@mantine/form";
 import { createContext, type ReactNode } from "react";
+import type { ConfirmActionProps } from "../components/ConfirmAction/ConfirmAction";
 import type { Shortcut } from "../components/ShortcutHint/ShortcutHint";
 import type { FieldDefinition } from "../core/filters";
+import type { Tone } from "../theme/createTheme";
 
 interface ActionBase {
 	/** Unique across the app */
@@ -53,6 +55,23 @@ export interface ActionForm {
 
 export const asks = (action: { confirm?: ReactNode; fields?: FieldDefinition[] }) =>
 	action.confirm !== undefined || action.fields !== undefined;
+
+export const confirmProps = (
+	action: Partial<ActionForm> & { label: string; tone?: Tone; confirm?: ReactNode },
+): Pick<
+	ConfirmActionProps,
+	"label" | "consequence" | "fields" | "schema" | "defaultValues" | "tone" | "onConfirm"
+> => ({
+	label: action.label,
+	consequence: action.confirm,
+	fields: action.fields,
+	schema: action.schema,
+	defaultValues: action.defaultValues,
+	tone: action.tone,
+	onConfirm: async ({ values }) => {
+		await action.run?.(values);
+	},
+});
 
 /** Runs `run`, or opens `href` as a link */
 export type Action = RunAction | LinkAction;

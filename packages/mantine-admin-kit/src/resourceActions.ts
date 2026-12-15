@@ -2,6 +2,7 @@ import type { FieldDefinition } from "mantine-blocks";
 import {
 	type RaRecord,
 	useDataProvider,
+	useGetResourceLabel,
 	useNotify,
 	useRefresh,
 	useTranslate,
@@ -9,6 +10,7 @@ import {
 	useUpdate,
 	useUpdateMany,
 } from "ra-core";
+import { useCallback } from "react";
 import { definedField, type ResourceAction, type ResourceDefinition } from "./defineResource";
 import { valueAt } from "./record";
 
@@ -16,7 +18,7 @@ export type ResourceCommand = Exclude<ResourceAction, { href: unknown }>;
 
 export const isCommand = (action: ResourceAction): action is ResourceCommand => action.href === undefined;
 
-export function useActionFields(definition: ResourceDefinition) {
+function useActionFields(definition: ResourceDefinition) {
 	const translateLabel = useTranslateLabel();
 
 	return (action: ResourceCommand): FieldDefinition[] | undefined =>
@@ -30,14 +32,14 @@ export function useActionFields(definition: ResourceDefinition) {
 		});
 }
 
-export const startValues = (action: ResourceCommand, record: RaRecord) => ({
+const startValues = (action: ResourceCommand, record: RaRecord) => ({
 	...Object.fromEntries(
 		action.fields?.filter((field) => typeof field === "string").map((name) => [name, valueAt(record, name)]) ?? [],
 	),
 	...(typeof action.defaultValues === "function" ? action.defaultValues(record) : action.defaultValues),
 });
 
-export function useRunAction(definition: ResourceDefinition) {
+function useRunAction(definition: ResourceDefinition) {
 	const dataProvider = useDataProvider();
 	const [update] = useUpdate();
 	const [updateMany] = useUpdateMany();
@@ -89,4 +91,43 @@ export function useRunAction(definition: ResourceDefinition) {
 			await updateMany(definition.name, { ids: records.map(({ id }) => id), data: action.update }, undoably);
 		}
 	};
+}
+
+const agreed = ([first = {}, ...others]: Record<string, unknown>[]) =>
+	Object.fromEntries(
+		Object.entries(first).filter(([key, value]) => {
+			const json = JSON.stringify(value);
+
+			return others.every((other) => JSON.stringify(other[key]) === json);
+		}),
+	);
+
+export function useActionForm(definition: ResourceDefinition) {
+	const actionFields = useActionFields(definition);
+	const runAction = useRunAction(definition);
+	const translate = useTranslate();
+	const getResourceLabel = useGetResourceLabel();
+
+	return useCallback(
+		(action: ResourceCommand, records: RaRecord[]) => {
+			const confirms = records.map((record) =>
+				typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
+			);
+			const fields = actionFields(action);
+
+			return {
+				confirm:
+					new Set(confirms).size > 1
+						? translate("ra.message.bulk_update_content", {
+								name: getResourceLabel(definition.name, 1),
+								smart_count: records.length,
+							})
+						: confirms[0],
+				fields,
+				defaultValues: fields && agreed(records.map((record) => startValues(action, record))),
+				run: (values: Record<string, unknown>) => runAction(action, records, values),
+			};
+		},
+		[actionFields, runAction, translate, getResourceLabel, definition.name],
+	);
 }

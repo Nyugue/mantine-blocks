@@ -1,8 +1,8 @@
 import { type Factory, genericFactory, Stack, useProps } from "@mantine/core";
 import { type PageAction, PageHeader } from "mantine-blocks";
 import { ListBase, type ListBaseProps, type RaRecord, useListContext, useResourceContext } from "ra-core";
-import { type ReactNode, use } from "react";
-import { DefinitionsContext } from "./defineResource";
+import type { ReactNode } from "react";
+import { useDefinitionOf } from "./defineResource";
 import { useCreateAction } from "./pageActions";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -30,8 +30,7 @@ export const List = genericFactory<ListFactory>((_props) => {
 	"use memo";
 
 	const { title, actions, sort, perPage, children, ...props } = useProps("ResourceList", defaultProps, _props);
-	const resource = useResourceContext(props);
-	const definition = use(DefinitionsContext).find(({ name }) => name === resource);
+	const definition = useDefinitionOf(useResourceContext(props));
 
 	return (
 		<ListBase sort={sort ?? definition?.sort} perPage={perPage} {...props}>

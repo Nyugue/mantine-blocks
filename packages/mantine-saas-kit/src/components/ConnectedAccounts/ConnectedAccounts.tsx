@@ -6,7 +6,6 @@ import {
 	type ElementProps,
 	type Factory,
 	factory,
-	Paper,
 	type StylesApiProps,
 	ThemeIcon,
 	useProps,
@@ -14,6 +13,7 @@ import {
 } from "@mantine/core";
 import { ConfirmAction, type DateLike, formatDate, ListRow, useAsyncAction, useFormatSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
+import { RowList } from "../../shared/RowList";
 import type { SignInProvider } from "../../shared/signInProviders";
 
 export interface ConnectedAccount {
@@ -124,20 +124,12 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 
 	return (
 		<Box {...getStyles("root")} {...others}>
-			<Paper withBorder={withBorder} role="list" {...getStyles("list")}>
-				{providers.map((provider, index) => {
+			<RowList withBorder={withBorder} {...getStyles("list")}>
+				{providers.map((provider) => {
 					const account = accounts.find((candidate) => candidate.provider === provider.value);
 
 					return (
-						<Box
-							key={provider.value}
-							role="listitem"
-							px="md"
-							py="sm"
-							{...getStyles("row", {
-								style: index > 0 ? { borderTop: "1px solid var(--mantine-color-default-border)" } : undefined,
-							})}
-						>
+						<Box key={provider.value} role="listitem" px="md" py="sm" {...getStyles("row")}>
 							<ListRow
 								label={provider.label}
 								description={
@@ -198,7 +190,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 						</Box>
 					);
 				})}
-			</Paper>
+			</RowList>
 		</Box>
 	);
 });

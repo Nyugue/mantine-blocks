@@ -3,8 +3,6 @@ import {
 	Button,
 	type Factory,
 	factory,
-	Group,
-	Modal,
 	Radio,
 	Stack,
 	type StylesApiProps,
@@ -17,13 +15,12 @@ import {
 	type DateLike,
 	type DialogStateProps,
 	formatDate,
-	PermissionGate,
 	useAsyncAction,
 	useDialogState,
 	useFormatSettings,
-	withTrigger,
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { DialogFrame } from "../../shared/DialogFrame";
 
 export type CancelSubscriptionStylesNames =
 	| "body"
@@ -184,111 +181,104 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 			setOpened(false);
 		});
 
-	if (disabledReason)
-		return children ? <PermissionGate disabledReason={disabledReason}>{children}</PermissionGate> : null;
-
 	return (
-		<>
-			{withTrigger(children, () => setOpened(true))}
-			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset}>
-				<Modal.Overlay />
-				<Modal.Content>
-					<Modal.Header>
-						<Modal.Title>{title}</Modal.Title>
-						<Modal.CloseButton aria-label={closeLabel} />
-					</Modal.Header>
-					<Modal.Body>
-						<Stack gap="md" {...getStyles("body")}>
-							{step === "reason" && (
-								<>
-									<Radio.Group label={reasonsLabel} value={reason} onChange={setReason} {...getStyles("reasons")}>
-										<Stack gap="xs" mt="xs">
-											{reasons.map((candidate) => (
-												<Radio key={candidate.value} value={candidate.value} label={candidate.label} />
-											))}
-										</Stack>
-									</Radio.Group>
-									{withComment && (
-										<Textarea
-											label={commentLabel}
-											value={comment}
-											onChange={(event) => setComment(event.currentTarget.value)}
-											autosize
-											minRows={2}
-											maxRows={6}
-											{...getStyles("comment")}
-										/>
-									)}
-								</>
-							)}
+		<DialogFrame
+			trigger={children}
+			disabledReason={disabledReason}
+			opened={opened}
+			onChange={setOpened}
+			onExitTransitionEnd={reset}
+			pending={pending}
+			title={title}
+			closeLabel={closeLabel}
+			actions={
+				<>
+					{step === "reason" ? (
+						<Button variant="default" onClick={close}>
+							{keepLabel}
+						</Button>
+					) : (
+						<Button
+							variant="default"
+							disabled={pending}
+							onClick={() => {
+								clearFailure();
+								setStep(step === "confirm" && offered ? "offer" : "reason");
+							}}
+						>
+							{backLabel}
+						</Button>
+					)}
+					{step === "confirm" ? (
+						<Button color="danger" loading={pending} onClick={() => closeAfter(() => onCancel(details))}>
+							{confirmLabel}
+						</Button>
+					) : (
+						<Button
+							variant="default"
+							disabled={pending}
+							onClick={() => {
+								clearFailure();
+								setStep(step === "reason" && offered ? "offer" : "confirm");
+							}}
+						>
+							{continueLabel}
+						</Button>
+					)}
+					{step === "offer" && offered && (
+						<Button loading={pending} onClick={() => closeAfter(offered.onAccept)}>
+							{offered.acceptLabel}
+						</Button>
+					)}
+				</>
+			}
+			getStyles={getStyles}
+		>
+			<Stack gap="md" {...getStyles("body")}>
+				{step === "reason" && (
+					<>
+						<Radio.Group label={reasonsLabel} value={reason} onChange={setReason} {...getStyles("reasons")}>
+							<Stack gap="xs" mt="xs">
+								{reasons.map((candidate) => (
+									<Radio key={candidate.value} value={candidate.value} label={candidate.label} />
+								))}
+							</Stack>
+						</Radio.Group>
+						{withComment && (
+							<Textarea
+								label={commentLabel}
+								value={comment}
+								onChange={(event) => setComment(event.currentTarget.value)}
+								autosize
+								minRows={2}
+								maxRows={6}
+								{...getStyles("comment")}
+							/>
+						)}
+					</>
+				)}
 
-							{step === "offer" && offered && (
-								<Text size="sm" {...getStyles("offer")}>
-									{offered.description}
-								</Text>
-							)}
+				{step === "offer" && offered && (
+					<Text size="sm" {...getStyles("offer")}>
+						{offered.description}
+					</Text>
+				)}
 
-							{step === "confirm" && (
-								<Text size="sm" {...getStyles("consequence")}>
-									{consequence(
-										endsAt == null
-											? undefined
-											: formatDate(endsAt, "date", settings.locale, settings.timeZone, settings),
-									)}
-								</Text>
-							)}
+				{step === "confirm" && (
+					<Text size="sm" {...getStyles("consequence")}>
+						{consequence(
+							endsAt == null ? undefined : formatDate(endsAt, "date", settings.locale, settings.timeZone, settings),
+						)}
+					</Text>
+				)}
 
-							{failure && (
-								<Alert color="danger" variant="light" {...getStyles("error")}>
-									{failure}
-								</Alert>
-							)}
-						</Stack>
-					</Modal.Body>
-					<Modal.Footer>
-						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
-							{step === "reason" ? (
-								<Button variant="default" onClick={close}>
-									{keepLabel}
-								</Button>
-							) : (
-								<Button
-									variant="default"
-									disabled={pending}
-									onClick={() => {
-										clearFailure();
-										setStep(step === "confirm" && offered ? "offer" : "reason");
-									}}
-								>
-									{backLabel}
-								</Button>
-							)}
-							{step === "confirm" ? (
-								<Button color="danger" loading={pending} onClick={() => closeAfter(() => onCancel(details))}>
-									{confirmLabel}
-								</Button>
-							) : (
-								<Button
-									variant="default"
-									disabled={pending}
-									onClick={() => {
-										clearFailure();
-										setStep(step === "reason" && offered ? "offer" : "confirm");
-									}}
-								>
-									{continueLabel}
-								</Button>
-							)}
-							{step === "offer" && offered && (
-								<Button loading={pending} onClick={() => closeAfter(offered.onAccept)}>
-									{offered.acceptLabel}
-								</Button>
-							)}
-						</Group>
-					</Modal.Footer>
-				</Modal.Content>
-			</Modal.Root>
-		</>
+				{failure && (
+					<Alert color="danger" variant="light" {...getStyles("error")}>
+						{failure}
+					</Alert>
+				)}
+			</Stack>
+		</DialogFrame>
 	);
 });
 

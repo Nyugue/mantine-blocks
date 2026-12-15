@@ -10,7 +10,6 @@ import {
 	factory,
 	Grid,
 	Group,
-	Paper,
 	Stack,
 	type StylesApiProps,
 	Switch,
@@ -24,6 +23,8 @@ import {
 import { IconNetwork, IconTrash } from "@tabler/icons-react";
 import { ConfirmAction, ListRow, Locked, useAsyncAction } from "mantine-blocks";
 import { type ReactNode, useOptimistic, useState } from "react";
+import { useAddInput } from "../../shared/addInput";
+import { RowList } from "../../shared/RowList";
 
 export interface IpAllowlistEntry {
 	/** An address, such as "203.0.113.42", or a range in CIDR notation, such as "203.0.113.0/24" or "2001:db8::/32" */
@@ -176,6 +177,8 @@ const coversAddress = (entry: IpAllowlistEntry, address: IpRange) => {
 	return range !== undefined && covers(range, address);
 };
 
+const isRange = (value: string) => parseRange(value) !== undefined;
+
 export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 	"use memo";
 
@@ -230,18 +233,14 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 	const enforcing = useAsyncAction(errorMessage);
 	const adding = useAsyncAction<"current" | "form">(errorMessage);
 	const [shownEnforced, setShownEnforced] = useOptimistic(enforced);
-	const [address, setAddress] = useState("");
+	const address = useAddInput(adding, isRange, addressInvalidMessage, "form");
 	const [label, setLabel] = useState("");
-	const [submitted, setSubmitted] = useState(false);
 
 	const current = currentIp === undefined ? undefined : parseRange(currentIp);
 	const lettingIn = current ? entries.filter((entry) => coversAddress(entry, current)) : entries;
 	const lockedReason = !shownEnforced && lettingIn.length === 0 ? lockoutReason : undefined;
 	const removeLockedReason = (entry: IpAllowlistEntry) =>
 		shownEnforced && lettingIn.length === 1 && lettingIn[0] === entry ? removeLockoutReason : undefined;
-
-	const candidate = address.trim().toLowerCase();
-	const invalid = parseRange(candidate) === undefined;
 
 	const removeButton = (entry: IpAllowlistEntry, open?: () => void) => (
 		<ActionIcon variant="subtle" color="neutral" aria-label={removeLabel(entry.value)} onClick={open}>
@@ -303,92 +302,69 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 					</Alert>
 				)}
 
-				{entries.length === 0 ? (
-					<Paper withBorder={withBorder} p="lg" {...getStyles("list")}>
-						<EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />
-					</Paper>
-				) : (
-					<Paper withBorder={withBorder} role="list" {...getStyles("list")}>
-						{entries.map((entry, index) => {
-							const removeReason = removeLockedReason(entry);
+				<RowList
+					withBorder={withBorder}
+					empty={entries.length === 0 && <EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />}
+					{...getStyles("list")}
+				>
+					{entries.map((entry) => {
+						const removeReason = removeLockedReason(entry);
 
-							return (
-								<ListRow
-									key={entry.value}
-									role="listitem"
-									px="md"
-									py="sm"
-									label={entry.value}
-									description={entry.label}
-									leftSection={
-										<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-											<IconNetwork size="1.25em" aria-hidden />
-										</ThemeIcon>
-									}
-									rightSection={
-										onRemove && (
-											<ConfirmAction
-												label={removeLabel(entry.value)}
-												consequence={removeConsequence}
-												tone="danger"
-												errorMessage={errorMessage}
-												disabledReason={removeReason}
-												onConfirm={async () => {
-													await onRemove(entry);
-												}}
-											>
-												{(open) =>
-													removeReason ? (
-														removeButton(entry)
-													) : (
-														<Tooltip label={removeLabel(entry.value)}>{removeButton(entry, open)}</Tooltip>
-													)
-												}
-											</ConfirmAction>
-										)
-									}
-									{...getStyles("row", {
-										style: index > 0 ? { borderTop: "1px solid var(--mantine-color-default-border)" } : undefined,
-									})}
-								/>
-							);
-						})}
-					</Paper>
-				)}
+						return (
+							<ListRow
+								key={entry.value}
+								role="listitem"
+								px="md"
+								py="sm"
+								label={entry.value}
+								description={entry.label}
+								leftSection={
+									<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
+										<IconNetwork size="1.25em" aria-hidden />
+									</ThemeIcon>
+								}
+								rightSection={
+									onRemove && (
+										<ConfirmAction
+											label={removeLabel(entry.value)}
+											consequence={removeConsequence}
+											tone="danger"
+											errorMessage={errorMessage}
+											disabledReason={removeReason}
+											onConfirm={async () => {
+												await onRemove(entry);
+											}}
+										>
+											{(open) =>
+												removeReason ? (
+													removeButton(entry)
+												) : (
+													<Tooltip label={removeLabel(entry.value)}>{removeButton(entry, open)}</Tooltip>
+												)
+											}
+										</ConfirmAction>
+									)
+								}
+								{...getStyles("row")}
+							/>
+						);
+					})}
+				</RowList>
 
 				{onAdd && (
 					<Box
 						component="form"
 						noValidate
-						onSubmit={(event) => {
-							event.preventDefault();
-							setSubmitted(true);
-							if (invalid) return;
+						onSubmit={address.onSubmit(async (value) => {
 							const name = label.trim();
-							adding.run(async () => {
-								await onAdd({ value: candidate, ...(name !== "" && { label: name }) });
-								setAddress("");
-								setLabel("");
-								setSubmitted(false);
-							}, "form");
-						}}
+							await onAdd({ value, ...(name !== "" && { label: name }) });
+							setLabel("");
+						})}
 						{...getStyles("form")}
 					>
 						<Grid gap="sm" align="flex-start">
 							<Grid.Col span={{ base: 12, sm: 7 }}>
-								<TextInput
-									label={addressLabel}
-									placeholder={addressPlaceholder}
-									autoComplete="off"
-									spellCheck={false}
-									value={address}
-									onChange={(event) => {
-										setAddress(event.currentTarget.value);
-										adding.clearFailure();
-									}}
-									error={(adding.key === "form" && adding.failure) || (submitted && invalid && addressInvalidMessage)}
-									readOnly={adding.pending}
-								/>
+								<TextInput label={addressLabel} placeholder={addressPlaceholder} {...address.inputProps} />
 							</Grid.Col>
 							<Grid.Col span={{ base: 12, sm: 5 }}>
 								<TextInput
@@ -398,21 +374,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 									value={label}
 									onChange={(event) => setLabel(event.currentTarget.value)}
 									readOnly={adding.pending}
-									inputContainer={(children) => (
-										<Group gap="sm" wrap="nowrap">
-											<Box flex={1} miw={0}>
-												{children}
-											</Box>
-											<Button
-												type="submit"
-												variant="default"
-												loading={adding.pending && adding.key === "form"}
-												disabled={adding.pending && adding.key === "current"}
-											>
-												{addLabel}
-											</Button>
-										</Group>
-									)}
+									inputContainer={address.inputContainer(addLabel)}
 								/>
 							</Grid.Col>
 						</Grid>
