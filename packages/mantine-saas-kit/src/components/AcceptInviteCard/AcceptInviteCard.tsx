@@ -16,7 +16,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { notifications, UserChip, type UserChipUser, useAsyncAction } from "mantine-blocks";
+import { notifications, UserChip, type UserChipUser, useAsyncAction, useNotificationsStore } from "mantine-blocks";
 import type { ReactNode } from "react";
 
 export interface InviteWorkspace {
@@ -125,6 +125,8 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 		...others
 	} = props;
 
+	const toasts = useNotificationsStore();
+
 	const getStyles = useStyles<AcceptInviteCardFactory>({
 		name: "AcceptInviteCard",
 		classes: {},
@@ -147,7 +149,7 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 		run(async () => {
 			await onAccept();
 			const message = successMessage(workspace.name);
-			if (message) notifications.show({ color: "success", message });
+			if (message) notifications.show({ color: "success", message }, toasts);
 		}, "accept");
 
 	return (

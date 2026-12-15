@@ -81,7 +81,12 @@ export function usePreference<Value>(key: string | undefined, defaultValue: Valu
 
 	const reset = useCallback(() => {
 		if (key === undefined) setUnkeyed(defaultValue);
-		else store.setState(({ [key]: _removed, ...others }) => others);
+		else
+			store.setState((state) => {
+				const others = { ...state };
+				delete others[key];
+				return others;
+			});
 	}, [store, key, defaultValue]);
 
 	return [value, set, reset] as const;

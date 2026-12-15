@@ -270,7 +270,7 @@ export function useOperatorMenu<Operator extends FilterOperator>(
 		operatorLabels,
 		operatorLabel,
 	}: { operators: readonly Operator[]; operatorLabels: Record<Operator, string>; operatorLabel: string },
-	carry?: (operator: Operator) => FilterValue | undefined,
+	carry?: (operator: Operator, value: FilterValue | undefined) => FilterValue | undefined,
 ) {
 	const [condition, setCondition] = useFieldCondition(field);
 	const [picked, setPicked] = useState<Operator>();
@@ -285,7 +285,7 @@ export function useOperatorMenu<Operator extends FilterOperator>(
 			setPicked(next);
 			setCondition(
 				takesValue(next)
-					? { field, operator: next, value: carry ? carry(next) : condition?.value }
+					? { field, operator: next, value: carry ? carry(next, condition?.value) : condition?.value }
 					: { field, operator: next },
 			);
 		},

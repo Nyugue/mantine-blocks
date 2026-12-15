@@ -70,6 +70,7 @@ export interface DashboardProps extends FilterScopeProps, BoxProps, StylesApiPro
 	updatedLabel?: string;
 	/** Shown when a refresh throws something other than an Error @default "Couldn't refresh. Try again." */
 	errorMessage?: ReactNode;
+	__staticSelector?: string;
 }
 
 export type DashboardFactory = Factory<{
@@ -184,6 +185,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 		chartsProps,
 		children,
 		mod,
+		__staticSelector,
 		classNames,
 		className,
 		style,
@@ -195,7 +197,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 	} = props;
 
 	const getStyles = useStyles<DashboardFactory>({
-		name: "Dashboard",
+		name: ["Dashboard", __staticSelector],
 		classes,
 		props,
 		className,
@@ -265,7 +267,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 		const before = () => {
 			flushSync(() => setMedium("paper"));
-			tidy ??= layOut();
+			if (!tidy) tidy = layOut();
 		};
 
 		const after = () => {

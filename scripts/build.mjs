@@ -38,7 +38,7 @@ const bundle = await rolldown({
 	tsconfig: "tsconfig.build.json",
 	moduleTypes: { ".css": "js" },
 	plugins: [
-		babel({ presets: [reactCompilerPreset()] }),
+		babel({ presets: [reactCompilerPreset({ panicThreshold: "all_errors" })] }),
 		postcssPlugin({ extract: true, modules: { generateScopedName } }),
 		banner((chunk) => {
 			const name = chunk.fileName.replace(/\.(mjs|cjs)$/, "");

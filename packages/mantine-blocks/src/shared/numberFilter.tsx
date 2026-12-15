@@ -49,6 +49,13 @@ export interface NumberInputSlot {
 	chip: boolean;
 }
 
+function carryNumber(next: NumberOperator, value: FilterValue | undefined): FilterValue {
+	const [min, max] = asRange(value);
+	const single = typeof value === "number" ? value : null;
+
+	return next === "between" ? [single ?? min, max] : (single ?? min ?? max);
+}
+
 export function NumberLikeFilter({
 	field,
 	label,
@@ -73,7 +80,7 @@ export function NumberLikeFilter({
 	const { condition, setCondition, operator, menu } = useOperatorMenu(
 		field,
 		{ operators, operatorLabels, operatorLabel },
-		(next: NumberOperator): FilterValue => (next === "between" ? [single ?? min, max] : (single ?? min ?? max)),
+		carryNumber,
 	);
 
 	const [min, max] = asRange(condition?.value);

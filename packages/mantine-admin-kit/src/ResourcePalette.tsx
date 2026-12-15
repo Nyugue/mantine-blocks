@@ -36,17 +36,13 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 		(resource) => opensShow(resource) || (resource.hasEdit && canEdit?.[resource.name]),
 	);
 
-	const option = (resource: CoreResourceDefinition, record: RaRecord): CommandPaletteRecord => {
-		const Icon = resource.icon;
-
-		return {
-			id: `${resource.name}:${record.id}`,
-			name: recordName(resource, record),
-			description: getResourceLabel(resource.name, 1),
-			icon: Icon && <Icon size={18} />,
-			href: createPath({ resource: resource.name, id: record.id, type: opensShow(resource) ? "show" : "edit" }),
-		};
-	};
+	const option = (resource: CoreResourceDefinition, record: RaRecord): CommandPaletteRecord => ({
+		id: `${resource.name}:${record.id}`,
+		name: recordName(resource, record),
+		description: getResourceLabel(resource.name, 1),
+		icon: definitions.find(({ name }) => name === resource.name)?.icon,
+		href: createPath({ resource: resource.name, id: record.id, type: opensShow(resource) ? "show" : "edit" }),
+	});
 
 	const search = async (query: string) => {
 		const id = query.trim();

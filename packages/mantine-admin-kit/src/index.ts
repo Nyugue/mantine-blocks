@@ -1,5 +1,4 @@
 export { Admin, type AdminProps } from "./Admin";
-export { BulkDeleteButton, type BulkDeleteButtonProps } from "./BulkDeleteButton";
 export { Create, type CreateProps } from "./Create";
 export { DataTable, DataTableCol, type DataTableColProps, type DataTableProps } from "./DataTable";
 export {
@@ -9,11 +8,12 @@ export {
 	type ResourceFormSection,
 } from "./defineResource";
 export { Edit, type EditProps } from "./Edit";
-export { Layout, type LayoutProps } from "./Layout";
+export { AdminUserMenu, type AdminUserMenuProps, Layout, type LayoutProps } from "./Layout";
 export { List, type ListProps } from "./List";
 export { Login, type LoginProps } from "./Login";
 export { ReferenceField, type ReferenceFieldProps } from "./ReferenceField";
 export { ResourceDashboard, type ResourceDashboardProps, type ResourceMetric } from "./ResourceDashboard";
+export { ResourceDetailPage, type ResourceDetailPageProps } from "./ResourceDetailPage";
 export { ResourceDetails, type ResourceDetailsProps } from "./ResourceDetails";
 export { ResourceFilterBar, type ResourceFilterBarProps } from "./ResourceFilterBar";
 export { ResourceForm, type ResourceFormProps } from "./ResourceForm";

@@ -28,7 +28,7 @@ export function App() {
 }
 ```
 
-It also renders Mantine's toasts. Show one with `notifications.show` from `mantine-blocks`, which takes [Mantine's options](https://mantine.dev/x/notifications/), so your app doesn't install `@mantine/notifications`.
+It also renders Mantine's toasts. Show one with `notifications.show` from `mantine-blocks`, which takes [Mantine's options](https://mantine.dev/x/notifications/), so your app doesn't install `@mantine/notifications`. When you give `BlocksProvider` a store of your own in `stores.notifications`, pass `useNotificationsStore()` as `notifications.show`'s second argument, as the blocks do.
 
 When rendering on a server, add Mantine's `ColorSchemeScript` as [Mantine's guide for your framework](https://mantine.dev/getting-started/) shows, and set `defaultFormats={{ locale: "en-US" }}` so dates and numbers format the same on the server and in the browser.
 

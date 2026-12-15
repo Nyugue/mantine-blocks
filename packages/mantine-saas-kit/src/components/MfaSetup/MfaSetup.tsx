@@ -22,6 +22,7 @@ import {
 	useAsyncAction,
 	useDialogState,
 	useFormatSettings,
+	useNotificationsStore,
 	withTrigger,
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
@@ -133,6 +134,8 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		attributes,
 	} = props;
 
+	const toasts = useNotificationsStore();
+
 	const getStyles = useStyles<MfaSetupFactory>({
 		name: "MfaSetup",
 		classes: {},
@@ -172,7 +175,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 			}
 
 			setOpened(false);
-			if (successMessage) notifications.show({ color: "success", message: successMessage });
+			if (successMessage) notifications.show({ color: "success", message: successMessage }, toasts);
 		});
 
 	return (

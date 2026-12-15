@@ -1,7 +1,6 @@
 import { IconCurrencyDollar, IconUserPlus } from "@tabler/icons-react";
 import { ResourceDashboard, ResourceTable } from "mantine-admin-kit";
 import { Panel } from "mantine-blocks";
-import { ListBase } from "ra-core";
 
 const paid = { status_neq: "cancelled" };
 
@@ -31,14 +30,7 @@ export function Dashboard() {
 			]}
 		>
 			<Panel title="Pending orders" bodyPadding={0}>
-				<ListBase
-					resource="orders"
-					filter={{ status: "ordered" }}
-					sort={{ field: "date", order: "DESC" }}
-					disableSyncWithLocation
-				>
-					<ResourceTable omit={["status", "returned"]} bulkActionButtons={false} />
-				</ListBase>
+				<ResourceTable resource="orders" filter={{ status: "ordered" }} omit={["status", "returned"]} />
 			</Panel>
 		</ResourceDashboard>
 	);

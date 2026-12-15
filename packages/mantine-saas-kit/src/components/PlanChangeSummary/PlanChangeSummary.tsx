@@ -59,8 +59,8 @@ export interface PlanChangeSummaryProps
 	currency?: string;
 	/** What the new plan costs at its next renewal, and when */
 	nextRenewal?: { amount: number; renewsAt: DateLike };
-	/** Changes the plan. It may be async: the button stays pending and the error shows if it throws. */
-	onConfirm: () => unknown;
+	/** Changes the plan, from a button that shows only when it's given. It may be async: the button stays pending and the error shows if it throws. */
+	onConfirm?: () => unknown;
 	/** Shows a button to go back, such as to the plans or out of the modal */
 	onBack?: () => void;
 	/** @default (amount, interval) => interval ? `${amount} / ${interval}` : amount */
@@ -215,16 +215,20 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 					</Alert>
 				)}
 
-				<Group justify="flex-end" gap="sm" {...getStyles("footer")}>
-					{onBack && (
-						<Button variant="default" disabled={pending} onClick={onBack}>
-							{backLabel}
-						</Button>
-					)}
-					<Button loading={pending} onClick={() => run(onConfirm)}>
-						{confirmLabel}
-					</Button>
-				</Group>
+				{(onBack || onConfirm) && (
+					<Group justify="flex-end" gap="sm" {...getStyles("footer")}>
+						{onBack && (
+							<Button variant="default" disabled={pending} onClick={onBack}>
+								{backLabel}
+							</Button>
+						)}
+						{onConfirm && (
+							<Button loading={pending} onClick={() => run(onConfirm)}>
+								{confirmLabel}
+							</Button>
+						)}
+					</Group>
+				)}
 			</Stack>
 		</Box>
 	);

@@ -16,16 +16,21 @@ export interface CreateProps<RecordType extends Omit<RaRecord, "id"> = any>
 	extends Omit<CreateBaseProps<RecordType>, "render"> {
 	/** @default `ra.page.create` from the i18nProvider, such as "Create Customer" */
 	title?: ReactNode;
+	/** Where it goes once saved @default the record page, else its edit page, else the list */
+	redirect?: CreateBaseProps<RecordType>["redirect"];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function Create<RecordType extends Omit<RaRecord, "id"> = any>({
 	title,
+	redirect,
 	children,
 	...props
 }: CreateProps<RecordType>) {
+	const { hasShow, hasEdit } = useResourceDefinition(props);
+
 	return (
-		<CreateBase<RecordType> {...props}>
+		<CreateBase<RecordType> redirect={redirect ?? (hasShow ? "show" : hasEdit ? "edit" : "list")} {...props}>
 			<CreateView title={title}>{children}</CreateView>
 		</CreateBase>
 	);

@@ -23,6 +23,8 @@ function PlainTextInput({ onChange, ...others }: TextInputSlot) {
 	return <TextInput {...others} onChange={(event) => onChange(event.currentTarget.value)} />;
 }
 
+const unchanged = (value: string) => value;
+
 export function TextLikeFilter<Operator extends FilterOperator>({
 	field,
 	label,
@@ -33,7 +35,7 @@ export function TextLikeFilter<Operator extends FilterOperator>({
 	operatorLabels,
 	placeholder,
 	input: Input = PlainTextInput,
-	format = (value) => value,
+	format = unchanged,
 	getStyles,
 }: Required<FilterProps> & {
 	operators: Operator[];

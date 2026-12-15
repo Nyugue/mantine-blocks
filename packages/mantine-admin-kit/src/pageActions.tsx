@@ -1,10 +1,13 @@
 import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import type { PageAction } from "mantine-blocks";
 import {
 	type RaRecord,
+	useAuthProvider,
 	useCanAccess,
 	useCreatePath,
 	useDeleteController,
+	useRecordContext,
 	useResourceContext,
 	useResourceDefinition,
 	useTranslate,
@@ -78,6 +81,31 @@ export function useRecordPage(resource: string) {
 	return hasShow && canShow ? "show" : hasEdit && canEdit ? "edit" : undefined;
 }
 
+export function useAllowedActions(resource: string, names: string[], record: RaRecord | null | undefined) {
+	const authProvider = useAuthProvider();
+	const checked = Boolean(authProvider?.canAccess);
+	const { data: allowed } = useQuery({
+		queryKey: ["auth", "canAccess", { resource, actions: names, recordId: record?.id }],
+		queryFn: async ({ signal }) => {
+			const checks = await Promise.all(
+				names.map((action) =>
+					authProvider?.canAccess?.({
+						resource,
+						action,
+						record: record ?? undefined,
+						signal: authProvider.supportAbortSignal ? signal : undefined,
+					}),
+				),
+			);
+
+			return Object.fromEntries(names.map((name, index) => [name, checks[index] === true]));
+		},
+		enabled: checked && record !== undefined && names.length > 0,
+	});
+
+	return (name: string) => !checked || allowed?.[name] === true;
+}
+
 export function useRecordActions(definition: ResourceDefinition | undefined, page: "show" | "edit") {
 	const resource = useResourceContext() as string;
 	const { hasShow } = useResourceDefinition({ resource });
@@ -86,6 +114,8 @@ export function useRecordActions(definition: ResourceDefinition | undefined, pag
 	const defined = definition ?? { name: resource, fields: [] };
 	const actionFields = useActionFields(defined);
 	const runAction = useRunAction(defined);
+	const current = useRecordContext();
+	const isAllowed = useAllowedActions(resource, Object.keys(definition?.actions ?? {}), current);
 
 	return (record: RaRecord): PageAction[] => {
 		const edit = page === "show" ? editAction(record) : [];
@@ -93,30 +123,32 @@ export function useRecordActions(definition: ResourceDefinition | undefined, pag
 		if (!definition || (page === "edit" && hasShow)) return edit;
 
 		return [
-			...deleteAction,
+			...(definition.delete === false ? [] : deleteAction),
 			...edit,
-			...Object.entries(definition.actions ?? {}).map(([name, action]): PageAction => {
-				const { label, icon: Icon, tone } = action;
-				const shared = {
-					id: `${definition.name}.${name}`,
-					label,
-					icon: Icon && <Icon size="1em" />,
-					tone,
-					disabledReason: action.disabledReason?.(record),
-				};
+			...Object.entries(definition.actions ?? {})
+				.filter(([name]) => isAllowed(name))
+				.map(([name, action]): PageAction => {
+					const { label, icon, tone } = action;
+					const shared = {
+						id: `${definition.name}.${name}`,
+						label,
+						icon,
+						tone,
+						disabledReason: action.disabledReason?.(record),
+					};
 
-				if (!isCommand(action)) return { ...shared, href: action.href(record), target: action.target };
+					if (!isCommand(action)) return { ...shared, href: action.href(record), target: action.target };
 
-				const fields = actionFields(action);
+					const fields = actionFields(action);
 
-				return {
-					...shared,
-					confirm: typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
-					fields,
-					defaultValues: fields && startValues(action, record),
-					run: (values: Record<string, unknown>) => runAction(action, [record], values),
-				};
-			}),
+					return {
+						...shared,
+						confirm: typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
+						fields,
+						defaultValues: fields && startValues(action, record),
+						run: (values: Record<string, unknown>) => runAction(action, [record], values),
+					};
+				}),
 		];
 	};
 }

@@ -71,8 +71,6 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ChangePlanProps>;
 
-const hidden = { footer: { display: "none" } };
-
 export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 	"use memo";
 
@@ -159,13 +157,7 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 					<Modal.Body>
 						<Stack gap="md" {...getStyles("body")}>
 							{chosen ? (
-								<PlanChangeSummary
-									{...chosen.summary}
-									currency={currency}
-									onConfirm={() => confirm(chosen)}
-									styles={hidden}
-									{...getStyles("summary")}
-								/>
+								<PlanChangeSummary {...chosen.summary} currency={currency} {...getStyles("summary")} />
 							) : (
 								<PricingTable
 									plans={plans}

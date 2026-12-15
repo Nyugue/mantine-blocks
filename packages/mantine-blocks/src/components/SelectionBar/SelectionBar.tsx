@@ -4,17 +4,41 @@ import {
 	Button,
 	type Factory,
 	factory,
+	type GetStylesApi,
 	type StylesApiProps,
 	Text,
+	Tooltip,
 	useProps,
 	useStyles,
+	VisuallyHidden,
 } from "@mantine/core";
 import type { ReactNode } from "react";
 import { formatNumber } from "../../core/format";
 import type { RecordSelection } from "../../hooks/useRecordSelection";
+import { type ActionForm, asks } from "../../shared/actions";
+import { useAsyncAction } from "../../shared/asyncAction";
 import { useFormatSettings } from "../../theme/BlocksProvider";
+import type { Tone } from "../../theme/createTheme";
+import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
+import { PermissionGate } from "../PermissionGate/PermissionGate";
 
-export type SelectionBarStylesNames = "root" | "label" | "divider" | "closeButton";
+export type SelectionBarStylesNames = "root" | "label" | "divider" | "action" | "closeButton";
+
+/** A button of the bar, which runs `run` on the selection */
+export interface BulkAction extends ActionForm {
+	/** The button's text, and the confirmation's title and button */
+	label: string;
+	icon?: ReactNode;
+	tone?: Tone;
+	/** Disables it and shows why */
+	disabledReason?: ReactNode;
+	/** Asks first, with this consequence, then runs */
+	confirm?: ReactNode;
+	/** Replaces the label in the confirmation's title, such as "Delete 3 orders" */
+	title?: ReactNode;
+	/** Shows it pending, such as while what it acts on loads */
+	loading?: boolean;
+}
 
 export interface SelectionBarProps
 	extends Omit<
@@ -24,7 +48,9 @@ export interface SelectionBarProps
 		StylesApiProps<SelectionBarFactory> {
 	/** From `useRecordSelection` */
 	selection: Pick<RecordSelection, "count" | "total" | "canSelectAll" | "selectAll" | "clear">;
-	/** The bulk actions */
+	/** A button each, `{ label, icon, tone, run, confirm, title, fields, schema, defaultValues, disabledReason, loading }`. `run` may be async: the button, or the confirmation, stays pending until it settles. `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. */
+	actions?: (BulkAction | false | null | undefined)[];
+	/** More bulk actions, after `actions` */
 	children?: ReactNode;
 	/** Says how many are selected @default (count, formatted) => `${formatted} selected` */
 	countLabel?: (count: number, formatted: string) => string;
@@ -32,6 +58,8 @@ export interface SelectionBarProps
 	selectAllLabel?: (total: number, formatted: string) => string;
 	/** Accessible name of the close button, which clears the selection @default "Clear selection" */
 	clearLabel?: string;
+	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
 }
 
 export type SelectionBarFactory = Factory<{
@@ -47,7 +75,80 @@ const defaultProps = {
 	countLabel: (_: number, formatted: string) => `${formatted} selected`,
 	selectAllLabel: (_: number, formatted: string) => `Select all ${formatted}`,
 	clearLabel: "Clear selection",
+	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SelectionBarProps>;
+
+interface BulkButtonProps {
+	action: BulkAction;
+	errorMessage: ReactNode;
+	getStyles: GetStylesApi<SelectionBarFactory>;
+}
+
+function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
+	"use memo";
+
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const {
+		label,
+		icon,
+		tone,
+		disabledReason,
+		confirm,
+		title,
+		fields,
+		schema,
+		defaultValues,
+		loading,
+		run: act,
+	} = action;
+
+	const button = (onClick?: () => void) => (
+		<Button
+			variant="subtle"
+			size="xs"
+			color={failure ? "danger" : tone}
+			leftSection={icon}
+			loading={loading || pending}
+			onClick={onClick}
+			{...getStyles("action")}
+		>
+			{label}
+		</Button>
+	);
+
+	if (asks(action))
+		return (
+			<ConfirmAction
+				label={label}
+				title={title}
+				consequence={confirm}
+				fields={fields}
+				schema={schema}
+				defaultValues={defaultValues}
+				tone={tone}
+				disabledReason={disabledReason}
+				errorMessage={errorMessage}
+				onConfirm={async ({ values }) => {
+					await act(values);
+				}}
+			>
+				{button()}
+			</ConfirmAction>
+		);
+
+	if (disabledReason) return <PermissionGate disabledReason={disabledReason}>{button()}</PermissionGate>;
+
+	return (
+		<>
+			<Tooltip label={failure} color="danger" disabled={!failure}>
+				{button(() => run(() => act({})))}
+			</Tooltip>
+			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
+		</>
+	);
+}
+
+const isAction = (action: BulkAction | false | null | undefined): action is BulkAction => Boolean(action);
 
 export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 	"use memo";
@@ -55,10 +156,12 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 	const props = useProps("SelectionBar", defaultProps, _props);
 	const {
 		selection,
+		actions,
 		children,
 		countLabel,
 		selectAllLabel,
 		clearLabel,
+		errorMessage,
 		classNames,
 		className,
 		style,
@@ -106,6 +209,9 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 				</Button>
 			)}
 			<ActionBar.Divider {...getStyles("divider")} />
+			{actions?.filter(isAction).map((action) => (
+				<BulkButton key={action.label} action={action} errorMessage={errorMessage} getStyles={getStyles} />
+			))}
 			{children}
 			<ActionBar.CloseButton aria-label={clearLabel} {...getStyles("closeButton")} />
 		</ActionBar>

@@ -38,6 +38,7 @@
 	},
 	"peerDependencies": {
 		"@mantine/core": "catalog:",
+		"@tanstack/react-query": "^5.0.0",
 		"mantine-blocks": "workspace:^",
 		"ra-core": "^5.15.0",
 		"react": "^19.0.0",

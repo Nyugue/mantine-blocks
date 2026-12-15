@@ -173,11 +173,13 @@ function ConfirmContent({
 
 			if (result?.issues) return;
 
+			const confirmed = {
+				reason: reason ? reasonText.trim() : undefined,
+				values: result ? (result.value as Record<string, unknown>) : typedValues,
+			};
+
 			try {
-				await onConfirm({
-					reason: reason ? reasonText.trim() : undefined,
-					values: result ? (result.value as Record<string, unknown>) : typedValues,
-				});
+				await onConfirm(confirmed);
 				close();
 			} catch (error) {
 				const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };

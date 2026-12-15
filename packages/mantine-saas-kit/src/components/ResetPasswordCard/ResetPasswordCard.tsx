@@ -9,7 +9,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { notifications, useAsyncAction, useBlocksSettings } from "mantine-blocks";
+import { notifications, useAsyncAction, useBlocksSettings, useNotificationsStore } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
 import type { PasswordRule } from "../../shared/passwordRules";
@@ -92,6 +92,8 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 		...others
 	} = props;
 
+	const toasts = useNotificationsStore();
+
 	const getStyles = useStyles<ResetPasswordCardFactory>({
 		name: "ResetPasswordCard",
 		classes: {},
@@ -121,7 +123,7 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 		setWeak(false);
 		submission.run(async () => {
 			await onSubmit(password);
-			if (successMessage) notifications.show({ color: "success", message: successMessage });
+			if (successMessage) notifications.show({ color: "success", message: successMessage }, toasts);
 		});
 	};
 

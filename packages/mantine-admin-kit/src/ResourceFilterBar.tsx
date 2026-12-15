@@ -1,6 +1,8 @@
+import { type Factory, factory, useProps } from "@mantine/core";
 import {
 	FilterBar,
 	type FilterBarProps,
+	type FilterBarStylesNames,
 	FilterScope,
 	type FilterState,
 	useFieldTypes,
@@ -15,7 +17,12 @@ export type ResourceFilterBarProps = FilterBarProps;
 
 const same = (a: FilterValues, b: FilterValues) => JSON.stringify(a) === JSON.stringify(b);
 
-export function ResourceFilterBar(props: ResourceFilterBarProps) {
+export type ResourceFilterBarFactory = Factory<{ props: ResourceFilterBarProps; stylesNames: FilterBarStylesNames }>;
+
+export const ResourceFilterBar = factory<ResourceFilterBarFactory>((_props) => {
+	"use memo";
+
+	const props = useProps("ResourceFilterBar", {}, _props);
 	const definition = useDefinition("ResourceFilterBar");
 	const { filterValues, setFilters } = useListContext();
 	const translate = useTranslate();
@@ -62,6 +69,7 @@ export function ResourceFilterBar(props: ResourceFilterBarProps) {
 			}}
 		>
 			<FilterBar
+				__staticSelector="ResourceFilterBar"
 				searchPlaceholder={translate("ra.action.search")}
 				addLabel={translate("ra.action.add_filter")}
 				clearAllLabel={translate("ra.navigation.clear_filters")}
@@ -69,4 +77,6 @@ export function ResourceFilterBar(props: ResourceFilterBarProps) {
 			/>
 		</FilterScope>
 	);
-}
+});
+
+ResourceFilterBar.displayName = "mantine-admin-kit/ResourceFilterBar";

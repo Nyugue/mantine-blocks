@@ -100,20 +100,23 @@ The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. I
 | `status`                         | The field its record page shows as a badge beside the title                                                                                                                 |
 | `idPattern`                      | How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id                                                                      |
 | `label`                          | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
-| `icon`                           | Its sidebar icon, a component such as `IconUsers`                                                                                                                           |
-| `sort`                           | The order its list starts in, such as `{ field: "date", order: "DESC" }`                                                                                                    |
+| `icon`                           | Its icon in the sidebar, the command palette and its metrics, an element such as `<IconUsers size={18} />`                                                                  |
+| `sort`                           | The order its list starts in, such as `{ field: "date", order: "DESC" }`, and its records on other records' pages                                                           |
 | `columns`                        | The fields its list shows, in order: every field by default                                                                                                                 |
 | `form`                           | The fields its forms edit, in one group, or groups of them, each with a `title`, a `description` and its `fields`: every field whose type has an input by default           |
 | `actions`                        | Its record page's buttons, by name, the last one filled                                                                                                                     |
 | `list`, `show`, `edit`, `create` | A page of your own in place of the built one, or `false` for none                                                                                                           |
+| `delete`                         | `false` hides Delete on its record page and in its list's selection bar                                                                                                     |
 
-An action has a `label`, and may have an `icon`, a `tone`, a `confirm` consequence that asks first and a `disabledReason`, the last two as functions of the record. It can ask for values first, in a dialog: `fields` takes the names of the resource's fields, which start from the record's values, or fields of its own, which start from `defaultValues`. It does one of three things:
+An action has a `label`, and may have an `icon` element such as `<IconX size="1em" />`, a `tone`, a `confirm` consequence that asks first and a `disabledReason`, the last two as functions of the record. It can ask for values first, in a dialog: `fields` takes the names of the resource's fields, which start from the record's values, or fields of its own, which start from `defaultValues`. It does one of three things:
 
 - `update`: the changes to save to the record, or a function of the record and the values that gives them
 - `run(record, { dataProvider, values })`: code of your own, which may be async, after which the page loads again
 - `href(record)`: a link, with a `target` if needed
 
 Once it's done, an `update` shows its `successMessage`, by default `resources.<name>.notifications.updated` from the `i18nProvider`, else ra-core's `ra.notification.updated`, and a `run` shows its `successMessage` if it has one.
+
+With an `authProvider` that has `canAccess`, an action shows only where `canAccess({ action, resource, record })` allows it, with the action's name as `action`, as Create, Edit and Delete do with theirs.
 
 The first two also show in the bar of rows selected in the list, where they apply to each record they're available for and ask for their values once. A field named there starts from the value the records share, and a `confirm` that gives each record its own text asks ra-core's `ra.message.bulk_update_content` question. An `update` object saves them in one `updateMany`, which can be undone, while an `update` function saves them one by one, straight away.
 
@@ -148,12 +151,11 @@ A date range stays relative in the address, such as `date_within: { last: 30, un
 
 ## Dashboard
 
-`Admin`'s `dashboard` is the page at its root, first in the sidebar. `ResourceDashboard` builds one from metrics over your resources. A metric counts a resource's records through the data provider, or adds up one of their fields with `sum`, shown in that field's format, beside the resource's icon unless it has an `icon` of its own. `filter` picks the records, as the data provider takes filters, and `period` names the date field that the dashboard's period applies to, the last 30 days at first. A metric links to its resource's list on the same filters, `compare` adds the change from the period before, and a chart `type`, such as `"area"`, draws each day of the period. Children come under the metrics:
+`Admin`'s `dashboard` is the page at its root, first in the sidebar. `ResourceDashboard` builds one from metrics over your resources. A metric counts a resource's records through the data provider, or adds up one of their fields with `sum`, shown in that field's format, beside the resource's icon unless it has an `icon` of its own. `filter` picks the records, as the data provider takes filters, and `period` names the date field that the dashboard's period applies to, the last 30 days at first, kept in the preferences under `storageKey` (`mantine-admin-kit.dashboard` by default), or in the address under `urlKey`. A metric links to its resource's list on the same filters, `compare` adds the change from the period before, and a chart `type`, such as `"area"`, draws each day of the period. Children come under the metrics, such as a `ResourceTable` that loads a `resource`'s records itself, in its definition's `sort` and without checkboxes:
 
 ```tsx
 import { ResourceDashboard, ResourceTable } from "mantine-admin-kit";
 import { Panel } from "mantine-blocks";
-import { ListBase } from "ra-core";
 
 function Dashboard() {
 	return (
@@ -172,9 +174,7 @@ function Dashboard() {
 			]}
 		>
 			<Panel title="Pending orders" bodyPadding={0}>
-				<ListBase resource="orders" filter={{ status: "ordered" }} disableSyncWithLocation>
-					<ResourceTable omit={["status"]} />
-				</ListBase>
+				<ResourceTable resource="orders" filter={{ status: "ordered" }} omit={["status"]} />
 			</Panel>
 		</ResourceDashboard>
 	);
@@ -197,17 +197,34 @@ With an `authProvider`, `Admin` signs people in at `/login` with an email and a 
 
 ## Pages of your own
 
-A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, `DataTable`, `ReferenceField` and `SimpleForm` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition:
+A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, with the built pages' defaults: `List` starts in the definition's `sort` with 25 rows a page, and `Edit` and `Create` go to the record page once saved. `DataTable`, `ReferenceField` and `SimpleForm` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition. `ResourceDetailPage` is the built record page, with `Show`'s props, and its children go between the record's fields and its related records:
 
 ```tsx
-import { Edit, List, ResourceFilterBar, ResourceInput, ResourceTable, SimpleForm } from "mantine-admin-kit";
+import { Panel } from "mantine-blocks";
+import {
+	Edit,
+	List,
+	ResourceDetailPage,
+	ResourceFilterBar,
+	ResourceInput,
+	ResourceTable,
+	SimpleForm,
+} from "mantine-admin-kit";
 
 function OrderList() {
 	return (
-		<List sort={{ field: "date", order: "DESC" }}>
+		<List>
 			<ResourceFilterBar />
 			<ResourceTable omit={["returned"]} />
 		</List>
+	);
+}
+
+function OrderShow() {
+	return (
+		<ResourceDetailPage>
+			<Panel title="Notes">…</Panel>
+		</ResourceDetailPage>
 	);
 }
 
@@ -221,13 +238,42 @@ function OrderEdit() {
 	);
 }
 
-const orders = defineResource<Order>({ name: "orders", fields, list: OrderList, edit: OrderEdit });
+const orders = defineResource<Order>({ name: "orders", fields, list: OrderList, show: OrderShow, edit: OrderEdit });
 ```
 
-`DataTable`'s `bulkActionButtons`, as in react-admin, are the buttons of the bar that opens when rows are selected: a `BulkDeleteButton` by default, and the definition's actions as well on a `ResourceTable`. `false` leaves the rows without checkboxes, as the built record pages do for their lists of related records.
+`DataTable`'s `bulkActions` are the actions of the bar that opens when rows are selected, as [`SelectionBar`](blocks/SelectionBar) takes them: Delete by default, and on a `ResourceTable` the definition's actions too, unless it has `delete: false`. `bulkActionButtons`, as in react-admin, adds buttons of your own after them, and `false` leaves the rows without checkboxes, as the built record pages do for their lists of related records.
+
+## Layout
+
+`layout` takes ra-core's layout component, or a `Layout` element with the props of [`AppFrame`](blocks/AppFrame): a `banner` above the pages, `sections` after the resources' one, and a `userMenu`, such as `AdminUserMenu` with `Menu.Item`s of your own before Sign out:
+
+```tsx
+import { Menu } from "@mantine/core";
+import { IconChartBar } from "@tabler/icons-react";
+import { Admin, AdminUserMenu, Layout } from "mantine-admin-kit";
+import { SystemBanner } from "mantine-blocks";
+
+<Admin
+	layout={
+		<Layout
+			banner={<SystemBanner kind="environment">Staging</SystemBanner>}
+			sections={[{ items: [{ label: "Reports", href: "/reports", icon: <IconChartBar size={18} /> }] }]}
+			userMenu={
+				<AdminUserMenu>
+					<Menu.Item component="a" href="/profile">
+						Profile
+					</Menu.Item>
+				</AdminUserMenu>
+			}
+		/>
+	}
+/>;
+```
 
 ## Settings
 
 `Admin` takes ra-core's `<Admin>` props, such as `authProvider`, `i18nProvider` and `basename`, and the [theme and settings](.) of `BlocksProvider`, which it renders. Its texts come from the `i18nProvider`, in English by default. ra-core's telemetry is off unless you set `disableTelemetry={false}`.
+
+The theme sets the kit's defaults by component name, as for Mantine's: `ResourceList` for `List`, since Mantine has a `List`, such as `ResourceList: { defaultProps: { perPage: 50 } }`. `ResourceDashboard`, `Layout` and `ResourceFilterBar` take their block's Styles API under their own name too.
 
 Amounts are in major units, such as dollars for USD, as ra-core's data providers send them.

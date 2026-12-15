@@ -40,6 +40,7 @@ export interface FilterBarProps extends StylesApiProps<FilterBarFactory> {
 	lockedLabel?: string;
 	/** Shown at the end of the bar, such as the result count or a saved views menu */
 	children?: ReactNode;
+	__staticSelector?: string;
 }
 
 export type FilterBarFactory = Factory<{
@@ -90,6 +91,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 		advancedLabel,
 		lockedLabel,
 		children,
+		__staticSelector,
 		classNames,
 		styles,
 		unstyled,
@@ -98,7 +100,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 	} = props;
 
 	const getStyles = useStyles<FilterBarFactory>({
-		name: "FilterBar",
+		name: ["FilterBar", __staticSelector],
 		classes: {},
 		props,
 		classNames,

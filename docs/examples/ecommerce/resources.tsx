@@ -16,7 +16,7 @@ const settled = (order: Order) => (order.status === "ordered" ? undefined : `It'
 
 export const orders = defineResource<Order>({
 	name: "orders",
-	icon: IconShoppingCart,
+	icon: <IconShoppingCart size={18} />,
 	status: "status",
 	sort: { field: "date", order: "DESC" },
 	fields: [
@@ -43,7 +43,7 @@ export const orders = defineResource<Order>({
 	actions: {
 		cancel: {
 			label: "Cancel order",
-			icon: IconX,
+			icon: <IconX size="1em" />,
 			tone: "danger",
 			confirm: "The customer won't get it, and it can't be delivered afterwards.",
 			disabledReason: settled,
@@ -51,7 +51,7 @@ export const orders = defineResource<Order>({
 		},
 		deliver: {
 			label: "Mark as delivered",
-			icon: IconTruckDelivery,
+			icon: <IconTruckDelivery size="1em" />,
 			disabledReason: settled,
 			update: { status: "delivered" },
 		},
@@ -60,7 +60,7 @@ export const orders = defineResource<Order>({
 
 export const products = defineResource<Product>({
 	name: "products",
-	icon: IconPhoto,
+	icon: <IconPhoto size={18} />,
 	fields: [
 		{ name: "reference", type: "text", sortable: true, required: true },
 		{ name: "category_id", type: "relation", resource: "categories", required: true, filterable: true },
@@ -81,7 +81,7 @@ export const products = defineResource<Product>({
 	actions: {
 		restock: {
 			label: "Restock",
-			icon: IconPackage,
+			icon: <IconPackage size="1em" />,
 			fields: [{ name: "quantity", label: "Posters received", type: "number", required: true, min: 1 }],
 			update: (product, { quantity }) => ({ stock: product.stock + quantity }),
 		},
@@ -90,13 +90,13 @@ export const products = defineResource<Product>({
 
 export const categories = defineResource<Category>({
 	name: "categories",
-	icon: IconBookmark,
+	icon: <IconBookmark size={18} />,
 	fields: [{ name: "name", type: "text", sortable: true, required: true }],
 });
 
 export const customers = defineResource<Customer>({
 	name: "customers",
-	icon: IconUsers,
+	icon: <IconUsers size={18} />,
 	title: (customer) => `${customer.first_name} ${customer.last_name}`,
 	fields: [
 		{ name: "first_name", type: "text", sortable: true, required: true },
@@ -151,7 +151,7 @@ export const reviews = defineResource<Review>({
 	name: "reviews",
 	title: (review) => `Review ${review.id}`,
 	sort: { field: "date", order: "DESC" },
-	icon: IconMessage,
+	icon: <IconMessage size={18} />,
 	status: "status",
 	fields: [
 		{ name: "date", type: "datetime", sortable: true, filterable: true },
@@ -176,7 +176,18 @@ export const reviews = defineResource<Review>({
 	form: ["comment"],
 	create: false,
 	actions: {
-		reject: { label: "Reject", icon: IconX, tone: "danger", disabledReason: pending, update: { status: "rejected" } },
-		accept: { label: "Accept", icon: IconCheck, disabledReason: pending, update: { status: "accepted" } },
+		reject: {
+			label: "Reject",
+			icon: <IconX size="1em" />,
+			tone: "danger",
+			disabledReason: pending,
+			update: { status: "rejected" },
+		},
+		accept: {
+			label: "Accept",
+			icon: <IconCheck size="1em" />,
+			disabledReason: pending,
+			update: { status: "accepted" },
+		},
 	},
 });

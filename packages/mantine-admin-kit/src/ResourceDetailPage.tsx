@@ -1,22 +1,25 @@
 import { Panel } from "mantine-blocks";
-import { ReferenceManyFieldBase, ShowBase, useGetResourceLabel, useRecordContext } from "ra-core";
-import { use } from "react";
+import { ReferenceManyFieldBase, useGetResourceLabel, useRecordContext } from "ra-core";
+import { type ReactNode, use } from "react";
 import { DefinitionsContext, useDefinition } from "./defineResource";
 import { ResourceDetails } from "./ResourceDetails";
 import { ResourceTable } from "./ResourceTable";
 import { titleOf, valueAt } from "./record";
-import { ShowView } from "./Show";
+import { Show, type ShowProps } from "./Show";
 
-export function ShowPage() {
+export type ResourceDetailPageProps = ShowProps;
+
+/** The record page `Admin` builds: the record's fields, your `children`, then the records of other resources that point to it */
+export function ResourceDetailPage({ children, ...props }: ResourceDetailPageProps) {
 	return (
-		<ShowBase>
-			<RecordPage />
-		</ShowBase>
+		<Show {...props}>
+			<RecordSections>{children}</RecordSections>
+		</Show>
 	);
 }
 
-function RecordPage() {
-	const definition = useDefinition("Admin");
+function RecordSections({ children }: { children?: ReactNode }) {
+	const definition = useDefinition("ResourceDetailPage");
 	const definitions = use(DefinitionsContext);
 	const record = useRecordContext();
 	const getResourceLabel = useGetResourceLabel();
@@ -30,20 +33,21 @@ function RecordPage() {
 	);
 
 	return (
-		<ShowView>
+		<>
 			{hasDetails && (
 				<Panel>
 					<ResourceDetails omit={inHeader} />
 				</Panel>
 			)}
+			{children}
 			{pointing.map(({ other, field }) => (
 				<Panel key={`${other.name}.${field.name}`} title={getResourceLabel(other.name, 2)} bodyPadding={0}>
-					<ReferenceManyFieldBase reference={other.name} target={field.name}>
+					<ReferenceManyFieldBase reference={other.name} target={field.name} sort={other.sort}>
 						<ResourceTable omit={[field.name]} bulkActionButtons={false} />
 					</ReferenceManyFieldBase>
 				</Panel>
 			))}
-		</ShowView>
+		</>
 	);
 }
 

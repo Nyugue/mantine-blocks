@@ -1,16 +1,39 @@
-import { type RaRecord, useCreatePath, useRedirect } from "ra-core";
+import { type FilterPayload, ListBase, type RaRecord, useCreatePath, useRedirect } from "ra-core";
+import { use } from "react";
+import { useResourceBulkActions } from "./bulkActions";
 import { DataTable, type DataTableProps } from "./DataTable";
-import { definedField, useDefinition } from "./defineResource";
+import { DefinitionsContext, definedField, useDefinition } from "./defineResource";
 import { useRecordPage } from "./pageActions";
-import { ResourceBulkActions } from "./ResourceBulkActions";
 import { titleOf } from "./record";
 
 export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 	/** Fields of the definition it leaves out, such as the one that points at the page's record */
 	omit?: string[];
+	/** Loads this resource's records itself, in its definition's `sort`, with a selection of its own and no checkboxes unless given `bulkActionButtons` @default the records of the list around it */
+	resource?: string;
+	/** Which records it loads with `resource`, as the data provider takes filters, such as `{ status: "ordered" }` */
+	filter?: FilterPayload;
 };
 
-export function ResourceTable({ omit = [], bulkActionButtons, ...props }: ResourceTableProps) {
+export function ResourceTable({ resource, filter, ...props }: ResourceTableProps) {
+	const definitions = use(DefinitionsContext);
+
+	if (resource === undefined) return <DefinedTable {...props} />;
+
+	return (
+		<ListBase
+			resource={resource}
+			filter={filter}
+			sort={definitions.find(({ name }) => name === resource)?.sort}
+			disableSyncWithLocation
+			storeKey={false}
+		>
+			<DefinedTable bulkActionButtons={false} {...props} />
+		</ListBase>
+	);
+}
+
+function DefinedTable({ omit = [], bulkActionButtons, ...props }: Omit<ResourceTableProps, "resource" | "filter">) {
 	const definition = useDefinition("ResourceTable");
 	const createPath = useCreatePath();
 	const redirect = useRedirect();
@@ -22,10 +45,12 @@ export function ResourceTable({ omit = [], bulkActionButtons, ...props }: Resour
 	const titled = fields.find(({ name }) => name === title) ?? fields[0];
 	const recordPath =
 		page && ((record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: page }));
+	const bulkActions = useResourceBulkActions(definition);
 
 	return (
 		<DataTable
-			bulkActionButtons={bulkActionButtons === undefined ? <ResourceBulkActions /> : bulkActionButtons}
+			bulkActions={bulkActions}
+			bulkActionButtons={bulkActionButtons ?? (bulkActions.length === 0 ? false : undefined)}
 			onRowClick={page && (({ record }) => redirect(page, definition.name, record.id))}
 			{...props}
 		>

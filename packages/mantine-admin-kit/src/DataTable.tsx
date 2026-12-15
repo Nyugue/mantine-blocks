@@ -1,4 +1,5 @@
 import {
+	type BulkAction,
 	RecordTable,
 	type RecordTableColumn,
 	type RecordTableProps,
@@ -14,7 +15,7 @@ import {
 	useTranslateLabel,
 } from "ra-core";
 import { Children, type ComponentType, isValidElement, type ReactNode } from "react";
-import { BulkDeleteButton } from "./BulkDeleteButton";
+import { useBulkDeleteAction } from "./bulkActions";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export type DataTableColProps<RecordType extends RaRecord = any> = Omit<
@@ -58,7 +59,9 @@ export type DataTableProps<RecordType extends RaRecord = any> = Omit<
 > & {
 	/** Its columns, each a `DataTable.Col` */
 	children?: ReactNode;
-	/** The buttons of the bar that opens when rows are selected, or `false` for rows without checkboxes @default a `BulkDeleteButton` */
+	/** The actions of the bar that opens when rows are selected, as `SelectionBar` takes them @default Delete, unless given `bulkActionButtons` */
+	bulkActions?: (BulkAction | false | null | undefined)[];
+	/** More buttons of that bar, after `bulkActions`, or `false` for rows without checkboxes */
 	bulkActionButtons?: ReactNode | false;
 };
 
@@ -69,9 +72,11 @@ const pageSizes = [smallestPage, 25, 50, 100];
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function DataTable<RecordType extends RaRecord = any>({
 	children,
+	bulkActions,
 	bulkActionButtons,
 	...props
 }: DataTableProps<RecordType>) {
+	const bulkDelete = useBulkDeleteAction();
 	const {
 		data,
 		total,
@@ -175,8 +180,10 @@ export function DataTable<RecordType extends RaRecord = any>({
 					countLabel={(count) => translate("ra.action.bulk_actions", { smart_count: count })}
 					selectAllLabel={() => translate("ra.action.select_all_button")}
 					clearLabel={translate("ra.action.unselect")}
+					actions={bulkActions ?? (bulkActionButtons === undefined ? bulkDelete : undefined)}
+					errorMessage={translate("ra.notification.http_error")}
 				>
-					{bulkActionButtons === undefined ? <BulkDeleteButton /> : bulkActionButtons}
+					{bulkActionButtons}
 				</SelectionBar>
 			)}
 		</>

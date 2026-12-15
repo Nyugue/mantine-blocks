@@ -7,7 +7,8 @@ type Values = Record<string, any>;
 
 interface ResourceActionBase<Row> {
 	label: string;
-	icon?: ComponentType<{ size?: number | string }>;
+	/** Such as `<IconX size="1em" />` */
+	icon?: ReactNode;
 	tone?: Tone;
 	/** Shows the action as unavailable for this record, with this reason */
 	disabledReason?: (record: Row) => ReactNode;
@@ -78,7 +79,8 @@ export interface ResourceDefinition<Row = any> {
 	status?: FieldPath<Row>;
 	/** Its name for people, such as in the sidebar @default `resources.<name>.name` from the i18nProvider, else the name in words */
 	label?: string;
-	icon?: ComponentType<{ size?: number | string }>;
+	/** Beside its name in the sidebar, the command palette and its metrics, such as `<IconUsers size={18} />` */
+	icon?: ReactNode;
 	/** The order its list starts in, such as `{ field: "date", order: "DESC" }` */
 	sort?: { field: FieldPath<Row>; order: "ASC" | "DESC" };
 	/** The fields its list shows as columns, in order @default every field */
@@ -95,6 +97,8 @@ export interface ResourceDefinition<Row = any> {
 	edit?: ComponentType | false;
 	/** A create page of your own in place of the built one, or `false` for none */
 	create?: ComponentType | false;
+	/** `false` hides Delete on its record page and in its list's selection bar */
+	delete?: false;
 }
 
 export const defineResource = <Row>(definition: ResourceDefinition<Row>) => definition;

@@ -22,12 +22,22 @@ export interface EditProps<RecordType extends RaRecord = any> extends Omit<EditB
 	title?: ReactNode;
 	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action @default Delete and the definition's `actions`, when the resource has no show page */
 	actions?: PageAction[] | ((record: RecordType) => PageAction[]);
+	/** Where it goes once saved @default the record page, else the list */
+	redirect?: EditBaseProps<RecordType>["redirect"];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
-export function Edit<RecordType extends RaRecord = any>({ title, actions, children, ...props }: EditProps<RecordType>) {
+export function Edit<RecordType extends RaRecord = any>({
+	title,
+	actions,
+	redirect,
+	children,
+	...props
+}: EditProps<RecordType>) {
+	const { hasShow } = useResourceDefinition(props);
+
 	return (
-		<EditBase<RecordType> {...props}>
+		<EditBase<RecordType> redirect={redirect ?? (hasShow ? "show" : "list")} {...props}>
 			<EditView<RecordType> title={title} actions={actions}>
 				{children}
 			</EditView>

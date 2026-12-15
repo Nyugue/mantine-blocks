@@ -73,6 +73,7 @@ export interface AppFrameProps
 	sidebarLabel?: string;
 	/** Height of the header on phones @default 48 */
 	headerHeight?: number;
+	__staticSelector?: string;
 }
 
 export type AppFrameFactory = Factory<{
@@ -123,6 +124,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		collapseLabel,
 		expandLabel,
 		shortcutDescription,
+		__staticSelector,
 		classNames,
 		className,
 		style,
@@ -134,7 +136,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 	} = props;
 
 	const getStyles = useStyles<AppFrameFactory>({
-		name: "AppFrame",
+		name: ["AppFrame", __staticSelector],
 		classes,
 		props,
 		className,

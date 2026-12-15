@@ -1,14 +1,16 @@
-import { Stack } from "@mantine/core";
+import { type Factory, factory, Stack, useProps } from "@mantine/core";
 import {
 	conditionOf,
 	currencyFractionDigits,
 	Dashboard,
 	type DashboardMetric,
 	type DashboardProps,
+	type DashboardStylesNames,
 	type FilterNode,
 	type FilterState,
 	PageHeader,
 	useFormatSettings,
+	usePreference,
 } from "mantine-blocks";
 import {
 	type DataProvider,
@@ -16,7 +18,6 @@ import {
 	useCreatePath,
 	useDataProvider,
 	useResourceDefinitions,
-	useStore,
 	useTranslate,
 } from "ra-core";
 import { type ReactNode, use } from "react";
@@ -43,6 +44,8 @@ export type ResourceDashboardProps = Omit<DashboardProps, "metrics" | "fields" |
 	metrics?: ResourceMetric[];
 	/** @default "Dashboard", from the i18nProvider */
 	title?: ReactNode;
+	/** Keeps the period in the preferences under this key, unless `urlKey` keeps it in the URL @default "mantine-admin-kit.dashboard" */
+	storageKey?: string;
 };
 
 const perPage = 500;
@@ -84,14 +87,25 @@ function daysOf({ from, to }: Days) {
 	return days;
 }
 
-export function ResourceDashboard({ metrics = [], title, children, ...props }: ResourceDashboardProps) {
+export type ResourceDashboardFactory = Factory<{ props: ResourceDashboardProps; stylesNames: DashboardStylesNames }>;
+
+export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
+	"use memo";
+
+	const {
+		metrics = [],
+		title,
+		storageKey = "mantine-admin-kit.dashboard",
+		children,
+		...props
+	} = useProps("ResourceDashboard", {}, _props);
 	const definitions = use(DefinitionsContext);
 	const resources = useResourceDefinitions();
 	const dataProvider = useDataProvider();
 	const createPath = useCreatePath();
 	const translate = useTranslate();
 	const [{ currency, locale, timeZone }] = useFormatSettings();
-	const [value, setValue] = useStore<FilterState>("mantine-admin-kit.dashboard", props.defaultValue ?? lastThirtyDays);
+	const [value, setValue] = usePreference<FilterState>(storageKey, props.defaultValue ?? lastThirtyDays);
 
 	const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
 	const dayLabel = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
@@ -102,7 +116,6 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 			definition && name !== undefined ? definedField(definition, name, "ResourceDashboard") : undefined;
 		const field = check(sum);
 		check(period);
-		const Icon = resources[resource]?.icon;
 		const money = field?.type === "money";
 		const units = money ? 10 ** currencyFractionDigits(field.currency ?? currency, locale) : 1;
 		const chart = (card.type ?? "number") !== "number";
@@ -116,7 +129,7 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 
 		return {
 			...card,
-			icon: card.icon ?? (Icon && <Icon size={18} />),
+			icon: card.icon ?? definition?.icon,
 			name: JSON.stringify([resource, sum, period, filter, byDay]),
 			format: money ? "money" : "number",
 			currency: field?.currency,
@@ -166,6 +179,7 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 		<Stack>
 			<PageHeader title={title ?? translate("ra.page.dashboard")} />
 			<Dashboard
+				__staticSelector="ResourceDashboard"
 				fields={[
 					{
 						name: "period",
@@ -175,8 +189,7 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 					},
 				]}
 				defaultValue={lastThirtyDays}
-				value={value}
-				onChange={setValue}
+				{...(props.urlKey === undefined && { value, onChange: setValue })}
 				metrics={metrics.map(toMetric)}
 				refreshLabel={translate("ra.action.refresh")}
 				resetLabel={translate("ra.action.reset")}
@@ -188,4 +201,6 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 			</Dashboard>
 		</Stack>
 	);
-}
+});
+
+ResourceDashboard.displayName = "mantine-admin-kit/ResourceDashboard";

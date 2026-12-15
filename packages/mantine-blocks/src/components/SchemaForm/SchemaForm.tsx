@@ -81,6 +81,7 @@ export interface SchemaFormProps<S extends StandardSchema = never>
 	errorSummary?: "top" | "bottom" | false;
 	/** The error summary's title @default (count, formatted) => count === 1 ? "There's 1 problem" : `There are ${formatted} problems` */
 	errorSummaryLabel?: (count: number, formatted: string) => string;
+	__staticSelector?: string;
 }
 
 export type SchemaFormFactory = Factory<{
@@ -146,6 +147,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		errorSummaryLabel,
 		requiredError,
 		invalidError,
+		__staticSelector,
 		classNames,
 		className,
 		style,
@@ -157,7 +159,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 	} = props;
 
 	const getStyles = useStyles<SchemaFormFactory>({
-		name: "SchemaForm",
+		name: ["SchemaForm", __staticSelector],
 		classes: {},
 		props: props as unknown as SchemaFormProps,
 		className,

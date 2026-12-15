@@ -1,6 +1,6 @@
 import { Anchor, Center, Loader } from "@mantine/core";
 import generateData from "data-generator-retail";
-import { Admin, Layout, type LayoutProps, Login } from "mantine-admin-kit";
+import { Admin, Layout, Login } from "mantine-admin-kit";
 import { BlocksProvider, SystemBanner } from "mantine-blocks";
 import fakeRestDataProvider from "ra-data-fakerest";
 import { authProvider } from "./authProvider";
@@ -38,23 +38,6 @@ const statuses = {
 
 const defaultFormats = { locale: "en-US", currency: "USD" };
 
-function EcommerceLayout(props: LayoutProps) {
-	return (
-		<Layout
-			{...props}
-			banner={
-				<SystemBanner kind="environment">
-					A port of{" "}
-					<Anchor inherit href="https://github.com/marmelab/react-admin/tree/master/examples/demo">
-						react-admin's e-commerce demo
-					</Anchor>
-					, on data made up for each visit.
-				</SystemBanner>
-			}
-		/>
-	);
-}
-
 export default function EcommerceApp() {
 	return (
 		<Admin
@@ -66,7 +49,19 @@ export default function EcommerceApp() {
 			loginPage={<Login description="Any email and password sign you in." defaultEmail="jane@example.com" />}
 			resources={resources}
 			dashboard={Dashboard}
-			layout={EcommerceLayout}
+			layout={
+				<Layout
+					banner={
+						<SystemBanner kind="environment">
+							A port of{" "}
+							<Anchor inherit href="https://github.com/marmelab/react-admin/tree/master/examples/demo">
+								react-admin's e-commerce demo
+							</Anchor>
+							, on data made up for each visit.
+						</SystemBanner>
+					}
+				/>
+			}
 			defaultColorScheme="auto"
 			statuses={statuses}
 			defaultFormats={defaultFormats}

@@ -5,6 +5,8 @@ import {
 	type CoreAdminContextProps,
 	type CoreAdminProps,
 	CoreAdminUI,
+	type CoreLayoutProps,
+	type LayoutComponent,
 	LinkBase,
 	type LinkBaseProps,
 	localStorageStore,
@@ -12,19 +14,19 @@ import {
 } from "ra-core";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import englishMessages from "ra-language-english";
-import { type ReactNode, useMemo } from "react";
+import { cloneElement, createContext, isValidElement, type ReactElement, type ReactNode, use, useMemo } from "react";
 import { AdminNotifications } from "./AdminNotifications";
-import { DefinitionsContext, type ResourceDefinition, useDefinition } from "./defineResource";
+import { DefinitionsContext, type ResourceDefinition } from "./defineResource";
 import { CreatePage, EditPage } from "./FormPages";
 import { fieldTypes, withoutEmpty } from "./fieldTypes";
 import { resolvingDateRanges } from "./filterValues";
-import { Layout } from "./Layout";
+import { Layout, type LayoutProps } from "./Layout";
 import { List } from "./List";
 import { Login } from "./Login";
+import { ResourceDetailPage } from "./ResourceDetailPage";
 import { ResourceFilterBar } from "./ResourceFilterBar";
 import { ResourceTable } from "./ResourceTable";
 import { titleOf } from "./record";
-import { ShowPage } from "./ShowPage";
 
 const defaultI18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{ locale: "en", name: "English" }], {
 	allowMissing: true,
@@ -32,11 +34,20 @@ const defaultI18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{
 
 const defaultStore = localStorageStore();
 
-export type AdminProps = CoreAdminProps &
+export type AdminProps = Omit<CoreAdminProps, "layout"> &
 	Omit<BlocksProviderProps, "children" | "linkComponent"> & {
 		/** Your resources, from `defineResource`: each gets its routes, its sidebar entry, its list, its record page and its forms */
 		resources?: ResourceDefinition[];
+		/** The frame around the pages: a component, as ra-core takes it, or an element such as `<Layout banner={…} />` @default Layout */
+		layout?: LayoutComponent | ReactElement<LayoutProps>;
 	};
+
+const defaultLayout = <Layout />;
+const LayoutElementContext = createContext<ReactElement<LayoutProps>>(defaultLayout);
+
+function ElementLayout({ children }: CoreLayoutProps) {
+	return cloneElement(use(LayoutElementContext), { children });
+}
 
 /** A whole admin panel, from your resources and ra-core's providers */
 export function Admin({
@@ -90,36 +101,37 @@ export function Admin({
 			>
 				<AdminNotifications store={notifications} />
 				<DefinitionsContext value={resources}>
-					<CoreAdminUI
-						accessDenied={accessDenied}
-						authCallbackPage={authCallbackPage}
-						authenticationError={authenticationError}
-						catchAll={catchAll}
-						dashboard={dashboard}
-						disableTelemetry={disableTelemetry}
-						error={error}
-						layout={layout}
-						loading={loading}
-						loginPage={loginPage}
-						ready={ready}
-						requireAuth={requireAuth}
-						title={title}
-					>
-						{resources.map((definition) => (
-							<Resource
-								key={definition.name}
-								name={definition.name}
-								list={definition.list === false ? undefined : (definition.list ?? ListPage)}
-								show={definition.show === false ? undefined : (definition.show ?? ShowPage)}
-								edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
-								create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
-								recordRepresentation={titleOf(definition)}
-								icon={definition.icon}
-								options={{ label: definition.label }}
-							/>
-						))}
-						{children as ReactNode}
-					</CoreAdminUI>
+					<LayoutElementContext value={isValidElement(layout) ? layout : defaultLayout}>
+						<CoreAdminUI
+							accessDenied={accessDenied}
+							authCallbackPage={authCallbackPage}
+							authenticationError={authenticationError}
+							catchAll={catchAll}
+							dashboard={dashboard}
+							disableTelemetry={disableTelemetry}
+							error={error}
+							layout={isValidElement(layout) ? ElementLayout : layout}
+							loading={loading}
+							loginPage={loginPage}
+							ready={ready}
+							requireAuth={requireAuth}
+							title={title}
+						>
+							{resources.map((definition) => (
+								<Resource
+									key={definition.name}
+									name={definition.name}
+									list={definition.list === false ? undefined : (definition.list ?? ListPage)}
+									show={definition.show === false ? undefined : (definition.show ?? ResourceDetailPage)}
+									edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
+									create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
+									recordRepresentation={titleOf(definition)}
+									options={{ label: definition.label }}
+								/>
+							))}
+							{children as ReactNode}
+						</CoreAdminUI>
+					</LayoutElementContext>
 				</DefinitionsContext>
 			</AdminContext>
 		</BlocksProvider>
@@ -149,10 +161,8 @@ function AdminLoading() {
 }
 
 function ListPage() {
-	const { sort } = useDefinition("Admin");
-
 	return (
-		<List sort={sort} perPage={25}>
+		<List>
 			<ResourceFilterBar />
 			<ResourceTable />
 		</List>

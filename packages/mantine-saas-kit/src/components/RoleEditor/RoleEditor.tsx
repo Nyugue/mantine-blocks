@@ -41,7 +41,7 @@ export interface RoleEditorProps extends DialogStateProps, StylesApiProps<RoleEd
 	/** The roles' names, which this one can't take, whatever their case. In `"edit"` mode, its own saved name stays free. */
 	existingNames?: string[];
 	/** Shows the role without letting it change, such as a built-in one, and says why */
-	disabledReason?: ReactNode;
+	readOnlyReason?: ReactNode;
 	/** The title in `"create"` mode @default "New role" */
 	createTitle?: ReactNode;
 	/** The title in `"edit"` mode @default "Edit role" */
@@ -112,7 +112,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		defaultValues,
 		onSave,
 		existingNames = noNames,
-		disabledReason,
+		readOnlyReason,
 		createTitle,
 		editTitle,
 		nameLabel,
@@ -156,7 +156,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const role = draft ?? defaultValues ?? emptyRole;
-	const readOnly = Boolean(disabledReason);
+	const readOnly = Boolean(readOnlyReason);
 	const name = role.name.trim();
 	const savedName = mode === "edit" && defaultValues ? defaultValues.name.trim().toLowerCase() : null;
 	const taken =
@@ -203,9 +203,9 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 							}}
 						>
 							<Stack gap="md" {...getStyles("body")}>
-								{disabledReason && (
+								{readOnlyReason && (
 									<Alert variant="light" color="neutral" icon={<IconLock size="1.1em" aria-hidden />}>
-										{disabledReason}
+										{readOnlyReason}
 									</Alert>
 								)}
 

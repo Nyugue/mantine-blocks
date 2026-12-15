@@ -55,7 +55,7 @@ const authPages = [
 	{ label: "Invite", to: "invite" },
 ];
 
-function AuthLayout() {
+function AuthLayout({ withQuote = false }: { withQuote?: boolean }) {
 	return (
 		<SignInSplit
 			logo={
@@ -64,12 +64,14 @@ function AuthLayout() {
 				</Text>
 			}
 			aside={
-				<Stack gap="lg">
-					<Text size="xl" fw={500}>
-						“We stopped arguing about numbers. Every team reads the same dashboards now.”
-					</Text>
-					<UserChip user={{ name: "Grace Lindqvist" }}>Head of data, Kestrel Labs</UserChip>
-				</Stack>
+				withQuote && (
+					<Stack gap="lg">
+						<Text size="xl" fw={500}>
+							“We stopped arguing about numbers. Every team reads the same dashboards now.”
+						</Text>
+						<UserChip user={{ name: "Grace Lindqvist" }}>Head of data, Kestrel Labs</UserChip>
+					</Stack>
+				)
 			}
 			footer={authPages.map((page) => (
 				<Anchor
@@ -195,15 +197,17 @@ export default function SaasApp() {
 		>
 			<NuqsAdapter>
 				<Routes>
-					<Route element={<AuthLayout />}>
+					<Route element={<AuthLayout withQuote />}>
 						<Route path="sign-in" element={<SignInPage />} />
 						<Route path="sign-up" element={<SignUpPage />} />
 						<Route path="forgot-password" element={<ForgotPasswordPage />} />
 						<Route path="reset-password" element={<ResetPasswordPage />} />
 						<Route path="two-factor" element={<TwoFactorPage />} />
-						<Route path="session-expired" element={<SessionExpiredPage />} />
 						<Route path="invite" element={<InvitePage />} />
 						<Route path="workspaces" element={<WorkspacesPage />} />
+					</Route>
+					<Route element={<AuthLayout />}>
+						<Route path="session-expired" element={<SessionExpiredPage />} />
 					</Route>
 					<Route path="*" element={<AppLayout />} />
 				</Routes>
