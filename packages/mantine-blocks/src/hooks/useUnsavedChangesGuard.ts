@@ -6,8 +6,12 @@ export function useUnsavedChangesGuard(
 	/** The question `confirmLeave` asks */
 	message = "You have unsaved changes. Leave without saving?",
 ) {
+	const confirmLeave = useCallback(() => !dirty || window.confirm(message), [dirty, message]);
+
 	useEffect(() => {
-		if (!dirty) return;
+		if (!dirty) {
+			return;
+		}
 
 		const warn = (event: BeforeUnloadEvent) => event.preventDefault();
 
@@ -15,8 +19,6 @@ export function useUnsavedChangesGuard(
 
 		return () => window.removeEventListener("beforeunload", warn);
 	}, [dirty]);
-
-	const confirmLeave = useCallback(() => !dirty || window.confirm(message), [dirty, message]);
 
 	return {
 		/** Asks before your app leaves the form, such as on a cancel button or in your router's blocker: true when there's nothing to lose or the user agrees */

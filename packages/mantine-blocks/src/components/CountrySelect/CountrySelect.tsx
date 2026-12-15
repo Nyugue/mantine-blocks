@@ -31,9 +31,9 @@ export const CountrySelect = factory<CountrySelectFactory>((_props) => {
 		_props,
 	);
 
-	const data = useIntlData("region", { pinned, pinnedLabel, allLabel, locale });
-
 	const [selected, setSelected] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
+
+	const data = useIntlData("region", { pinned, pinnedLabel, allLabel, locale });
 
 	const flag = (code: string) =>
 		typeof withFlags === "function" ? (

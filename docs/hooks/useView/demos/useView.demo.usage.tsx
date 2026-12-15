@@ -41,7 +41,13 @@ const by =
   (first: Workspace, second: Workspace) => {
     const [a, b] = [first[field as keyof Workspace], second[field as keyof Workspace]];
 
-    return (a < b ? -1 : a > b ? 1 : 0) * (direction === "asc" ? 1 : -1);
+    const ascending = direction === "asc" ? 1 : -1;
+
+    if (a < b) {
+      return -ascending;
+    }
+
+    return a > b ? ascending : 0;
   };
 
 function Workspaces() {
@@ -138,7 +144,13 @@ const by =
 	(first: Workspace, second: Workspace) => {
 		const [a, b] = [first[field as keyof Workspace], second[field as keyof Workspace]];
 
-		return (a < b ? -1 : a > b ? 1 : 0) * (direction === "asc" ? 1 : -1);
+		const ascending = direction === "asc" ? 1 : -1;
+
+		if (a < b) {
+			return -ascending;
+		}
+
+		return a > b ? ascending : 0;
 	};
 
 function Workspaces() {

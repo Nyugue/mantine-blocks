@@ -14,8 +14,9 @@ function sectionsOf(definition: ResourceDefinition, hasInput: (type: string) => 
 	const names = form.filter((item) => typeof item === "string");
 	const sections = form.filter((item) => typeof item !== "string");
 
-	if (definition.form === undefined)
+	if (definition.form === undefined) {
 		return [{ title: details, fields: definition.fields.filter(({ type }) => hasInput(type)) }];
+	}
 
 	return [
 		...(names.length > 0 ? [{ title: details, fields: names.map(field) }] : []),

@@ -15,7 +15,7 @@ const workspaces: Workspace[] = [
 function Demo() {
 	const [message, setMessage] = useState<string | null>(null);
 
-	if (message)
+	if (message) {
 		return (
 			<Stack align="center">
 				<Text>{message}</Text>
@@ -24,6 +24,7 @@ function Demo() {
 				</Button>
 			</Stack>
 		);
+	}
 
 	return (
 		<WorkspacePicker
@@ -32,7 +33,11 @@ function Demo() {
 			workspaces={workspaces}
 			onPick={async (id) => {
 				await wait();
-				if (id === "ws_kestrel") throw new Error("You're no longer a member of Kestrel Analytics.");
+
+				if (id === "ws_kestrel") {
+					throw new Error("You're no longer a member of Kestrel Analytics.");
+				}
+
 				setMessage(`Opened ${workspaces.find((workspace) => workspace.id === id)?.name}`);
 			}}
 			createHref="#create-workspace"
@@ -78,7 +83,11 @@ function Demo() {
       workspaces={workspaces}
       onPick={async (id) => {
         await wait();
-        if (id === "ws_kestrel") throw new Error("You're no longer a member of Kestrel Analytics.");
+
+        if (id === "ws_kestrel") {
+          throw new Error("You're no longer a member of Kestrel Analytics.");
+        }
+
         setMessage(\`Opened \${workspaces.find((workspace) => workspace.id === id)?.name}\`);
       }}
       createHref="#create-workspace"

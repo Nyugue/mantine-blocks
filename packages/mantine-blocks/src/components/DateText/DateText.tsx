@@ -24,9 +24,9 @@ const defaultProps = {
 export const DateText = factory<DateTextFactory>((_props) => {
 	"use memo";
 
-	const [settings] = useFormatSettings();
-
 	const { value, format, locale, timeZone, style, ...others } = useProps("DateText", defaultProps, _props);
+
+	const [settings] = useFormatSettings();
 
 	return (
 		<Text

@@ -13,7 +13,7 @@ import {
 } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
-import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useId, useRef, useState } from "react";
 import { DialogFrame } from "../../shared/DialogFrame";
 import { PermissionMatrix, type PermissionMatrixPermission } from "../PermissionMatrix/PermissionMatrix";
 
@@ -148,10 +148,13 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		vars,
 	});
 
-	const formId = useId();
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [draft, setDraft] = useState<RoleDraft | null>(null);
 	const [submitted, setSubmitted] = useState(false);
+
+	const formId = useId();
+	const nameInput = useRef<HTMLInputElement>(null);
+
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const role = draft ?? defaultValues ?? emptyRole;
@@ -161,7 +164,8 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 	const taken =
 		name.toLowerCase() !== savedName &&
 		existingNames.some((existing) => existing.trim().toLowerCase() === name.toLowerCase());
-	const nameError = taken ? nameTakenMessage(name) : submitted && name === "" ? nameRequiredMessage : undefined;
+	const requiredError = submitted && name === "" ? nameRequiredMessage : undefined;
+	const nameError = taken ? nameTakenMessage(name) : requiredError;
 
 	const reset = () => {
 		setDraft(null);
@@ -171,7 +175,15 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 
 	const save = () => {
 		setSubmitted(true);
-		if (readOnly || name === "" || taken) return;
+
+		if (readOnly) {
+			return;
+		}
+
+		if (name === "" || taken) {
+			return nameInput.current?.focus();
+		}
+
 		run(async () => {
 			await onSave({ ...role, name, description: role.description.trim() });
 			setOpened(false);
@@ -215,6 +227,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 
 					<Stack gap="sm" {...getStyles("fields")}>
 						<TextInput
+							ref={nameInput}
 							data-autofocus
 							label={nameLabel}
 							placeholder={namePlaceholder}

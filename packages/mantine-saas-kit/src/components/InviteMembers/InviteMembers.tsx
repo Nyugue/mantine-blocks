@@ -90,8 +90,17 @@ const defaultProps = {
 		count === 1
 			? "That's 1 seat more than your plan has. Remove some addresses or add seats."
 			: `That's ${formatted} seats more than your plan has. Remove some addresses or add seats.`,
-	submitLabel: (count: number, formatted: string) =>
-		count === 0 ? "Send invites" : count === 1 ? "Send 1 invite" : `Send ${formatted} invites`,
+	submitLabel: (count: number, formatted: string) => {
+		if (count === 0) {
+			return "Send invites";
+		}
+
+		if (count === 1) {
+			return "Send 1 invite";
+		}
+
+		return `Send ${formatted} invites`;
+	},
 	cancelLabel: "Cancel",
 	closeLabel: "Close",
 	errorMessage: "That didn't work. Try again.",
@@ -159,12 +168,13 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 		vars,
 	});
 
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
+	const [emails, setEmails] = useState<string[]>([]);
+	const [pickedRole, setRole] = useState(defaultRole);
+
 	const [{ locale }] = useFormatSettings();
 	const format = (value: number) => formatNumber(value, { locale });
 
-	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
-	const [emails, setEmails] = useState<string[]>([]);
-	const [role, setRole] = useState(defaultRole);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const existing = new Set(
@@ -172,6 +182,8 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 			email.toLowerCase(),
 		),
 	);
+	const grantable = roles.filter((candidate) => !candidate.disabledReason);
+	const role = grantable.some((candidate) => candidate.value === pickedRole) ? pickedRole : null;
 	const invalid = emails.filter((email) => !isEmail(email));
 	const taken = emails.filter((email) => isEmail(email) && existing.has(email));
 	const valid = emails.filter((email) => isEmail(email) && !existing.has(email));
@@ -185,6 +197,10 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 
 	const submit = () =>
 		run(async () => {
+			if (role === null) {
+				return;
+			}
+
 			await onSubmit({ emails: valid, role });
 			setOpened(false);
 		});
@@ -203,7 +219,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 			actions={
 				<Button
 					loading={pending}
-					disabled={valid.length === 0 || invalid.length > 0 || taken.length > 0 || (left ?? 0) < 0}
+					disabled={role === null || valid.length === 0 || invalid.length > 0 || taken.length > 0 || (left ?? 0) < 0}
 					onClick={submit}
 				>
 					{submitLabel(valid.length, format(valid.length))}
@@ -249,7 +265,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 
 				<Select
 					label={roleLabel}
-					data={roles.filter((candidate) => !candidate.disabledReason)}
+					data={grantable}
 					value={role}
 					onChange={(value) => value && setRole(value)}
 					allowDeselect={false}

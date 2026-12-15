@@ -1,6 +1,6 @@
 import { Box, Button, Group } from "@mantine/core";
 import type { useAsyncAction } from "mantine-blocks";
-import { type ChangeEvent, type FormEvent, type ReactNode, useState } from "react";
+import { type ChangeEvent, type FormEvent, type ReactNode, useRef, useState } from "react";
 
 export function useAddInput<Key extends string | number>(
 	action: ReturnType<typeof useAsyncAction<Key>>,
@@ -10,6 +10,8 @@ export function useAddInput<Key extends string | number>(
 ) {
 	const [draft, setDraft] = useState("");
 	const [submitted, setSubmitted] = useState(false);
+
+	const input = useRef<HTMLInputElement>(null);
 	const value = draft.trim().toLowerCase();
 	const invalid = !isValid(value);
 	const own = action.key === key;
@@ -17,7 +19,11 @@ export function useAddInput<Key extends string | number>(
 	const onSubmit = (add: (value: string) => unknown) => (event: FormEvent) => {
 		event.preventDefault();
 		setSubmitted(true);
-		if (invalid) return;
+
+		if (invalid) {
+			return input.current?.focus();
+		}
+
 		action.run(async () => {
 			await add(value);
 			setDraft("");
@@ -38,6 +44,7 @@ export function useAddInput<Key extends string | number>(
 
 	return {
 		inputProps: {
+			ref: input,
 			autoComplete: "off",
 			spellCheck: false,
 			value: draft,

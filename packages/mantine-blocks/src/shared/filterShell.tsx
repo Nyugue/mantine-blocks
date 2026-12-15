@@ -81,7 +81,9 @@ export function FilterShell<Operator extends string>({
 		? children
 		: !labelSection && menu && <OperatorMenu {...menu} place="field" {...getStyles("operator")} />;
 
-	if (slot) return valued ? children : menu && <OperatorMenu {...menu} place="field" {...getStyles("operator")} />;
+	if (slot) {
+		return valued ? children : menu && <OperatorMenu {...menu} place="field" {...getStyles("operator")} />;
+	}
 
 	if (variant === "field") {
 		return (
@@ -111,7 +113,9 @@ export function FilterShell<Operator extends string>({
 			{...getStyles("root", { className: classes.chip })}
 			disabled={lockedLabel !== null}
 			onBlur={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget)) onAddedDone?.();
+				if (!event.currentTarget.contains(event.relatedTarget)) {
+					onAddedDone?.();
+				}
 			}}
 		>
 			<span {...getStyles("label", { className: classes.chipLabel })}>{label}</span>
@@ -165,7 +169,7 @@ export function OperatorMenu<Operator extends string>({
 		NativeSelectProps,
 		keyof OperatorMenuProps<Operator>
 	>) {
-	if (place === "field")
+	if (place === "field") {
 		return (
 			<NativeSelect
 				aria-label={label}
@@ -175,6 +179,7 @@ export function OperatorMenu<Operator extends string>({
 				{...others}
 			/>
 		);
+	}
 
 	return (
 		<SectionSelect
@@ -194,7 +199,9 @@ export function operatorSection<Operator extends string>(
 	{ after, ...menu }: OperatorMenuProps<Operator> & { after?: string },
 	getStyles: FilterGetStyles,
 ) {
-	if (menu.operators.length < 2) return {};
+	if (menu.operators.length < 2) {
+		return {};
+	}
 
 	const longest = Math.max(...menu.operators.filter(takesValue).map((operator) => menu.labels[operator].length));
 	const menuWidth = `${Math.max(longest, 2)}ch + var(--input-height) * 2 / 3`;
@@ -272,8 +279,9 @@ export function useOperatorMenu<Operator extends FilterOperator>(
 	}: { operators: readonly Operator[]; operatorLabels: Record<Operator, string>; operatorLabel: string },
 	carry?: (operator: Operator, value: FilterValue | undefined) => FilterValue | undefined,
 ) {
-	const [condition, setCondition] = useFieldCondition(field);
 	const [picked, setPicked] = useState<Operator>();
+
+	const [condition, setCondition] = useFieldCondition(field);
 	const operator = (condition?.operator as Operator | undefined) ?? picked ?? (operators[0] as Operator);
 
 	const menu: OperatorMenuProps<Operator> = {

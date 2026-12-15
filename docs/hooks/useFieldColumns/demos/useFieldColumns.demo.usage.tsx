@@ -68,7 +68,13 @@ const by =
   (first: Order, second: Order) => {
     const [a, b] = [first[field as keyof Order], second[field as keyof Order]];
 
-    return (a < b ? -1 : a > b ? 1 : 0) * (direction === "asc" ? 1 : -1);
+    const ascending = direction === "asc" ? 1 : -1;
+
+    if (a < b) {
+      return -ascending;
+    }
+
+    return a > b ? ascending : 0;
   };
 
 function OrdersTable() {
@@ -188,7 +194,13 @@ const by =
 	(first: Order, second: Order) => {
 		const [a, b] = [first[field as keyof Order], second[field as keyof Order]];
 
-		return (a < b ? -1 : a > b ? 1 : 0) * (direction === "asc" ? 1 : -1);
+		const ascending = direction === "asc" ? 1 : -1;
+
+		if (a < b) {
+			return -ascending;
+		}
+
+		return a > b ? ascending : 0;
 	};
 
 function OrdersTable() {

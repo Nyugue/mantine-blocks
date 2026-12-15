@@ -140,6 +140,7 @@ export function Admin({
 
 function AdminContext({ dataProvider, ...props }: CoreAdminContextProps) {
 	const [{ timeZone }] = useFormatSettings();
+
 	const resolvingProvider = useMemo(
 		() => dataProvider && resolvingDateRanges(dataProvider, timeZone),
 		[dataProvider, timeZone],

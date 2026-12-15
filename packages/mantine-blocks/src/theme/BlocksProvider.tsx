@@ -119,6 +119,11 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	children,
 	...others
 }: BlocksProviderProps<H>) {
+	const [startingTheme] = useState(defaultTheme);
+	const [startingFormats] = useState((): FormatSettings => ({ currency: "EUR", ...defaultFormats }));
+	const [ownShortcuts] = useState(createShortcutStore);
+	const [ownActions] = useState(createActionStore);
+
 	usePrintScheme();
 
 	const fromContext = useContext(PreferencesContext);
@@ -128,7 +133,10 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 
 	// A provider inside another keeps its theme and formats to itself
 	const nested = useContext(NestedContext);
-	const [startingTheme] = useState(defaultTheme);
+	const outerClient = useContext(QueryClientContext);
+
+	const [ownClient] = useState(() => outerClient ?? new QueryClient());
+
 	const [theme, setTheme] = useSettingsPreference<ThemeOptions<H>>(
 		nested ? undefined : "theme",
 		startingTheme,
@@ -138,14 +146,7 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const themeState = useMemo(() => [theme, setTheme], [theme, setTheme]);
 	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
 
-	const [startingFormats] = useState((): FormatSettings => ({ currency: "EUR", ...defaultFormats }));
 	const [formats, setFormats] = useSettingsPreference(nested ? undefined : "formats", startingFormats, preferences);
-
-	const outerClient = useContext(QueryClientContext);
-	const [ownClient] = useState(() => outerClient ?? new QueryClient());
-
-	const [ownShortcuts] = useState(createShortcutStore);
-	const [ownActions] = useState(createActionStore);
 	const shortcuts = stores?.shortcuts ?? ownShortcuts;
 	const actions = stores?.actions ?? ownActions;
 

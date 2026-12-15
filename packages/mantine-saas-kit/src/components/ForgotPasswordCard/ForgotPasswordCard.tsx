@@ -130,12 +130,14 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 		vars,
 	});
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const submission = useAsyncAction(errorMessage);
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [invalidEmail, setInvalidEmail] = useState(false);
 	const [sentTo, setSentTo] = useState<string | null>(null);
+
 	const emailInput = useRef<HTMLInputElement>(null);
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const submission = useAsyncAction(errorMessage);
 
 	if (sentTo !== null) {
 		return (
@@ -154,10 +156,12 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 		if (!isEmail(email)) {
 			setInvalidEmail(true);
 			emailInput.current?.focus();
+
 			return;
 		}
 
 		const address = email.trim();
+
 		setInvalidEmail(false);
 		submission.run(async () => {
 			await onSubmit(address);

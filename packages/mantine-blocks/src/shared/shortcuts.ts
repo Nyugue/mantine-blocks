@@ -19,7 +19,9 @@ export function createShortcutStore() {
 	let dialog: MountedShortcutsDialog | null = null;
 
 	const notify = () => {
-		for (const listener of listeners) listener();
+		for (const listener of listeners) {
+			listener();
+		}
 	};
 
 	const changed = () => {
@@ -57,7 +59,9 @@ export function createShortcutStore() {
 			};
 		},
 		openDialog: () => {
-			for (const open of openers) open();
+			for (const open of openers) {
+				open();
+			}
 		},
 	};
 }
@@ -70,7 +74,9 @@ export function useRegisterShortcuts(shortcuts: RegisteredShortcut[]) {
 	const signature = JSON.stringify(shortcuts);
 
 	useEffect(() => {
-		if (!store) return;
+		if (!store) {
+			return;
+		}
 
 		store.set(id, JSON.parse(signature));
 

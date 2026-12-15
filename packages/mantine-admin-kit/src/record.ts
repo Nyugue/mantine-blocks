@@ -13,8 +13,13 @@ export function recordName(
 	{ recordRepresentation }: Pick<CoreResourceDefinition, "recordRepresentation">,
 	record: RaRecord,
 ) {
-	if (typeof recordRepresentation === "function") return String(recordRepresentation(record));
-	if (typeof recordRepresentation === "string") return String(valueAt(record, recordRepresentation) ?? "");
+	if (typeof recordRepresentation === "function") {
+		return String(recordRepresentation(record));
+	}
+
+	if (typeof recordRepresentation === "string") {
+		return String(valueAt(record, recordRepresentation) ?? "");
+	}
 
 	const named = namingFields
 		.map((field) => record[field])

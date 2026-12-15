@@ -147,12 +147,13 @@ const matches = (task: Task, { search, where }: FilterState) =>
 
 function Tasks({ table }: { table: ViewControls["table"] }) {
 	const [tasks, setTasks] = useState(initialTasks);
+
 	const filters = useFilters();
+	const dataTable = useFieldColumns<Task>(["title", "status", "estimate"], { table });
 	const matching = tasks.filter((task) => matches(task, filters));
 	const records = matching.slice((table.page - 1) * table.pageSize, table.page * table.pageSize);
 
 	const selection = useRecordSelection({ records, total: matching.length });
-	const dataTable = useFieldColumns<Task>(["title", "status", "estimate"], { table });
 
 	return (
 		<Stack>

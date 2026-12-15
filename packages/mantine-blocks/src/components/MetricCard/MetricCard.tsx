@@ -134,11 +134,6 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 		...others
 	} = props;
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const chartType = useChartTypes();
-	const definition = chartType(type);
-	const Chart = definition?.chart;
-
 	const getStyles = useStyles<MetricCardFactory>({
 		name: "MetricCard",
 		classes,
@@ -152,7 +147,12 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 		vars,
 	});
 
-	if (Chart)
+	const { linkComponent: Link } = useBlocksSettings();
+	const chartType = useChartTypes();
+	const definition = chartType(type);
+	const Chart = definition?.chart;
+
+	if (Chart) {
 		return (
 			<Panel
 				title={<span {...getStyles("label")}>{label}</span>}
@@ -190,6 +190,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 				</Stack>
 			</Panel>
 		);
+	}
 
 	const Value = definition?.value;
 	const Sparkline = chartType("sparkline")?.chart;
@@ -223,22 +224,9 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 		</Skeleton>
 	);
 
-	return (
-		<Card
-			{...getStyles("root")}
-			renderRoot={href === undefined ? undefined : (root) => <Link {...root} href={href} />}
-			mod={{ link: href !== undefined, sparkline: withSparkline }}
-			aria-busy={loading || undefined}
-			{...others}
-		>
-			<Group justify="space-between" gap="xs" wrap="nowrap">
-				<Text size="sm" c="dimmed" {...getStyles("label")}>
-					{label}
-				</Text>
-				{icon && <div {...getStyles("icon")}>{icon}</div>}
-			</Group>
-
-			{error ? (
+	const body = () => {
+		if (error) {
+			return (
 				<Group gap="xs" justify="space-between" wrap="nowrap" role="alert">
 					<Text size="sm" c="danger">
 						{error.message}
@@ -257,7 +245,11 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 						</Button>
 					)}
 				</Group>
-			) : withSparkline ? (
+			);
+		}
+
+		if (withSparkline) {
+			return (
 				<>
 					<Group justify="space-between" wrap="nowrap">
 						{value}
@@ -269,12 +261,33 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 						)}
 					</Skeleton>
 				</>
-			) : (
-				<>
-					{value}
-					{change}
-				</>
-			)}
+			);
+		}
+
+		return (
+			<>
+				{value}
+				{change}
+			</>
+		);
+	};
+
+	return (
+		<Card
+			{...getStyles("root")}
+			renderRoot={href === undefined ? undefined : (root) => <Link {...root} href={href} />}
+			mod={{ link: href !== undefined, sparkline: withSparkline }}
+			aria-busy={loading || undefined}
+			{...others}
+		>
+			<Group justify="space-between" gap="xs" wrap="nowrap">
+				<Text size="sm" c="dimmed" {...getStyles("label")}>
+					{label}
+				</Text>
+				{icon && <div {...getStyles("icon")}>{icon}</div>}
+			</Group>
+
+			{body()}
 		</Card>
 	);
 });

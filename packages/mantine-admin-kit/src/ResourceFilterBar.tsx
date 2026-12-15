@@ -23,12 +23,16 @@ export const ResourceFilterBar = factory<ResourceFilterBarFactory>((_props) => {
 	"use memo";
 
 	const props = useProps("ResourceFilterBar", {}, _props);
+
+	const [sent, setSent] = useState<FilterValues>();
+
 	const definition = useDefinition("ResourceFilterBar");
 	const { filterValues, setFilters } = useListContext();
+
+	const [seen, setSeen] = useState(filterValues);
+
 	const translate = useTranslate();
 	const translateLabel = useTranslateLabel();
-	const fieldType = useFieldTypes();
-	const [{ currency }] = useFormatSettings();
 
 	const fields = useMemo(
 		() =>
@@ -41,19 +45,25 @@ export const ResourceFilterBar = factory<ResourceFilterBarFactory>((_props) => {
 		[definition, translateLabel],
 	);
 
+	const fieldType = useFieldTypes();
+	const [{ currency }] = useFormatSettings();
+
 	const valuesOf = (state: FilterState): FilterValues =>
 		removeEmpty(toFilterValues(state, filterValues, fields, { fieldType, currency }));
 
 	const [state, setState] = useState(() => toFilterState(filterValues, fields, { fieldType, currency }));
-	const [sent, setSent] = useState<FilterValues>();
-	const [seen, setSeen] = useState(filterValues);
 
 	if (filterValues !== seen) {
 		setSeen(filterValues);
-		if (!sent && !same(valuesOf(state), filterValues))
+
+		if (!sent && !same(valuesOf(state), filterValues)) {
 			setState(toFilterState(filterValues, fields, { fieldType, currency }));
+		}
 	}
-	if (sent && same(sent, filterValues)) setSent(undefined);
+
+	if (sent && same(sent, filterValues)) {
+		setSent(undefined);
+	}
 
 	return (
 		<FilterScope
@@ -63,7 +73,11 @@ export const ResourceFilterBar = factory<ResourceFilterBarFactory>((_props) => {
 				const values = valuesOf(next);
 
 				setState(next);
-				if (same(values, sent ?? filterValues)) return;
+
+				if (same(values, sent ?? filterValues)) {
+					return;
+				}
+
 				setSent(values);
 				setFilters(values);
 			}}

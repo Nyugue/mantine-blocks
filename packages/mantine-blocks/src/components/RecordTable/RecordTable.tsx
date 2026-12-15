@@ -176,10 +176,11 @@ const pick = (props: object, names: readonly string[]) =>
 	Object.fromEntries(Object.entries(props).filter(([name]) => names.includes(name)));
 
 function RowActionButton({ action, errorMessage }: { action: RowAction; errorMessage: ReactNode }) {
-	const { linkComponent: Link } = useBlocksSettings();
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [confirming, setConfirming] = useState(false);
+
+	const { linkComponent: Link } = useBlocksSettings();
 	const theme = useMantineTheme();
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const { label, icon, tone, run: act, disabledReason } = action;
 
@@ -197,9 +198,13 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 						loading={pending || downloading}
 						renderRoot={linkRoot(Link, action)}
 						onClick={() => {
-							if (download) download();
-							else if (asks(action)) setConfirming(true);
-							else if (act) run(() => act({}));
+							if (download) {
+								download();
+							} else if (asks(action)) {
+								setConfirming(true);
+							} else if (act) {
+								run(() => act({}));
+							}
 						}}
 					>
 						{icon}
@@ -217,7 +222,9 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 		</RowDownload>
 	);
 
-	if (disabledReason) return button;
+	if (disabledReason) {
+		return button;
+	}
 
 	return (
 		<>
@@ -244,7 +251,9 @@ interface RowDownloadProps {
 }
 
 function RowDownload({ action, onStart, onSettle, onError, children }: RowDownloadProps) {
-	if (action.download === undefined) return children(undefined, false);
+	if (action.download === undefined) {
+		return children(undefined, false);
+	}
 
 	return (
 		<DownloadTrigger
@@ -273,10 +282,11 @@ interface RowActionsMenuProps {
 }
 
 function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
-	const { linkComponent: Link } = useBlocksSettings();
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [confirming, setConfirming] = useState<{ action: RowAction; opened: boolean }>();
 	const [downloads, setDownloads] = useState(0);
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	return (
 		<>
@@ -314,9 +324,13 @@ function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 									onClick={() => {
 										const { run: act } = action;
 
-										if (download) download();
-										else if (asks(action)) setConfirming({ action, opened: true });
-										else if (act) run(() => act({}));
+										if (download) {
+											download();
+										} else if (asks(action)) {
+											setConfirming({ action, opened: true });
+										} else if (act) {
+											run(() => act({}));
+										}
 									}}
 								>
 									{action.label}
@@ -367,6 +381,9 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		noMatchText,
 		...others
 	} = useProps("RecordTable", defaultProps, _props);
+
+	const [details, setDetails] = useState<{ id: RecordId; opened: boolean } | null>(null);
+
 	const fieldType = useFieldTypes();
 	const { linkComponent: Link } = useBlocksSettings();
 	const { search, where } = useFilters();
@@ -374,7 +391,6 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
 	const records = others.records ?? [];
-	const [details, setDetails] = useState<{ id: RecordId; opened: boolean } | null>(null);
 	const openDetails = (id: RecordId) => setDetails({ id, opened: true });
 
 	const idOf = (record: Row) => getRecordId(record, others.idAccessor ?? "id") as RecordId;
@@ -415,7 +431,9 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		const name = String(column.accessor);
 		const title = column.title ?? fieldLabel({ name });
 
-		if (type === undefined) return { ...column, title } as DataTableColumn<Row>;
+		if (type === undefined) {
+			return { ...column, title } as DataTableColumn<Row>;
+		}
 
 		const field: FieldDefinition = {
 			name,
@@ -434,6 +452,13 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	};
 
 	const identity = columns.findIndex(({ href }) => href !== undefined);
+	const responsive = columns.some(({ visibleFrom }) => visibleFrom !== undefined);
+
+	const breakpointClass = (accessor: unknown) => {
+		const from = columns.find((column) => column.accessor === accessor)?.visibleFrom;
+
+		return from && classes[from];
+	};
 	const opener = renderDetails && identity === -1 ? 0 : -1;
 	const cellOf = (column: DataTableColumn<Row>, record: Row, row: number) =>
 		column.render ? column.render(record, row) : (readPath(record, String(column.accessor)) as ReactNode);
@@ -441,7 +466,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const typed = columns.map(({ href, ...entry }, index): DataTableColumn<Row> => {
 		const column = shown(entry);
 
-		if (index === opener)
+		if (index === opener) {
 			return {
 				...column,
 				render: (record, row) => (
@@ -461,15 +486,21 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 					</Anchor>
 				),
 			};
+		}
 
-		if (href === undefined) return column;
+		if (href === undefined) {
+			return column;
+		}
 
 		return {
 			...column,
 			render: (record, row) => {
 				const content = cellOf(column, record, row);
 				const to = href(record);
-				if (to === undefined) return content;
+
+				if (to === undefined) {
+					return content;
+				}
 
 				return (
 					<Anchor
@@ -492,23 +523,30 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const detailed = details && records.find((record) => idOf(record) === details.id);
 	const titleOf = (record: Row) => {
-		if (detailsTitle) return detailsTitle(record);
+		if (detailsTitle) {
+			return detailsTitle(record);
+		}
+
 		const value = columns[0] && readPath(record, String(columns[0].accessor));
+
 		return typeof value === "string" || typeof value === "number" ? value : undefined;
 	};
 
 	const onRowClick: DataTableProps<Row>["onRowClick"] = renderDetails
 		? (click) => {
 				others.onRowClick?.(click);
-				if (!(click.event.target as Element).closest(interactive)) openDetails(idOf(click.record));
+
+				if (!(click.event.target as Element).closest(interactive)) {
+					openDetails(idOf(click.record));
+				}
 			}
 		: others.onRowClick;
 
-	if (others.fetching && records.length === 0)
+	if (others.fetching && records.length === 0) {
 		return (
 			<DataTable
 				{...(pick(others, placeholderProps) as object)}
-				className={clsx(classes.root, others.className)}
+				className={clsx(responsive && classes.root, others.className)}
 				aria-busy
 				noRecordsText=""
 				idAccessor="row"
@@ -521,13 +559,14 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				columns={[
 					...layout.effectiveColumns.map(
 						({ accessor, title, width, textAlign, hidden, titleClassName, cellsClassName }, column) => ({
+							// A function can't class a placeholder row, so the column's breakpoint does
 							accessor: String(accessor),
 							title,
 							width,
 							textAlign,
 							hidden,
 							titleClassName,
-							cellsClassName: typeof cellsClassName === "string" ? cellsClassName : undefined,
+							cellsClassName: typeof cellsClassName === "string" ? cellsClassName : breakpointClass(accessor),
 							render: ({ row }: { row: number }) => (
 								<Skeleton
 									height={12}
@@ -542,12 +581,13 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				]}
 			/>
 		);
+	}
 
 	const table = (
 		<DataTable<Row>
 			pinLastColumn={withActions && wide}
 			{...(others as object)}
-			className={clsx(classes.root, others.className)}
+			className={clsx(responsive && classes.root, others.className)}
 			onRowClick={onRowClick}
 			minHeight={minHeight}
 			noRecordsText={noRecordsText}
@@ -589,7 +629,9 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		/>
 	);
 
-	if (!renderDetails) return table;
+	if (!renderDetails) {
+		return table;
+	}
 
 	return (
 		<>

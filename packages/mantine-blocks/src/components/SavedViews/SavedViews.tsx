@@ -112,8 +112,13 @@ const allTab = "mantine-blocks-all";
 const moreTab = "mantine-blocks-more";
 
 function same(first: unknown, second: unknown): boolean {
-	if (first === second) return true;
-	if (typeof first !== "object" || typeof second !== "object" || first === null || second === null) return false;
+	if (first === second) {
+		return true;
+	}
+
+	if (typeof first !== "object" || typeof second !== "object" || first === null || second === null) {
+		return false;
+	}
 
 	const keys = (value: object) => Object.entries(value).filter(([, item]) => item !== undefined);
 	const firstKeys = keys(first);
@@ -191,7 +196,12 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 	const scope = use(ViewContext);
 	const view = ownView ?? scope;
 
-	if (!view) throw new Error("SavedViews needs a ViewScope around it, or a view");
+	if (!view) {
+		throw new Error("SavedViews needs a ViewScope around it, or a view");
+	}
+
+	const [naming, setNaming] = useState(false);
+	const [name, setName] = useState("");
 
 	const [stored, setStored] = usePreference<SavedView[]>(`views:${storageKey ?? "default"}`, noViews);
 	const views = appViews ?? stored;
@@ -215,9 +225,6 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 		columns: dataTable?.columns ?? noColumns,
 		storageKey: dataTable?.storageKey,
 	});
-
-	const [naming, setNaming] = useState(false);
-	const [name, setName] = useState("");
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const current: SavedViewState = {
@@ -244,7 +251,9 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 
 			view.update({ search, where, sort, pageSize, page: 1, view: String(saved.id) });
 
-			if (columns) layout.apply(columns);
+			if (columns) {
+				layout.apply(columns);
+			}
 		} else {
 			view.reset();
 			layout.reset();
@@ -265,7 +274,9 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 		run(async () => {
 			await onDelete?.(saved.id);
 
-			if (saved === active) view.update({ view: undefined });
+			if (saved === active) {
+				view.update({ view: undefined });
+			}
 		});
 
 	const label = (saved: SavedView) => (
@@ -353,7 +364,9 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 				onChange={(value) => {
 					const saved = views.find((other) => String(other.id) === value);
 
-					if (saved ? saved !== active : value === allTab && active) open(saved);
+					if (saved ? saved !== active : value === allTab && active) {
+						open(saved);
+					}
 				}}
 				activateTabWithKeyboard={false}
 				flex={1}

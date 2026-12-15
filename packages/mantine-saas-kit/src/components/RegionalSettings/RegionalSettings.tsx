@@ -73,11 +73,20 @@ const runtimeLocale = new Intl.DateTimeFormat().resolvedOptions().locale;
 const hourCycleOf = (locale: string | undefined): "h12" | "h23" =>
 	new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hour12 ? "h12" : "h23";
 
+// `undefined` for a tag Intl refuses, such as "en_US"
+function languageOf(locale: string) {
+	try {
+		return new Intl.Locale(locale).language;
+	} catch {
+		return undefined;
+	}
+}
+
 function closestLocale(locales: { value: string }[], locale: string) {
-	const { language } = new Intl.Locale(locale);
+	const language = languageOf(locale);
 	const match =
 		locales.find((option) => option.value === locale) ??
-		locales.find((option) => new Intl.Locale(option.value).language === language);
+		locales.find((option) => language !== undefined && languageOf(option.value) === language);
 
 	return match ? match.value : null;
 }
@@ -134,6 +143,9 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 		errorMessage,
 	});
 
+	// The browser's own locale is unknown to a server, so nothing is picked until the page hydrates
+	const locale = shown.locale ?? (now === null ? undefined : runtimeLocale);
+
 	const pending = (field: keyof RegionalSettingsValue) =>
 		saving.pending && saving.key === field ? <Loader size="xs" /> : undefined;
 
@@ -144,7 +156,7 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 					<Select
 						label={localeLabel}
 						data={locales}
-						value={closestLocale(locales, shown.locale ?? runtimeLocale)}
+						value={locale ? closestLocale(locales, locale) : null}
 						allowDeselect={false}
 						readOnly={saving.pending}
 						rightSection={pending("locale")}
@@ -187,7 +199,7 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 						{ value: "h12" as const, label: hourCycleLabels.h12 },
 						{ value: "h23" as const, label: hourCycleLabels.h23 },
 					]}
-					value={shown.hourCycle ?? hourCycleOf(shown.locale)}
+					value={shown.hourCycle ?? (locale ? hourCycleOf(locale) : undefined)}
 					readOnly={saving.pending}
 					onChange={(cycle) => change("hourCycle", cycle)}
 					{...getStyles("hourCycle")}

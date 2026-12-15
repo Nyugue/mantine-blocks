@@ -8,16 +8,22 @@ const tones: Record<NotificationType, Tone> = { success: "success", info: "info"
 const warnBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
 
 export function AdminNotifications({ store }: { store: NotificationsStore }) {
+	const pending = useRef(0);
+
 	const { notifications, takeNotification } = useNotificationContext();
 	const takeMutation = useTakeUndoableMutation();
 	const translate = useTranslate();
-	const pending = useRef(0);
 
 	useEffect(() => {
-		if (notifications.length === 0) return;
+		if (notifications.length === 0) {
+			return;
+		}
 
 		const notification = takeNotification();
-		if (!notification) return;
+
+		if (!notification) {
+			return;
+		}
 
 		const { message, type, notificationOptions: { messageArgs, autoHideDuration, undoable } = {} } = notification;
 		const text = typeof message === "string" ? translate(message, { _: message, ...messageArgs }) : message;
@@ -26,18 +32,27 @@ export function AdminNotifications({ store }: { store: NotificationsStore }) {
 
 		if (!mutation) {
 			toasts.show({ message: text, color: tones[type], ...autoClose }, store);
+
 			return;
 		}
 
 		let settled = false;
 		const settle = (isUndo: boolean) => {
-			if (settled) return;
+			if (settled) {
+				return;
+			}
+
 			settled = true;
 			mutation({ isUndo });
-			if (--pending.current === 0) window.removeEventListener("beforeunload", warnBeforeUnload);
+
+			if (--pending.current === 0) {
+				window.removeEventListener("beforeunload", warnBeforeUnload);
+			}
 		};
 
-		if (pending.current++ === 0) window.addEventListener("beforeunload", warnBeforeUnload);
+		if (pending.current++ === 0) {
+			window.addEventListener("beforeunload", warnBeforeUnload);
+		}
 
 		const id = toasts.show(
 			{

@@ -57,7 +57,9 @@ function EditView<RecordType extends RaRecord>({
 	const { hasList, hasShow } = useResourceDefinition({ resource });
 	const recordActions = useRecordActions("edit", actions);
 
-	if (!record) return <PageSkeleton />;
+	if (!record) {
+		return <PageSkeleton />;
+	}
 
 	const heading = title ?? getRecordRepresentation(record);
 	const trail: PageBreadcrumb[] = [

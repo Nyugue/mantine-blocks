@@ -122,7 +122,9 @@ const embeddedIpv4 = /^(.*:)(\d+\.[\d.]+)$/;
 function ipv4(text: string) {
 	const octets = text.split(".");
 
-	if (octets.length !== 4 || !octets.every((octet) => decimal.test(octet) && Number(octet) <= 255)) return undefined;
+	if (octets.length !== 4 || !octets.every((octet) => decimal.test(octet) && Number(octet) <= 255)) {
+		return undefined;
+	}
 
 	return octets.reduce((bits, octet) => (bits << 8n) | BigInt(octet), 0n);
 }
@@ -131,19 +133,24 @@ function ipv6(text: string) {
 	const embedded = embeddedIpv4.exec(text);
 	const v4 = embedded ? ipv4(embedded[2] ?? "") : undefined;
 
-	if (embedded && v4 === undefined) return undefined;
+	if (embedded && v4 === undefined) {
+		return undefined;
+	}
 
 	const hex =
 		embedded && v4 !== undefined ? `${embedded[1]}${(v4 >> 16n).toString(16)}:${(v4 & 0xffffn).toString(16)}` : text;
 	const halves = hex.split("::");
 
-	if (halves.length > 2) return undefined;
+	if (halves.length > 2) {
+		return undefined;
+	}
 
 	const [head = [], tail = []] = halves.map((half) => (half === "" ? [] : half.split(":")));
 	const count = head.length + tail.length;
 
-	if ((halves.length === 1 ? count !== 8 : count > 7) || ![...head, ...tail].every((group) => hextet.test(group)))
+	if ((halves.length === 1 ? count !== 8 : count > 7) || ![...head, ...tail].every((group) => hextet.test(group))) {
 		return undefined;
+	}
 
 	return [...head, ...Array<string>(8 - count).fill("0"), ...tail].reduce(
 		(bits, group) => (bits << 16n) | BigInt(`0x${group}`),
@@ -151,14 +158,24 @@ function ipv6(text: string) {
 	);
 }
 
+function prefixLength(prefix: string | undefined, size: number) {
+	if (prefix === undefined) {
+		return size;
+	}
+
+	return decimal.test(prefix) ? Number(prefix) : Number.NaN;
+}
+
 function parseRange(text: string): IpRange | undefined {
 	const [address = "", prefix, ...extra] = text.split("/");
 	const v4 = ipv4(address);
 	const size = v4 === undefined ? 128 : 32;
 	const bits = v4 ?? ipv6(address);
-	const length = prefix === undefined ? size : decimal.test(prefix) ? Number(prefix) : Number.NaN;
+	const length = prefixLength(prefix, size);
 
-	if (extra.length > 0 || bits === undefined || !(length <= size)) return undefined;
+	if (extra.length > 0 || bits === undefined || !(length <= size)) {
+		return undefined;
+	}
 
 	return size === 128 && bits >> 32n === 0xffffn && length >= 96
 		? { bits: bits & 0xffffffffn, prefix: length - 96, size: 32 }
@@ -230,11 +247,12 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 		vars,
 	});
 
+	const [shownEnforced, setShownEnforced] = useOptimistic(enforced);
+	const [label, setLabel] = useState("");
+
 	const enforcing = useAsyncAction(errorMessage);
 	const adding = useAsyncAction<"current" | "form">(errorMessage);
-	const [shownEnforced, setShownEnforced] = useOptimistic(enforced);
 	const address = useAddInput(adding, isRange, addressInvalidMessage, "form");
-	const [label, setLabel] = useState("");
 
 	const current = currentIp === undefined ? undefined : parseRange(currentIp);
 	const lettingIn = current ? entries.filter((entry) => coversAddress(entry, current)) : entries;
@@ -259,7 +277,8 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 					>
 						<Switch
 							checked={shownEnforced}
-							disabled={Boolean(lockedReason) || enforcing.pending}
+							disabled={Boolean(lockedReason)}
+							readOnly={enforcing.pending}
 							onChange={(event) => {
 								const next = event.currentTarget.checked;
 
@@ -357,8 +376,11 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 						noValidate
 						onSubmit={address.onSubmit(async (value) => {
 							const name = label.trim();
-							if (!entries.some((entry) => entry.value.toLowerCase() === value))
+
+							if (!entries.some((entry) => entry.value.toLowerCase() === value)) {
 								await onAdd({ value, ...(name !== "" && { label: name }) });
+							}
+
 							setLabel("");
 						})}
 						{...getStyles("form")}

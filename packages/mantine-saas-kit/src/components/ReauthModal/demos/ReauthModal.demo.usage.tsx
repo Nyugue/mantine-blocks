@@ -22,8 +22,13 @@ function Demo() {
 				onSubmit={async ({ method, password, code }) => {
 					await wait();
 
-					if (method === "password" && password !== "demo") throw new Error("That password isn't right");
-					if (method === "code" && code === "000000") throw new Error("That code didn't work. Try again.");
+					if (method === "password" && password !== "demo") {
+						throw new Error("That password isn't right");
+					}
+
+					if (method === "code" && code === "000000") {
+						throw new Error("That code didn't work. Try again.");
+					}
 				}}
 				onConfirmed={() => setConfirmed(true)}
 			>
@@ -62,8 +67,13 @@ function Demo() {
         onSubmit={async ({ method, password, code }) => {
           await wait();
 
-          if (method === "password" && password !== "demo") throw new Error("That password isn't right");
-          if (method === "code" && code === "000000") throw new Error("That code didn't work. Try again.");
+          if (method === "password" && password !== "demo") {
+            throw new Error("That password isn't right");
+          }
+
+          if (method === "code" && code === "000000") {
+            throw new Error("That code didn't work. Try again.");
+          }
         }}
         onConfirmed={() => setConfirmed(true)}
       >

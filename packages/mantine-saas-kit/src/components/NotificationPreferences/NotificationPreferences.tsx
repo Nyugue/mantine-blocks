@@ -119,6 +119,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPreferences });
 	const [shown, setShown] = useOptimistic(current);
+
 	const { pending, failure, key, run } = useAsyncAction<string>(errorMessage);
 
 	const toggle = (type: string, channel: string) => {

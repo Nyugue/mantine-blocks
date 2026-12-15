@@ -128,11 +128,6 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 			vars,
 		});
 
-		const id = useId();
-		const cardId = (key: string | number) => `${id}-${key}`;
-
-		const [{ locale }] = useFormatSettings();
-		const { failure, run, clearFailure } = useAsyncAction(errorMessage);
 		const [moved, addMove] = useOptimistic<Map<string | number, Column>, { key: string | number; to: Column }>(
 			noMoves,
 			(current, { key, to }) => new Map(current).set(key, to),
@@ -140,10 +135,19 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 		const [dragged, setDragged] = useState<string | number | null>(null);
 		const [over, setOver] = useState<Column | null>(null);
 		const [announcement, setAnnouncement] = useState("");
+
+		const id = useId();
 		const refocus = useRef<string | number | null>(null);
 
+		const [{ locale }] = useFormatSettings();
+		const cardId = (key: string | number) => `${id}-${key}`;
+
+		const { failure, run, clearFailure } = useAsyncAction(errorMessage);
+
 		useEffect(() => {
-			if (refocus.current === null) return;
+			if (refocus.current === null) {
+				return;
+			}
 
 			document.getElementById(cardId(refocus.current))?.focus();
 			refocus.current = null;
@@ -160,8 +164,11 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 			const column = columnOfCard(item);
 			const list = cards.get(column);
 
-			if (list) list.push(item);
-			else cards.set(column, [item]);
+			if (list) {
+				list.push(item);
+			} else {
+				cards.set(column, [item]);
+			}
 		}
 
 		const draggedItem = items.find((item) => itemKey(item) === dragged);
@@ -177,14 +184,18 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 			const key = (event.target as HTMLElement).closest<HTMLElement>("[data-card]")?.dataset.card;
 			const item = items.find((candidate) => String(itemKey(candidate)) === key);
 
-			if (!item) return;
+			if (!item) {
+				return;
+			}
 
 			const from = columnOfCard(item);
 			const index = columns.findIndex((column) => column.value === from);
 			const ahead = direction === 1 ? columns.slice(index + 1) : columns.slice(0, index).reverse();
 			const target = ahead.find((column) => canMove(from, column.value));
 
-			if (!target) return;
+			if (!target) {
+				return;
+			}
 
 			refocus.current = itemKey(item);
 			setAnnouncement(movedLabel(target.label));
@@ -232,18 +243,26 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 								data-over={(droppable && over === column.value) || undefined}
 								data-disabled={(draggedFrom !== undefined && draggedFrom !== column.value && !droppable) || undefined}
 								onDragOver={(event) => {
-									if (!droppable) return;
+									if (!droppable) {
+										return;
+									}
 
 									event.preventDefault();
 									event.dataTransfer.dropEffect = "move";
 									setOver(column.value);
 								}}
 								onDragLeave={(event) => {
-									if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOver(null);
+									if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+										setOver(null);
+									}
 								}}
 								onDrop={(event) => {
 									event.preventDefault();
-									if (draggedItem && droppable) move(draggedItem, column.value);
+
+									if (draggedItem && droppable) {
+										move(draggedItem, column.value);
+									}
+
 									stopDragging();
 								}}
 								{...getStyles("column")}
@@ -277,8 +296,11 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 											data-pending={moved.has(key) || undefined}
 											onClick={() => onCardClick?.(item)}
 											onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-												if (event.key === "Enter" && event.target === event.currentTarget) onCardClick?.(item);
-												else handleKeys(event);
+												if (event.key === "Enter" && event.target === event.currentTarget) {
+													onCardClick?.(item);
+												} else {
+													handleKeys(event);
+												}
 											}}
 											onDragStart={(event) => {
 												event.dataTransfer.effectAllowed = "move";

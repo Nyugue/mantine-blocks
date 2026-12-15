@@ -22,6 +22,7 @@ function FailedPayments({ withAmounts }: { withAmounts: boolean }) {
 
   const move = (step: number) =>
     setSelected((current) => Math.min(Math.max(current + step, 0), payments.length - 1));
+  const failed = (amount: string) => (withAmounts ? amount : "Failed");
 
   const onKeyDown = useShortcutScope(
     [
@@ -45,7 +46,7 @@ function FailedPayments({ withAmounts }: { withAmounts: boolean }) {
         >
           <Text size="sm">{payment.customer}</Text>
           <Text size="sm" c={retried.includes(index) ? "success" : "dimmed"}>
-            {retried.includes(index) ? "Retrying" : withAmounts ? payment.amount : "Failed"}
+            {retried.includes(index) ? "Retrying" : failed(payment.amount)}
           </Text>
         </Group>
       ))}
@@ -88,6 +89,7 @@ function FailedPayments({ withAmounts }: { withAmounts: boolean }) {
 	const [retried, setRetried] = useState<number[]>([]);
 
 	const move = (step: number) => setSelected((current) => Math.min(Math.max(current + step, 0), payments.length - 1));
+	const failed = (amount: string) => (withAmounts ? amount : "Failed");
 
 	const onKeyDown = useShortcutScope(
 		[
@@ -111,7 +113,7 @@ function FailedPayments({ withAmounts }: { withAmounts: boolean }) {
 				>
 					<Text size="sm">{payment.customer}</Text>
 					<Text size="sm" c={retried.includes(index) ? "success" : "dimmed"}>
-						{retried.includes(index) ? "Retrying" : withAmounts ? payment.amount : "Failed"}
+						{retried.includes(index) ? "Retrying" : failed(payment.amount)}
 					</Text>
 				</Group>
 			))}

@@ -33,7 +33,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ iban: string }>();
-
 	const form = useForm({
 		initialValues: { iban: "" },
 		validate: { iban: (value) => (isValidIban(value) ? null : "Enter a valid IBAN") },

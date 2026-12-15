@@ -78,7 +78,9 @@ export const ViewContext = createContext<ViewControls | null>(null);
 export function useView() {
 	const view = use(ViewContext);
 
-	if (!view) throw new Error("useView needs a ViewScope around it");
+	if (!view) {
+		throw new Error("useView needs a ViewScope around it");
+	}
 
 	return view;
 }

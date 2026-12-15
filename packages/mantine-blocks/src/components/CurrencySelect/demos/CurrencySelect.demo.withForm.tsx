@@ -32,7 +32,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ currency: string | null }>();
-
 	const form = useForm({
 		initialValues: { currency: null as string | null },
 		validate: { currency: isNotEmpty("Choose a currency") },

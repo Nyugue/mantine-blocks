@@ -25,8 +25,11 @@ function Demo() {
 			}}
 			onAdd={async (entry) => {
 				await wait();
-				if (entries.some((other) => other.value === entry.value))
+
+				if (entries.some((other) => other.value === entry.value)) {
 					throw new Error("This address is already on the list.");
+				}
+
 				setEntries((current) => [...current, entry]);
 			}}
 			onRemove={async (entry) => {
@@ -64,7 +67,11 @@ function Demo() {
       }}
       onAdd={async (entry) => {
         await wait();
-        if (entries.some((other) => other.value === entry.value)) throw new Error("This address is already on the list.");
+
+        if (entries.some((other) => other.value === entry.value)) {
+          throw new Error("This address is already on the list.");
+        }
+
         setEntries((current) => [...current, entry]);
       }}
       onRemove={async (entry) => {

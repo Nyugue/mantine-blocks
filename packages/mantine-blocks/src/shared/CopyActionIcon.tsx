@@ -57,7 +57,8 @@ export function CopyActionIcon({
 }: CopyActionIconProps) {
 	const clipboard = useClipboard({ timeout });
 
-	const label = clipboard.copied ? copiedLabel : clipboard.error ? failedLabel : copyLabel;
+	const restingLabel = clipboard.error ? failedLabel : copyLabel;
+	const label = clipboard.copied ? copiedLabel : restingLabel;
 
 	const button = (
 		<ActionIcon

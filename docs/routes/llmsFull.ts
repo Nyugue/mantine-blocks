@@ -25,8 +25,14 @@ export function loader() {
 		const page = findPage(to);
 		const guide = guides[to];
 
-		if (page) return [plainMarkdown(page)];
-		if (guide) return [`# ${name}\n\n${plainMarkdown({ markdown: guide, demos: {} })}`];
+		if (page) {
+			return [plainMarkdown(page)];
+		}
+
+		if (guide) {
+			return [`# ${name}\n\n${plainMarkdown({ markdown: guide, demos: {} })}`];
+		}
+
 		return [];
 	});
 

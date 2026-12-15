@@ -52,11 +52,11 @@ export const TimezoneSelect = factory<TimezoneSelectFactory>((_props) => {
 		_props,
 	);
 
-	const [settings] = useFormatSettings();
-	const resolved = locale ?? settings.locale;
-
 	// Offsets change with daylight saving, so they're read when the list opens
 	const [offsets, setOffsets] = useState<Map<string, string | undefined>>();
+
+	const [settings] = useFormatSettings();
+	const resolved = locale ?? settings.locale;
 
 	const data = useIntlData("timeZone", { pinned, pinnedLabel, allLabel, locale });
 

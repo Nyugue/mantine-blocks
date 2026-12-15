@@ -7,7 +7,9 @@ const invalid: Calculation = { invalid: true };
 const aliases: Record<string, Token> = { "×": "*", "÷": "/", "−": "-" };
 
 export function calculate(expression: string, variables: ReadonlyMap<string, number>): Calculation {
-	if (expression.length > 1000) return invalid;
+	if (expression.length > 1000) {
+		return invalid;
+	}
 
 	const pattern = /\s*(?:(\d*[.,]?\d+)|@([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)|([-+*/()×÷−]))\s*/y;
 	const tokens: Token[] = [];
@@ -15,14 +17,18 @@ export function calculate(expression: string, variables: ReadonlyMap<string, num
 	while (pattern.lastIndex < expression.length) {
 		const match = pattern.exec(expression);
 
-		if (!match) return invalid;
+		if (!match) {
+			return invalid;
+		}
 
 		const [, number, name, operator] = match;
 
 		if (name !== undefined) {
 			const value = variables.get(name);
 
-			if (value === undefined) return { unknown: name };
+			if (value === undefined) {
+				return { unknown: name };
+			}
 
 			tokens.push(value);
 		} else if (number !== undefined) {
@@ -39,25 +45,40 @@ export function calculate(expression: string, variables: ReadonlyMap<string, num
 	const primary = (): number => {
 		const token = tokens[position++];
 
-		if (typeof token === "number") return token;
+		if (typeof token === "number") {
+			return token;
+		}
+
 		if (token === "(") {
 			const value = sum();
 
-			if (take(")")) return value;
+			if (take(")")) {
+				return value;
+			}
 		}
 
 		return Number.NaN;
 	};
 
-	const unary = (): number => (take("-") ? -unary() : take("+") ? unary() : primary());
+	const unary = (): number => {
+		if (take("-")) {
+			return -unary();
+		}
+
+		return take("+") ? unary() : primary();
+	};
 
 	const product = (): number => {
 		let value = unary();
 
 		while (true) {
-			if (take("*")) value *= unary();
-			else if (take("/")) value /= unary();
-			else return value;
+			if (take("*")) {
+				value *= unary();
+			} else if (take("/")) {
+				value /= unary();
+			} else {
+				return value;
+			}
 		}
 	};
 
@@ -65,9 +86,13 @@ export function calculate(expression: string, variables: ReadonlyMap<string, num
 		let value = product();
 
 		while (true) {
-			if (take("+")) value += product();
-			else if (take("-")) value -= product();
-			else return value;
+			if (take("+")) {
+				value += product();
+			} else if (take("-")) {
+				value -= product();
+			} else {
+				return value;
+			}
 		}
 	};
 

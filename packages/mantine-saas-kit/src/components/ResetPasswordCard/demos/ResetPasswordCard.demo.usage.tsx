@@ -18,7 +18,9 @@ function Demo() {
 			onSubmit={async (password) => {
 				await wait();
 
-				if (password === "password12345") throw new Error("This password appeared in a data breach. Choose another.");
+				if (password === "password12345") {
+					throw new Error("This password appeared in a data breach. Choose another.");
+				}
 			}}
 		/>
 	);
@@ -43,7 +45,9 @@ function Demo() {
       onSubmit={async (password) => {
         await wait();
 
-        if (password === "password12345") throw new Error("This password appeared in a data breach. Choose another.");
+        if (password === "password12345") {
+          throw new Error("This password appeared in a data breach. Choose another.");
+        }
       }}
     />
   );

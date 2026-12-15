@@ -104,7 +104,7 @@ function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
 		</Button>
 	);
 
-	if (asks(action))
+	if (asks(action)) {
 		return (
 			<ConfirmAction
 				{...confirmProps(action)}
@@ -115,8 +115,11 @@ function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
 				{button()}
 			</ConfirmAction>
 		);
+	}
 
-	if (disabledReason) return <PermissionGate disabledReason={disabledReason}>{button()}</PermissionGate>;
+	if (disabledReason) {
+		return <PermissionGate disabledReason={disabledReason}>{button()}</PermissionGate>;
+	}
 
 	return (
 		<>

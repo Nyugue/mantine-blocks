@@ -30,6 +30,7 @@ export const List = genericFactory<ListFactory>((_props) => {
 	"use memo";
 
 	const { title, actions, sort, perPage, children, ...props } = useProps("ResourceList", defaultProps, _props);
+
 	const definition = useDefinitionOf(useResourceContext(props));
 
 	return (

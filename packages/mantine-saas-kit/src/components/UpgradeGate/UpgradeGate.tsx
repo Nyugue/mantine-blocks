@@ -96,7 +96,9 @@ export const UpgradeGate = factory<UpgradeGateFactory>((_props) => {
 	const { linkComponent: Link } = useBlocksSettings();
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 
-	if (allowed) return children;
+	if (allowed) {
+		return children;
+	}
 
 	const button = upgradeHref ? (
 		<Button renderRoot={(root) => <Link {...root} href={upgradeHref} />} {...getStyles("button")}>

@@ -33,7 +33,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ siret: string }>();
-
 	const form = useForm({
 		initialValues: { siret: "" },
 		validate: { siret: (value) => (isValidSiret(value) ? null : "Enter a valid SIRET") },

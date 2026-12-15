@@ -128,15 +128,17 @@ export const AddressInput = factory<AddressInputFactory>((_props) => {
 	});
 
 	const [address, setAddress] = useUncontrolled({ value, defaultValue, finalValue: emptyAddress, onChange });
-
 	const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+
 	const latestSearch = useRef(0);
 
 	const search = useDebouncedCallback(async (query: string) => {
 		const id = ++latestSearch.current;
 		const results = onSearch && query.trim().length >= 3 ? await onSearch(query).catch(() => []) : [];
 
-		if (id === latestSearch.current) setSuggestions(results);
+		if (id === latestSearch.current) {
+			setSuggestions(results);
+		}
 	}, 300);
 
 	const field = (name: keyof AddressValue) => ({
@@ -149,7 +151,9 @@ export const AddressInput = factory<AddressInputFactory>((_props) => {
 
 		setAddress(picked ? { ...address, ...picked.address } : { ...address, line1: next });
 
-		if (!picked) search(next);
+		if (!picked) {
+			search(next);
+		}
 	};
 
 	return (

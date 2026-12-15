@@ -15,7 +15,7 @@ const providers = [
 function Demo() {
 	const [message, setMessage] = useState<string | null>(null);
 
-	if (message)
+	if (message) {
 		return (
 			<Stack align="center">
 				<Text>{message}</Text>
@@ -24,6 +24,7 @@ function Demo() {
 				</Button>
 			</Stack>
 		);
+	}
 
 	return (
 		<SignInCard
@@ -42,8 +43,13 @@ function Demo() {
 			onSubmit={async ({ method, email, password }) => {
 				await wait();
 
-				if (method === "link") return;
-				if (password !== "demo") throw new Error("Wrong email or password");
+				if (method === "link") {
+					return;
+				}
+
+				if (password !== "demo") {
+					throw new Error("Wrong email or password");
+				}
 
 				setMessage(`Signed in as ${email}`);
 			}}
@@ -95,8 +101,13 @@ function Demo() {
       onSubmit={async ({ method, email, password }) => {
         await wait();
 
-        if (method === "link") return;
-        if (password !== "demo") throw new Error("Wrong email or password");
+        if (method === "link") {
+          return;
+        }
+
+        if (password !== "demo") {
+          throw new Error("Wrong email or password");
+        }
 
         setMessage(\`Signed in as \${email}\`);
       }}

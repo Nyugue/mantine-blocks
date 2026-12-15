@@ -35,7 +35,9 @@ export const FieldInput = factory<FieldInputFactory>((_props) => {
 	const Input = fieldType(type)?.input;
 	const field = { name: "", ...definition, type };
 
-	if (!Input) return null;
+	if (!Input) {
+		return null;
+	}
 
 	return (
 		<Input

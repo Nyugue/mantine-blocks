@@ -177,19 +177,20 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		vars,
 	});
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const action = useAsyncAction<string>(errorMessage);
-	const provider = action.pending ? action.key : undefined;
-	const submitting = action.pending && provider === undefined;
-	const redirecting = provider !== undefined;
-
 	const [chosen, setChosen] = useState<SignInMethod | null>(null);
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [password, setPassword] = useState("");
 	const [problem, setProblem] = useState<"email" | "password" | null>(null);
 	const [sentTo, setSentTo] = useState<string | null>(null);
+
 	const emailInput = useRef<HTMLInputElement>(null);
 	const passwordInput = useRef<HTMLInputElement>(null);
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const action = useAsyncAction<string>(errorMessage);
+	const provider = action.pending ? action.key : undefined;
+	const submitting = action.pending && provider === undefined;
+	const redirecting = provider !== undefined;
 
 	const method = chosen !== null && methods.includes(chosen) ? chosen : (methods[0] ?? "password");
 	const other = methods.find((candidate) => candidate !== method);
@@ -207,21 +208,37 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		);
 	}
 
-	const submit = () => {
-		if (!onSubmit) return;
+	const findProblem = () => {
+		if (!isEmail(email)) {
+			return "email";
+		}
 
-		const found = !isEmail(email) ? "email" : method === "password" && password === "" ? "password" : null;
+		return method === "password" && password === "" ? "password" : null;
+	};
+
+	const submit = () => {
+		if (!onSubmit) {
+			return;
+		}
+
+		const found = findProblem();
 
 		setProblem(found);
+
 		if (found) {
 			(found === "email" ? emailInput : passwordInput).current?.focus();
+
 			return;
 		}
 
 		const values = { method, email: email.trim(), password: method === "password" ? password : undefined };
+
 		action.run(async () => {
 			await onSubmit(values);
-			if (values.method === "link") setSentTo(values.email);
+
+			if (values.method === "link") {
+				setSentTo(values.email);
+			}
 		});
 	};
 

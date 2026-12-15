@@ -73,11 +73,25 @@ const extensions = {
 };
 
 export function fileKind({ name, type }: Pick<PreviewedFile, "name" | "type">) {
-	if (type === "application/pdf") return "pdf";
-	if (type?.startsWith("image/")) return "image";
-	if (type?.startsWith("video/")) return "video";
-	if (type?.startsWith("audio/")) return "audio";
-	if (type) return "other";
+	if (type === "application/pdf") {
+		return "pdf";
+	}
+
+	if (type?.startsWith("image/")) {
+		return "image";
+	}
+
+	if (type?.startsWith("video/")) {
+		return "video";
+	}
+
+	if (type?.startsWith("audio/")) {
+		return "audio";
+	}
+
+	if (type) {
+		return "other";
+	}
 
 	return (["image", "pdf", "video", "audio"] as const).find((kind) => extensions[kind].test(name)) ?? "other";
 }
@@ -104,6 +118,7 @@ function clickLink(url: string, attributes: { download?: string }) {
 		{ href: url, target: "_blank", rel: "noreferrer" },
 		attributes,
 	);
+
 	document.body.append(link);
 	link.click();
 	link.remove();
@@ -140,7 +155,6 @@ export const FilePreview = factory<FilePreviewFactory>((_props) => {
 		attributes,
 		vars,
 	});
-
 	const { resolvedClassNames, resolvedStyles } = useResolvedStylesApi<FilePreviewFactory>({
 		classNames,
 		styles,
@@ -154,8 +168,13 @@ export const FilePreview = factory<FilePreviewFactory>((_props) => {
 		const Icon = fileIcons[kind];
 		const caption = file.size === undefined ? file.name : `${file.name} · ${formatFileSize(file.size, locale)}`;
 
-		if (kind === "image") return { src: file.url, alt: file.name, caption };
-		if (kind === "video") return { type: "video", src: file.url, label: file.name, caption };
+		if (kind === "image") {
+			return { src: file.url, alt: file.name, caption };
+		}
+
+		if (kind === "video") {
+			return { type: "video", src: file.url, label: file.name, caption };
+		}
 
 		return {
 			type: "custom",

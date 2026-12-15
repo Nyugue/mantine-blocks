@@ -57,8 +57,9 @@ const OptionFilter = relation.filter as NonNullable<FieldTypeDefinition["filter"
 function RelationDisplay(props: FieldDisplayProps) {
 	const { value, field } = props;
 
-	if (field.resource === undefined || value === null || value === undefined || value === "")
+	if (field.resource === undefined || value === null || value === undefined || value === "") {
 		return <OptionDisplay {...props} />;
+	}
 
 	return <ReferenceById reference={field.resource} id={value as Identifier} />;
 }
@@ -66,7 +67,9 @@ function RelationDisplay(props: FieldDisplayProps) {
 function RelationInput(props: FieldTypeInputProps) {
 	const { field, label, error, required, value, onChange } = props;
 
-	if (field.resource === undefined) return <OptionInput {...props} />;
+	if (field.resource === undefined) {
+		return <OptionInput {...props} />;
+	}
 
 	return (
 		<ReferenceSelect
@@ -90,7 +93,9 @@ function RelationFilter({
 	options,
 	...props
 }: Omit<RelationFilterProps, "options"> & Pick<FieldDefinition, "options" | "resource">) {
-	if (resource === undefined) return <OptionFilter {...props} options={options} />;
+	if (resource === undefined) {
+		return <OptionFilter {...props} options={options} />;
+	}
 
 	return <ReferenceFilter {...props} reference={resource} />;
 }
@@ -101,7 +106,9 @@ const OptionsInput = multirelation.input as NonNullable<FieldTypeDefinition["inp
 function MultiRelationDisplay(props: FieldDisplayProps) {
 	const { value, field } = props;
 
-	if (field.resource === undefined || !Array.isArray(value) || value.length === 0) return <OptionDisplay {...props} />;
+	if (field.resource === undefined || !Array.isArray(value) || value.length === 0) {
+		return <OptionDisplay {...props} />;
+	}
 
 	return (
 		<Group gap="xs" wrap="nowrap">
@@ -115,7 +122,9 @@ function MultiRelationDisplay(props: FieldDisplayProps) {
 function MultiRelationInput(props: FieldTypeInputProps) {
 	const { field, label, error, required, value, onChange } = props;
 
-	if (field.resource === undefined) return <OptionsInput {...props} />;
+	if (field.resource === undefined) {
+		return <OptionsInput {...props} />;
+	}
 
 	return (
 		<ReferenceMultiSelect

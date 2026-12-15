@@ -22,7 +22,11 @@ function Demo() {
 				value={workspace}
 				onChange={async (id) => {
 					await wait();
-					if (id === "ws_kestrel") throw new Error("You're no longer a member of Kestrel Analytics.");
+
+					if (id === "ws_kestrel") {
+						throw new Error("You're no longer a member of Kestrel Analytics.");
+					}
+
 					setWorkspace(id);
 				}}
 				onCreate={() => setCreated((count) => count + 1)}
@@ -58,7 +62,11 @@ function Demo() {
         value={workspace}
         onChange={async (id) => {
           await wait();
-          if (id === "ws_kestrel") throw new Error("You're no longer a member of Kestrel Analytics.");
+
+          if (id === "ws_kestrel") {
+            throw new Error("You're no longer a member of Kestrel Analytics.");
+          }
+
           setWorkspace(id);
         }}
         onCreate={() => setCreated((count) => count + 1)}

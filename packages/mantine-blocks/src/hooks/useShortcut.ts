@@ -51,6 +51,8 @@ export function useShortcutScope(shortcuts: ScopedShortcut[], { group }: { group
 	);
 
 	return (event: ReactKeyboardEvent<HTMLElement>) => {
-		if (!typing(event.target)) handle(event);
+		if (!typing(event.target)) {
+			handle(event);
+		}
 	};
 }

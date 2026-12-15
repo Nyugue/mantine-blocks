@@ -73,14 +73,14 @@ export const RelationFilter = factory<RelationFilterFactory>((_props) => {
 		vars,
 	});
 
+	const [picked, setPicked] = useState<EntityOption[]>([]);
+
 	const { condition, setCondition, operator, menu } = useOperatorMenu(field, {
 		operators,
 		operatorLabels,
 		operatorLabel,
 	});
 	const ids = Array.isArray(condition?.value) ? (condition.value as string[]) : [];
-
-	const [picked, setPicked] = useState<EntityOption[]>([]);
 	const known = [...picked, ...options];
 	const selected = ids.map((id) => known.find((entity) => entity.id === id) ?? { id, name: id });
 

@@ -61,11 +61,11 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 
 	const value = given == null || given === "" ? emptyValue : String(given);
 
-	const { ref: sizeRef, width } = useElementSize<HTMLParagraphElement>();
 	const [element, setElement] = useState<HTMLParagraphElement | null>(null);
-	const ref = useMergedRef(sizeRef, setElement);
-
 	const [{ overflowing, fits }, setMeasure] = useState({ overflowing: false, fits: Number.POSITIVE_INFINITY });
+
+	const { ref: sizeRef, width } = useElementSize<HTMLParagraphElement>();
+	const ref = useMergedRef(sizeRef, setElement);
 
 	const shortened = mode === "middle" && overflowing && value.length > 3;
 

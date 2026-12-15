@@ -104,9 +104,13 @@ const defaultProps = {
 } satisfies Partial<CommandPaletteProps>;
 
 const links = (items: SidebarNavItem[], within: string[]): { item: SidebarNavItem; within: string[] }[] =>
-	items.flatMap((item) =>
-		item.items ? links(item.items, [...within, item.label]) : item.href ? [{ item, within }] : [],
-	);
+	items.flatMap((item) => {
+		if (item.items) {
+			return links(item.items, [...within, item.label]);
+		}
+
+		return item.href ? [{ item, within }] : [];
+	});
 
 const matches = (query: string, ...texts: (string | string[] | undefined)[]) => {
 	const haystack = texts.flat().join(" ").toLowerCase();
@@ -131,7 +135,9 @@ const noVariables: CalculatorVariable[] = [];
 const variableBeingTyped = (query: string) => {
 	const token = /@([\w.]*)$/.exec(query);
 
-	if (token) return { start: token.index, prefix: (token[1] ?? "").toLowerCase() };
+	if (token) {
+		return { start: token.index, prefix: (token[1] ?? "").toLowerCase() };
+	}
 
 	return /[=+\-*/(×÷−]\s*$/.test(query) ? { start: query.length, prefix: "" } : undefined;
 };
@@ -170,17 +176,18 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 	const isCalculation = (query: string) => withCalculator === true && query.trimStart().startsWith("=");
 
 	const [[store, spotlight]] = useState(createSpotlight);
+	const [copyFailedFor, setCopyFailedFor] = useState<string>();
+
 	const records = useEntitySearch(
 		(query) => (isCalculation(query) || !search ? searchNothing() : search(query)),
 		recents,
 		nothingHidden,
 	);
 	const [{ locale }] = useFormatSettings();
-	const [copyFailedFor, setCopyFailedFor] = useState<string>();
-	const { selected } = useSpotlight(store);
 	const { linkComponent: Link } = useBlocksSettings();
 	const { actions, running, run } = useRegisteredActions();
 	const dialog = useShortcutsDialog();
+	const { selected } = useSpotlight(store);
 
 	useShortcut(shortcut, spotlight.open, { description: shortcutDescription });
 
@@ -235,8 +242,13 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 					aria-label={placeholder}
 					leftSection={<IconSearch size="1em" aria-hidden />}
 					onKeyDown={(event) => {
-						if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-						if (result !== undefined && selected === -1) void copyResult(result);
+						if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+							return;
+						}
+
+						if (result !== undefined && selected === -1) {
+							void copyResult(result);
+						}
 					}}
 				/>
 				<Spotlight.ActionsList>

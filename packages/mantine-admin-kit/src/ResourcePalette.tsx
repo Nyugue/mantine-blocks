@@ -10,7 +10,7 @@ import {
 	useResourceDefinitions,
 	useTranslate,
 } from "ra-core";
-import { use } from "react";
+import { createElement, use } from "react";
 import { DefinitionsContext } from "./defineResource";
 import { recordName } from "./record";
 
@@ -47,8 +47,14 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 			resource.hasEdit && allows("edit", resource.name),
 		]);
 
-		if (canShow) return [{ ...resource, page: "show" }];
-		if (canEdit) return [{ ...resource, page: "edit" }];
+		if (canShow) {
+			return [{ ...resource, page: "show" }];
+		}
+
+		if (canEdit) {
+			return [{ ...resource, page: "edit" }];
+		}
+
 		return [];
 	};
 
@@ -56,7 +62,8 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 		id: `${resource.name}:${record.id}`,
 		name: recordName(resource, record),
 		description: getResourceLabel(resource.name, 1),
-		icon: definitions.find(({ name }) => name === resource.name)?.icon,
+		icon:
+			definitions.find(({ name }) => name === resource.name)?.icon ?? (resource.icon && createElement(resource.icon)),
 		href: createPath({ resource: resource.name, id: record.id, type: resource.page }),
 	});
 

@@ -51,7 +51,11 @@ function Demo() {
 			sessions={sessions}
 			onRevoke={async (session) => {
 				await wait();
-				if (session.id === 4) throw new Error("This device is already signed out. Refresh the page.");
+
+				if (session.id === 4) {
+					throw new Error("This device is already signed out. Refresh the page.");
+				}
+
 				setSessions((current) => current.filter((other) => other.id !== session.id));
 			}}
 			onRevokeOthers={async () => {
@@ -84,7 +88,11 @@ function Demo() {
       sessions={sessions}
       onRevoke={async (session) => {
         await wait();
-        if (session.id === 4) throw new Error("This device is already signed out. Refresh the page.");
+
+        if (session.id === 4) {
+          throw new Error("This device is already signed out. Refresh the page.");
+        }
+
         setSessions((current) => current.filter((other) => other.id !== session.id));
       }}
       onRevokeOthers={async () => {

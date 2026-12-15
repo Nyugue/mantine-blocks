@@ -113,10 +113,12 @@ export const RemoveMember = factory<RemoveMemberFactory>((_props) => {
 	});
 
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
-	const [receiver, setReceiver] = useState<WorkspaceMember["id"] | null>(null);
+	const [pickedReceiver, setReceiver] = useState<WorkspaceMember["id"] | null>(null);
+
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const receivers = transferTo.filter((other) => other.id !== member.id);
+	const receiver = receivers.some((other) => other.id === pickedReceiver) ? pickedReceiver : null;
 	const details: RemoveMemberDetails = { transferTo: receiver ?? undefined };
 
 	const reset = () => {

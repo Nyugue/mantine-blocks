@@ -5,8 +5,10 @@ import { useEffect, useState } from "react";
 export function useNow(interval?: number) {
 	const [now, setNow] = useState<number | null>(null);
 
-	useEffect(() => setNow(Date.now()), []);
 	useInterval(() => setNow(Date.now()), interval ?? 0, { autoInvoke: interval !== undefined });
+
+	// eslint-disable-next-line react-hooks/set-state-in-effect -- reads the clock after mount, so the page hydrates as rendered
+	useEffect(() => setNow(Date.now()), []);
 
 	return now;
 }

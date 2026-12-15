@@ -61,7 +61,6 @@ export const DateFilter = factory<DateFilterFactory>((_props) => {
 	});
 
 	const presets = useDateRangePresets(presetsProp);
-
 	const [condition, setCondition] = useFieldCondition(field);
 	const range = condition?.operator === "within" ? (condition.value as DateRange) : null;
 	const text = useDateRangeText(range, presets);

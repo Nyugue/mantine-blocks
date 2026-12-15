@@ -1,12 +1,14 @@
+function attribute(name: string, value: unknown, numeric: string[]) {
+	if (value === true) {
+		return ` ${name}`;
+	}
+
+	return numeric.includes(name) || typeof value !== "string" ? ` ${name}={${value}}` : ` ${name}="${value}"`;
+}
+
 export function attributes(props: Record<string, unknown>, numeric: string[] = []) {
 	return Object.entries(props)
-		.map(([name, value]) =>
-			value === true
-				? ` ${name}`
-				: numeric.includes(name) || typeof value !== "string"
-					? ` ${name}={${value}}`
-					: ` ${name}="${value}"`,
-		)
+		.map(([name, value]) => attribute(name, value, numeric))
 		.join("");
 }
 

@@ -59,6 +59,7 @@ const searchCustomers = (query: string) =>
 	new Promise<EntityOption[]>((resolve) =>
 		setTimeout(() => {
 			const text = query.toLowerCase();
+
 			resolve(customers.filter((customer) => `${customer.name} ${customer.id}`.toLowerCase().includes(text)));
 		}, 300),
 	);

@@ -137,8 +137,13 @@ export function OptionDisplay({ value, field }: FieldDisplayProps) {
 		field.options?.find((option) => String(option.value) === item)?.label ?? humanize(item);
 	const { statusNamespace } = field;
 
-	if (values.length === 0) return emptyValue;
-	if (statusNamespace === undefined) return values.map(labelOf).join(", ");
+	if (values.length === 0) {
+		return emptyValue;
+	}
+
+	if (statusNamespace === undefined) {
+		return values.map(labelOf).join(", ");
+	}
 
 	return (
 		<Group gap={4} wrap="nowrap" miw="max-content">
@@ -161,7 +166,11 @@ const entities = (options: FieldDefinition["options"]) =>
 function BooleanDisplay({ value }: FieldDisplayProps) {
 	const { yesLabel, noLabel } = useBooleanLabels();
 
-	return value === true ? yesLabel : value === false ? noLabel : emptyValue;
+	if (value === true) {
+		return yesLabel;
+	}
+
+	return value === false ? noLabel : emptyValue;
 }
 
 export function DateDisplay({ value }: FieldDisplayProps) {
@@ -221,7 +230,9 @@ function SiretDisplay({ value }: FieldDisplayProps) {
 function AddressDisplay({ value }: FieldDisplayProps) {
 	const country = useIntlName("region", (value as AddressValue | null)?.country);
 
-	if (typeof value !== "object" || value === null) return emptyValue;
+	if (typeof value !== "object" || value === null) {
+		return emptyValue;
+	}
 
 	const { line1, line2, postalCode, city, region } = value as AddressValue;
 	const parts = [line1, line2, [postalCode, city].filter(Boolean).join(" "), region, country].filter(Boolean);
@@ -303,7 +314,9 @@ function link(value: unknown, href: (value: string) => string | undefined, exter
 	const known = code(value);
 	const to = known && href(known);
 
-	if (!to) return known ? <TruncatedText value={known} size="sm" /> : emptyValue;
+	if (!to) {
+		return known ? <TruncatedText value={known} size="sm" /> : emptyValue;
+	}
 
 	return (
 		<Anchor
@@ -442,7 +455,9 @@ function TagsFieldInput(props: FieldTypeInputProps) {
 function TagsDisplay({ value }: FieldDisplayProps) {
 	const tags = strings(value);
 
-	if (tags.length === 0) return emptyValue;
+	if (tags.length === 0) {
+		return emptyValue;
+	}
 
 	return (
 		<Group gap={4} wrap="nowrap" miw="max-content">
@@ -478,11 +493,15 @@ function JsonFieldInput(props: FieldTypeInputProps) {
 			onChange={(next) => {
 				setDraft(next);
 
-				if (next.trim() === "") return props.onChange(null);
+				if (next.trim() === "") {
+					return props.onChange(null);
+				}
 
 				const result = parsed(next);
 
-				if (result) props.onChange(result.value);
+				if (result) {
+					props.onChange(result.value);
+				}
 			}}
 		/>
 	);
@@ -499,7 +518,9 @@ function ColorFieldInput(props: FieldTypeInputProps) {
 function ColorDisplay({ value }: FieldDisplayProps) {
 	const colour = text(value);
 
-	if (colour === "") return emptyValue;
+	if (colour === "") {
+		return emptyValue;
+	}
 
 	return (
 		<Group gap="xs" wrap="nowrap">
@@ -819,12 +840,15 @@ export function fieldError<Message = ReactNode>(
 ): Message | ReactNode {
 	const type = fieldType(field.type);
 
-	if (type?.empty?.(value) ?? (blank(value) || (Array.isArray(value) && value.length === 0)))
+	if (type?.empty?.(value) ?? (blank(value) || (Array.isArray(value) && value.length === 0))) {
 		return field.required ? requiredError : undefined;
+	}
 
 	const result = type?.validate?.(value, field);
 
-	if (result === false) return invalidError;
+	if (result === false) {
+		return invalidError;
+	}
 
 	return result === true ? undefined : result || undefined;
 }
@@ -840,7 +864,9 @@ export function fieldErrors(
 	for (const field of fields) {
 		const error = fieldError(field, readPath(values, field.name), fieldType, messages);
 
-		if (error !== undefined) errors[field.name] = error;
+		if (error !== undefined) {
+			errors[field.name] = error;
+		}
 	}
 
 	return errors;
@@ -850,9 +876,12 @@ export function FieldFilter({ field, variant }: { field: FieldDefinition; varian
 	const type = useFieldTypes()(field.type);
 	const Filter = filterOf(field, type);
 
-	if (!Filter || !type) return null;
+	if (!Filter || !type) {
+		return null;
+	}
 
 	return (
+		// eslint-disable-next-line react-hooks/static-components -- an existing component, picked by the field's type
 		<Filter
 			field={field.name}
 			label={fieldLabel(field)}

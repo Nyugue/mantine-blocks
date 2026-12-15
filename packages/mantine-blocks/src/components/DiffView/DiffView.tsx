@@ -54,7 +54,9 @@ function rows(changes: (DiffChange & { label: string })[]) {
 	return changes.flatMap((change) => {
 		const { before, after } = change;
 
-		if (!isRecord(before) || !isRecord(after)) return [change];
+		if (!isRecord(before) || !isRecord(after)) {
+			return [change];
+		}
 
 		return Object.keys({ ...before, ...after })
 			.filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
@@ -67,6 +69,8 @@ function rows(changes: (DiffChange & { label: string })[]) {
 			}));
 	});
 }
+
+const plainText = (content: unknown) => (typeof content === "object" ? JSON.stringify(content) : String(content));
 
 export const DiffView = factory<DiffViewFactory>((_props) => {
 	"use memo";
@@ -81,6 +85,7 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 		showLessLabel,
 		...others
 	} = useProps("DiffView", defaultProps, _props);
+
 	const fieldType = useFieldTypes();
 
 	const named = changes.map((change) => {
@@ -107,7 +112,7 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 			);
 		}
 
-		const shown = render ? render(content) : typeof content === "object" ? JSON.stringify(content) : String(content);
+		const shown = render ? render(content) : plainText(content);
 
 		const text = (
 			<Text

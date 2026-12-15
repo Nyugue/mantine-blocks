@@ -105,7 +105,9 @@ function toBlocks(tokens: Token[], demos: Record<string, MantineDemo>) {
 	let prose: Token[] = [];
 
 	const addProse = () => {
-		if (prose.length > 0) blocks.push({ type: "html", html: markdown.parser(prose) });
+		if (prose.length > 0) {
+			blocks.push({ type: "html", html: markdown.parser(prose) });
+		}
 
 		prose = [];
 	};
@@ -138,7 +140,9 @@ export function markdownBlocks(source: string) {
 }
 
 function demoCode(demo: MantineDemo | undefined) {
-	if (!demo || !("code" in demo) || !demo.code) return "";
+	if (!demo || !("code" in demo) || !demo.code) {
+		return "";
+	}
 
 	const state =
 		demo.type === "configurator"
@@ -222,6 +226,14 @@ const blockPaths = new Set(blockNavigation.flatMap((group) => group.components))
 
 const saasKitPaths = new Set(saasKitNavigation.flatMap((group) => group.components));
 
+function pageOf(path: string, name: string) {
+	if (blockPaths.has(path)) {
+		return `/blocks/${name}`;
+	}
+
+	return saasKitPaths.has(path) ? `/saas-kit/${name}` : `/${path}`;
+}
+
 const allPages = Object.entries(markdownFiles)
 	.map(([file, source]) => {
 		const [entry, name = file] = file.split("/").slice(-3, -1);
@@ -230,7 +242,7 @@ const allPages = Object.entries(markdownFiles)
 		return {
 			name: source.match(/^# (.+)$/m)?.[1] ?? name,
 			path,
-			to: blockPaths.has(path) ? `/blocks/${name}` : saasKitPaths.has(path) ? `/saas-kit/${name}` : `/${path}`,
+			to: pageOf(path, name),
 			description: source.match(descriptionPattern)?.[1] ?? "",
 			markdown: source,
 			demos: demoModules[file.replace(/[^/]+\.md$/, "demos/index.ts")] ?? {},

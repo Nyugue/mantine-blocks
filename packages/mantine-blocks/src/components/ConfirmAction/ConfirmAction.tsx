@@ -152,7 +152,11 @@ function ConfirmContent({
 	close,
 	getStyles,
 }: ContentProps) {
+	const [typed, setTyped] = useState("");
+	const [reasonText, setReasonText] = useState("");
+
 	const fieldType = useFieldTypes();
+
 	const form = useForm({
 		mode: "controlled",
 		initialValues: Object.fromEntries(fields.map(({ name }) => [name, defaultValues?.[name] ?? null])),
@@ -162,16 +166,15 @@ function ConfirmContent({
 		}),
 	});
 
-	const [typed, setTyped] = useState("");
-	const [reasonText, setReasonText] = useState("");
-
 	const blocked = (phrase !== undefined && typed !== phrase) || (reason === "required" && reasonText.trim() === "");
 
 	const confirm = form.onSubmit((typedValues) =>
 		run(async () => {
 			const result = await schema?.["~standard"].validate(typedValues);
 
-			if (result?.issues) return;
+			if (result?.issues) {
+				return;
+			}
 
 			const confirmed = {
 				reason: reason ? reasonText.trim() : undefined,
@@ -184,7 +187,9 @@ function ConfirmContent({
 			} catch (error) {
 				const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };
 
-				if (errors) form.setErrors(errors);
+				if (errors) {
+					form.setErrors(errors);
+				}
 
 				throw error;
 			}
@@ -306,8 +311,9 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 			"aria-describedby": [own.props["aria-describedby"], ariaDescribedby].filter(Boolean).join(" ") || undefined,
 		})) as Trigger | undefined;
 
-	if (disabledReason)
+	if (disabledReason) {
 		return trigger ? <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate> : null;
+	}
 
 	const compact = variant === "popover";
 
@@ -326,7 +332,9 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 	);
 
 	const close = () => {
-		if (!pending) setOpened(false);
+		if (!pending) {
+			setOpened(false);
+		}
 	};
 
 	if (compact) {

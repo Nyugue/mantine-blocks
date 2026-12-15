@@ -130,19 +130,22 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		vars,
 	});
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const store = use(ActionStoreContext);
-	const registry = useRegisteredActions();
-	const [pending, startTransition] = useTransition();
 	const [started, setStarted] = useState<string | null>(null);
 	const [failure, setFailure] = useState<ReactNode>(null);
 	const [confirming, setConfirming] = useState<PageAction | null>(null);
 	const [confirmOpened, setConfirmOpened] = useState(false);
+	const [pending, startTransition] = useTransition();
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const store = use(ActionStoreContext);
+	const registry = useRegisteredActions();
 
 	const attempt = async ({ run }: PageAction) => {
 		setFailure(null);
 
-		if (!run) return;
+		if (!run) {
+			return;
+		}
 
 		try {
 			await run({});
@@ -170,8 +173,13 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const running = (action: PageAction) => registry.running.has(action.id) || (pending && started === action.id);
 
 	const trigger = (action: PageAction) => {
-		if (asks(action)) return confirm(action);
-		if (store) return void store.run(action.id);
+		if (asks(action)) {
+			return confirm(action);
+		}
+
+		if (store) {
+			return void store.run(action.id);
+		}
 
 		setStarted(action.id);
 		startTransition(() => attempt(action));
@@ -186,11 +194,13 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const gated = (action: PageAction, control: PermissionGateProps["children"]) =>
 		action.disabledReason ? <PermissionGate disabledReason={action.disabledReason}>{control}</PermissionGate> : control;
 
-	const button = (action: PageAction, main: boolean) =>
-		gated(
+	const button = (action: PageAction, main: boolean) => {
+		const secondary = action.tone ? "light" : "default";
+
+		return gated(
 			action,
 			<Button
-				variant={main ? undefined : action.tone ? "light" : "default"}
+				variant={main ? undefined : secondary}
 				color={action.tone}
 				leftSection={action.icon}
 				loading={running(action)}
@@ -200,6 +210,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 				{action.label}
 			</Button>,
 		);
+	};
 
 	const menu = (hidden: PageAction[]) => (
 		<Box>

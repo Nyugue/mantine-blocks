@@ -32,7 +32,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ timeZone: string | null }>();
-
 	const form = useForm({
 		initialValues: { timeZone: null as string | null },
 		validate: { timeZone: isNotEmpty("Choose a time zone") },

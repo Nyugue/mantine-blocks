@@ -125,6 +125,7 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 		const [opened, setOpened] = useState(false);
 		const [confirming, setConfirming] = useState<StatusMenuOption<Status> | null>(null);
 		const [confirmOpened, setConfirmOpened] = useState(false);
+
 		const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 		const current = options.find((option) => option.value === value);
@@ -139,7 +140,9 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 			</StatusBadge>
 		);
 
-		if (targets.length === 0) return badge;
+		if (targets.length === 0) {
+			return badge;
+		}
 
 		const trigger = (
 			<UnstyledButton aria-label={targetLabel(label)} bdrs="xl" {...getStyles("trigger")}>
@@ -150,7 +153,9 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 			</UnstyledButton>
 		);
 
-		if (disabledReason) return <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate>;
+		if (disabledReason) {
+			return <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate>;
+		}
 
 		const move = (option: StatusMenuOption<Status>) => {
 			if (option.consequence || option.reason) {
@@ -172,7 +177,10 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 					opened={opened}
 					onChange={(next) => {
 						setOpened(next);
-						if (!next) clearFailure();
+
+						if (!next) {
+							clearFailure();
+						}
 					}}
 					classNames={resolvedClassNames}
 					styles={resolvedStyles}

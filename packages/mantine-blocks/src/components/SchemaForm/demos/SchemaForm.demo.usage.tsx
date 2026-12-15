@@ -33,10 +33,11 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function save(values: z.output<typeof schema>) {
 	await wait(800);
 
-	if (values.name === "Orbit Labs")
+	if (values.name === "Orbit Labs") {
 		throw Object.assign(new Error("Couldn't save the customer"), {
 			errors: { name: "Another customer has this name" },
 		});
+	}
 }
 
 function Demo() {

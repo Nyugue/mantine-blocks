@@ -32,7 +32,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ amount: number | null }>();
-
 	const form = useForm({
 		initialValues: { amount: null as number | null },
 		validate: { amount: (value) => (value ? null : "Enter an amount") },

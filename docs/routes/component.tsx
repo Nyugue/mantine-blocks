@@ -13,12 +13,16 @@ export function meta({ params }: Route.MetaArgs) {
 	const page = findPage(pathOf(params));
 	const moved = movedTo(pathOf(params));
 
-	if (!page && moved)
+	if (!page && moved) {
 		return [
 			{ title: `${moved.slice(1).split("#")[0]} | Mantine blocks` },
 			{ httpEquiv: "refresh", content: `0; url=${import.meta.env.BASE_URL}${moved.slice(1)}` },
 		];
-	if (!page) return [{ title: "Not found | Mantine blocks" }];
+	}
+
+	if (!page) {
+		return [{ title: "Not found | Mantine blocks" }];
+	}
 
 	return [
 		{ title: `${page.path} | Mantine blocks` },
@@ -30,7 +34,9 @@ export default function ComponentRoute({ params }: Route.ComponentProps) {
 	const page = findPage(pathOf(params));
 	const moved = movedTo(pathOf(params));
 
-	if (!page && moved) return <Navigate to={moved} replace />;
+	if (!page && moved) {
+		return <Navigate to={moved} replace />;
+	}
 
 	if (!page) {
 		return (

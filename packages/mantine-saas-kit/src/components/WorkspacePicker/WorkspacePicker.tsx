@@ -118,7 +118,9 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 	const picking = pending ? key : undefined;
 
 	const pick = (id: string) => {
-		if (!pending) run(() => onPick(id), id);
+		if (!pending) {
+			run(() => onPick(id), id);
+		}
 	};
 
 	const createIcon = (

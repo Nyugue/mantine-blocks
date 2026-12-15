@@ -35,7 +35,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ escalateAfter: number | null }>();
-
 	const form = useForm({
 		initialValues: { escalateAfter: null as number | null },
 		validate: { escalateAfter: (value) => (value ? null : "Enter a delay") },

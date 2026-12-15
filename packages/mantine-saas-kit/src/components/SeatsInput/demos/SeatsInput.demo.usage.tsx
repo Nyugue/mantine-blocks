@@ -39,6 +39,7 @@ function Demo() {
 					onClick={() =>
 						startTransition(async () => {
 							setFailure(null);
+
 							try {
 								await save(Number(seats));
 							} catch (error) {

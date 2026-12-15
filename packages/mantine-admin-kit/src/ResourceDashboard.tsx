@@ -67,10 +67,12 @@ async function recordsOf(dataProvider: DataProvider, resource: string, filter: F
 
 		records.push(...data);
 
-		const done =
-			total !== undefined ? records.length >= total : pageInfo ? !pageInfo.hasNextPage : data.length < perPage;
+		const lastPage = pageInfo ? !pageInfo.hasNextPage : data.length < perPage;
+		const done = total !== undefined ? records.length >= total : lastPage;
 
-		if (done || data.length === 0) return records;
+		if (done || data.length === 0) {
+			return records;
+		}
 	}
 }
 
@@ -82,7 +84,9 @@ interface Days {
 function daysOf({ from, to }: Days) {
 	const days: string[] = [];
 
-	for (let day = from; day && to && day <= to; day = dayAfter(day)) days.push(day);
+	for (let day = from; day && to && day <= to; day = dayAfter(day)) {
+		days.push(day);
+	}
 
 	return days;
 }
@@ -113,7 +117,11 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 	const toMetric = ({ resource, sum, period, filter = {}, ...card }: ResourceMetric): DashboardMetric => {
 		const definition = definitions.find(({ name }) => name === resource);
 		const field = definition && sum !== undefined ? definedField(definition, sum, "ResourceDashboard") : undefined;
-		if (definition && period !== undefined) definedField(definition, period, "ResourceDashboard");
+
+		if (definition && period !== undefined) {
+			definedField(definition, period, "ResourceDashboard");
+		}
+
 		const money = field?.type === "money";
 		const units = money ? 10 ** currencyFractionDigits(field.currency ?? currency, locale) : 1;
 		const chart = (card.type ?? "number") !== "number";
@@ -147,7 +155,9 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 				const records = await recordsOf(dataProvider, resource, filterOf(where));
 				const amount = (record: RaRecord) => (sum === undefined ? 1 : Number(valueAt(record, sum)) || 0);
 
-				if (!byDay) return Math.round(records.reduce((total, record) => total + amount(record), 0) * units);
+				if (!byDay) {
+					return Math.round(records.reduce((total, record) => total + amount(record), 0) * units);
+				}
 
 				const range = period === undefined ? undefined : (conditionOf(where, "period")?.value as Days | undefined);
 				const days = new Map(daysOf(range ?? {}).map((day) => [day, 0]));
@@ -156,7 +166,9 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 					const value = String(valueAt(record, period));
 					const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : dayOf.format(new Date(value));
 
-					if (!range || days.has(day)) days.set(day, (days.get(day) ?? 0) + amount(record));
+					if (!range || days.has(day)) {
+						days.set(day, (days.get(day) ?? 0) + amount(record));
+					}
 				}
 
 				return [...days]

@@ -10,7 +10,6 @@ const frame = { width: 1280, height: 800 };
 
 function ExampleShowcase({ name, description, to }: (typeof examples)[number]) {
 	const { ref, width } = useElementSize({ box: "content-box" });
-
 	const src = useHref(to);
 
 	return (

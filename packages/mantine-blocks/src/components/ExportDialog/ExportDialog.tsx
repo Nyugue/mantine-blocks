@@ -77,12 +77,23 @@ const defaultProps = {
 } satisfies Partial<ExportDialogProps>;
 
 function cell(value: unknown, labels: Map<string, string>): string {
-	if (value === null || value === undefined) return "";
-	if (Array.isArray(value)) return value.map((item) => cell(item, labels)).join(", ");
-	if (value instanceof Date) return value.toISOString();
+	if (value === null || value === undefined) {
+		return "";
+	}
+
+	if (Array.isArray(value)) {
+		return value.map((item) => cell(item, labels)).join(", ");
+	}
+
+	if (value instanceof Date) {
+		return value.toISOString();
+	}
 
 	const label = labels.get(String(value));
-	if (label === undefined && typeof value !== "string") return String(value);
+
+	if (label === undefined && typeof value !== "string") {
+		return String(value);
+	}
 
 	const text = label ?? String(value);
 
@@ -142,15 +153,15 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 		vars,
 	});
 
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
+	const [allRows, setAllRows] = useState(false);
+
 	const scope = useFilterScope();
 	const filters = useFilters();
 	const [{ locale }] = useFormatSettings();
 	const format = (count: number) => formatNumber(count, { locale });
 
 	const layout = useColumnLayout(dataTable);
-
-	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
-	const [allRows, setAllRows] = useState(false);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const shown = layout.effectiveColumns
@@ -173,7 +184,9 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 	const count = exportSelected ? selection.count : total;
 
 	const close = () => {
-		if (!pending) setOpened(false);
+		if (!pending) {
+			setOpened(false);
+		}
 	};
 
 	const reset = () => {

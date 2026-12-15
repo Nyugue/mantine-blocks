@@ -17,6 +17,10 @@
 		"enabled": true,
 		"rules": {
 			"preset": "recommended",
+			"style": {
+				"useBlockStatements": "error",
+				"noNestedTernary": "error"
+			},
 			"suspicious": {
 				"noUnknownAtRules": { "level": "error", "options": { "ignore": ["mixin"] } }
 			}

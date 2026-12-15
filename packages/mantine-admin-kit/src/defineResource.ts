@@ -112,14 +112,20 @@ export function useDefinitionOf(resource: string | undefined) {
 export function useDefinition(component: string) {
 	const resource = useResourceContext();
 	const definition = useDefinitionOf(resource);
-	if (!definition) throw new Error(`${component}: give "${resource}" to Admin's resources, from defineResource`);
+
+	if (!definition) {
+		throw new Error(`${component}: give "${resource}" to Admin's resources, from defineResource`);
+	}
 
 	return definition;
 }
 
 export function definedField(definition: ResourceDefinition, name: string, component: string) {
 	const field = definition.fields.find((candidate) => candidate.name === name);
-	if (!field) throw new Error(`${component}: "${name}" isn't one of the fields of "${definition.name}"`);
+
+	if (!field) {
+		throw new Error(`${component}: "${name}" isn't one of the fields of "${definition.name}"`);
+	}
 
 	return field;
 }

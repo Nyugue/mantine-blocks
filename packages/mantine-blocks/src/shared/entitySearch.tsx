@@ -89,6 +89,7 @@ export function useEntitySearch<Option extends EntityOption = EntityOption>(
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState<Option[]>([]);
 	const [loading, setLoading] = useState(false);
+
 	const latest = useRef(0);
 
 	const run = useDebouncedCallback(async (text: string) => {
@@ -193,6 +194,23 @@ export function EntityDropdown({
 		</Combobox.Option>
 	);
 
+	const empty = () => {
+		if (showingRecents) {
+			return emptyLabel;
+		}
+
+		if (loading) {
+			return (
+				<Group gap="xs" justify="center">
+					<Loader size="xs" />
+					{searchingLabel}
+				</Group>
+			);
+		}
+
+		return nothingFoundLabel(trimmed);
+	};
+
 	return (
 		<Combobox.Dropdown>
 			<Combobox.Options mah={250} style={{ overflowY: "auto" }}>
@@ -202,20 +220,7 @@ export function EntityDropdown({
 					options.map(option)
 				)}
 
-				{options.length === 0 && (
-					<Combobox.Empty>
-						{showingRecents ? (
-							emptyLabel
-						) : loading ? (
-							<Group gap="xs" justify="center">
-								<Loader size="xs" />
-								{searchingLabel}
-							</Group>
-						) : (
-							nothingFoundLabel(trimmed)
-						)}
-					</Combobox.Empty>
-				)}
+				{options.length === 0 && <Combobox.Empty>{empty()}</Combobox.Empty>}
 
 				{creatable && !showingRecents && !loading && !exactMatch && (
 					<Combobox.Option value={createValue}>

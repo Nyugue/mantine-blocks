@@ -10,7 +10,6 @@ export function useUrlFilterState(urlKey: string, defaultValue: FilterState = em
 	);
 
 	const value = useMemo(() => filtersFromUrl(where, search, defaultValue), [search, where, defaultValue]);
-
 	const onChange = useMemo(
 		() => (next: FilterState) => setParams(filtersToUrl(next, defaultValue)),
 		[setParams, defaultValue],

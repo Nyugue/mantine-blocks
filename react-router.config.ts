@@ -7,12 +7,13 @@ const blockPaths = new Set(blockNavigation.flatMap((group) => group.components))
 
 const saasKitPaths = new Set(saasKitNavigation.flatMap((group) => group.components));
 
-const pageOf = (path: string) =>
-	blockPaths.has(path)
-		? `/blocks/${basename(path)}`
-		: saasKitPaths.has(path)
-			? `/saas-kit/${basename(path)}`
-			: `/${path}`;
+function pageOf(path: string) {
+	if (blockPaths.has(path)) {
+		return `/blocks/${basename(path)}`;
+	}
+
+	return saasKitPaths.has(path) ? `/saas-kit/${basename(path)}` : `/${path}`;
+}
 
 const pagePaths = [
 	...globSync("packages/mantine-blocks/src/components/*/*.md").map((path) => pageOf(basename(dirname(path)))),

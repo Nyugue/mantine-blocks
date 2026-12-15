@@ -154,11 +154,12 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 		vars,
 	});
 
-	const [settings] = useFormatSettings();
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [step, setStep] = useState<Step>("reason");
 	const [reason, setReason] = useState<string | null>(null);
 	const [comment, setComment] = useState("");
+
+	const [settings] = useFormatSettings();
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const reset = () => {
@@ -169,7 +170,9 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 	};
 
 	const close = () => {
-		if (!pending) setOpened(false);
+		if (!pending) {
+			setOpened(false);
+		}
 	};
 
 	const details = { reason: reason ?? "", comment: comment.trim() };
@@ -177,10 +180,14 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 
 	const once = (action: () => void) => ({
 		onClick: (event: MouseEvent) => {
-			if (event.detail <= 1) action();
+			if (event.detail <= 1) {
+				action();
+			}
 		},
 		onKeyDown: (event: KeyboardEvent) => {
-			if (event.repeat) event.preventDefault();
+			if (event.repeat) {
+				event.preventDefault();
+			}
 		},
 	});
 

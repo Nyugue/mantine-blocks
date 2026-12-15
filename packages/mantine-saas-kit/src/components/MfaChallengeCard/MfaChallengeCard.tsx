@@ -118,14 +118,14 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 		vars,
 	});
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const submission = useAsyncAction(errorMessage);
-
 	const [method, setMethod] = useState<MfaMethod>("totp");
 	const code = useOneTimeCode(codeLength);
 	const [recoveryCode, setRecoveryCode] = useState("");
 	const [switched, setSwitched] = useState(false);
 	const [incomplete, setIncomplete] = useState(false);
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const submission = useAsyncAction(errorMessage);
 
 	const complete = method === "totp" ? code.complete : recoveryCode.trim() !== "";
 
@@ -134,7 +134,10 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 			try {
 				await onSubmit(values);
 			} catch (error) {
-				if (values.method === "totp") code.retry();
+				if (values.method === "totp") {
+					code.retry();
+				}
+
 				throw error;
 			}
 		});
@@ -154,7 +157,11 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 			failure={submission.failure}
 			onSubmit={(form) => {
 				setIncomplete(!complete);
-				if (!complete) return form.querySelector("input")?.focus();
+
+				if (!complete) {
+					return form.querySelector("input")?.focus();
+				}
+
 				submit(method === "totp" ? { method, code: code.value } : { method, code: recoveryCode.trim() });
 			}}
 			{...others}
@@ -167,7 +174,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 					ariaLabel={codeLabel}
 					styles={{ root: { justifyContent: "center" } }}
 					error={incomplete || Boolean(submission.failure)}
-					disabled={submission.pending}
+					readOnly={submission.pending}
 				/>
 			) : (
 				<TextInput

@@ -26,8 +26,11 @@ function Demo() {
 			}}
 			onRename={async (passkey, name) => {
 				await wait();
-				if (passkeys.some((other) => other.id !== passkey.id && other.name === name))
+
+				if (passkeys.some((other) => other.id !== passkey.id && other.name === name)) {
 					throw new Error("Another passkey has this name.");
+				}
+
 				setPasskeys((current) => current.map((other) => (other.id === passkey.id ? { ...other, name } : other)));
 			}}
 			onRemove={async (passkey) => {

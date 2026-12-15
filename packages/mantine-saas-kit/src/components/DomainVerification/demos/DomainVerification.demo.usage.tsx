@@ -22,7 +22,11 @@ function Demo() {
 			domains={domains}
 			onAdd={async (domain) => {
 				await wait();
-				if (domains.some((other) => other.domain === domain)) throw new Error("This domain is already on the list.");
+
+				if (domains.some((other) => other.domain === domain)) {
+					throw new Error("This domain is already on the list.");
+				}
+
 				setDomains((current) => [
 					...current,
 					{
@@ -34,8 +38,11 @@ function Demo() {
 			}}
 			onVerify={async (domain) => {
 				await wait();
-				if (domain.domain === "northwind.io")
+
+				if (domain.domain === "northwind.io") {
 					throw new Error("We couldn't find the TXT record yet. Check it, or try again in a few hours.");
+				}
+
 				setDomains((current) =>
 					current.map((other) =>
 						other.domain === domain.domain
@@ -76,7 +83,11 @@ function Demo() {
       domains={domains}
       onAdd={async (domain) => {
         await wait();
-        if (domains.some((other) => other.domain === domain)) throw new Error("This domain is already on the list.");
+
+        if (domains.some((other) => other.domain === domain)) {
+          throw new Error("This domain is already on the list.");
+        }
+
         setDomains((current) => [
           ...current,
           {

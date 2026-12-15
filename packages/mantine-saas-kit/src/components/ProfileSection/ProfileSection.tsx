@@ -128,32 +128,42 @@ export const ProfileSection = factory<ProfileSectionFactory>((_props) => {
 		vars,
 	});
 
+	const [name, setName] = useState(defaultValues.name);
+	const [email, setEmail] = useState(defaultValues.email);
+	const [saved, setSaved] = useState(defaultValues);
+	const [submitted, setSubmitted] = useState(false);
+
+	const nameInput = useRef<HTMLInputElement>(null);
+	const emailInput = useRef<HTMLInputElement>(null);
+	const resetPicker = useRef<() => void>(null);
+
 	const saving = useAsyncAction(errorMessage);
 	const picture = useAsyncAction<"upload" | "remove">(errorMessage);
 	const uploading = picture.pending && picture.key === "upload";
 	const removing = picture.pending && picture.key === "remove";
 
-	const [name, setName] = useState(defaultValues.name);
-	const [email, setEmail] = useState(defaultValues.email);
-	const [saved, setSaved] = useState(defaultValues);
-	const [submitted, setSubmitted] = useState(false);
-	const nameInput = useRef<HTMLInputElement>(null);
-	const emailInput = useRef<HTMLInputElement>(null);
-	const resetPicker = useRef<() => void>(null);
-
 	const values: ProfileValues = { name: name.trim(), email: email.trim() };
 	const changed = values.name !== saved.name || values.email !== saved.email;
 
 	const found: Problem[] = [];
-	if (values.name === "") found.push("name");
-	if (!isEmail(values.email)) found.push("email");
+
+	if (values.name === "") {
+		found.push("name");
+	}
+
+	if (!isEmail(values.email)) {
+		found.push("email");
+	}
+
 	const problems = submitted ? found : [];
 
 	const submit = () => {
 		setSubmitted(true);
 		const [first] = found;
+
 		if (first) {
 			({ name: nameInput, email: emailInput })[first].current?.focus();
+
 			return;
 		}
 
@@ -194,7 +204,10 @@ export const ProfileSection = factory<ProfileSectionFactory>((_props) => {
 									resetRef={resetPicker}
 									onChange={(file) => {
 										resetPicker.current?.();
-										if (file) picture.run(() => onAvatarChange(file), "upload");
+
+										if (file) {
+											picture.run(() => onAvatarChange(file), "upload");
+										}
 									}}
 								>
 									{(button) => (

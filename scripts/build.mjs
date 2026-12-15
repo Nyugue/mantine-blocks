@@ -30,7 +30,9 @@ const postcssPlugins = Object.entries(postcssConfig.plugins).map(([name, options
 rmSync("dist", { recursive: true, force: true });
 
 execFileSync("pnpm", ["exec", "tsc", "-p", "tsconfig.build.json"], { stdio: "inherit" });
-for (const entry of entries) copyFileSync(`dist/lib/${entry}.d.ts`, `dist/lib/${entry}.d.mts`);
+for (const entry of entries) {
+	copyFileSync(`dist/lib/${entry}.d.ts`, `dist/lib/${entry}.d.mts`);
+}
 
 const bundle = await rolldown({
 	input: entries.map((entry) => `src/${entry}.ts`),

@@ -62,7 +62,9 @@ export function useFieldCondition(field: string) {
 		[scope, field],
 	);
 
-	if (slot) return [slot.condition, slot.setCondition] as const;
+	if (slot) {
+		return [slot.condition, slot.setCondition] as const;
+	}
 
 	return [scope ? conditionOf(scope.state.where, field) : undefined, setCondition] as const;
 }

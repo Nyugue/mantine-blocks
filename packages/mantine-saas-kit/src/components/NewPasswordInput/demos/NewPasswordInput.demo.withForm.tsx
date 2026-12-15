@@ -55,7 +55,6 @@ const rules = [
 
 function Demo() {
 	const [saved, setSaved] = useState(false);
-
 	const form = useForm({
 		initialValues: { password: "" },
 		validate: { password: (value) => (rules.every((rule) => rule.test(value)) ? null : "Choose a stronger password") },

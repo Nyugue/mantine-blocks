@@ -9,7 +9,7 @@ function Demo() {
 	const [answer, setAnswer] = useState<string | null>(null);
 	const [accepts, setAccepts] = useState(0);
 
-	if (answer)
+	if (answer) {
 		return (
 			<Stack align="center">
 				<Text>{answer}</Text>
@@ -18,6 +18,7 @@ function Demo() {
 				</Button>
 			</Stack>
 		);
+	}
 
 	return (
 		<AcceptInviteCard
@@ -32,7 +33,9 @@ function Demo() {
 				await wait();
 				setAccepts((count) => count + 1);
 
-				if (accepts === 0) throw new Error("Acme has no seat left. Ask Ada to add one.");
+				if (accepts === 0) {
+					throw new Error("Acme has no seat left. Ask Ada to add one.");
+				}
 			}}
 			onDecline={async () => {
 				await wait();
@@ -76,7 +79,9 @@ function Demo() {
         await wait();
         setAccepts((count) => count + 1);
 
-        if (accepts === 0) throw new Error("Acme has no seat left. Ask Ada to add one.");
+        if (accepts === 0) {
+          throw new Error("Acme has no seat left. Ask Ada to add one.");
+        }
       }}
       onDecline={async () => {
         await wait();

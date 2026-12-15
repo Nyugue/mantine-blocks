@@ -17,7 +17,7 @@ const providers = [
 function Demo() {
 	const [message, setMessage] = useState<string | null>(null);
 
-	if (message)
+	if (message) {
 		return (
 			<Stack align="center">
 				<Text>{message}</Text>
@@ -26,6 +26,7 @@ function Demo() {
 				</Button>
 			</Stack>
 		);
+	}
 
 	return (
 		<SignUpCard
@@ -43,7 +44,9 @@ function Demo() {
 			onSubmit={async ({ email }) => {
 				await wait();
 
-				if (email === "taken@example.com") throw new Error("An account already uses this email");
+				if (email === "taken@example.com") {
+					throw new Error("An account already uses this email");
+				}
 			}}
 			withCheckEmail
 			resendCooldown={10}
@@ -96,7 +99,9 @@ function Demo() {
       onSubmit={async ({ email }) => {
         await wait();
 
-        if (email === "taken@example.com") throw new Error("An account already uses this email");
+        if (email === "taken@example.com") {
+          throw new Error("An account already uses this email");
+        }
       }}
       withCheckEmail
       resendCooldown={10}

@@ -126,6 +126,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 	});
 
 	const [selectedKey, select] = useUncontrolled<SplitViewValue>({ value, defaultValue, finalValue: null, onChange });
+
 	const list = useRef<HTMLDivElement>(null);
 
 	const index = items.findIndex((item) => String(itemKey(item)) === String(selectedKey));
@@ -135,7 +136,9 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 		const target = Math.min(Math.max(index + step, 0), items.length - 1);
 		const item = items[target];
 
-		if (item === undefined || target === index) return;
+		if (item === undefined || target === index) {
+			return;
+		}
 
 		select(itemKey(item));
 		list.current?.querySelectorAll<HTMLElement>("[data-split-item]")[target]?.focus();
@@ -148,6 +151,18 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 		],
 		{ group: shortcutsGroup },
 	);
+
+	const detail = () => {
+		if (selected !== undefined) {
+			return children(selected as Item);
+		}
+
+		if (typeof emptyDetail === "string") {
+			return <EmptyState size="sm" m="auto" description={emptyDetail} />;
+		}
+
+		return emptyDetail;
+	};
 
 	return (
 		<Paper
@@ -193,13 +208,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 						{backLabel}
 					</Button>
 				</div>
-				{selected !== undefined ? (
-					children(selected as Item)
-				) : typeof emptyDetail === "string" ? (
-					<EmptyState size="sm" m="auto" description={emptyDetail} />
-				) : (
-					emptyDetail
-				)}
+				{detail()}
 			</div>
 		</Paper>
 	);

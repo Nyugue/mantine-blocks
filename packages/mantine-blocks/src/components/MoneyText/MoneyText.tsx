@@ -22,13 +22,13 @@ export type MoneyTextFactory = Factory<{
 export const MoneyText = factory<MoneyTextFactory>((_props) => {
 	"use memo";
 
-	const [settings] = useFormatSettings();
-
 	const { value, currency, locale, compact, wholeUnits, decimals, style, ...others } = useProps(
 		"MoneyText",
 		null,
 		_props,
 	);
+
+	const [settings] = useFormatSettings();
 
 	return (
 		<Text component="span" inherit={others.size === undefined} style={[tabularStyle, style]} {...others}>

@@ -16,8 +16,10 @@ function Demo() {
 			domains={["northwind.dev"]}
 			onSubmit={async (config) => {
 				await wait();
-				if (config.protocol === "saml" && config.metadataUrl?.includes("example.com"))
+
+				if (config.protocol === "saml" && config.metadataUrl?.includes("example.com")) {
 					throw new Error("We couldn't read the metadata at this address.");
+				}
 			}}
 			onTest={async () => {
 				await wait();

@@ -200,6 +200,7 @@ const revenueOf = (where: FilterNode | undefined) =>
 function RevenueCard() {
 	const { where } = useFilters();
 	const previous = previousPeriod(where);
+
 	useDashboardRefresh(refetch);
 
 	return (
@@ -219,6 +220,7 @@ const refundsOf = (where: FilterNode | undefined) =>
 function RefundsCard() {
 	const { where } = useFilters();
 	const previous = previousPeriod(where);
+
 	useDashboardRefresh(refetch);
 
 	return (
@@ -228,6 +230,7 @@ function RefundsCard() {
 
 function SignupsCard() {
 	const period = conditionOf(useFilters().where, "period");
+
 	useDashboardRefresh(refetch);
 
 	const data = signups.filter((day) => matchFilters({ period: day.createdAt }, period)).reverse();

@@ -57,7 +57,10 @@ function Demo() {
           label="Company"
           description="Checked in the company register"
           onNext={async () => {
-            if (!valid("name", "siret")) return false;
+            if (!valid("name", "siret")) {
+              return false;
+            }
+
             await server("The company register didn't answer. Try again.");
           }}
         >
@@ -128,7 +131,6 @@ type Workspace = typeof empty;
 function Demo() {
 	const [failing, setFailing] = useState(false);
 	const [active, setActive] = useState(0);
-
 	const form = useForm({
 		initialValues: empty,
 		validate: {
@@ -164,7 +166,10 @@ function Demo() {
 					label="Company"
 					description="Checked in the company register"
 					onNext={async () => {
-						if (!valid("name", "siret")) return false;
+						if (!valid("name", "siret")) {
+							return false;
+						}
+
 						await server("The company register didn't answer. Try again.");
 					}}
 				>

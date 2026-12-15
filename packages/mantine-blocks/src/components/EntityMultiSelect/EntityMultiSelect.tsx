@@ -66,19 +66,22 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 		...others
 	} = useProps("EntityMultiSelect", defaultProps, _props);
 
+	const [selected, setSelected] = useUncontrolled({ value, defaultValue, finalValue: [], onChange });
+
 	const inputId = useId(id);
 
-	const [selected, setSelected] = useUncontrolled({ value, defaultValue, finalValue: [], onChange });
-	const ids = new Set(selected.map((entity) => entity.id));
-
 	const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
+	const ids = new Set(selected.map((entity) => entity.id));
 	const entities = useEntitySearch(search, recents, ids);
 
 	const choose = (id: string) => {
 		const entity = entities.find(id);
 
-		if (id === createValue) onCreate?.(entities.trimmed);
-		else if (entity) setSelected([...selected, entity]);
+		if (id === createValue) {
+			onCreate?.(entities.trimmed);
+		} else if (entity) {
+			setSelected([...selected, entity]);
+		}
 
 		entities.clear();
 		combobox.resetSelectedOption();

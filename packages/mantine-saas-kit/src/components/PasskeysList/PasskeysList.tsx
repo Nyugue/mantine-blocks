@@ -96,6 +96,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 	"use memo";
 
 	const props = useProps("PasskeysList", defaultProps, _props);
+
 	const [settings] = useFormatSettings();
 	const now = useNow(60_000);
 	const {
@@ -128,8 +129,15 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 	const ago = (value: DateLike) => (now === null ? date(value) : formatRelative(value, now, settings.locale));
 	const describe = (passkey: Passkey) => {
 		const parts: string[] = [];
-		if (passkey.createdAt !== undefined) parts.push(createdLabel(date(passkey.createdAt)));
-		if (passkey.lastUsedAt !== undefined) parts.push(lastUsedLabel(ago(passkey.lastUsedAt)));
+
+		if (passkey.createdAt !== undefined) {
+			parts.push(createdLabel(date(passkey.createdAt)));
+		}
+
+		if (passkey.lastUsedAt !== undefined) {
+			parts.push(lastUsedLabel(ago(passkey.lastUsedAt)));
+		}
+
 		return parts.length > 0 ? parts.join(" · ") : undefined;
 	};
 
@@ -195,7 +203,10 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 													errorMessage={errorMessage}
 													onConfirm={async ({ values }) => {
 														const name = String(values.name).trim();
-														if (name !== passkey.name) await onRename(passkey, name);
+
+														if (name !== passkey.name) {
+															await onRename(passkey, name);
+														}
 													}}
 												>
 													{(open) => (

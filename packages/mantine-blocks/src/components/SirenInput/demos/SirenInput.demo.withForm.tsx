@@ -33,7 +33,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ siren: string }>();
-
 	const form = useForm({
 		initialValues: { siren: "" },
 		validate: { siren: (value) => (isValidSiren(value) ? null : "Enter a valid SIREN") },

@@ -30,7 +30,6 @@ const pageSize = 25;
 export function useReferenceOptions(reference: string) {
 	const dataProvider = useDataProvider();
 	const getRecordRepresentation = useGetRecordRepresentation(reference);
-	const { data: first = [] } = useGetList(reference, { pagination: { page: 1, perPage: pageSize } });
 
 	const option = useCallback(
 		(record: RaRecord): RecordOption => ({
@@ -40,6 +39,8 @@ export function useReferenceOptions(reference: string) {
 		}),
 		[getRecordRepresentation],
 	);
+
+	const { data: first = [] } = useGetList(reference, { pagination: { page: 1, perPage: pageSize } });
 
 	const search = useCallback(
 		async (q: string) =>
@@ -66,12 +67,13 @@ export function ReferenceSelect({
 	value: unknown;
 	onChange: FieldTypeInputProps["onChange"];
 }) {
+	const [picked, setPicked] = useState<RecordOption | null>(null);
+
 	const translate = useTranslate();
 	const getResourceLabel = useGetResourceLabel();
 	const { option, recents, search } = useReferenceOptions(reference);
 	const id = value === null || value === undefined || value === "" ? undefined : (value as Identifier);
 	const { referenceRecord } = useReference({ reference, id: id ?? "", options: { enabled: id !== undefined } });
-	const [picked, setPicked] = useState<RecordOption | null>(null);
 
 	const selected = referenceRecord ? option(referenceRecord) : picked;
 
@@ -104,12 +106,13 @@ export function ReferenceMultiSelect({
 	value: unknown;
 	onChange: FieldTypeInputProps["onChange"];
 }) {
+	const [picked, setPicked] = useState<RecordOption[]>([]);
+
 	const translate = useTranslate();
 	const getResourceLabel = useGetResourceLabel();
 	const { option, recents, search } = useReferenceOptions(reference);
 	const ids = Array.isArray(value) ? (value as Identifier[]) : [];
 	const { data: records = [] } = useGetMany(reference, { ids }, { enabled: ids.length > 0 });
-	const [picked, setPicked] = useState<RecordOption[]>([]);
 
 	const known = [...records.map(option), ...picked];
 

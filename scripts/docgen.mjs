@@ -32,14 +32,19 @@ for (const { root, prefix, components } of roots) {
 		outputPath: output,
 		componentsPaths: components.map(({ name, directory }) => join(directory, `${name}.tsx`)),
 	});
-	for (const [name, declaration] of Object.entries(JSON.parse(readFileSync(join(output, "docgen.json"), "utf8"))))
+	for (const [name, declaration] of Object.entries(JSON.parse(readFileSync(join(output, "docgen.json"), "utf8")))) {
 		declarations[prefix + name.split("/").at(-1)] = declaration;
+	}
 }
 
 const cell = (text) => text.replace(/\s+/g, " ").replace(/\|/g, "\\|").trim();
 const code = (text) => {
-	if (!text) return "";
-	if (!text.includes("`")) return `\`${cell(text)}\``;
+	if (!text) {
+		return "";
+	}
+	if (!text.includes("`")) {
+		return `\`${cell(text)}\``;
+	}
 	const padding = /^`|`$/.test(text) ? " " : "";
 	return `\`\`${padding}${cell(text)}${padding}\`\``;
 };
@@ -60,7 +65,9 @@ function propsTable(props) {
 			prop.required ? "required" : code(prop.defaultValue == null ? "" : String(prop.defaultValue)),
 			cell(markdown(prop.description ?? "")),
 		]);
-	if (rows.length === 0) return "It takes no props.";
+	if (rows.length === 0) {
+		return "It takes no props.";
+	}
 	return table(["Prop", "Type", "Default", "Description"], rows);
 }
 
@@ -78,7 +85,9 @@ function writeBetween(page, marker, source, generated) {
 		return;
 	}
 	const updated = `${content.slice(0, from)}${start}\n\n<!-- Generated from ${source} by scripts/docgen.mjs: edit the JSDoc, not this table -->\n\n${generated}\n\n${end}${content.slice(to + end.length)}`;
-	if (updated === content) return;
+	if (updated === content) {
+		return;
+	}
 	if (check) {
 		stale.push(`${page}: ${marker} table is out of date, run pnpm docgen`);
 	} else {
@@ -149,7 +158,9 @@ if (hookPages.length > 0) {
 		const module = checker.getSymbolAtLocation(program.getSourceFile(file));
 		for (const symbol of module ? checker.getExportsOfModule(module) : []) {
 			const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
-			if (!exported.has(symbol.name)) exported.set(symbol.name, target);
+			if (!exported.has(symbol.name)) {
+				exported.set(symbol.name, target);
+			}
 		}
 	}
 
@@ -172,7 +183,8 @@ if (hookPages.length > 0) {
 			const optional = Boolean(parameter.questionToken || parameter.initializer);
 			const type = checker.getNonNullableType(checker.getTypeAtLocation(parameter));
 			const element = checker.isArrayType(type) ? checker.getTypeArguments(type)[0] : undefined;
-			const expanded = optionsLike(parameter, type) ? type : element?.isClassOrInterface() ? element : undefined;
+			const elementInterface = element?.isClassOrInterface() ? element : undefined;
+			const expanded = optionsLike(parameter, type) ? type : elementInterface;
 			if (!expanded) {
 				const own = parameter.initializer?.getText();
 				const symbol = checker.getSymbolAtLocation(parameter.name);
@@ -203,15 +215,19 @@ if (hookPages.length > 0) {
 
 	function returns(declaration, signature) {
 		const type = checker.getReturnTypeOfSignature(signature);
-		if (type.flags & ts.TypeFlags.Void) return "It returns nothing.";
-		if (checker.isTupleType(type))
+		if (type.flags & ts.TypeFlags.Void) {
+			return "It returns nothing.";
+		}
+		if (checker.isTupleType(type)) {
 			return table(
 				["Item", "Type"],
 				checker.getTypeArguments(type).map((item, index) => [code(`[${index}]`), code(typeText(item, declaration))]),
 			);
+		}
 		const properties = checker.getPropertiesOfType(type);
-		if (type.getCallSignatures().length > 0 || properties.length === 0 || checker.isArrayType(type))
+		if (type.getCallSignatures().length > 0 || properties.length === 0 || checker.isArrayType(type)) {
 			return `It returns ${code(declaration.type?.getText() ?? typeText(type, declaration))}.`;
+		}
 		return table(
 			["Field", "Type", "Description"],
 			properties.map((property) => [code(property.name), code(declaredType(property, declaration)), docs(property)]),
@@ -245,7 +261,9 @@ for (const page of globSync("docs/*.md")) {
 	const updated = content.replace(/^pnpm add .*$/gm, (line) =>
 		line.replace(/(@mantine\/(?:core|hooks))(@\S+)?/g, `$1@${mantine}`),
 	);
-	if (updated === content) continue;
+	if (updated === content) {
+		continue;
+	}
 	if (check) {
 		stale.push(`${page}: Mantine's version in pnpm add is out of date, run pnpm docgen`);
 	} else {
@@ -255,7 +273,9 @@ for (const page of globSync("docs/*.md")) {
 	}
 }
 
-if (stage && written.length) execFileSync("git", ["add", ...written]);
+if (stage && written.length) {
+	execFileSync("git", ["add", ...written]);
+}
 
 if (stale.length) {
 	console.error(stale.join("\n"));

@@ -39,8 +39,13 @@ export function ReferenceById({ reference, id }: { reference: string; id: Identi
 function RecordLink({ record, resource, link }: { record?: RaRecord; resource: string; link?: string | false }) {
 	const getRecordRepresentation = useGetRecordRepresentation(resource);
 
-	if (!record) return null;
-	if (!link) return getRecordRepresentation(record);
+	if (!record) {
+		return null;
+	}
+
+	if (!link) {
+		return getRecordRepresentation(record);
+	}
 
 	return (
 		<Anchor inherit component={LinkBase} to={link} onClick={(event: MouseEvent) => event.stopPropagation()}>

@@ -29,7 +29,10 @@ function Demo() {
 			<SignInCard
 				onSubmit={async ({ password }) => {
 					await wait();
-					if (password !== "demo") throw new Error("Wrong email or password");
+
+					if (password !== "demo") {
+						throw new Error("Wrong email or password");
+					}
 				}}
 				description="The password is demo."
 			/>
@@ -67,7 +70,10 @@ function Demo() {
       <SignInCard
         onSubmit={async ({ password }) => {
           await wait();
-          if (password !== "demo") throw new Error("Wrong email or password");
+
+          if (password !== "demo") {
+            throw new Error("Wrong email or password");
+          }
         }}
         description="The password is demo."
       />

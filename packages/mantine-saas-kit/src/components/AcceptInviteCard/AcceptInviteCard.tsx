@@ -125,8 +125,6 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 		...others
 	} = props;
 
-	const toasts = useNotificationsStore();
-
 	const getStyles = useStyles<AcceptInviteCardFactory>({
 		name: "AcceptInviteCard",
 		classes: {},
@@ -140,6 +138,7 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 		vars,
 	});
 
+	const toasts = useNotificationsStore();
 	const { pending, failure, key, run } = useAsyncAction<"accept" | "decline">(errorMessage);
 	const accepting = pending && key === "accept";
 	const declining = pending && key === "decline";
@@ -149,7 +148,10 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 		run(async () => {
 			await onAccept();
 			const message = successMessage(workspace.name);
-			if (message) notifications.show({ color: "success", message }, toasts);
+
+			if (message) {
+				notifications.show({ color: "success", message }, toasts);
+			}
 		}, "accept");
 
 	return (

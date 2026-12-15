@@ -29,22 +29,30 @@ const defaultProps = {
 export const PercentDelta = factory<PercentDeltaFactory>((_props) => {
 	"use memo";
 
-	const [settings] = useFormatSettings();
-
 	const { value, goodWhen, threshold, decimals, locale, style, ...others } = useProps(
 		"PercentDelta",
 		defaultProps,
 		_props,
 	);
 
+	const [settings] = useFormatSettings();
+
 	const moved = value != null && Number.isFinite(value) && value !== 0 && Math.abs(value) >= threshold;
 	const Arrow = moved && value > 0 ? IconArrowUpRight : IconArrowDownRight;
+
+	const color = () => {
+		if (!moved) {
+			return "dimmed";
+		}
+
+		return value > 0 === (goodWhen === "up") ? "success" : "danger";
+	};
 
 	return (
 		<Text
 			component="span"
 			inherit={others.size === undefined}
-			c={moved ? (value > 0 === (goodWhen === "up") ? "success" : "danger") : "dimmed"}
+			c={color()}
 			style={[tabularStyle, { whiteSpace: "nowrap" }, style]}
 			{...others}
 		>

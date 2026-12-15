@@ -65,13 +65,13 @@ const searchCustomers = (query: string) =>
 	new Promise<EntityOption[]>((resolve) =>
 		setTimeout(() => {
 			const text = query.toLowerCase();
+
 			resolve(customers.filter((customer) => `${customer.name} ${customer.id}`.toLowerCase().includes(text)));
 		}, 300),
 	);
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<string>();
-
 	const form = useForm({
 		initialValues: { customer: null as EntityOption | null },
 		validate: { customer: isNotEmpty("Choose a customer") },

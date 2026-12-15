@@ -35,7 +35,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ address: AddressValue }>();
-
 	const form = useForm({
 		initialValues: { address: { line1: "", line2: "", postalCode: "", city: "", country: "FR" } },
 		validate: {

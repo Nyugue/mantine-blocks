@@ -208,10 +208,11 @@ const draftOf = (config: SsoConfig | undefined): Draft => {
 };
 
 const configOf = (draft: Draft): SsoConfig => {
-	if (draft.protocol === "saml")
+	if (draft.protocol === "saml") {
 		return draft.metadataSource === "url"
 			? { protocol: "saml", metadataUrl: draft.metadataUrl.trim(), enforced: draft.enforced }
 			: { protocol: "saml", metadataXml: draft.metadataXml.trim(), enforced: draft.enforced };
+	}
 
 	const clientSecret = draft.clientSecret.trim();
 
@@ -226,6 +227,7 @@ const configOf = (draft: Draft): SsoConfig => {
 
 const sameConfig = (a: Record<string, unknown>, b: Record<string, unknown>) => {
 	const fields = Object.keys(a);
+
 	return fields.length === Object.keys(b).length && fields.every((field) => Object.is(a[field], b[field]));
 };
 
@@ -292,14 +294,14 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 		vars,
 	});
 
-	const [{ locale }] = useFormatSettings();
-	const saving = useAsyncAction(errorMessage);
-	const testing = useAsyncAction(errorMessage);
-
 	const [draft, setDraft] = useState(() => draftOf(defaultValues));
 	const [saved, setSaved] = useState(() => (defaultValues ? configOf(draftOf(defaultValues)) : null));
 	const [submitted, setSubmitted] = useState(false);
 	const [tested, setTested] = useState(false);
+
+	const [{ locale }] = useFormatSettings();
+	const saving = useAsyncAction(errorMessage);
+	const testing = useAsyncAction(errorMessage);
 
 	const update = (change: Partial<Draft>) => setDraft({ ...draft, ...change });
 
@@ -310,25 +312,39 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 
 	const required = (value: string) => (value.trim() === "" ? requiredMessage : undefined);
 	const url = (value: string) => required(value) ?? (secure(value.trim()) ? undefined : urlInvalidMessage);
-	const errors: Partial<Record<Field, ReactNode>> =
-		draft.protocol === "saml"
-			? draft.metadataSource === "url"
+
+	const validate = (): Partial<Record<Field, ReactNode>> => {
+		if (draft.protocol === "saml") {
+			return draft.metadataSource === "url"
 				? { metadataUrl: url(draft.metadataUrl) }
-				: { metadataXml: required(draft.metadataXml) }
-			: {
-					issuer: url(draft.issuer),
-					clientId: required(draft.clientId),
-					clientSecret: keepsSecret ? undefined : required(draft.clientSecret),
-				};
+				: { metadataXml: required(draft.metadataXml) };
+		}
+
+		return {
+			issuer: url(draft.issuer),
+			clientId: required(draft.clientId),
+			clientSecret: keepsSecret ? undefined : required(draft.clientSecret),
+		};
+	};
+
+	const errors = validate();
 	const shown = (field: Field) => submitted && errors[field];
 
 	const submit = (form: HTMLFormElement) => {
-		if (testing.pending) return;
+		if (testing.pending) {
+			return;
+		}
+
 		setSubmitted(true);
 		const first = (Object.keys(errors) as Field[]).find((field) => errors[field]);
+
 		if (first) {
 			const input = form.elements.namedItem(first);
-			if (input instanceof HTMLElement) input.focus();
+
+			if (input instanceof HTMLElement) {
+				input.focus();
+			}
+
 			return;
 		}
 

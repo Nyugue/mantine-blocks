@@ -105,7 +105,10 @@ export function createActionStore() {
 
 	const changed = () => {
 		snapshot = { actions: [...registered.values()].flat(), running: new Set(running) };
-		for (const listener of listeners) listener();
+
+		for (const listener of listeners) {
+			listener();
+		}
 	};
 
 	return {
@@ -124,7 +127,9 @@ export function createActionStore() {
 			registered.set(scope, actions);
 			signatures.set(scope, signature);
 
-			if (!unchanged) changed();
+			if (!unchanged) {
+				changed();
+			}
 		},
 		remove: (scope: string) => {
 			registered.delete(scope);
@@ -134,7 +139,9 @@ export function createActionStore() {
 		run: async (id: string) => {
 			const action = [...registered.values()].flat().find((candidate) => candidate.id === id);
 
-			if (!action || action.disabledReason || running.has(id)) return;
+			if (!action || action.disabledReason || running.has(id)) {
+				return;
+			}
 
 			running.add(id);
 			changed();

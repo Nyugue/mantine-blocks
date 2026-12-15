@@ -13,7 +13,7 @@ import {
 import { useDebouncedCallback } from "@mantine/hooks";
 import { IconAdjustmentsHorizontal, IconPlus, IconSearch } from "@tabler/icons-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
-import { conditionOf, fieldLabel } from "../../core/filters";
+import { conditionOf, type FilterNode, fieldLabel } from "../../core/filters";
 import { useShortcut } from "../../hooks/useShortcut";
 import { FieldFilter, filterOf, useFieldTypes } from "../../shared/fieldTypes";
 import { FilterScopeContext, type Scope, useFilterScope } from "../../shared/filterScope";
@@ -59,7 +59,9 @@ const defaultProps = {
 function LockedChips({ scope }: { scope: Scope | null }) {
 	const fieldType = useFieldTypes();
 
-	if (!scope) return null;
+	if (!scope) {
+		return null;
+	}
 
 	return (
 		<>
@@ -76,6 +78,14 @@ function LockedChips({ scope }: { scope: Scope | null }) {
 			</FilterScopeContext>
 		</>
 	);
+}
+
+function topNodes(where: FilterNode | undefined): FilterNode[] {
+	if (!where) {
+		return [];
+	}
+
+	return "and" in where ? where.and : [where];
 }
 
 export const FilterBar = factory<FilterBarFactory>((_props) => {
@@ -110,12 +120,16 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 		vars,
 	});
 
+	const [added, setAdded] = useState<string | null>(null);
+
 	const searchInput = useRef<HTMLInputElement>(null);
 
-	useShortcut(searchShortcut ?? null, () => searchInput.current?.focus(), { description: searchPlaceholder });
+	const closeAdded = useCallback(() => setAdded(null), []);
 
 	const scope = useFilterScope();
 	const fieldType = useFieldTypes();
+
+	useShortcut(searchShortcut ?? null, () => searchInput.current?.focus(), { description: searchPlaceholder });
 
 	const search = scope?.state.search ?? "";
 	const where = scope?.state.where;
@@ -123,20 +137,17 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 	const [draft, setDraft] = useState(search);
 	const [shownSearch, setShownSearch] = useState(search);
 
+	const applySearch = useDebouncedCallback((next: string) => scope?.setState({ ...scope.state, search: next }), 300);
+
 	if (search !== shownSearch) {
 		setShownSearch(search);
 		setDraft(search);
 	}
 
-	const applySearch = useDebouncedCallback((next: string) => scope?.setState({ ...scope.state, search: next }), 300);
-
-	const [added, setAdded] = useState<string | null>(null);
-	const closeAdded = useCallback(() => setAdded(null), []);
-
 	const fields = (scope?.fields ?? []).filter((field) => filterOf(field, fieldType(field.type)));
 	const shown = (name: string) => name === added || conditionOf(where, name) !== undefined;
 
-	const top = !where ? [] : "and" in where ? where.and : [where];
+	const top = topNodes(where);
 	const beyondChips = top.some(
 		(node, index) =>
 			!("field" in node) || top.findIndex((other) => "field" in other && other.field === node.field) !== index,

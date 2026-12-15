@@ -79,6 +79,24 @@ type Conjunction = "and" | "or";
 
 const childrenOf = (group: FilterGroup) => ("and" in group ? group.and : group.or);
 
+function rootOf(where: FilterNode | undefined): FilterGroup {
+	if (!where) {
+		return { and: [] };
+	}
+
+	return "field" in where ? { and: [where] } : where;
+}
+
+function whereOf(group: FilterGroup): FilterNode | undefined {
+	const [first, ...others] = childrenOf(group);
+
+	if (!first) {
+		return undefined;
+	}
+
+	return others.length === 0 && "field" in first ? first : group;
+}
+
 const conjunctionOf = (group: FilterGroup): Conjunction => ("and" in group ? "and" : "or");
 
 const groupOf = (conjunction: Conjunction, children: FilterNode[]): FilterGroup =>
@@ -210,7 +228,10 @@ function ConditionRow({
 				value={condition.field}
 				onChange={(next) => {
 					const nextField = fields.find((candidate) => candidate.name === next);
-					if (nextField) onChange(newCondition(nextField));
+
+					if (nextField) {
+						onChange(newCondition(nextField));
+					}
 				}}
 				allowDeselect={false}
 				comboboxProps={{ withinPortal: false }}
@@ -257,7 +278,7 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 
 	const fields = (scope?.fields ?? []).filter((field) => filterOf(field, fieldType(field.type)));
 	const where = scope?.state.where;
-	const root: FilterGroup = !where ? { and: [] } : "field" in where ? { and: [where] } : where;
+	const root = rootOf(where);
 
 	const newCondition = (field: FieldDefinition): FilterCondition => ({
 		field: field.name,
@@ -265,15 +286,14 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 	});
 
 	const setRoot = (group: FilterGroup) => {
-		const [first, ...others] = childrenOf(group);
-		const single = first && others.length === 0 && "field" in first;
-
-		scope?.setState({ ...scope.state, where: !first ? undefined : single ? first : group });
+		scope?.setState({ ...scope.state, where: whereOf(group) });
 	};
 
 	const [firstField] = fields;
 
-	if (!firstField) return null;
+	if (!firstField) {
+		return null;
+	}
 
 	const blank = () => newCondition(firstField);
 

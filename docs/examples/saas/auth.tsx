@@ -61,12 +61,18 @@ export function SignInPage() {
 				}}
 				sentDescription={(email) => `We sent a link to ${email}. Open it on this device to carry on.`}
 				onSubmit={async (values) => {
-					if (values.method === "link") return api.auth.sendLink(values.email);
+					if (values.method === "link") {
+						return api.auth.sendLink(values.email);
+					}
+
 					const { mfa } = await api.auth.signIn(values);
+
 					if (mfa) {
 						navigate(`${base}/two-factor`);
+
 						return;
 					}
+
 					await api.auth.completeSignIn();
 					await enter();
 				}}
@@ -182,8 +188,13 @@ export function InvitePage() {
 export function SessionExpiredPage() {
 	const account = useQuery({ queryKey: ["last-account"], queryFn: api.auth.lastAccount });
 
-	if (account.isPending) return null;
-	if (!account.data) return <Navigate to={`${base}/sign-in`} replace />;
+	if (account.isPending) {
+		return null;
+	}
+
+	if (!account.data) {
+		return <Navigate to={`${base}/sign-in`} replace />;
+	}
 
 	return <SessionExpiredCard email={account.data} signInHref={`${base}/sign-in`} />;
 }

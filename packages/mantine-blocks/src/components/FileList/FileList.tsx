@@ -130,14 +130,15 @@ export const FileList = factory<FileListFactory>((_props) => {
 		vars,
 	});
 
-	const [{ locale }] = useFormatSettings();
 	const [previewedId, setPreviewedId] = useState<FileListItem["id"] | null>(null);
 	const [previewOpened, setPreviewOpened] = useState(false);
 	const [removingId, setRemovingId] = useState<FileListItem["id"] | null>(null);
 	const [rejected, setRejected] = useState<string[]>([]);
-	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	const openRef = useRef<() => void>(null);
+
+	const [{ locale }] = useFormatSettings();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const uploading = pending && removingId === null;
 
 	const shown = files.filter((file): file is FileListItem & { url: string } => file.url !== undefined);
@@ -295,7 +296,9 @@ export const FileList = factory<FileListFactory>((_props) => {
 		</Stack>
 	);
 
-	if (!onUpload) return list;
+	if (!onUpload) {
+		return list;
+	}
 
 	return (
 		<Dropzone

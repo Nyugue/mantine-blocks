@@ -161,7 +161,9 @@ function NavItem(props: NavItemProps) {
 	const { item, current, collapsed, onNavigate, linkStyles } = props;
 	const { linkComponent: Link } = useBlocksSettings();
 
-	if (item.items && collapsed) return <RailGroup {...props} />;
+	if (item.items && collapsed) {
+		return <RailGroup {...props} />;
+	}
 
 	if (item.items) {
 		return (
@@ -205,7 +207,9 @@ function NavItem(props: NavItemProps) {
 		/>
 	);
 
-	if (!collapsed) return link;
+	if (!collapsed) {
+		return link;
+	}
 
 	return (
 		<Tooltip
@@ -243,8 +247,6 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 		...others
 	} = props;
 
-	const id = useId();
-
 	const getStyles = useStyles<SidebarNavFactory>({
 		name: "SidebarNav",
 		classes,
@@ -257,6 +259,8 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 		attributes,
 		vars,
 	});
+
+	const id = useId();
 
 	const current = currentItem(sections, currentPath);
 

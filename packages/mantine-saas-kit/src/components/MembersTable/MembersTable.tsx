@@ -118,8 +118,9 @@ interface RoleCellProps {
 }
 
 function RoleCell({ member, roles, label, errorMessage, onChange }: RoleCellProps) {
-	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const [role, setRole] = useOptimistic(member.role);
+
+	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	return (
 		<Select
@@ -200,12 +201,14 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 	const own = (member: MemberRow) => !member.invite && currentUserId !== undefined && member.id === currentUserId;
 
 	const actionsOf = (member: MemberRow): (RowAction | false | undefined)[] => {
-		if (own(member)) return [];
+		if (own(member)) {
+			return [];
+		}
 
 		const name = member.user.name;
 		const { invite } = member;
 
-		if (invite)
+		if (invite) {
 			return [
 				onResendInvite &&
 					gatedAction(access, "resendInvite", invite, {
@@ -222,8 +225,11 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 						run: () => onRevokeInvite(invite),
 					}),
 			];
+		}
 
-		if (roleOf(member)?.disabledReason) return [];
+		if (roleOf(member)?.disabledReason) {
+			return [];
+		}
 
 		return [
 			member.mfa &&
@@ -281,14 +287,27 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 						const role = roleOf(member);
 						const label = role?.label ?? member.role;
 
-						if (role?.disabledReason) return <Locked label={role.label} reason={role.disabledReason} />;
-						if (own(member)) return <Locked label={label} reason={ownRoleReason} />;
-						if (!onRoleChange || member.invite) return label;
+						if (role?.disabledReason) {
+							return <Locked label={role.label} reason={role.disabledReason} />;
+						}
+
+						if (own(member)) {
+							return <Locked label={label} reason={ownRoleReason} />;
+						}
+
+						if (!onRoleChange || member.invite) {
+							return label;
+						}
 
 						const { allowed, disabledReason } = accessTo(access, "roleChange", member);
 
-						if (!allowed) return label;
-						if (disabledReason) return <Locked label={label} reason={disabledReason} />;
+						if (!allowed) {
+							return label;
+						}
+
+						if (disabledReason) {
+							return <Locked label={label} reason={disabledReason} />;
+						}
 
 						return (
 							<RoleCell

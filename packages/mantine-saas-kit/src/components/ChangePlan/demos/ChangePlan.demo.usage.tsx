@@ -41,6 +41,7 @@ const intervals = [
 
 const priceOf = (plan: PricingPlan, interval: string) => {
 	const perMonth = typeof plan.price === "object" ? (plan.price[interval] ?? 0) : (plan.price ?? 0);
+
 	return interval === "year" ? perMonth * 12 : perMonth;
 };
 
@@ -73,7 +74,11 @@ function Demo() {
 				}}
 				onConfirm={async (plan, interval = "month") => {
 					await wait();
-					if (plan.id === "business") throw new Error("Your card was declined. Update it and try again.");
+
+					if (plan.id === "business") {
+						throw new Error("Your card was declined. Update it and try again.");
+					}
+
 					setCurrent({ plan, interval });
 				}}
 			>
@@ -160,7 +165,11 @@ function Demo() {
         }}
         onConfirm={async (plan, interval = "month") => {
           await wait();
-          if (plan.id === "business") throw new Error("Your card was declined. Update it and try again.");
+
+          if (plan.id === "business") {
+            throw new Error("Your card was declined. Update it and try again.");
+          }
+
           setCurrent({ plan, interval });
         }}
       >

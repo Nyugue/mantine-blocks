@@ -27,7 +27,9 @@ export function useRecordSelection<Row>({
 	const none: Selection<Row> = { records: [], allSelected: false, filters };
 	const [selection, setSelection] = useState(none);
 
-	if (selection.filters !== filters) setSelection(none);
+	if (selection.filters !== filters) {
+		setSelection(none);
+	}
 
 	const idOf = (record: Row) => (record as Record<string, unknown>)[idAccessor];
 	const selected = new Set(selection.records.map(idOf));

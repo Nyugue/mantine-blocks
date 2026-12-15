@@ -59,9 +59,17 @@ const noExecutions: StateExecution[] = [];
 const noLabels: Record<string, string> = {};
 
 function typeOf(name: string, state: WorkflowState, startAt: string): StepGraphNodeType {
-	if (state.type === "choice") return "condition";
-	if (state.type === "wait") return "wait";
-	if (state.end || state.type === "succeed" || state.type === "fail") return "end";
+	if (state.type === "choice") {
+		return "condition";
+	}
+
+	if (state.type === "wait") {
+		return "wait";
+	}
+
+	if (state.end || state.type === "succeed" || state.type === "fail") {
+		return "end";
+	}
 
 	return name === startAt ? "start" : "step";
 }
@@ -120,7 +128,9 @@ export const WorkflowGraph = factory<WorkflowGraphFactory>((_props) => {
 				(({ id }) => {
 					const state = definition.states[id];
 
-					if (state) onStateClick(id, state);
+					if (state) {
+						onStateClick(id, state);
+					}
 				})
 			}
 			{...others}

@@ -23,15 +23,22 @@ export function useAutosave<Values>(
 ) {
 	const [status, setStatus] = useState<AutosaveState>("idle");
 	const [error, setError] = useState<string | null>(null);
+
 	const queue = useRef<Queue<Values>>({ waiting: false, running: false });
+
+	useUnsavedChangesGuard(status === "saving" || status === "failed");
 
 	const run = async () => {
 		const current = queue.current;
+
 		current.waiting = false;
 
-		if (current.running || !current.next) return;
+		if (current.running || !current.next) {
+			return;
+		}
 
 		const { values } = current.next;
+
 		current.next = undefined;
 		current.running = true;
 
@@ -54,7 +61,9 @@ export function useAutosave<Values>(
 
 		current.running = false;
 
-		if (current.next && !current.waiting) await run();
+		if (current.next && !current.waiting) {
+			await run();
+		}
 	};
 
 	const debounced = useDebouncedCallback(run, { delay, flushOnUnmount: true });
@@ -68,19 +77,18 @@ export function useAutosave<Values>(
 		},
 		[debounced],
 	);
-
 	const retry = useCallback(() => {
 		const current = queue.current;
 
-		if (!current.next && current.failed) current.next = current.failed;
+		if (!current.next && current.failed) {
+			current.next = current.failed;
+		}
+
 		setStatus("saving");
 		debounced();
 		debounced.flush();
 	}, [debounced]);
-
 	const flush = useCallback(() => debounced.flush(), [debounced]);
-
-	useUnsavedChangesGuard(status === "saving" || status === "failed");
 
 	return {
 		/** `saving` from a change until it's saved, then `saved`, or `failed` when the save throws, for `AutosaveStatus` */

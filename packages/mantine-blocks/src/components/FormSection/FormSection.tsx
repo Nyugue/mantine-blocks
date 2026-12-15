@@ -38,8 +38,6 @@ export const FormSection = factory<FormSectionFactory>((_props) => {
 	const { title, description, children, classNames, className, style, styles, unstyled, vars, attributes, ...others } =
 		props;
 
-	const id = useId();
-
 	const getStyles = useStyles<FormSectionFactory>({
 		name: "FormSection",
 		classes,
@@ -52,6 +50,8 @@ export const FormSection = factory<FormSectionFactory>((_props) => {
 		attributes,
 		vars,
 	});
+
+	const id = useId();
 
 	return (
 		<Box

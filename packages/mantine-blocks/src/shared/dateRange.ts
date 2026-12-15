@@ -38,9 +38,10 @@ export function useDateRangePresets(presets: DateRangePreset[] | undefined) {
 }
 
 export function useResolvedDateRange(range: DateRange | null | undefined) {
+	const [now] = useState(() => Date.now());
+
 	const [{ timeZone }] = useFormatSettings();
 	const { getFirstDayOfWeek } = useDatesContext();
-	const [now] = useState(() => Date.now());
 
 	return range ? resolveDateRange(range, { now, timeZone, firstDayOfWeek: getFirstDayOfWeek() }) : {};
 }
@@ -50,9 +51,17 @@ function formatDates(from: DateStringValue | undefined, to: DateStringValue | un
 	const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: withTime ? "short" : undefined });
 	const date = (day: DateStringValue) => dayjs(day).toDate();
 
-	if (from && to) return format.formatRange(date(from), date(to));
-	if (from) return `${format.format(date(from))} –`;
-	if (to) return `– ${format.format(date(to))}`;
+	if (from && to) {
+		return format.formatRange(date(from), date(to));
+	}
+
+	if (from) {
+		return `${format.format(date(from))} –`;
+	}
+
+	if (to) {
+		return `– ${format.format(date(to))}`;
+	}
 
 	return "";
 }

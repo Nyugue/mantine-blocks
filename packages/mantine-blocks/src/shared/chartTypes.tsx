@@ -141,8 +141,13 @@ export function metricNumber(
 	data: unknown,
 	{ series, aggregate }: Pick<ChartOptions, "series"> & { aggregate?: "last" | "sum" },
 ) {
-	if (typeof data === "number") return data;
-	if (!Array.isArray(data)) return undefined;
+	if (typeof data === "number") {
+		return data;
+	}
+
+	if (!Array.isArray(data)) {
+		return undefined;
+	}
 
 	const values = rowValues(data, series?.[0]?.name ?? "value");
 

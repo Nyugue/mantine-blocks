@@ -121,14 +121,15 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 		vars,
 	});
 
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
+	const [picked, setPicked] = useState<string | null>(null);
+	const [value, setValue] = useState<unknown>(null);
+
 	const scope = useFilterScope();
 	const fieldType = useFieldTypes();
 	const [{ locale }] = useFormatSettings();
 	const format = (count: number) => formatNumber(count, { locale });
 
-	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
-	const [picked, setPicked] = useState<string | null>(null);
-	const [value, setValue] = useState<unknown>(null);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const name = picked ?? fields[0] ?? "";
@@ -148,7 +149,9 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const more = preview.length > 0 ? count - preview.length : 0;
 
 	const close = () => {
-		if (!pending) setOpened(false);
+		if (!pending) {
+			setOpened(false);
+		}
 	};
 
 	const reset = () => {

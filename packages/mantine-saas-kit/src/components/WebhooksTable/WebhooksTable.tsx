@@ -138,8 +138,9 @@ function LockedSwitch({ enabled, label, reason }: { enabled: boolean; label: str
 }
 
 function EnabledCell({ endpoint, label, errorMessage, onToggle }: EnabledCellProps) {
-	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const [enabled, setEnabled] = useOptimistic(endpoint.enabled);
+
+	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	return (
 		<Switch
@@ -276,17 +277,19 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 					render: (endpoint) => {
 						const { allowed, disabledReason } = accessTo(access, "toggle", endpoint);
 
-						if (!onToggle || !allowed)
+						if (!onToggle || !allowed) {
 							return (
 								<Text size="sm" c={endpoint.enabled ? undefined : "dimmed"}>
 									{endpoint.enabled ? enabledLabel : disabledLabel}
 								</Text>
 							);
+						}
 
 						const label = toggleLabel(endpoint.name ?? endpoint.url);
 
-						if (disabledReason)
+						if (disabledReason) {
 							return <LockedSwitch enabled={endpoint.enabled} label={label} reason={disabledReason} />;
+						}
 
 						return <EnabledCell endpoint={endpoint} label={label} errorMessage={errorMessage} onToggle={onToggle} />;
 					},

@@ -46,9 +46,11 @@ function Demo() {
 			value={value}
 			onChange={async (next) => {
 				await wait();
+
 				if ((next.invoices ?? []).length === 0) {
 					throw new Error("Invoices go to at least one channel while the account has a billing contact.");
 				}
+
 				setValue(next);
 			}}
 		/>

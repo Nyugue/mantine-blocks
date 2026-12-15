@@ -19,7 +19,10 @@ function Demo() {
 			}}
 			onSubmit={async (values) => {
 				await wait();
-				if (!values.email.endsWith("@northwind.dev")) throw new Error("Use your northwind.dev address.");
+
+				if (!values.email.endsWith("@northwind.dev")) {
+					throw new Error("Use your northwind.dev address.");
+				}
 			}}
 		/>
 	);
@@ -46,7 +49,10 @@ function Demo() {
       }}
       onSubmit={async (values) => {
         await wait();
-        if (!values.email.endsWith("@northwind.dev")) throw new Error("Use your northwind.dev address.");
+
+        if (!values.email.endsWith("@northwind.dev")) {
+          throw new Error("Use your northwind.dev address.");
+        }
       }}
     />
   );

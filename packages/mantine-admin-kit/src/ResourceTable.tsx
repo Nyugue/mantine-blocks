@@ -17,7 +17,9 @@ export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 export function ResourceTable({ resource, filter, ...props }: ResourceTableProps) {
 	const definition = useDefinitionOf(resource);
 
-	if (resource === undefined) return <DefinedTable {...props} />;
+	if (resource === undefined) {
+		return <DefinedTable {...props} />;
+	}
 
 	return (
 		<ListBase resource={resource} filter={filter} sort={definition?.sort} disableSyncWithLocation storeKey={false}>
@@ -54,12 +56,13 @@ function DefinedTable({ omit = [], bulkActionButtons, ...props }: Omit<ResourceT
 		/>
 	));
 
-	if (bulkActionButtons === false)
+	if (bulkActionButtons === false) {
 		return (
 			<DataTable bulkActionButtons={false} onRowClick={onRowClick} {...props}>
 				{columns}
 			</DataTable>
 		);
+	}
 
 	return (
 		<BulkTable definition={definition} bulkActionButtons={bulkActionButtons} onRowClick={onRowClick} {...props}>

@@ -22,7 +22,9 @@ export function useCreateAction(): PageAction[] {
 	const translate = useTranslate();
 	const createPath = useCreatePath();
 
-	if (!hasCreate || !canAccess) return [];
+	if (!hasCreate || !canAccess) {
+		return [];
+	}
 
 	return [
 		{
@@ -60,7 +62,9 @@ export function useDeleteAction(enabled: boolean): PageAction[] {
 	const translate = useTranslate();
 	const { handleDelete } = useDeleteController({ resource });
 
-	if (!canAccess) return [];
+	if (!canAccess) {
+		return [];
+	}
 
 	return [
 		{
@@ -120,12 +124,19 @@ export function useRecordActions<RecordType extends RaRecord>(
 	const actionForm = useActionForm(definition ?? { name: resource, fields: [] });
 	const isAllowed = useAllowedActions(resource, Object.keys(definition?.actions ?? {}), built ? record : undefined);
 
-	if (!record) return [];
-	if (actions !== undefined) return typeof actions === "function" ? actions(record) : actions;
+	if (!record) {
+		return [];
+	}
+
+	if (actions !== undefined) {
+		return typeof actions === "function" ? actions(record) : actions;
+	}
 
 	const edit = page === "show" ? editAction(record) : [];
 
-	if (!built) return edit;
+	if (!built) {
+		return edit;
+	}
 
 	return [
 		...(definition.delete === false ? [] : deleteAction),
@@ -142,7 +153,9 @@ export function useRecordActions<RecordType extends RaRecord>(
 					disabledReason: action.disabledReason?.(record),
 				};
 
-				if (!isCommand(action)) return { ...shared, href: action.href(record), target: action.target };
+				if (!isCommand(action)) {
+					return { ...shared, href: action.href(record), target: action.target };
+				}
 
 				return { ...shared, ...actionForm(action, [record]) };
 			}),

@@ -132,5 +132,6 @@ export const cellKey = (row: string, column: string) => JSON.stringify([row, col
 
 export const toggleIn = (value: Record<string, string[]>, key: string, item: string) => {
 	const items = value[key] ?? [];
+
 	return { ...value, [key]: items.includes(item) ? items.filter((candidate) => candidate !== item) : [...items, item] };
 };

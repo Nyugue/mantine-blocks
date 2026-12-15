@@ -27,13 +27,13 @@ const defaultProps = {
 export const RelativeTime = factory<RelativeTimeFactory>((_props) => {
 	"use memo";
 
-	const [settings] = useFormatSettings();
-
 	const { value, absoluteAfterDays, capitalize, locale, timeZone, style, ...others } = useProps(
 		"RelativeTime",
 		defaultProps,
 		_props,
 	);
+
+	const [settings] = useFormatSettings();
 
 	const resolvedLocale = locale ?? settings.locale;
 	const resolvedZone = timeZone ?? settings.timeZone;

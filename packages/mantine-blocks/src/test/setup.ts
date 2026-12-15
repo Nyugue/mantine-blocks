@@ -25,7 +25,22 @@ window.ResizeObserver = class {
 	disconnect() {}
 };
 
+window.IntersectionObserver = class {
+	root = null;
+	rootMargin = "";
+	scrollMargin = "";
+	thresholds = [];
+	observe() {}
+	unobserve() {}
+	disconnect() {}
+	takeRecords() {
+		return [];
+	}
+};
+
 window.HTMLElement.prototype.scrollIntoView = () => {};
+
+window.HTMLElement.prototype.scrollTo = () => {};
 
 // Textarea's autosize listens to font loading
 if (!("fonts" in document)) {

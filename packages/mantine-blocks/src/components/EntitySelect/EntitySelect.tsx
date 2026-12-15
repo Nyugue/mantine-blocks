@@ -79,14 +79,35 @@ export const EntitySelect = factory<EntitySelectFactory>((_props) => {
 	const entities = useEntitySearch(search, recents, nothingHidden);
 
 	const choose = (id: string) => {
-		if (id === createValue) onCreate?.(entities.trimmed);
-		else setSelected(entities.find(id) ?? selected);
+		if (id === createValue) {
+			onCreate?.(entities.trimmed);
+		} else {
+			setSelected(entities.find(id) ?? selected);
+		}
 
 		entities.clear();
 		combobox.closeDropdown();
 	};
 
 	const opened = combobox.dropdownOpened;
+
+	const rightSection = () => {
+		if (entities.loading) {
+			return <Loader size="xs" />;
+		}
+
+		if (selected && !disabled) {
+			return (
+				<Input.ClearButton
+					aria-label={clearLabel}
+					onMouseDown={(event) => event.preventDefault()}
+					onClick={() => setSelected(null)}
+				/>
+			);
+		}
+
+		return <Combobox.Chevron />;
+	};
 
 	return (
 		<Combobox store={combobox} onOptionSubmit={choose} {...comboboxProps}>
@@ -96,19 +117,7 @@ export const EntitySelect = factory<EntitySelectFactory>((_props) => {
 					placeholder={selected?.name ?? placeholder}
 					disabled={disabled}
 					leftSection={selected && !opened ? <EntityAvatar entity={selected} size="xs" /> : <IconSearch size="1em" />}
-					rightSection={
-						entities.loading ? (
-							<Loader size="xs" />
-						) : selected && !disabled ? (
-							<Input.ClearButton
-								aria-label={clearLabel}
-								onMouseDown={(event) => event.preventDefault()}
-								onClick={() => setSelected(null)}
-							/>
-						) : (
-							<Combobox.Chevron />
-						)
-					}
+					rightSection={rightSection()}
 					rightSectionPointerEvents={selected && !entities.loading ? "all" : "none"}
 					onChange={(event) => {
 						entities.changeQuery(event.currentTarget.value);

@@ -11,7 +11,9 @@ const targets = (value) => (typeof value === "string" ? [value] : Object.values(
 for (const [path, target] of Object.entries(manifest.exports)) {
 	for (const file of targets(target)) {
 		const exists = file.includes("*") ? readdirSync(file.slice(0, file.indexOf("*"))).length > 0 : existsSync(file);
-		if (!exists) problems.push(`${path}: ${file} is missing`);
+		if (!exists) {
+			problems.push(`${path}: ${file} is missing`);
+		}
 	}
 }
 
@@ -22,7 +24,9 @@ for (const entry of Object.keys(manifest.exports).filter((path) => manifest.expo
 		createRequire(import.meta.url)(join(process.cwd(), manifest.exports[entry].require.default)),
 	).sort();
 
-	if (esm.join() !== cjs.join()) problems.push(`${entry}: ESM exports ${esm} but CommonJS exports ${cjs}`);
+	if (esm.join() !== cjs.join()) {
+		problems.push(`${entry}: ESM exports ${esm} but CommonJS exports ${cjs}`);
+	}
 
 	exported[entry] = esm;
 }
@@ -57,8 +61,9 @@ for (const path of layered) {
 	}
 }
 const unlayered = layered.map((path) => `@import "${path.replace(/\.layer\.css$/, ".css")}";\n`).join("");
-if (readFileSync("dist/all.css", "utf8") !== unlayered)
+if (readFileSync("dist/all.css", "utf8") !== unlayered) {
 	problems.push("all.css doesn't import what all.layer.css does, without layers");
+}
 
 for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("src/shared/*.module.css")]) {
 	const name = basename(file, ".module.css");
@@ -68,7 +73,9 @@ for (const file of [...globSync("src/components/*/*.module.css"), ...globSync("s
 		continue;
 	}
 	for (const className of readFileSync(own, "utf8").match(/\.mb_[0-9a-f]+/g) ?? []) {
-		if (!styles.includes(className)) problems.push(`${own} uses ${className}, which styles.css lacks`);
+		if (!styles.includes(className)) {
+			problems.push(`${own} uses ${className}, which styles.css lacks`);
+		}
 	}
 }
 
@@ -79,7 +86,9 @@ for (const file of globSync("dist/esm/components/*/*.mjs")) {
 	}
 }
 
-for (const [entry, names] of Object.entries(exported)) console.log(`${entry} exports: ${names.join(", ")}`);
+for (const [entry, names] of Object.entries(exported)) {
+	console.log(`${entry} exports: ${names.join(", ")}`);
+}
 if (problems.length) {
 	console.error(problems.join("\n"));
 	process.exit(1);

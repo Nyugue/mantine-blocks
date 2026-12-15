@@ -13,7 +13,9 @@ function Demo() {
 			onSubmit={async (email) => {
 				await wait();
 
-				if (email === "taken@example.com") throw new Error("We couldn't send the email. Try again in a minute.");
+				if (email === "taken@example.com") {
+					throw new Error("We couldn't send the email. Try again in a minute.");
+				}
 			}}
 		/>
 	);
@@ -34,7 +36,9 @@ function Demo() {
       onSubmit={async (email) => {
         await wait();
 
-        if (email === "taken@example.com") throw new Error("We couldn't send the email. Try again in a minute.");
+        if (email === "taken@example.com") {
+          throw new Error("We couldn't send the email. Try again in a minute.");
+        }
       }}
     />
   );

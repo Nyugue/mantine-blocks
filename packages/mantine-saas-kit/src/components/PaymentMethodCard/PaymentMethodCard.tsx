@@ -103,6 +103,20 @@ const defaultProps = {
 
 const monthOf = (date: Date) => date.getFullYear() * 12 + date.getMonth();
 
+const expiryColors = { expired: "danger", expiring: "warning" } as const;
+
+function expiryStateOf(expiry: Date | undefined, thisMonth: number | null) {
+	if (expiry === undefined || thisMonth === null) {
+		return undefined;
+	}
+
+	if (monthOf(expiry) < thisMonth) {
+		return "expired";
+	}
+
+	return monthOf(expiry) === thisMonth ? "expiring" : undefined;
+}
+
 export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 	"use memo";
 
@@ -144,8 +158,8 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 	});
 
 	const [{ locale }] = useFormatSettings();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const now = useNow();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const thisMonth = now === null ? null : monthOf(new Date(now));
 
 	const card = method?.type === "card" ? method : undefined;
@@ -153,21 +167,26 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 	const expiryText = expiry
 		? new Intl.DateTimeFormat(locale, { month: "2-digit", year: "numeric" }).format(expiry)
 		: undefined;
-	const expiryState =
-		expiry === undefined || thisMonth === null
-			? undefined
-			: monthOf(expiry) < thisMonth
-				? "expired"
-				: monthOf(expiry) === thisMonth
-					? "expiring"
-					: undefined;
+	const expiryState = expiryStateOf(expiry, thisMonth);
+	const detail = method?.type === "card" ? method.holder : method?.bank;
 
-	const label = !method
-		? emptyLabel
-		: method.type === "card"
+	const label = () => {
+		if (!method) {
+			return emptyLabel;
+		}
+
+		return method.type === "card"
 			? cardLabel(brandLabels[method.brand] ?? humanize(method.brand), method.last4)
 			: sepaLabel(method.last4);
-	const detail = method?.type === "card" ? method.holder : method?.bank;
+	};
+
+	const expiryLabel = (text: string) => {
+		if (expiryState === "expired") {
+			return expiredLabel(text);
+		}
+
+		return expiryState === "expiring" ? expiresThisMonthLabel : expiresLabel(text);
+	};
 
 	return (
 		<Paper {...getStyles("root")} {...others}>
@@ -182,7 +201,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 
 				<Box flex={1} miw={0} {...getStyles("body")}>
 					<Text size="sm" fw={method ? 500 : undefined} c={method ? undefined : "dimmed"} {...getStyles("label")}>
-						{label}
+						{label()}
 					</Text>
 					{(detail || expiryText) && (
 						<Text size="xs" c="dimmed" {...getStyles("details")}>
@@ -192,15 +211,11 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 								<Text
 									span
 									inherit
-									c={expiryState === "expired" ? "danger" : expiryState === "expiring" ? "warning" : undefined}
+									c={expiryState && expiryColors[expiryState]}
 									fw={expiryState ? 500 : undefined}
 									{...getStyles("expiry")}
 								>
-									{expiryState === "expired"
-										? expiredLabel(expiryText)
-										: expiryState === "expiring"
-											? expiresThisMonthLabel
-											: expiresLabel(expiryText)}
+									{expiryLabel(expiryText)}
 								</Text>
 							)}
 						</Text>

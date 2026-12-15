@@ -149,19 +149,22 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 		vars,
 	});
 
-	const formId = useId();
-	const field = useRef<HTMLInputElement>(null);
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
-	const { pending, failure, key, run, clearFailure } = useAsyncAction<string>(errorMessage);
 	const [chosen, setChosen] = useState<ReauthMethod | null>(null);
 	const [password, setPassword] = useState("");
 	const code = useOneTimeCode(codeLength);
 	const [incomplete, setIncomplete] = useState(false);
 
+	const formId = useId();
+	const field = useRef<HTMLInputElement>(null);
+
+	const { pending, failure, key, run, clearFailure } = useAsyncAction<string>(errorMessage);
+
 	const method = chosen !== null && methods.includes(chosen) ? chosen : (methods[0] ?? "password");
 	const other = methods.find((candidate) => candidate !== method);
 	const provider = pending ? key : undefined;
 	const submitting = pending && provider === undefined;
+	const formDescription = method === "code" ? codeDescription : description;
 
 	const reset = () => {
 		setChosen(null);
@@ -179,13 +182,18 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 		}, runKey);
 
 	const submit = (values: ReauthValues) => {
-		if (!onSubmit) return;
+		if (!onSubmit) {
+			return;
+		}
 
 		confirm(async () => {
 			try {
 				await onSubmit(values);
 			} catch (error) {
-				if (values.method === "code") code.retry();
+				if (values.method === "code") {
+					code.retry();
+				}
+
 				throw error;
 			}
 		});
@@ -224,13 +232,17 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 					const complete = method === "password" ? password !== "" : code.complete;
 
 					setIncomplete(!complete);
-					if (!complete) return field.current?.focus();
+
+					if (!complete) {
+						return field.current?.focus();
+					}
+
 					submit(method === "password" ? { method, password } : { method, code: code.value });
 				}}
 			>
 				<Stack gap="md" {...getStyles("body")}>
 					<Text size="sm" c="dimmed" {...getStyles("description")}>
-						{!onSubmit ? providersDescription : method === "code" ? codeDescription : description}
+						{onSubmit ? formDescription : providersDescription}
 					</Text>
 
 					{email && <UserChip user={{ name: email }} {...getStyles("account")} />}
@@ -273,7 +285,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 							onComplete={(value) => submit({ method: "code", code: value })}
 							ariaLabel={codeLabel}
 							error={incomplete || Boolean(failure)}
-							disabled={pending}
+							readOnly={pending}
 						/>
 					)}
 

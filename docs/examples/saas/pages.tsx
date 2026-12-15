@@ -80,6 +80,7 @@ const subscriptionStatuses = { trialing: "Trial", active: "Active", past_due: "P
 
 function useRefetch() {
 	const queryClient = useQueryClient();
+
 	return (...keys: string[]) => Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
 }
 
@@ -279,19 +280,29 @@ function previewChange(
 
 function tooSmall(plan: string, usage: { seats: number; events: number } | undefined) {
 	const limits = limitsOf(plan);
-	if (!usage) return undefined;
-	if (limits.seats !== null && usage.seats > limits.seats)
+
+	if (!usage) {
+		return undefined;
+	}
+
+	if (limits.seats !== null && usage.seats > limits.seats) {
 		return `Allows ${limits.seats} seats, and ${usage.seats} are in use`;
-	if (usage.events > limits.events) return "Allows fewer events than you sent this month";
+	}
+
+	if (usage.events > limits.events) {
+		return "Allows fewer events than you sent this month";
+	}
+
 	return undefined;
 }
 
 function BillingPage() {
+	const [changing, setChanging] = useState(false);
+
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const paymentMethod = useQuery({ queryKey: ["payment-method"], queryFn: api.billing.paymentMethod });
 	const invoices = useQuery({ queryKey: ["invoices"], queryFn: api.billing.invoices });
 	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
-	const [changing, setChanging] = useState(false);
 	const refetch = useRefetch();
 	const current = subscription.data;
 	const plan = current && plans.find((candidate) => candidate.id === current.plan);
@@ -388,10 +399,11 @@ function BillingPage() {
 }
 
 function Seats({ plan, interval, defaultSeats }: { plan: string; interval: string; defaultSeats: number }) {
-	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 	const [seats, setSeats] = useState<number | string>(defaultSeats);
-	const { pending, failure, run } = useAsyncAction("That didn't work. Try again.");
+
+	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 	const refetch = useRefetch();
+	const { pending, failure, run } = useAsyncAction("That didn't work. Try again.");
 
 	return (
 		<Panel
@@ -632,14 +644,10 @@ function NotificationsPage() {
 }
 
 function SecurityPage() {
+	const [showingCodes, setShowingCodes] = useState(false);
+
 	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
 	const mfa = useQuery({ queryKey: ["mfa"], queryFn: api.security.mfa });
-	const [showingCodes, setShowingCodes] = useState(false);
-	const codes = useQuery({
-		queryKey: ["recovery-codes"],
-		queryFn: api.security.recoveryCodes,
-		enabled: !!mfa.data?.enabled && showingCodes,
-	});
 	const sessions = useQuery({ queryKey: ["sessions"], queryFn: api.security.sessions });
 	const passkeys = useQuery({ queryKey: ["passkeys"], queryFn: api.security.passkeys });
 	const accounts = useQuery({ queryKey: ["linked-accounts"], queryFn: api.security.linkedAccounts });
@@ -649,6 +657,11 @@ function SecurityPage() {
 		enabled: mfa.data?.enabled === false,
 	});
 	const refetch = useRefetch();
+	const codes = useQuery({
+		queryKey: ["recovery-codes"],
+		queryFn: api.security.recoveryCodes,
+		enabled: !!mfa.data?.enabled && showingCodes,
+	});
 
 	return (
 		<Stack gap="lg">
@@ -823,7 +836,9 @@ function ApiKeysPage() {
 					existingNames={keys.data?.map((key) => key.name)}
 					onCreate={async (draft) => {
 						const created = await api.developers.createKey(draft);
+
 						await refetch("api-keys");
+
 						return created;
 					}}
 				>
@@ -859,7 +874,9 @@ function WebhooksPage() {
 					eventTypes={eventTypes}
 					onCreate={async (draft) => {
 						const created = await api.developers.createWebhook(draft);
+
 						await refetch("webhooks");
+
 						return created;
 					}}
 				>

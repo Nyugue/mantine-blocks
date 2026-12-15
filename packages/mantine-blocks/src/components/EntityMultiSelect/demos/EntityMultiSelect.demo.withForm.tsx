@@ -66,13 +66,13 @@ const searchPeople = (query: string) =>
 	new Promise<EntityOption[]>((resolve) =>
 		setTimeout(() => {
 			const text = query.toLowerCase();
+
 			resolve(people.filter((person) => `${person.name} ${person.description}`.toLowerCase().includes(text)));
 		}, 300),
 	);
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<string[]>();
-
 	const form = useForm({
 		initialValues: { reviewers: [] as EntityOption[] },
 		validate: { reviewers: (value) => (value.length > 0 ? null : "Add at least one reviewer") },

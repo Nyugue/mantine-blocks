@@ -35,6 +35,7 @@ function Demo() {
 function Demo() {
 	const [saved, setSaved] = useState("Acme");
 	const [name, setName] = useState(saved);
+
 	const { confirmLeave } = useUnsavedChangesGuard(name !== saved);
 
 	return (

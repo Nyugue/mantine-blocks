@@ -68,11 +68,13 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 		shortcutDescription,
 	} = useProps("AppFrame", defaultOptions, options);
 
+	const [opened, { toggle, close }] = useDisclosure();
+
 	const theme = useMantineTheme();
 	const phone = useMediaQuery(`(max-width: ${em(getBreakpointValue(breakpoint, theme.breakpoints) - 0.1)})`) ?? false;
 
-	const [opened, { toggle, close }] = useDisclosure();
 	const [collapsed, setCollapsed] = usePreference(storageKey, false);
+	const [draggedWidth, setDraggedWidth] = usePreference<number | undefined>(`${storageKey}-width`, undefined);
 
 	const toggleCollapsed = () => setCollapsed((current) => !current);
 
@@ -80,13 +82,19 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 
 	const railed = collapsed && !phone;
 
-	const [draggedWidth, setDraggedWidth] = usePreference<number | undefined>(`${storageKey}-width`, undefined);
-
 	const resize = useAppShellResize({
 		navbar: railed ? undefined : { min: sidebarMinWidth, max: sidebarMaxWidth, label: resizeLabel },
 		initialSizes: draggedWidth === undefined ? undefined : { navbar: draggedWidth },
 		onResizeEnd: (sizes) => setDraggedWidth(sizes.navbar),
 	});
+
+	const burgerLabel = () => {
+		if (phone) {
+			return opened ? closeNavigationLabel : openNavigationLabel;
+		}
+
+		return railed ? expandLabel : collapseLabel;
+	};
 
 	return {
 		phone,
@@ -95,13 +103,7 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 			size: "sm",
 			opened: phone && opened,
 			onClick: phone ? toggle : toggleCollapsed,
-			"aria-label": phone
-				? opened
-					? closeNavigationLabel
-					: openNavigationLabel
-				: railed
-					? expandLabel
-					: collapseLabel,
+			"aria-label": burgerLabel(),
 			"aria-expanded": phone ? opened : !railed,
 		},
 		nav: { collapsed: railed, onNavigate: close },

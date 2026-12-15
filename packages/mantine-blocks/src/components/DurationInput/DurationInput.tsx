@@ -46,12 +46,11 @@ export const DurationInput = factory<DurationInputFactory>((_props) => {
 		_props,
 	);
 
+	const [minutes, setMinutes] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
+	const [chosenUnit, setChosenUnit] = useState<DurationUnit>();
+
 	const [settings] = useFormatSettings();
 	const resolved = locale ?? settings.locale;
-
-	const [minutes, setMinutes] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
-
-	const [chosenUnit, setChosenUnit] = useState<DurationUnit>();
 	const unit = chosenUnit ?? largestUnit(minutes, units);
 	const amount = minutes === null ? null : Number((minutes / minutesIn[unit]).toFixed(2));
 
@@ -66,8 +65,11 @@ export const DurationInput = factory<DurationInputFactory>((_props) => {
 			onChange={(next) => {
 				setChosenUnit(unit);
 
-				if (next === "") setMinutes(null);
-				else if (Number.isFinite(Number(next))) setMinutes(Math.round(Number(next) * minutesIn[unit]));
+				if (next === "") {
+					setMinutes(null);
+				} else if (Number.isFinite(Number(next))) {
+					setMinutes(Math.round(Number(next) * minutesIn[unit]));
+				}
 			}}
 			decimalScale={2}
 			rightSection={
@@ -80,7 +82,9 @@ export const DurationInput = factory<DurationInputFactory>((_props) => {
 
 						setChosenUnit(next);
 
-						if (amount !== null) setMinutes(Math.round(amount * minutesIn[next]));
+						if (amount !== null) {
+							setMinutes(Math.round(amount * minutesIn[next]));
+						}
 					}}
 				/>
 			}

@@ -28,7 +28,9 @@ export function useBulkDeleteAction(params: UseBulkDeleteControllerParams = {}):
 	const asks = (params.mutationMode ?? "undoable") !== "undoable";
 	const count = selectedIds.length;
 
-	if (!canAccess) return [];
+	if (!canAccess) {
+		return [];
+	}
 
 	return [
 		{
@@ -87,15 +89,19 @@ export function useResourceBulkActions(definition: ResourceDefinition): BulkActi
 		for (const record of records) {
 			const reason = action.disabledReason?.(record);
 
-			if (reason) reasons.push(reason);
-			else available.push(record);
+			if (reason) {
+				reasons.push(reason);
+			} else {
+				available.push(record);
+			}
 		}
 
 		const form = actionForm(action, available);
 		let disabledReason: ReactNode;
 
-		if (available.length === 0 && !loading)
+		if (available.length === 0 && !loading) {
 			disabledReason = reasons.length > 0 ? oneOf(reasons) : translate("ra.notification.item_doesnt_exist");
+		}
 
 		return {
 			label: action.label,

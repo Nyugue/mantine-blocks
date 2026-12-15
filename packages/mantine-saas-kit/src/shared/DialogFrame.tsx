@@ -36,7 +36,9 @@ export function DialogFrame({
 	...others
 }: DialogFrameProps) {
 	const close = () => {
-		if (!pending) onChange(false);
+		if (!pending) {
+			onChange(false);
+		}
 	};
 
 	return (

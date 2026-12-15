@@ -171,9 +171,10 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		vars,
 	});
 
+	const [failure, setFailure] = useState<ReactNode>(null);
+
 	const fieldType = useFieldTypes();
 	const [{ locale }] = useFormatSettings();
-	const [failure, setFailure] = useState<ReactNode>(null);
 	const edited = sections
 		? sections.flatMap((section) => section.fields)
 		: fields.filter((field) => fieldType(field.type)?.input).map((field) => field.name);
@@ -204,7 +205,9 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 			const visibleValues = kept(values);
 			const result = await schema?.["~standard"].validate(visibleValues);
 
-			if (result?.issues) return;
+			if (result?.issues) {
+				return;
+			}
 
 			const saved = { ...visibleValues, ...(result?.value as object) } as SchemaFormValues<S>;
 
@@ -214,12 +217,17 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 			} catch (error) {
 				const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };
 
-				if (errors) form.setErrors(errors);
+				if (errors) {
+					form.setErrors(errors);
+				}
+
 				setFailure(error instanceof Error ? error.message : errorMessage);
 			}
 		},
 		(errors) => {
-			if (!errorSummary) form.focusInput(Object.keys(errors)[0] ?? "");
+			if (!errorSummary) {
+				form.focusInput(Object.keys(errors)[0] ?? "");
+			}
 		},
 	);
 
@@ -238,7 +246,10 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 
 	const input = (name: string) => {
 		const field = visible.find((candidate) => candidate.name === name);
-		if (!field || !fieldType(field.type)?.input) return null;
+
+		if (!field || !fieldType(field.type)?.input) {
+			return null;
+		}
 
 		const { value, onChange, error } = form.getInputProps(name);
 

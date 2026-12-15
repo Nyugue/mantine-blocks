@@ -137,8 +137,10 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 	const [url, setUrl] = useState("");
 	const [events, setEvents] = useState<string[]>([]);
 	const [allEvents, setAllEvents] = useState(false);
-	const allValue = useId();
 	const [secret, setSecret] = useState<string | null>(null);
+
+	const allValue = useId();
+
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const trimmed = url.trim();
@@ -156,8 +158,11 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 		run(async () => {
 			const created = secretOf(await onCreate({ url: new URL(trimmed).href, events: allEvents ? [] : events }));
 
-			if (created === null) setOpened(false);
-			else setSecret(created);
+			if (created === null) {
+				setOpened(false);
+			} else {
+				setSecret(created);
+			}
 		});
 
 	return (
@@ -197,8 +202,11 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 				label={eventsLabel}
 				value={allEvents ? [allValue, ...eventTypes.map(({ value }) => value)] : events}
 				onChange={(picked) => {
-					if (allEvents || picked.includes(allValue)) setAllEvents(!allEvents);
-					else setEvents(picked);
+					if (allEvents || picked.includes(allValue)) {
+						setAllEvents(!allEvents);
+					} else {
+						setEvents(picked);
+					}
 				}}
 			>
 				<Stack gap="xs" mt="xs" {...getStyles("events")}>

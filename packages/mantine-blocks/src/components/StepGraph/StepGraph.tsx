@@ -101,8 +101,9 @@ interface Point {
 }
 
 function outline(type: StepGraphNodeType, width: number, height: number) {
-	if (type === "condition")
+	if (type === "condition") {
 		return `${width / 2},1 ${width - 1},${height / 2} ${width / 2},${height - 1} 1,${height / 2}`;
+	}
 
 	const inset = Math.min(height / 2, width / 4);
 
@@ -114,7 +115,9 @@ const middle = (first: Point, second: Point) => ({ x: (first.x + second.x) / 2, 
 function curve([start, ...rest]: Point[]) {
 	const end = rest.at(-1);
 
-	if (!start || !end) return "";
+	if (!start || !end) {
+		return "";
+	}
 
 	const bends = rest
 		.slice(0, -1)
@@ -141,7 +144,9 @@ function arrange(nodes: StepGraphNode[], edges: StepGraphEdge[], direction: "dow
 
 	graph.setGraph({ rankdir: direction === "down" ? "TB" : "LR", nodesep: 32, ranksep: 48 });
 
-	for (const { id } of nodes) graph.setNode(id, { width: size.x, height: size.y });
+	for (const { id } of nodes) {
+		graph.setNode(id, { width: size.x, height: size.y });
+	}
 
 	const known = edges.filter(({ from, to }) => graph.hasNode(from) && graph.hasNode(to));
 
@@ -191,7 +196,9 @@ function Route({
 	markerEnd,
 	style,
 }: EdgeProps<Edge<RouteData>>) {
-	if (!data) return null;
+	if (!data) {
+		return null;
+	}
 
 	return (
 		<BaseEdge
@@ -278,14 +285,17 @@ const readableZoom = 0.6;
 const edgeSpace = 16;
 
 function OpenAtStart({ direction, whole }: { direction: "down" | "right"; whole: boolean }) {
-	const { getNodes, getNodesBounds, setViewport } = useReactFlow();
 	const marker = useRef<HTMLSpanElement>(null);
+
+	const { getNodes, getNodesBounds, setViewport } = useReactFlow();
 	const measured = useNodesInitialized();
 
 	useEffect(() => {
 		const pane = marker.current?.closest(".react-flow");
 
-		if (!measured || !pane) return;
+		if (!measured || !pane) {
+			return;
+		}
 
 		const { clientWidth: width, clientHeight: height } = pane;
 		const bounds = getNodesBounds(getNodes());
@@ -377,7 +387,9 @@ export const StepGraph = factory<StepGraphFactory>((_props) => {
 	const flowNodes: Node<StepData>[] = nodes.flatMap((node) => {
 		const position = graph.positions.get(node.id);
 
-		if (!position) return [];
+		if (!position) {
+			return [];
+		}
 
 		return {
 			id: node.id,

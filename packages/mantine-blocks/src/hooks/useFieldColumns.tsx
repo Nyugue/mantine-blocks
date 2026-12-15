@@ -30,17 +30,23 @@ export function useFieldColumns<Row>(
 	const fieldType = useFieldTypes();
 	const table = ownTable ?? use(ViewContext)?.table;
 
-	if (!table) throw new Error("useFieldColumns needs a table, in its options or from a ViewScope");
+	if (!table) {
+		throw new Error("useFieldColumns needs a table, in its options or from a ViewScope");
+	}
 
 	const directions = new Map<string, "asc" | "desc">();
 
 	const columns = entries.map((entry): DataTableColumn<Row> => {
-		if (typeof entry !== "string" && !("field" in entry)) return entry;
+		if (typeof entry !== "string" && !("field" in entry)) {
+			return entry;
+		}
 
 		const { field: name, ...own } = typeof entry === "string" ? { field: entry } : entry;
 		const field = scope?.fields.find((candidate) => candidate.name === name);
 
-		if (!field) return { accessor: name, ...own } as DataTableColumn<Row>;
+		if (!field) {
+			return { accessor: name, ...own } as DataTableColumn<Row>;
+		}
 
 		const type = fieldType(field.type);
 
@@ -61,7 +67,7 @@ export function useFieldColumns<Row>(
 		} as DataTableColumn<Row>;
 	});
 
-	if (!("onSortStatusChange" in table.props))
+	if (!("onSortStatusChange" in table.props)) {
 		return {
 			...table.props,
 			/** mantine-datatable's columns, with each field's title, cell, alignment and filter */
@@ -69,6 +75,7 @@ export function useFieldColumns<Row>(
 			/** The key the layout is kept under, which `RecordTable` and `ColumnsMenu` read */
 			storageKey,
 		};
+	}
 
 	const { onSortStatusChange } = table.props;
 

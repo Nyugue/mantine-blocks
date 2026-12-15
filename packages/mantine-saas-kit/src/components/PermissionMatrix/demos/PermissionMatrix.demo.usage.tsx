@@ -48,9 +48,11 @@ function Demo() {
 			value={value}
 			onChange={async (next) => {
 				await wait();
+
 				if (!next.admin?.includes("members.manage")) {
 					throw new Error("Admins keep the right to change roles, or no one but the owner could.");
 				}
+
 				setValue(next);
 			}}
 		/>

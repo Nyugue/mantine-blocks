@@ -56,7 +56,9 @@ export function ShowView<RecordType extends RaRecord>({
 	const definition = useDefinitionOf(resource);
 	const recordActions = useRecordActions("show", actions);
 
-	if (!record) return <PageSkeleton />;
+	if (!record) {
+		return <PageSkeleton />;
+	}
 
 	const heading = title ?? getRecordRepresentation(record);
 	const statusField = definition?.fields.find(({ name }) => name === definition.status);

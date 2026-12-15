@@ -14,7 +14,10 @@ function Demo() {
 			secret={secret}
 			onVerify={async (code) => {
 				await wait();
-				if (code === "000000") throw new Error("That code didn't work. Check the time on your phone and try again.");
+
+				if (code === "000000") {
+					throw new Error("That code didn't work. Check the time on your phone and try again.");
+				}
 			}}
 		>
 			<Button>Set up two-factor authentication</Button>
@@ -38,7 +41,10 @@ function Demo() {
       secret={secret}
       onVerify={async (code) => {
         await wait();
-        if (code === "000000") throw new Error("That code didn't work. Check the time on your phone and try again.");
+
+        if (code === "000000") {
+          throw new Error("That code didn't work. Check the time on your phone and try again.");
+        }
       }}
     >
       <Button>Set up two-factor authentication</Button>

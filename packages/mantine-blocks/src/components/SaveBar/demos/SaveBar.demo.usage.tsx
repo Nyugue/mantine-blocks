@@ -86,7 +86,6 @@ type Settings = typeof saved;
 function Demo() {
 	const [failing, setFailing] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-
 	const form = useForm({
 		initialValues: saved,
 		validate: {
@@ -102,6 +101,7 @@ function Demo() {
 
 	const submit = form.onSubmit(async (values) => {
 		setError(null);
+
 		try {
 			await save(values);
 			form.resetDirty(values);

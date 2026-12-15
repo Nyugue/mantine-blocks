@@ -68,7 +68,10 @@ function Demo() {
 				currentPath={path}
 				onNavigate={(item, event) => {
 					event.preventDefault();
-					if (item.href) setPath(item.href);
+
+					if (item.href) {
+						setPath(item.href);
+					}
 				}}
 				storageKey="app-frame-demo"
 				search={<CommandPalette shortcut={null} />}

@@ -32,7 +32,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ language: string | null }>();
-
 	const form = useForm({
 		initialValues: { language: null as string | null },
 		validate: { language: isNotEmpty("Choose a language") },

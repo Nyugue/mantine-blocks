@@ -93,16 +93,15 @@ export const DateRangePicker = factory<DateRangePickerFactory>((_props) => {
 	});
 
 	const [range, setRange] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
-	const { from = null, to = null } = useResolvedDateRange(range);
-
 	const [calendarKey, setCalendarKey] = useState(0);
+
 	const months = useMatches({ base: 1, sm: 2 });
 	const { locale, firstDayOfWeek, weekendDays, labelSeparator } = useDatesContext();
+	const [{ dateFormat = "medium" }] = useFormatSettings();
+	const { from = null, to = null } = useResolvedDateRange(range);
 
 	const setDates = (nextFrom: DateStringValue | null, nextTo: DateStringValue | null) =>
 		setRange(nextFrom || nextTo ? { ...(nextFrom && { from: nextFrom }), ...(nextTo && { to: nextTo }) } : null);
-
-	const [{ dateFormat = "medium" }] = useFormatSettings();
 	const dateInput = { clearable: true, valueFormat: dateInputFormats[dateFormat], miw: 0 };
 
 	return (

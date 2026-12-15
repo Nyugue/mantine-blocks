@@ -60,11 +60,11 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 		...others
 	} = useProps("MoneyInput", defaultProps, _props);
 
+	const [amount, setAmount] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
+
 	const [settings] = useFormatSettings();
 	const currency = currencyProp ?? settings.currency;
 	const locale = localeProp ?? settings.locale;
-
-	const [amount, setAmount] = useUncontrolled({ value, defaultValue, finalValue: null, onChange });
 
 	const digits = currencyFractionDigits(currency, locale);
 	const scale = 10 ** digits;
@@ -74,7 +74,9 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 	const changeCurrency = (next: string) => {
 		const nextDigits = currencyFractionDigits(next, locale);
 
-		if (amount !== null && nextDigits !== digits) setAmount(Math.round(amount * 10 ** (nextDigits - digits)));
+		if (amount !== null && nextDigits !== digits) {
+			setAmount(Math.round(amount * 10 ** (nextDigits - digits)));
+		}
 
 		onCurrencyChange?.(next);
 	};
@@ -83,8 +85,11 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 		<NumberInput
 			value={amount === null ? "" : amount / scale}
 			onChange={(next) => {
-				if (next === "") setAmount(null);
-				else if (Number.isFinite(Number(next))) setAmount(Math.round(Number(next) * scale));
+				if (next === "") {
+					setAmount(null);
+				} else if (Number.isFinite(Number(next))) {
+					setAmount(Math.round(Number(next) * scale));
+				}
 			}}
 			decimalScale={digits}
 			fixedDecimalScale={digits > 0}

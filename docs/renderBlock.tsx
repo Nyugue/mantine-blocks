@@ -13,7 +13,9 @@ function Prose({ html }: { html: string }) {
 		const internal =
 			link?.origin === window.location.origin && !link.target && link.pathname !== window.location.pathname;
 
-		if (!link || !internal || event.metaKey || event.ctrlKey || event.shiftKey) return;
+		if (!link || !internal || event.metaKey || event.ctrlKey || event.shiftKey) {
+			return;
+		}
 
 		event.preventDefault();
 		navigate(link.pathname.slice(import.meta.env.BASE_URL.length - 1) + link.search + link.hash);

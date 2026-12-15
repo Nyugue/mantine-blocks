@@ -49,7 +49,10 @@ function Demo() {
         currentPath={path}
         onNavigate={(item, event) => {
           event.preventDefault();
-          if (item.href) setPath(item.href);
+
+          if (item.href) {
+            setPath(item.href);
+          }
         }}
       />
     </Paper>
@@ -96,7 +99,10 @@ function Demo() {
 				currentPath={path}
 				onNavigate={(item, event) => {
 					event.preventDefault();
-					if (item.href) setPath(item.href);
+
+					if (item.href) {
+						setPath(item.href);
+					}
 				}}
 			/>
 		</Paper>

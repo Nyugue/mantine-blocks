@@ -53,7 +53,11 @@ function Demo() {
 			generalAccess={generalAccess}
 			onGeneralAccessChange={async (value) => {
 				await wait();
-				if (value === "link") throw new Error("Your admin turned off public links.");
+
+				if (value === "link") {
+					throw new Error("Your admin turned off public links.");
+				}
+
 				setGeneralAccess(value);
 			}}
 			link="https://app.example.com/r/weekly-signups"
@@ -120,7 +124,11 @@ function Demo() {
       onGeneralAccessChange={async (value) => {
         await wait();
         // Fails, to show the error
-        if (value === "link") throw new Error("Your admin turned off public links.");
+
+        if (value === "link") {
+          throw new Error("Your admin turned off public links.");
+        }
+
         setGeneralAccess(value);
       }}
       link="https://app.example.com/r/weekly-signups"

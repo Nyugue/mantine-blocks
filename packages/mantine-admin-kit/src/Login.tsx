@@ -4,6 +4,14 @@ import { useDefaultTitle, useLogin, useTranslate } from "ra-core";
 
 export type LoginProps = Partial<SignInCardProps>;
 
+function messageOf(error: unknown) {
+	if (typeof error === "string") {
+		return error;
+	}
+
+	return error instanceof Error && error.message ? error.message : "ra.auth.sign_in_error";
+}
+
 export function Login(props: LoginProps) {
 	const login = useLogin();
 	const translate = useTranslate();
@@ -13,12 +21,7 @@ export function Login(props: LoginProps) {
 		try {
 			await login(params);
 		} catch (error) {
-			const message =
-				typeof error === "string"
-					? error
-					: error instanceof Error && error.message
-						? error.message
-						: "ra.auth.sign_in_error";
+			const message = messageOf(error);
 
 			throw new Error(translate(message, { _: message }));
 		}

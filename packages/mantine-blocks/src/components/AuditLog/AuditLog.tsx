@@ -87,8 +87,10 @@ export const AuditLog = factory<AuditLogFactory>((_props) => {
 		showChangesLabel,
 		...others
 	} = useProps("AuditLog", defaultProps, _props);
-	const [{ locale }] = useFormatSettings();
+
 	const [expanded, setExpanded] = useState<unknown[]>([]);
+
+	const [{ locale }] = useFormatSettings();
 
 	const toggle = (id: AuditEvent["id"]) =>
 		setExpanded((ids) => (ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id]));
@@ -106,7 +108,9 @@ export const AuditLog = factory<AuditLogFactory>((_props) => {
 						const count = changeCount(event);
 						const open = expanded.includes(event.id);
 
-						if (count === 0) return null;
+						if (count === 0) {
+							return null;
+						}
 
 						return (
 							<ActionIcon

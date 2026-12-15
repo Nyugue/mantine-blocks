@@ -55,7 +55,9 @@ const defaultProps = {
 function byGroup(shortcuts: RegisteredShortcut[]) {
 	const groups = new Map<string | undefined, RegisteredShortcut[]>([[undefined, []]]);
 
-	for (const shortcut of shortcuts) groups.set(shortcut.group, [...(groups.get(shortcut.group) ?? []), shortcut]);
+	for (const shortcut of shortcuts) {
+		groups.set(shortcut.group, [...(groups.get(shortcut.group) ?? []), shortcut]);
+	}
 
 	return [...groups].filter(([, items]) => items.length > 0);
 }
@@ -91,7 +93,6 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 		attributes,
 		vars,
 	});
-
 	const { resolvedClassNames, resolvedStyles } = useResolvedStylesApi<ShortcutsDialogFactory>({
 		classNames,
 		styles,
@@ -99,6 +100,7 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 	});
 
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
+
 	const shortcuts = useRegisteredShortcuts();
 
 	const store = use(ShortcutStoreContext);
@@ -110,7 +112,6 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 
 		return () => store?.setDialog(null);
 	}, [store, shortcut]);
-
 	useEffect(() => store?.onOpenDialog(() => setOpened(true)), [store, setOpened]);
 
 	return (

@@ -9,7 +9,9 @@ interface Piece {
 function div(className?: string) {
 	const element = document.createElement("div");
 
-	if (className) element.className = className;
+	if (className) {
+		element.className = className;
+	}
 
 	return element;
 }
@@ -24,7 +26,9 @@ function rowsOf(container: Element) {
 	const rows: { indexes: number[]; top: number; height: number }[] = [];
 
 	[...container.children].forEach((child, index) => {
-		if (!visible(child)) return;
+		if (!visible(child)) {
+			return;
+		}
 
 		const { top, height } = child.getBoundingClientRect();
 		const last = rows.at(-1);
@@ -32,7 +36,9 @@ function rowsOf(container: Element) {
 		if (last && Math.abs(last.top - top) < 1) {
 			last.indexes.push(index);
 			last.height = Math.max(last.height, height);
-		} else rows.push({ indexes: [index], top, height });
+		} else {
+			rows.push({ indexes: [index], top, height });
+		}
 	});
 
 	return rows;
@@ -55,8 +61,13 @@ function piecesOf(block: Element, remaining: number, full: number): Piece[] {
 	const height = heightOf(block);
 	const target = splitTargetOf(block);
 
-	if (height <= remaining) return [{ node: block.cloneNode(true), height, breakBefore: false }];
-	if (height <= full || !target) return [{ node: block.cloneNode(true), height, breakBefore: true }];
+	if (height <= remaining) {
+		return [{ node: block.cloneNode(true), height, breakBefore: false }];
+	}
+
+	if (height <= full || !target) {
+		return [{ node: block.cloneNode(true), height, breakBefore: true }];
+	}
 
 	const gap = rowGapOf(target);
 	const overhead = height - heightOf(target);
@@ -68,7 +79,10 @@ function piecesOf(block: Element, remaining: number, full: number): Piece[] {
 		const last = chunks.at(-1);
 
 		if (last && last.height + gap + row.height <= budget) {
-			for (const index of row.indexes) last.indexes.add(index);
+			for (const index of row.indexes) {
+				last.indexes.add(index);
+			}
+
 			last.height += gap + row.height;
 			continue;
 		}
@@ -84,7 +98,9 @@ function piecesOf(block: Element, remaining: number, full: number): Piece[] {
 		const kept = path.reduce<Element | undefined>((element, index) => element?.children[index], node);
 
 		[...(kept?.children ?? [])].forEach((child, index) => {
-			if (!chunk.indexes.has(index)) child.remove();
+			if (!chunk.indexes.has(index)) {
+				child.remove();
+			}
 		});
 
 		return { node, height: chunk.height, breakBefore: chunk.breakBefore };
@@ -104,15 +120,23 @@ function freeze(root: HTMLElement) {
 		const scale = box ? box.clientWidth / element.offsetWidth : 1;
 		const columns = getComputedStyle(element).display === "grid" && getComputedStyle(element).gridTemplateColumns;
 
-		if (columns) add(element, `grid-template-columns: ${columns}`);
+		if (columns) {
+			add(element, `grid-template-columns: ${columns}`);
+		}
 
-		if (scale < 1) add(element, `transform: scale(${scale})`, "transform-origin: 0 0");
+		if (scale < 1) {
+			add(element, `transform: scale(${scale})`, "transform-origin: 0 0");
+		}
 	}
 
-	for (const [element, declarations] of rules) element.setAttribute(frozen, declarations.join("; "));
+	for (const [element, declarations] of rules) {
+		element.setAttribute(frozen, declarations.join("; "));
+	}
 
 	return () => {
-		for (const element of rules.keys()) element.removeAttribute(frozen);
+		for (const element of rules.keys()) {
+			element.removeAttribute(frozen);
+		}
 	};
 }
 
@@ -141,7 +165,9 @@ export function paginate(root: HTMLElement, host: HTMLElement) {
 	const full = content.clientHeight;
 
 	for (const block of root.children) {
-		if (!visible(block)) continue;
+		if (!visible(block)) {
+			continue;
+		}
 
 		for (const piece of piecesOf(block, full - used - (used > 0 ? gap : 0), full)) {
 			if (piece.breakBefore && used > 0) {

@@ -109,6 +109,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPermissions });
 	const [shown, setShown] = useOptimistic(current);
+
 	const { pending, failure, key, run } = useAsyncAction<string>(errorMessage);
 
 	const toggle = (permission: string, role: string) => {

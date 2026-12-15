@@ -8,7 +8,7 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 function Demo() {
 	const [signedIn, setSignedIn] = useState(false);
 
-	if (signedIn)
+	if (signedIn) {
 		return (
 			<Stack align="center">
 				<Text>Signed in</Text>
@@ -17,6 +17,7 @@ function Demo() {
 				</Button>
 			</Stack>
 		);
+	}
 
 	return (
 		<MfaChallengeCard
@@ -25,7 +26,11 @@ function Demo() {
 			signInHref="#sign-in"
 			onSubmit={async ({ code }) => {
 				await wait();
-				if (code === "000000") throw new Error("That code didn't work. Try again.");
+
+				if (code === "000000") {
+					throw new Error("That code didn't work. Try again.");
+				}
+
 				setSignedIn(true);
 			}}
 		/>
@@ -59,7 +64,11 @@ function Demo() {
       signInHref="#sign-in"
       onSubmit={async ({ code }) => {
         await wait();
-        if (code === "000000") throw new Error("That code didn't work. Try again.");
+
+        if (code === "000000") {
+          throw new Error("That code didn't work. Try again.");
+        }
+
         setSignedIn(true);
       }}
     />

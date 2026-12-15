@@ -131,6 +131,7 @@ export const plans: PricingPlan[] = [
 export const priceOf = (plan: string, interval: string) => {
 	const price = plans.find((candidate) => candidate.id === plan)?.price;
 	const perMonth = typeof price === "object" ? (price[interval] ?? 0) : (price ?? 0);
+
 	return interval === "year" ? perMonth * 12 : perMonth;
 };
 
@@ -452,7 +453,11 @@ const enterSession = () => {
 
 const currentSubscription = () => {
 	const subscription = db.subscriptions[db.workspace];
-	if (!subscription) throw new Error(`No subscription for ${db.workspace}`);
+
+	if (!subscription) {
+		throw new Error(`No subscription for ${db.workspace}`);
+	}
+
 	return subscription;
 };
 
@@ -461,17 +466,29 @@ export const api = {
 		session: async () => (signedIn ? copy(user) : null),
 		signIn: async ({ email, password }: { email: string; password?: string }) => {
 			await wait();
-			if (password === "wrong") fail("That email and password don't match an account.");
+
+			if (password === "wrong") {
+				fail("That email and password don't match an account.");
+			}
+
 			return { email, mfa: db.mfa.enabled };
 		},
 		verify: async (code: string) => {
 			await wait();
-			if (code === "000000") fail("That code didn't work. Check the app and try again.");
+
+			if (code === "000000") {
+				fail("That code didn't work. Check the app and try again.");
+			}
+
 			enterSession();
 		},
 		signInWith: async (provider: string) => {
 			await wait(700);
-			if (provider === "github") fail("GitHub didn't let you in. Try again, or use your email.");
+
+			if (provider === "github") {
+				fail("GitHub didn't let you in. Try again, or use your email.");
+			}
+
 			enterSession();
 		},
 		completeSignIn: async () => {
@@ -484,12 +501,21 @@ export const api = {
 		lastAccount: async () => sessionStorage.getItem(accountKey),
 		reauth: async ({ password, code }: { password?: string; code?: string }) => {
 			await wait();
-			if (password === "wrong") fail("That password isn't right.");
-			if (code === "000000") fail("That code didn't work. Check the app and try again.");
+
+			if (password === "wrong") {
+				fail("That password isn't right.");
+			}
+
+			if (code === "000000") {
+				fail("That code didn't work. Check the app and try again.");
+			}
 		},
 		signUp: async ({ email }: { email: string }) => {
 			await wait();
-			if (email === "taken@example.com") fail("An account already uses this email.");
+
+			if (email === "taken@example.com") {
+				fail("An account already uses this email.");
+			}
 		},
 		sendLink: async (_email: string) => wait(),
 		sendReset: async (_email: string) => wait(),
@@ -523,7 +549,11 @@ export const api = {
 		domains: async () => copy(db.domains),
 		addDomain: async (domain: string) => {
 			await wait();
-			if (db.domains.some((entry) => entry.domain === domain)) fail(`${domain} is already on the list.`);
+
+			if (db.domains.some((entry) => entry.domain === domain)) {
+				fail(`${domain} is already on the list.`);
+			}
+
 			db.domains.push({
 				domain,
 				status: "pending",
@@ -532,7 +562,11 @@ export const api = {
 		},
 		verifyDomain: async (domain: string) => {
 			await wait(900);
-			if (domain === "northwind.io") fail("We couldn't find the record yet. It can take a few hours to show up.");
+
+			if (domain === "northwind.io") {
+				fail("We couldn't find the record yet. It can take a few hours to show up.");
+			}
+
 			db.domains = db.domains.map((entry) =>
 				entry.domain === domain ? { domain, status: "verified", verifiedAt: new Date() } : entry,
 			);
@@ -544,22 +578,30 @@ export const api = {
 		sso: async () => copy(db.sso) ?? null,
 		saveSso: async (config: SsoConfig) => {
 			await wait();
-			if (config.protocol === "oidc" && !config.clientSecret && db.sso?.protocol !== "oidc")
+
+			if (config.protocol === "oidc" && !config.clientSecret && db.sso?.protocol !== "oidc") {
 				fail("Enter the client secret from your identity provider.");
+			}
+
 			db.sso = config;
 		},
 		testSso: async () => {
 			await wait(1200);
-			if (db.sso?.protocol === "saml" && db.sso.metadataUrl?.includes("example"))
+
+			if (db.sso?.protocol === "saml" && db.sso.metadataUrl?.includes("example")) {
 				fail("Your identity provider didn't answer.");
+			}
 		},
 	},
 	network: {
 		allowlist: async () => ({ ...copy(db.allowlist), currentIp: "198.51.100.7" }),
 		add: async (entry: IpAllowlistEntry) => {
 			await wait();
-			if (db.allowlist.entries.some((other) => other.value === entry.value))
+
+			if (db.allowlist.entries.some((other) => other.value === entry.value)) {
 				fail("That address is already on the list.");
+			}
+
 			db.allowlist.entries.push(copy(entry));
 		},
 		remove: async (value: string) => {
@@ -586,7 +628,11 @@ export const api = {
 		},
 		setGeneralAccess: async (value: GeneralAccess) => {
 			await wait();
-			if (value === "link") fail("Public links are off for this workspace.");
+
+			if (value === "link") {
+				fail("Public links are off for this workspace.");
+			}
+
 			db.report.generalAccess = value;
 		},
 	},
@@ -608,6 +654,7 @@ export const api = {
 		create: async ({ name, permissions }: RoleDraft) => {
 			await wait();
 			const value = `role_${nextId++}`;
+
 			db.roles.push({ value, label: name });
 			db.grants = { ...db.grants, [value]: permissions };
 		},
@@ -645,11 +692,16 @@ export const api = {
 		changePlan: async (plan: string, interval: string) => {
 			await wait(900);
 			const { trialEndsAt: _, ...current } = currentSubscription();
+
 			db.subscriptions[db.workspace] = { ...current, plan, interval, status: "active" };
 		},
 		setSeats: async (seats: number) => {
 			await wait();
-			if (seats > 20) fail("Above 20 seats, talk to us for a quote.");
+
+			if (seats > 20) {
+				fail("Above 20 seats, talk to us for a quote.");
+			}
+
 			db.subscriptions[db.workspace] = { ...currentSubscription(), seats };
 		},
 		cancel: async (_details: { reason: string; comment: string }) => {
@@ -660,6 +712,7 @@ export const api = {
 			await wait();
 			db.paymentMethod = { ...db.paymentMethod, brand: "mastercard", last4: "5100", expMonth: 3, expYear: 2030 };
 			const { failedPayment: _, ...current } = currentSubscription();
+
 			db.subscriptions[db.workspace] = {
 				...current,
 				status: current.status === "past_due" ? "active" : current.status,
@@ -667,6 +720,7 @@ export const api = {
 		},
 		invoiceFile: async (invoice: Invoice) => {
 			await wait();
+
 			return new File([`Northwind Analytics\n${invoice.number}\n`], `${invoice.number}.txt`, { type: "text/plain" });
 		},
 	},
@@ -674,7 +728,11 @@ export const api = {
 		profile: async () => ({ name: user.name, email: user.email, avatar: db.avatar }),
 		updateProfile: async ({ name, email }: { name: string; email: string }) => {
 			await wait();
-			if (!email.endsWith("@northwind.dev")) fail("Use your @northwind.dev address.");
+
+			if (!email.endsWith("@northwind.dev")) {
+				fail("Use your @northwind.dev address.");
+			}
+
 			Object.assign(user, { name, email });
 		},
 		setAvatar: async (file: File | null) => {
@@ -696,7 +754,11 @@ export const api = {
 		}),
 		enable: async (code: string) => {
 			await wait();
-			if (code === "000000") fail("That code didn't work. Check the app and try again.");
+
+			if (code === "000000") {
+				fail("That code didn't work. Check the app and try again.");
+			}
+
 			db.mfa = { enabled: true, recoveryCodes: codes() };
 		},
 		disable: async () => {
@@ -724,7 +786,11 @@ export const api = {
 		},
 		renamePasskey: async (id: string, name: string) => {
 			await wait();
-			if (name.trim() === "") fail("Give the passkey a name.");
+
+			if (name.trim() === "") {
+				fail("Give the passkey a name.");
+			}
+
 			db.passkeys = db.passkeys.map((passkey) => (passkey.id === id ? { ...passkey, name: name.trim() } : passkey));
 		},
 		removePasskey: async (id: string) => {
@@ -746,6 +812,7 @@ export const api = {
 		createKey: async ({ name, scopes }: { name: string; scopes: ApiScopesValue }) => {
 			await wait();
 			const secret = `nw_live_${Math.random().toString(36).slice(2, 14)}${Math.random().toString(36).slice(2, 14)}`;
+
 			db.apiKeys.unshift({
 				id: `key_${nextId++}`,
 				name,
@@ -754,6 +821,7 @@ export const api = {
 				createdAt: new Date(),
 				lastUsedAt: null,
 			});
+
 			return { secret };
 		},
 		revokeKey: async (id: string | number) => {
@@ -764,6 +832,7 @@ export const api = {
 		createWebhook: async ({ url, events }: { url: string; events: string[] }) => {
 			await wait();
 			db.webhooks.push({ id: `wh_${nextId++}`, url, events, enabled: true, lastDeliveryAt: null });
+
 			return { secret: `whsec_${Math.random().toString(36).slice(2, 18)}` };
 		},
 		toggleWebhook: async (id: string | number, enabled: boolean) => {

@@ -82,6 +82,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 	"use memo";
 
 	const props = useProps("ConnectedAccounts", defaultProps, _props);
+
 	const [settings] = useFormatSettings();
 	const {
 		providers,
@@ -122,6 +123,44 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 
 	const { pending, failure, key: connecting, run } = useAsyncAction<string>(errorMessage);
 
+	const rowAction = (provider: SignInProvider, account: ConnectedAccount | undefined) => {
+		if (account && onDisconnect) {
+			return (
+				<ConfirmAction
+					label={disconnectTitle(provider.label)}
+					consequence={disconnectConsequence}
+					tone="danger"
+					errorMessage={errorMessage}
+					disabledReason={account.disabledReason}
+					onConfirm={async () => {
+						await onDisconnect(account);
+					}}
+				>
+					<Button size="xs" variant="default" aria-label={disconnectTitle(provider.label)} disabled={pending}>
+						{disconnectLabel}
+					</Button>
+				</ConfirmAction>
+			);
+		}
+
+		if (!account && onConnect) {
+			return (
+				<Button
+					size="xs"
+					variant="default"
+					aria-label={connectProviderLabel(provider.label)}
+					loading={pending && connecting === provider.value}
+					disabled={pending && connecting !== provider.value}
+					onClick={() => run(() => onConnect(provider.value), provider.value)}
+				>
+					{connectLabel}
+				</Button>
+			);
+		}
+
+		return undefined;
+	};
+
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<RowList withBorder={withBorder} {...getStyles("list")}>
@@ -153,33 +192,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 									)
 								}
 							>
-								{account && onDisconnect ? (
-									<ConfirmAction
-										label={disconnectTitle(provider.label)}
-										consequence={disconnectConsequence}
-										tone="danger"
-										errorMessage={errorMessage}
-										disabledReason={account.disabledReason}
-										onConfirm={async () => {
-											await onDisconnect(account);
-										}}
-									>
-										<Button size="xs" variant="default" aria-label={disconnectTitle(provider.label)} disabled={pending}>
-											{disconnectLabel}
-										</Button>
-									</ConfirmAction>
-								) : !account && onConnect ? (
-									<Button
-										size="xs"
-										variant="default"
-										aria-label={connectProviderLabel(provider.label)}
-										loading={pending && connecting === provider.value}
-										disabled={pending && connecting !== provider.value}
-										onClick={() => run(() => onConnect(provider.value), provider.value)}
-									>
-										{connectLabel}
-									</Button>
-								) : undefined}
+								{rowAction(provider, account)}
 							</ListRow>
 
 							{failure && connecting === provider.value && (

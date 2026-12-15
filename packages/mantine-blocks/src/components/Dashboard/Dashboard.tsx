@@ -210,14 +210,11 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 		vars,
 	});
 
-	const chartType = useChartTypes();
-	const isChart = (metric: DashboardMetric) => Boolean(chartType(metric.type ?? "number")?.chart);
-	const stats = metrics?.filter((metric) => !isChart(metric)) ?? [];
-	const charts = metrics?.filter(isChart) ?? [];
+	const [updatedAt, setUpdatedAt] = useState<number | null>(null);
+	const [medium, setMedium] = useState<"screen" | "preparing" | "paper">("screen");
 
 	const blocks = useRef(new Set<() => unknown>());
-	const [updatedAt, setUpdatedAt] = useState<number | null>(null);
-	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const root = useRef<HTMLDivElement>(null);
 
 	const register = useCallback((refetch: () => unknown) => {
 		blocks.current.add(refetch);
@@ -227,24 +224,35 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 		};
 	}, []);
 
+	const chartType = useChartTypes();
+	const isChart = (metric: DashboardMetric) => Boolean(chartType(metric.type ?? "number")?.chart);
+	const stats = metrics?.filter((metric) => !isChart(metric)) ?? [];
+	const charts = metrics?.filter(isChart) ?? [];
+
+	useHotkeys([["mod+P", () => setMedium("preparing")]]);
+
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+
 	const refresh = () =>
 		run(async () => {
 			const results = await Promise.allSettled([...blocks.current].map(async (refetch) => refetch()));
 			const failed = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
 
-			if (failed) throw failed.reason;
+			if (failed) {
+				throw failed.reason;
+			}
 
 			setUpdatedAt(Date.now());
 		});
 
 	const tick = useEffectEvent(() => {
-		if (!pending && document.visibilityState === "visible") refresh();
+		if (!pending && document.visibilityState === "visible") {
+			refresh();
+		}
 	});
 
+	// eslint-disable-next-line react-hooks/set-state-in-effect -- reads the clock after mount, so the page hydrates as rendered
 	useEffect(() => setUpdatedAt(Date.now()), []);
-
-	const root = useRef<HTMLDivElement>(null);
-	const [medium, setMedium] = useState<"screen" | "preparing" | "paper">("screen");
 	const printing = medium !== "screen";
 	const layOut = useEffectEvent(() => {
 		const host = document.createElement("div");
@@ -252,7 +260,9 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 		host.className = classes.pages ?? "";
 		host.setAttribute("aria-hidden", "true");
 		document.body.append(host);
-		if (root.current) paginate(root.current, host);
+		if (root.current) {
+			paginate(root.current, host);
+		}
 
 		return () => host.remove();
 	});
@@ -265,7 +275,10 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 		const before = () => {
 			flushSync(() => setMedium("paper"));
-			if (!tidy) tidy = layOut();
+
+			if (!tidy) {
+				tidy = layOut();
+			}
 		};
 
 		const after = () => {
@@ -284,19 +297,20 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 		};
 	}, []);
 
-	useHotkeys([["mod+P", () => setMedium("preparing")]]);
-
 	// The shortcut gives the charts time to draw themselves at the page's width
 	useEffect(() => {
-		if (medium !== "preparing") return;
+		if (medium !== "preparing") {
+			return;
+		}
 
 		const timer = window.setTimeout(() => window.print(), 400);
 
 		return () => window.clearTimeout(timer);
 	}, [medium]);
-
 	useEffect(() => {
-		if (!refreshInterval) return;
+		if (!refreshInterval) {
+			return;
+		}
 
 		const interval = window.setInterval(tick, refreshInterval);
 
@@ -360,7 +374,9 @@ const DashboardToolbar = factory<DashboardToolbarFactory>((_props) => {
 	const dashboard = use(DashboardContext);
 	const scope = useFilterScope();
 
-	if (!dashboard || !scope) throw new Error("Dashboard.Toolbar must be inside a Dashboard");
+	if (!dashboard || !scope) {
+		throw new Error("Dashboard.Toolbar must be inside a Dashboard");
+	}
 
 	const { refresh, pending, failure, updatedAt, resetValue, labels, getStyles } = dashboard;
 

@@ -35,7 +35,9 @@ export function useColumnLayout<Row = never>({
 		: columns.filter((column) => column.defaultToggle === false).map((column) => String(column.accessor));
 
 	const apply = (next: ColumnLayout) => {
-		if (storageKey !== undefined) setStored(next);
+		if (storageKey !== undefined) {
+			setStored(next);
+		}
 	};
 
 	return {

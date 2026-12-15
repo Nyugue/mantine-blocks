@@ -45,7 +45,10 @@ function Demo() {
   const update = (patch: Partial<Issue>) =>
     new Promise<void>((resolve, reject) =>
       setTimeout(() => {
-        if (failing) return reject(new Error("The server didn't answer. Try again."));
+        if (failing) {
+          return reject(new Error("The server didn't answer. Try again."));
+        }
+
         setIssue((current) => ({ ...current, ...patch }));
         resolve();
       }, 600),
@@ -112,7 +115,10 @@ function Demo() {
 	const update = (patch: Partial<Issue>) =>
 		new Promise<void>((resolve, reject) =>
 			setTimeout(() => {
-				if (failing) return reject(new Error("The server didn't answer. Try again."));
+				if (failing) {
+					return reject(new Error("The server didn't answer. Try again."));
+				}
+
 				setIssue((current) => ({ ...current, ...patch }));
 				resolve();
 			}, 600),

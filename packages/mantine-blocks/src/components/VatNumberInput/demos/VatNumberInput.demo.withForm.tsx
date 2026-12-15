@@ -33,7 +33,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ vatNumber: string }>();
-
 	const form = useForm({
 		initialValues: { vatNumber: "" },
 		validate: { vatNumber: (value) => (isValidVatNumber(value) ? null : "Enter a valid VAT number") },

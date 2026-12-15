@@ -16,7 +16,7 @@ import {
 	useResourceDefinitions,
 	useTranslate,
 } from "ra-core";
-import { use } from "react";
+import { createElement, use } from "react";
 import { DefinitionsContext } from "./defineResource";
 import { ResourcePalette } from "./ResourcePalette";
 
@@ -28,6 +28,7 @@ export const Layout = factory<LayoutFactory>((_props) => {
 	"use memo";
 
 	const { children, sections = [], ...props } = useProps("Layout", {}, _props);
+
 	const title = useDefaultTitle();
 	const resources = useResourceDefinitions();
 	const definitions = use(DefinitionsContext);
@@ -47,10 +48,10 @@ export const Layout = factory<LayoutFactory>((_props) => {
 	};
 	const items = Object.values(resources)
 		.filter(({ name, hasList }) => hasList && canAccess?.[name])
-		.map(({ name }) => ({
+		.map(({ name, icon }) => ({
 			label: getResourceLabel(name, 2),
 			href: createPath({ resource: name, type: "list" }),
-			icon: definitions.find((definition) => definition.name === name)?.icon,
+			icon: definitions.find((definition) => definition.name === name)?.icon ?? (icon && createElement(icon)),
 		}));
 
 	return (
@@ -78,7 +79,9 @@ export function AdminUserMenu(props: AdminUserMenuProps) {
 	const logout = useLogout();
 	const translate = useTranslate();
 
-	if (!identity) return null;
+	if (!identity) {
+		return null;
+	}
 
 	return (
 		<UserMenu

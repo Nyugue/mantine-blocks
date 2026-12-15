@@ -29,6 +29,7 @@ export const NumberFilter = factory<NumberFilterFactory>((_props) => {
 		attributes,
 		vars,
 	});
+
 	const [{ locale }] = useFormatSettings();
 
 	return (

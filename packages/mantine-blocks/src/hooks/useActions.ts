@@ -5,13 +5,8 @@ import { hotkeysOf, useRegisterShortcuts } from "../shared/shortcuts";
 
 export function useActions(actions: Action[]) {
 	const store = use(ActionStoreContext);
+
 	const scope = useId();
-
-	useEffect(() => {
-		store?.set(scope, actions);
-	});
-
-	useEffect(() => () => store?.remove(scope), [store, scope]);
 
 	useHotkeys(
 		actions.flatMap(({ id, shortcut, disabledReason, run }) =>
@@ -22,12 +17,16 @@ export function useActions(actions: Action[]) {
 				: [],
 		),
 	);
-
 	useRegisterShortcuts(
 		actions.flatMap(({ label, group, shortcut }) =>
 			shortcut ? [{ keys: [shortcut], description: label, group }] : [],
 		),
 	);
+
+	useEffect(() => {
+		store?.set(scope, actions);
+	});
+	useEffect(() => () => store?.remove(scope), [store, scope]);
 }
 
 const nothing: ActionsSnapshot = { actions: [], running: new Set() };

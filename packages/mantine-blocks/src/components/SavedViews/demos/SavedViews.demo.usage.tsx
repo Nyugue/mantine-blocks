@@ -158,6 +158,8 @@ const initialViews: SavedView[] = [
 ];
 
 function Tasks({ view }: { view: ViewControls }) {
+	const [views, setViews] = useState(initialViews);
+
 	const { search, where } = useFilters();
 	const records = tasks.filter(
 		(task) => task.title.toLowerCase().includes(search.toLowerCase()) && matchFilters(task, where),
@@ -167,7 +169,6 @@ function Tasks({ view }: { view: ViewControls }) {
 		table: view.table,
 		storageKey: "saved-views-demo",
 	});
-	const [views, setViews] = useState(initialViews);
 
 	return (
 		<Stack>
@@ -177,6 +178,7 @@ function Tasks({ view }: { view: ViewControls }) {
 				views={views}
 				onSave={({ id = crypto.randomUUID(), name, state }) => {
 					setViews((current) => [...current.filter((saved) => saved.id !== id), { id, name, state }]);
+
 					return id;
 				}}
 				onDelete={(id) => setViews((current) => current.filter((saved) => saved.id !== id))}

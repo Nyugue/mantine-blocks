@@ -58,6 +58,7 @@ const searchPeople = (query: string) =>
 	new Promise<EntityOption[]>((resolve) =>
 		setTimeout(() => {
 			const text = query.toLowerCase();
+
 			resolve(people.filter((person) => `${person.name} ${person.description}`.toLowerCase().includes(text)));
 		}, 300),
 	);

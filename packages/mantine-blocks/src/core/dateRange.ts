@@ -51,17 +51,23 @@ export function resolveDateRange(
 	range: DateRange,
 	{ now, timeZone, firstDayOfWeek = 1 }: ResolveDateRangeOptions,
 ): { from?: string; to?: string } {
-	if (inMinutes(range)) return { from: minuteOf(now).subtract(range.last, range.unit).toISOString() };
+	if (inMinutes(range)) {
+		return { from: minuteOf(now).subtract(range.last, range.unit).toISOString() };
+	}
 
 	const today = todayOf(now, timeZone);
 
-	if ("current" in range) return period(today, range.current, firstDayOfWeek);
+	if ("current" in range) {
+		return period(today, range.current, firstDayOfWeek);
+	}
 
 	if ("previous" in range) {
 		return period(startOf(today, range.previous, firstDayOfWeek).subtract(1, "day"), range.previous, firstDayOfWeek);
 	}
 
-	if ("last" in range) return { from: toDay(today.subtract(range.last, range.unit).add(1, "day")), to: toDay(today) };
+	if ("last" in range) {
+		return { from: toDay(today.subtract(range.last, range.unit).add(1, "day")), to: toDay(today) };
+	}
 
 	return range;
 }
@@ -99,7 +105,9 @@ export function previousDateRange(
 		return { from: toDay(from.subtract(range.last, range.unit)), to: toDay(from.subtract(1, "day")) };
 	}
 
-	if (!range.from || !range.to) return undefined;
+	if (!range.from || !range.to) {
+		return undefined;
+	}
 
 	const from = dayjs(range.from);
 	const days = dayjs(range.to).diff(from, "day") + 1;

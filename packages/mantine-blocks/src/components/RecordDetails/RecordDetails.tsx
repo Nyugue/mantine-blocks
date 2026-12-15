@@ -29,7 +29,9 @@ export type RecordDetailsFactory = Factory<{
 const empty = (value: unknown) => blank(value) || (Array.isArray(value) && value.length === 0);
 
 function RecordDetailsItem({ label, children }: RecordDetailsItemProps) {
-	if (empty(children) || children === false) return null;
+	if (empty(children) || children === false) {
+		return null;
+	}
 
 	return (
 		<DataList.Item>
@@ -52,6 +54,7 @@ export const RecordDetails = factory<RecordDetailsFactory>((_props) => {
 		<DataList {...others}>
 			{fields.map((field) => {
 				const value = readPath(record, field.name);
+
 				return empty(value) ? null : (
 					<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
 						{field.type === "longtext" && typeof value === "string" ? (

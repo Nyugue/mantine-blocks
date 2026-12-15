@@ -79,13 +79,22 @@ function useRunAction(definition: ResourceDefinition) {
 		const [only] = records;
 
 		if (action.run) {
-			for (const record of records) await action.run(record, { dataProvider, values });
+			for (const record of records) {
+				await action.run(record, { dataProvider, values });
+			}
+
 			refresh();
-			if (action.successMessage) done(false);
+
+			if (action.successMessage) {
+				done(false);
+			}
 		} else if (only && records.length === 1) {
 			await save(only, undoably);
 		} else if (typeof action.update === "function") {
-			for (const record of records) await save(record, { mutationMode: "pessimistic", returnPromise: true });
+			for (const record of records) {
+				await save(record, { mutationMode: "pessimistic", returnPromise: true });
+			}
+
 			done(false);
 		} else {
 			await updateMany(definition.name, { ids: records.map(({ id }) => id), data: action.update }, undoably);

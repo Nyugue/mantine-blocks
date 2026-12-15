@@ -116,12 +116,14 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 		vars,
 	});
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const id = useId();
-	const [{ locale }] = useFormatSettings();
-	const resend = useAsyncAction(errorMessage);
-	const cooldown = useCountdown({ countStart: resendCooldown * 1000, autoStart: true });
 	const [resent, setResent] = useState(false);
+
+	const id = useId();
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const [{ locale }] = useFormatSettings();
+	const cooldown = useCountdown({ countStart: resendCooldown * 1000, autoStart: true });
+	const resend = useAsyncAction(errorMessage);
 
 	const seconds = Math.ceil(cooldown.count / 1000);
 

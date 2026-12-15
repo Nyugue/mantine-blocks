@@ -152,12 +152,15 @@ function CommentForm({
 	getStyles,
 }: CommentFormProps) {
 	const [value, setValue] = useState(defaultValue);
+
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	const empty = value.trim() === "";
 
 	const submit = () => {
-		if (empty || pending) return;
+		if (empty || pending) {
+			return;
+		}
 
 		run(async () => {
 			await onSubmit({ body: value, mentions: [...new Set(getMentions(value).map(({ id }) => id))] });
@@ -166,7 +169,10 @@ function CommentForm({
 	};
 
 	const hotkeys: HotkeyItem[] = [["mod+Enter", submit]];
-	if (onCancel) hotkeys.push(["Escape", onCancel]);
+
+	if (onCancel) {
+		hotkeys.push(["Escape", onCancel]);
+	}
 
 	return (
 		<Stack gap="xs" {...getStyles("form")}>
@@ -269,6 +275,32 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 				const own = currentUser !== undefined && comment.author.id === currentUser.id;
 				const editing = onEdit !== undefined && comment.id === editingId;
 
+				const body = () => {
+					if (editing) {
+						return (
+							<Box mt="xs">
+								<CommentForm
+									{...form}
+									defaultValue={comment.body}
+									placeholder={placeholder}
+									submitLabel={saveLabel}
+									onSubmit={async (draft) => {
+										await onEdit(comment.id, draft);
+										setEditingId(null);
+									}}
+									onCancel={() => setEditingId(null)}
+								/>
+							</Box>
+						);
+					}
+
+					if (renderComment) {
+						return renderComment(comment, { own });
+					}
+
+					return <CommentBody body={comment.body} getStyles={getStyles} />;
+				};
+
 				return (
 					<Group key={comment.id} align="flex-start" gap="sm" wrap="nowrap" {...getStyles("item")}>
 						<Avatar
@@ -318,25 +350,7 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 								)}
 							</Group>
 
-							{editing ? (
-								<Box mt="xs">
-									<CommentForm
-										{...form}
-										defaultValue={comment.body}
-										placeholder={placeholder}
-										submitLabel={saveLabel}
-										onSubmit={async (draft) => {
-											await onEdit(comment.id, draft);
-											setEditingId(null);
-										}}
-										onCancel={() => setEditingId(null)}
-									/>
-								</Box>
-							) : renderComment ? (
-								renderComment(comment, { own })
-							) : (
-								<CommentBody body={comment.body} getStyles={getStyles} />
-							)}
+							{body()}
 						</Box>
 					</Group>
 				);
@@ -353,7 +367,9 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 					cancelLabel={cancelLabel}
 					errorMessage={errorMessage}
 					onConfirm={async () => {
-						if (deletingId !== null) await onDelete(deletingId);
+						if (deletingId !== null) {
+							await onDelete(deletingId);
+						}
 					}}
 				/>
 			)}

@@ -45,7 +45,20 @@ export const NewPasswordInput = factory<NewPasswordInputFactory>((_props) => {
 	} = useProps("NewPasswordInput", defaultProps, _props);
 
 	const [password, setPassword] = useUncontrolled({ value, defaultValue, finalValue: "" });
+
 	const [{ locale }] = useFormatSettings();
+
+	const icon = (passed: boolean) => {
+		if (passed) {
+			return <IconCheck size="1em" aria-hidden />;
+		}
+
+		if (password === "") {
+			return <IconPoint size="1em" aria-hidden />;
+		}
+
+		return <IconX size="1em" aria-hidden />;
+	};
 
 	const list = (
 		<ul className={classes.rules} aria-live="polite">
@@ -55,13 +68,7 @@ export const NewPasswordInput = factory<NewPasswordInputFactory>((_props) => {
 
 				return (
 					<li key={label} className={classes.rule} data-passed={passed || undefined}>
-						{passed ? (
-							<IconCheck size="1em" aria-hidden />
-						) : password === "" ? (
-							<IconPoint size="1em" aria-hidden />
-						) : (
-							<IconX size="1em" aria-hidden />
-						)}
+						{icon(passed)}
 						<span>
 							{label}
 							<VisuallyHidden>, {passed ? passedLabel : pendingLabel}</VisuallyHidden>

@@ -194,20 +194,21 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 		vars,
 	});
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const action = useAsyncAction<string>(errorMessage);
-	const provider = action.pending ? action.key : undefined;
-	const submitting = action.pending && provider === undefined;
-	const redirecting = provider !== undefined;
-
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [password, setPassword] = useState("");
 	const [problems, setProblems] = useState<Problem[]>([]);
 	const [sentTo, setSentTo] = useState<string | null>(null);
+
 	const nameInput = useRef<HTMLInputElement>(null);
 	const emailInput = useRef<HTMLInputElement>(null);
 	const passwordInput = useRef<HTMLInputElement>(null);
+
+	const { linkComponent: Link } = useBlocksSettings();
+	const action = useAsyncAction<string>(errorMessage);
+	const provider = action.pending ? action.key : undefined;
+	const submitting = action.pending && provider === undefined;
+	const redirecting = provider !== undefined;
 
 	const failure = action.failure ?? error;
 
@@ -223,24 +224,41 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	}
 
 	const submit = () => {
-		if (!onSubmit) return;
+		if (!onSubmit) {
+			return;
+		}
 
 		const found: Problem[] = [];
-		if (withName && name.trim() === "") found.push("name");
-		if (!isEmail(email)) found.push("email");
-		if (password === "" || !passwordRules.every((rule) => rule.test(password))) found.push("password");
+
+		if (withName && name.trim() === "") {
+			found.push("name");
+		}
+
+		if (!isEmail(email)) {
+			found.push("email");
+		}
+
+		if (password === "" || !passwordRules.every((rule) => rule.test(password))) {
+			found.push("password");
+		}
 
 		setProblems(found);
 		const [first] = found;
+
 		if (first) {
 			({ name: nameInput, email: emailInput, password: passwordInput })[first].current?.focus();
+
 			return;
 		}
 
 		const values = { name: withName ? name.trim() : undefined, email: email.trim(), password };
+
 		action.run(async () => {
 			await onSubmit(values);
-			if (withCheckEmail) setSentTo(values.email);
+
+			if (withCheckEmail) {
+				setSentTo(values.email);
+			}
 		});
 	};
 

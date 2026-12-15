@@ -92,8 +92,6 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 		...others
 	} = props;
 
-	const toasts = useNotificationsStore();
-
 	const getStyles = useStyles<ResetPasswordCardFactory>({
 		name: "ResetPasswordCard",
 		classes: {},
@@ -107,23 +105,30 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 		vars,
 	});
 
-	const { linkComponent: Link } = useBlocksSettings();
-	const submission = useAsyncAction(errorMessage);
 	const [password, setPassword] = useState("");
 	const [weak, setWeak] = useState(false);
+
 	const passwordInput = useRef<HTMLInputElement>(null);
+
+	const toasts = useNotificationsStore();
+	const { linkComponent: Link } = useBlocksSettings();
+	const submission = useAsyncAction(errorMessage);
 
 	const submit = () => {
 		if (password === "" || !passwordRules.every((rule) => rule.test(password))) {
 			setWeak(true);
 			passwordInput.current?.focus();
+
 			return;
 		}
 
 		setWeak(false);
 		submission.run(async () => {
 			await onSubmit(password);
-			if (successMessage) notifications.show({ color: "success", message: successMessage }, toasts);
+
+			if (successMessage) {
+				notifications.show({ color: "success", message: successMessage }, toasts);
+			}
 		});
 	};
 

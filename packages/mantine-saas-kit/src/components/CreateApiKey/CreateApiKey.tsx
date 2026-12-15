@@ -123,6 +123,7 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 	const [name, setName] = useState("");
 	const [access, setAccess] = useState<ApiScopesValue>({});
 	const [secret, setSecret] = useState<string | null>(null);
+
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const trimmed = name.trim();

@@ -163,10 +163,17 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 
 	const [settings] = useFormatSettings();
 	const priceText = (amount: number | undefined) => {
-		if (amount === undefined) return customPriceLabel;
-		if (amount === 0) return freeLabel;
+		if (amount === undefined) {
+			return customPriceLabel;
+		}
+
+		if (amount === 0) {
+			return freeLabel;
+		}
+
 		const code = currency ?? settings.currency;
 		const whole = amount % 10 ** currencyFractionDigits(code, settings.locale) === 0;
+
 		return formatMoney(amount, code, settings.locale, { decimals: whole ? 0 : undefined });
 	};
 

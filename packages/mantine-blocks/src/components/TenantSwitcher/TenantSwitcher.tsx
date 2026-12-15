@@ -127,9 +127,11 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	const [tenant, setTenant] = useUncontrolled<string | null>({ value, defaultValue, finalValue: null });
 	const [search, setSearch] = useState("");
 	const [opened, setOpened] = useState(false);
-	const { pending, failure, key: picked, run, clearFailure } = useAsyncAction<string>(errorMessage);
+
 	const buttonRef = useRef<HTMLButtonElement>(null);
+
 	const mergedRef = useMergedRef(ref, buttonRef);
+	const { pending, failure, key: picked, run, clearFailure } = useAsyncAction<string>(errorMessage);
 
 	const close = () => {
 		setOpened(false);
@@ -140,8 +142,11 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	const combobox = useCombobox({
 		opened,
 		onOpenedChange: (next) => {
-			if (next) setOpened(true);
-			else if (!pending) close();
+			if (next) {
+				setOpened(true);
+			} else if (!pending) {
+				close();
+			}
 		},
 		onDropdownOpen: () => searchable && combobox.focusSearchInput(),
 		onDropdownClose: () => combobox.resetSelectedOption(),
@@ -158,6 +163,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		if (id === createValue) {
 			close();
 			onCreate?.();
+
 			return;
 		}
 
@@ -165,6 +171,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 
 		if (next === tenant) {
 			close();
+
 			return;
 		}
 

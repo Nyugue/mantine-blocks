@@ -31,7 +31,7 @@ export interface StepWizardStepProps
 	> {
 	/** Names the step in the header, and the step's content for screen readers */
 	label?: ReactNode;
-	/** Runs on Next or Enter. The step stays while it runs: returning `false` keeps it, such as when a field is invalid, and a throw keeps it with the message. */
+	/** Runs on Next or Enter. The step stays while it runs: returning `false` keeps it, such as when a field is invalid, which then takes the focus, and a throw keeps it with the message. */
 	onNext?: () => unknown;
 	/** The step's fields */
 	children?: ReactNode;
@@ -105,30 +105,39 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 		finalValue: 0,
 		onChange: onActiveChange,
 	});
-
-	const id = useId();
 	const [failure, setFailure] = useState<ReactNode>(null);
 	const [pending, startTransition] = useTransition();
+
+	const id = useId();
+	const contentRef = useRef<HTMLFieldSetElement>(null);
+	const submitter = useRef<HTMLElement | null>(null);
+	const shownStep = useRef(active);
 	const finished = active >= steps.length;
 	const last = active === steps.length - 1;
 
-	const contentRef = useRef<HTMLFieldSetElement>(null);
-	const shownStep = useRef(active);
-
 	useEffect(() => {
-		if (shownStep.current === active) return;
+		if (shownStep.current === active) {
+			return;
+		}
+
 		shownStep.current = active;
 		contentRef.current?.focus();
 	}, [active]);
-
-	const submitter = useRef<HTMLElement | null>(null);
-
 	useEffect(() => {
 		const element = submitter.current;
-		if (pending || !element) return;
+
+		if (pending || !element) {
+			return;
+		}
 
 		submitter.current = null;
-		if (element.isConnected && document.activeElement === document.body) element.focus();
+		const invalid = contentRef.current?.querySelector<HTMLElement>("[aria-invalid=true]");
+
+		if (invalid) {
+			invalid.focus();
+		} else if (element.isConnected && document.activeElement === document.body) {
+			element.focus();
+		}
 	}, [pending]);
 
 	const go = (step: number) => {
@@ -138,21 +147,32 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 
 	const submit = (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (pending || finished) return;
+
+		if (pending || finished) {
+			return;
+		}
 
 		const onNext = steps[active]?.props.onNext ?? (() => undefined);
+
 		submitter.current = (event.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
 		setFailure(null);
 
 		startTransition(async () => {
 			try {
 				const result = await onNext();
-				if (result === false) return;
-				if (last) await onFinish();
+
+				if (result === false) {
+					return;
+				}
+
+				if (last) {
+					await onFinish();
+				}
 			} catch (error) {
 				const message = error instanceof Error ? error.message : errorMessage;
 
 				startTransition(() => setFailure(message));
+
 				return;
 			}
 

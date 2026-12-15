@@ -74,8 +74,6 @@ export const DevTools = factory<DevToolsFactory>((_props) => {
 	const [opened, { toggle, close }] = useDisclosure(false);
 	const [tab, setTab] = useState<string | null>(null);
 
-	const total = panels.reduce((sum, { badge = 0 }) => sum + badge, 0);
-
 	useActions([
 		{
 			id: "mantine-blocks/dev-tools",
@@ -85,6 +83,8 @@ export const DevTools = factory<DevToolsFactory>((_props) => {
 			run: toggle,
 		},
 	]);
+
+	const total = panels.reduce((sum, { badge = 0 }) => sum + badge, 0);
 
 	return (
 		<>

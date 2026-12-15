@@ -56,9 +56,6 @@ export const ListRow = factory<ListRowFactory>((_props) => {
 		...others
 	} = props;
 
-	const id = useId();
-	const own = children?.props;
-
 	const getStyles = useStyles<ListRowFactory>({
 		name: "ListRow",
 		classes,
@@ -71,6 +68,9 @@ export const ListRow = factory<ListRowFactory>((_props) => {
 		attributes,
 		vars,
 	});
+
+	const id = useId();
+	const own = children?.props;
 
 	return (
 		<Box {...getStyles("root")} mod={{ control: Boolean(children) }} {...others}>

@@ -103,15 +103,17 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 
 	const [{ locale, timeZone }] = useFormatSettings();
 	const now = useNow() ?? undefined;
-	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const { ref: end, entry } = useIntersection();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	const canLoad = Boolean(hasMore && onLoadMore) && !pending;
 	const loadMore = () => onLoadMore && run(onLoadMore);
 	const atEnd = entry?.isIntersecting ?? false;
 
 	useEffect(() => {
-		if (atEnd && canLoad && !failure) loadMore();
+		if (atEnd && canLoad && !failure) {
+			loadMore();
+		}
 	});
 
 	const groups = dayOf
@@ -121,6 +123,50 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 				items: group.items,
 			}))
 		: [{ key: "all", label: null, items }];
+
+	const footer = () => {
+		if (pending) {
+			return (
+				<Group gap="xs" justify="center">
+					<Loader size="xs" />
+					<Text size="sm" c="dimmed">
+						{loadingLabel}
+					</Text>
+				</Group>
+			);
+		}
+
+		if (hasMore) {
+			return (
+				<Stack gap="xs" align="center">
+					{failure && (
+						<Text size="sm" c="danger" role="alert">
+							{failure}
+						</Text>
+					)}
+					<Button variant="subtle" size="xs" onClick={loadMore}>
+						{loadMoreLabel}
+					</Button>
+				</Stack>
+			);
+		}
+
+		if (items.length === 0 && emptyLabel) {
+			return (
+				<Text size="sm" c="dimmed" ta="center" py="lg">
+					{emptyLabel}
+				</Text>
+			);
+		}
+
+		return (
+			endLabel && (
+				<Text size="sm" c="dimmed" ta="center">
+					{endLabel}
+				</Text>
+			)
+		);
+	};
 
 	return (
 		<Stack gap="md" aria-busy={pending} {...getStyles("root")} {...others}>
@@ -146,35 +192,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 			))}
 
 			<Box ref={end} {...getStyles("footer")}>
-				{pending ? (
-					<Group gap="xs" justify="center">
-						<Loader size="xs" />
-						<Text size="sm" c="dimmed">
-							{loadingLabel}
-						</Text>
-					</Group>
-				) : hasMore ? (
-					<Stack gap="xs" align="center">
-						{failure && (
-							<Text size="sm" c="danger" role="alert">
-								{failure}
-							</Text>
-						)}
-						<Button variant="subtle" size="xs" onClick={loadMore}>
-							{loadMoreLabel}
-						</Button>
-					</Stack>
-				) : items.length === 0 && emptyLabel ? (
-					<Text size="sm" c="dimmed" ta="center" py="lg">
-						{emptyLabel}
-					</Text>
-				) : (
-					endLabel && (
-						<Text size="sm" c="dimmed" ta="center">
-							{endLabel}
-						</Text>
-					)
-				)}
+				{footer()}
 			</Box>
 		</Stack>
 	);

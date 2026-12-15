@@ -116,8 +116,6 @@ export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 		attributes,
 		...feed
 	} = props;
-	const [{ locale }] = useFormatSettings();
-
 	const getStyles = useStyles<ActivityTimelineFactory>({
 		name: "ActivityTimeline",
 		classes,
@@ -130,6 +128,8 @@ export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 		attributes,
 		vars,
 	});
+
+	const [{ locale }] = useFormatSettings();
 
 	return (
 		<InfiniteFeed

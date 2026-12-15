@@ -7,9 +7,13 @@ export type DateLike = Date | string | number;
 type Empty = null | undefined;
 
 function toDate(value: DateLike | Empty) {
-	const date = value == null || value === "" ? undefined : value instanceof Date ? value : new Date(value);
+	if (value == null || value === "") {
+		return undefined;
+	}
 
-	return date && !Number.isNaN(date.getTime()) ? date : undefined;
+	const date = value instanceof Date ? value : new Date(value);
+
+	return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
 const isNumber = (value: number | Empty): value is number => value != null && Number.isFinite(value);
@@ -35,7 +39,9 @@ export function formatMoney(
 	locale?: string,
 	{ compact = false, wholeUnits = false, decimals }: MoneyFormatOptions = {},
 ) {
-	if (!isNumber(amount)) return emptyValue;
+	if (!isNumber(amount)) {
+		return emptyValue;
+	}
 
 	return new Intl.NumberFormat(locale, {
 		style: "currency",
@@ -49,7 +55,9 @@ export function formatNumber(
 	value: number | Empty,
 	{ compact = false, locale, decimals }: { compact?: boolean; locale?: string; decimals?: number } = {},
 ) {
-	if (!isNumber(value)) return emptyValue;
+	if (!isNumber(value)) {
+		return emptyValue;
+	}
 
 	return new Intl.NumberFormat(locale, {
 		...(compact && { notation: "compact", maximumFractionDigits: 1 }),
@@ -90,7 +98,9 @@ export function formatDate(
 ) {
 	const date = toDate(value);
 
-	if (!date) return emptyValue;
+	if (!date) {
+		return emptyValue;
+	}
 
 	const twelveHours = new Intl.DateTimeFormat(locale, { hour: "numeric", hourCycle }).resolvedOptions().hour12;
 
@@ -126,7 +136,9 @@ export function formatPercent(
 	value: number | Empty,
 	{ decimals, locale, signed = false }: { decimals?: number; locale?: string; signed?: boolean } = {},
 ) {
-	if (!isNumber(value)) return emptyValue;
+	if (!isNumber(value)) {
+		return emptyValue;
+	}
 
 	return new Intl.NumberFormat(locale, {
 		style: "percent",
@@ -137,7 +149,9 @@ export function formatPercent(
 }
 
 export function percentChange(current: number | Empty, previous: number | Empty) {
-	if (!isNumber(current) || !isNumber(previous) || previous === 0) return null;
+	if (!isNumber(current) || !isNumber(previous) || previous === 0) {
+		return null;
+	}
 
 	return (current - previous) / Math.abs(previous);
 }
@@ -145,7 +159,9 @@ export function percentChange(current: number | Empty, previous: number | Empty)
 const fileSizeUnits = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
 
 export function formatFileSize(bytes: number | Empty, locale?: string) {
-	if (!isNumber(bytes)) return emptyValue;
+	if (!isNumber(bytes)) {
+		return emptyValue;
+	}
 
 	const exponent = Math.min(fileSizeUnits.length - 1, bytes > 0 ? Math.floor(Math.log10(bytes) / 3) : 0);
 	const value = bytes / 1000 ** exponent;
@@ -172,59 +188,84 @@ function formatUnits(parts: [DurationUnit, number][], locale?: string, decimals?
 
 /** Rounds to days and hours, hours and minutes, or minutes */
 export function formatDuration(minutes: number | Empty, locale?: string) {
-	if (!isNumber(minutes)) return emptyValue;
+	if (!isNumber(minutes)) {
+		return emptyValue;
+	}
 
 	const total = Math.round(Math.abs(minutes));
 	const days = Math.floor(total / 1440);
 	const hours = Math.floor((total % 1440) / 60);
 
-	return formatUnits(
-		days > 0
-			? [
-					["day", days],
-					["hour", hours],
-				]
-			: hours > 0
-				? [
-						["hour", hours],
-						["minute", total % 60],
-					]
-				: [["minute", total]],
-		locale,
-	);
+	if (days > 0) {
+		return formatUnits(
+			[
+				["day", days],
+				["hour", hours],
+			],
+			locale,
+		);
+	}
+
+	if (hours > 0) {
+		return formatUnits(
+			[
+				["hour", hours],
+				["minute", total % 60],
+			],
+			locale,
+		);
+	}
+
+	return formatUnits([["minute", total]], locale);
 }
 
 /** How long something ran: milliseconds under a second, then seconds, then minutes and seconds */
 export function formatElapsed(milliseconds: number | Empty, locale?: string) {
-	if (!isNumber(milliseconds)) return emptyValue;
+	if (!isNumber(milliseconds)) {
+		return emptyValue;
+	}
 
-	if (milliseconds < 999.5) return formatUnits([["millisecond", Math.round(milliseconds)]], locale);
-	if (milliseconds < 10_000) return formatUnits([["second", Math.round(milliseconds / 100) / 10]], locale, 1);
+	if (milliseconds < 999.5) {
+		return formatUnits([["millisecond", Math.round(milliseconds)]], locale);
+	}
+
+	if (milliseconds < 10_000) {
+		return formatUnits([["second", Math.round(milliseconds / 100) / 10]], locale, 1);
+	}
 
 	const seconds = Math.round(milliseconds / 1000);
 	const hours = Math.floor(seconds / 3600);
 	const minutes = Math.floor((seconds % 3600) / 60);
 
-	return formatUnits(
-		hours > 0
-			? [
-					["hour", hours],
-					["minute", minutes],
-				]
-			: minutes > 0
-				? [
-						["minute", minutes],
-						["second", seconds % 60],
-					]
-				: [["second", seconds]],
-		locale,
-	);
+	if (hours > 0) {
+		return formatUnits(
+			[
+				["hour", hours],
+				["minute", minutes],
+			],
+			locale,
+		);
+	}
+
+	if (minutes > 0) {
+		return formatUnits(
+			[
+				["minute", minutes],
+				["second", seconds % 60],
+			],
+			locale,
+		);
+	}
+
+	return formatUnits([["second", seconds]], locale);
 }
 
 export function formatTime(value: string | Empty, locale?: string) {
 	const [hours, minutes, seconds] = (value ?? "").split(":").map(Number);
 
-	if (!isNumber(hours) || !isNumber(minutes)) return emptyValue;
+	if (!isNumber(hours) || !isNumber(minutes)) {
+		return emptyValue;
+	}
 
 	return new Intl.DateTimeFormat(locale, {
 		hour: "numeric",
@@ -242,7 +283,9 @@ export function daysBetween(from: DateLike | Empty, to: DateLike | Empty, timeZo
 	const start = toDate(from);
 	const end = toDate(to);
 
-	if (!start || !end) return null;
+	if (!start || !end) {
+		return null;
+	}
 
 	return Math.round((Date.parse(dayKey(end, timeZone)) - Date.parse(dayKey(start, timeZone))) / 86_400_000);
 }
@@ -258,13 +301,18 @@ export function groupByDay<Item>(
 	for (const item of items) {
 		const date = toDate(getDate(item));
 
-		if (!date) continue;
+		if (!date) {
+			continue;
+		}
 
 		const day = dayKey(date, timeZone);
 		const group = groups.get(day);
 
-		if (group) group.items.push(item);
-		else groups.set(day, { day, date, items: [item] });
+		if (group) {
+			group.items.push(item);
+		} else {
+			groups.set(day, { day, date, items: [item] });
+		}
 	}
 
 	return [...groups.values()];
@@ -276,7 +324,9 @@ export function formatDayLabel(
 ) {
 	const date = toDate(value);
 
-	if (!date) return emptyValue;
+	if (!date) {
+		return emptyValue;
+	}
 
 	const today = dayKey(new Date(now), timeZone);
 	const day = dayKey(date, timeZone);
@@ -288,7 +338,9 @@ export function formatDayLabel(
 		return label.charAt(0).toLocaleUpperCase(locale) + label.slice(1);
 	}
 
-	if (daysAgo > 1 && daysAgo < 7) return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone }).format(date);
+	if (daysAgo > 1 && daysAgo < 7) {
+		return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone }).format(date);
+	}
 
 	return new Intl.DateTimeFormat(locale, {
 		day: "numeric",
@@ -310,7 +362,9 @@ const relativeUnits: [Intl.RelativeTimeFormatUnit, number][] = [
 export function formatRelative(value: DateLike | Empty, now: number, locale?: string) {
 	const date = toDate(value);
 
-	if (!date) return emptyValue;
+	if (!date) {
+		return emptyValue;
+	}
 
 	const seconds = Math.round((date.getTime() - now) / 1000);
 	const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });

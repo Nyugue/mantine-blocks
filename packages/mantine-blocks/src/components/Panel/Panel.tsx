@@ -148,6 +148,7 @@ const PanelFooter = factory<PanelFooterFactory>((_props) => {
 	"use memo";
 
 	const { classNames, className, style, styles, vars, ...others } = useProps("PanelFooter", null, _props);
+
 	const getStyles = usePanelContext();
 
 	return <Box {...getStyles("footer", { className, style, styles, classNames })} {...others} />;

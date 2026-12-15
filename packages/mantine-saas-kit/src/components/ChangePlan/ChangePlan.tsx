@@ -3,14 +3,18 @@ import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-b
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { DialogFrame } from "../../shared/DialogFrame";
 import { PlanChangeSummary, type PlanChangeSummaryProps } from "../PlanChangeSummary/PlanChangeSummary";
-import { type PricingPlan, PricingTable } from "../PricingTable/PricingTable";
+import { type PricingPlan, PricingTable, type PricingTableProps } from "../PricingTable/PricingTable";
 
 export type ChangePlanStylesNames = "body" | "plans" | "summary" | "error" | "actions";
 
 /** What switching to a plan costs, as `PlanChangeSummary` shows it */
 export type PlanChangePreview = Pick<PlanChangeSummaryProps, "from" | "to" | "lines" | "dueToday" | "nextRenewal">;
 
-export interface ChangePlanProps extends DialogStateProps, StylesApiProps<ChangePlanFactory> {
+export interface ChangePlanProps
+	extends DialogStateProps,
+		Pick<PricingTableProps, "selectLabel" | "currentLabel" | "freeLabel" | "customPriceLabel">,
+		Pick<PlanChangeSummaryProps, "priceLabel" | "fromLabel" | "toLabel" | "dueTodayLabel" | "nextRenewalLabel">,
+		StylesApiProps<ChangePlanFactory> {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** The plans to pick from */
@@ -79,6 +83,15 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 		confirmLabel,
 		backLabel,
 		closeLabel,
+		selectLabel,
+		currentLabel,
+		freeLabel,
+		customPriceLabel,
+		priceLabel,
+		fromLabel,
+		toLabel,
+		dueTodayLabel,
+		nextRenewalLabel,
 		errorMessage,
 		opened: openedProp,
 		onOpen,
@@ -105,6 +118,7 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 	const [shownInterval, setShownInterval] = useState<string>();
 	const [choice, setChoice] = useState<Choice | null>(null);
 	const [session, setSession] = useState(0);
+
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const chosen = choice !== null && choice.session === session ? choice : null;
@@ -118,6 +132,7 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 
 	const pick = async (plan: PricingPlan, interval: string | undefined) => {
 		const summary = await preview(plan, interval);
+
 		setChoice({ plan, interval, summary, session });
 	};
 
@@ -161,7 +176,16 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 		>
 			<Stack gap="md" {...getStyles("body")}>
 				{chosen ? (
-					<PlanChangeSummary {...chosen.summary} currency={currency} {...getStyles("summary")} />
+					<PlanChangeSummary
+						{...chosen.summary}
+						currency={currency}
+						priceLabel={priceLabel}
+						fromLabel={fromLabel}
+						toLabel={toLabel}
+						dueTodayLabel={dueTodayLabel}
+						nextRenewalLabel={nextRenewalLabel}
+						{...getStyles("summary")}
+					/>
 				) : (
 					<PricingTable
 						plans={plans}
@@ -172,6 +196,10 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 						currentInterval={currentInterval}
 						currency={currency}
 						onSelect={pick}
+						selectLabel={selectLabel}
+						currentLabel={currentLabel}
+						freeLabel={freeLabel}
+						customPriceLabel={customPriceLabel}
 						errorMessage={errorMessage}
 						{...getStyles("plans")}
 					/>

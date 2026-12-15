@@ -68,7 +68,9 @@ const displayNames = new Map<string, Intl.DisplayNames>();
 
 /** The code's name in the locale, or the code itself when the runtime can't name it */
 export function intlName(type: keyof typeof codesOf, code: string, locale?: string) {
-	if (type === "timeZone") return code.replaceAll("_", " ");
+	if (type === "timeZone") {
+		return code.replaceAll("_", " ");
+	}
 
 	const key = `${type}|${locale}`;
 	let names = displayNames.get(key);
@@ -92,7 +94,9 @@ export function useIntlOptions(type: keyof typeof codesOf, locale?: string) {
 	const hydrated = useHydrated();
 
 	return useMemo(() => {
-		if (!hydrated) return [];
+		if (!hydrated) {
+			return [];
+		}
 
 		return codesOf[type]()
 			.map((code) => ({ value: code, label: intlName(type, code, resolved) }))
@@ -104,7 +108,9 @@ export function useIntlData(type: keyof typeof codesOf, { pinned, pinnedLabel, a
 	const items = useIntlOptions(type, locale);
 
 	return useMemo((): ComboboxData => {
-		if (!pinned?.length) return items;
+		if (!pinned?.length) {
+			return items;
+		}
 
 		return [
 			{ group: pinnedLabel, items: pinned.flatMap((code) => items.filter((item) => item.value === code)) },

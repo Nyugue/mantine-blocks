@@ -80,14 +80,24 @@ export const SeatsInput = factory<SeatsInputFactory>((_props) => {
 	const [seats, setSeats] = useUncontrolled<number | string>({ value, defaultValue, finalValue: min, onChange });
 
 	const count = typeof seats === "number" ? seats : undefined;
-	const limit =
-		count === undefined
-			? undefined
-			: used !== undefined && count <= used
-				? usedLabel(used, formatNumber(used, { locale }))
-				: max !== undefined && count >= max
-					? maxLabel(max, formatNumber(max, { locale }))
-					: undefined;
+
+	const limitLabel = () => {
+		if (count === undefined) {
+			return undefined;
+		}
+
+		if (used !== undefined && count <= used) {
+			return usedLabel(used, formatNumber(used, { locale }));
+		}
+
+		if (max !== undefined && count >= max) {
+			return maxLabel(max, formatNumber(max, { locale }));
+		}
+
+		return undefined;
+	};
+
+	const limit = limitLabel();
 
 	const code = currency ?? defaultCurrency;
 	const total =

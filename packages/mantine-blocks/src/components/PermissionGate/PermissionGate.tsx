@@ -23,8 +23,11 @@ export function PermissionGate({
 }: PermissionGateProps) {
 	const id = useId();
 
-	if (!allowed) return null;
-	if (!disabledReason)
+	if (!allowed) {
+		return null;
+	}
+
+	if (!disabledReason) {
 		return onClick
 			? cloneElement(children, {
 					onClick: (event: MouseEvent) => {
@@ -33,6 +36,7 @@ export function PermissionGate({
 					},
 				})
 			: children;
+	}
 
 	return (
 		<>

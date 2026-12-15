@@ -3,7 +3,7 @@ export { createShortcutStore } from "../shared/shortcuts";
 export type { ActionStore, BlocksStores, Preferences, PreferencesStore, ShortcutStore } from "../shared/stores";
 export { createPreferencesStore, usePreference } from "../shared/stores";
 export type { BlocksProviderProps, FormatSettings, Statuses } from "./BlocksProvider";
-export { BlocksProvider, useBlocksSettings, useBlocksTheme, useFormatSettings } from "./BlocksProvider";
+export { BlocksProvider, useBlocksSettings, useBlocksTheme, useFormatSettings, useHydrated } from "./BlocksProvider";
 export type { Hues, SchemeColor, ThemeOptions, Tone } from "./createTheme";
 export { createTheme, cssVariablesResolver } from "./createTheme";
 

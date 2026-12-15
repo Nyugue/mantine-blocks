@@ -31,32 +31,46 @@ export function FormErrorSummary({ errors, labels, title, ...others }: FormError
 	useEffect(() => {
 		const root = rootRef.current;
 		const appeared = shown && !wasShown.current;
-		wasShown.current = shown;
-		if (!shown || !root) return;
 
-		if (appeared) root.focus();
+		wasShown.current = shown;
+
+		if (!shown || !root) {
+			return;
+		}
+
+		if (appeared) {
+			root.focus();
+		}
 
 		const form = root.closest("form");
 		let frame = 0;
 		const refocus = () => {
 			cancelAnimationFrame(frame);
 			frame = requestAnimationFrame(() => {
-				if (root.isConnected) root.focus();
+				if (root.isConnected) {
+					root.focus();
+				}
 			});
 		};
 
 		form?.addEventListener("submit", refocus);
+
 		return () => {
 			cancelAnimationFrame(frame);
 			form?.removeEventListener("submit", refocus);
 		};
 	}, [shown]);
 
-	if (!shown) return null;
+	if (!shown) {
+		return null;
+	}
 
 	const focusField = (path: string) => {
 		const field = findField(rootRef.current?.closest("form") ?? document, path);
-		if (!field) return;
+
+		if (!field) {
+			return;
+		}
 
 		field.scrollIntoView({ block: "center" });
 		field.focus({ preventScroll: true });

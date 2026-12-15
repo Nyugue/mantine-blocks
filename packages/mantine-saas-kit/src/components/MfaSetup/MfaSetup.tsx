@@ -131,8 +131,6 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		attributes,
 	} = props;
 
-	const toasts = useNotificationsStore();
-
 	const getStyles = useStyles<MfaSetupFactory>({
 		name: "MfaSetup",
 		classes: {},
@@ -144,13 +142,16 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		vars,
 	});
 
-	const formId = useId();
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
-	const [{ locale }] = useFormatSettings();
 	const code = useOneTimeCode(codeLength);
 	const [submitted, setSubmitted] = useState(false);
+
+	const formId = useId();
 	const firstDigit = useRef<HTMLInputElement>(null);
+
+	const toasts = useNotificationsStore();
+	const [{ locale }] = useFormatSettings();
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const incomplete = submitted && !code.complete;
 
 	const reset = () => {
@@ -169,7 +170,10 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 			}
 
 			setOpened(false);
-			if (successMessage) notifications.show({ color: "success", message: successMessage }, toasts);
+
+			if (successMessage) {
+				notifications.show({ color: "success", message: successMessage }, toasts);
+			}
 		});
 
 	return (
@@ -196,8 +200,12 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 				onSubmit={(event) => {
 					event.preventDefault();
 					setSubmitted(true);
-					if (code.complete) verify(code.value);
-					else firstDigit.current?.focus();
+
+					if (code.complete) {
+						verify(code.value);
+					} else {
+						firstDigit.current?.focus();
+					}
 				}}
 			>
 				<Stack gap="xl" {...getStyles("body")}>
@@ -241,7 +249,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 							onComplete={verify}
 							ariaLabel={codeLabel}
 							error={incomplete || Boolean(failure)}
-							disabled={pending}
+							readOnly={pending}
 							{...getStyles("pin")}
 						/>
 					</Stack>

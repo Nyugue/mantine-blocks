@@ -30,7 +30,11 @@ function Demo() {
 			)}
 			onConnect={async (provider) => {
 				await wait();
-				if (provider === "slack") throw new Error("Slack didn't answer. Try again in a minute.");
+
+				if (provider === "slack") {
+					throw new Error("Slack didn't answer. Try again in a minute.");
+				}
+
 				setAccounts((current) => [...current, { provider, name: names[provider], connectedAt: new Date() }]);
 			}}
 			onDisconnect={async (account) => {
@@ -73,7 +77,11 @@ function Demo() {
       )}
       onConnect={async (provider) => {
         await wait();
-        if (provider === "slack") throw new Error("Slack didn't answer. Try again in a minute.");
+
+        if (provider === "slack") {
+          throw new Error("Slack didn't answer. Try again in a minute.");
+        }
+
         setAccounts((current) => [...current, { provider, name: names[provider], connectedAt: new Date() }]);
       }}
       onDisconnect={async (account) => {

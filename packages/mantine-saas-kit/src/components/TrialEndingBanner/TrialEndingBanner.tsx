@@ -43,19 +43,50 @@ export type TrialEndingBannerFactory = Factory<{
 
 const defaultProps = {
 	urgentDays: 3,
-	message: (daysLeft: number | null, formattedDaysLeft: string, date: string) =>
-		daysLeft === null
-			? `Your trial ends on ${date}.`
-			: daysLeft < 0
-				? `Your trial ended on ${date}.`
-				: daysLeft === 0
-					? "Your trial ends today."
-					: daysLeft === 1
-						? "Your trial ends tomorrow."
-						: `Your trial ends in ${formattedDaysLeft} days, on ${date}.`,
+	message: (daysLeft: number | null, formattedDaysLeft: string, date: string) => {
+		if (daysLeft === null) {
+			return `Your trial ends on ${date}.`;
+		}
+
+		if (daysLeft < 0) {
+			return `Your trial ended on ${date}.`;
+		}
+
+		if (daysLeft === 0) {
+			return "Your trial ends today.";
+		}
+
+		if (daysLeft === 1) {
+			return "Your trial ends tomorrow.";
+		}
+
+		return `Your trial ends in ${formattedDaysLeft} days, on ${date}.`;
+	},
 	choosePlanLabel: "Choose a plan",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<TrialEndingBannerProps>;
+
+function daysLeftAt(now: number | null, end: number, timeZone?: string) {
+	if (now === null) {
+		return null;
+	}
+
+	const days = daysBetween(now, end, timeZone);
+
+	if (days === null) {
+		return null;
+	}
+
+	return end <= now ? Math.min(days, -1) : days;
+}
+
+function toneOf(daysLeft: number | null, urgentDays: number): Tone {
+	if (daysLeft === null || daysLeft > urgentDays) {
+		return "info";
+	}
+
+	return daysLeft >= 0 ? "warning" : "danger";
+}
 
 export const TrialEndingBanner = factory<TrialEndingBannerFactory>((_props) => {
 	"use memo";
@@ -67,16 +98,16 @@ export const TrialEndingBanner = factory<TrialEndingBannerFactory>((_props) => {
 	);
 
 	const [settings] = useFormatSettings();
-
 	const now = useNow();
 
 	const end = endsAt == null || endsAt === "" ? Number.NaN : new Date(endsAt).getTime();
 
-	if (Number.isNaN(end)) return null;
+	if (Number.isNaN(end)) {
+		return null;
+	}
 
-	const days = now === null ? null : daysBetween(now, end, settings.timeZone);
-	const daysLeft = days === null || now === null ? null : end <= now ? Math.min(days, -1) : days;
-	const tone: Tone = daysLeft === null || daysLeft > urgentDays ? "info" : daysLeft >= 0 ? "warning" : "danger";
+	const daysLeft = daysLeftAt(now, end, settings.timeZone);
+	const tone = toneOf(daysLeft, urgentDays);
 
 	const action = choosePlanHref
 		? { label: choosePlanLabel, href: choosePlanHref }

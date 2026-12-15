@@ -46,11 +46,13 @@ function valuesOf(field: FieldDefinition, { operator, value }: FilterCondition):
 			return { [key("_gt")]: value };
 		case "lessThan":
 			return { [key("_lt")]: value };
+
 		case "between": {
 			const [min, max] = value as [number | null, number | null];
 
 			return { ...(min != null && { [key("_gte")]: min }), ...(max != null && { [key("_lte")]: max }) };
 		}
+
 		case "within":
 			return { [key("_within")]: value };
 		case "isAnyOf":
@@ -93,20 +95,51 @@ function readCondition(field: FieldDefinition, values: FilterValues, operators: 
 	const anyOf = ["_eq_any", "_inc_any"].find((suffix) => has(suffix));
 	const noneOf = ["_neq_any", "_ninc_any"].find((suffix) => has(suffix));
 
-	if (has("_within")) return read("within", at("_within"), "_within");
-	if (has("_q")) return read("contains", at("_q"), "_q");
-	if (has("_neq"))
+	if (has("_within")) {
+		return read("within", at("_within"), "_within");
+	}
+
+	if (has("_q")) {
+		return read("contains", at("_q"), "_q");
+	}
+
+	if (has("_neq")) {
 		return operators.includes("isNoneOf") && !operators.includes("isNot")
 			? read("isNoneOf", ids(at("_neq")), "_neq")
 			: read("isNot", at("_neq"), "_neq");
-	if (has("_gt")) return read("greaterThan", at("_gt"), "_gt");
-	if (has("_lt")) return read("lessThan", at("_lt"), "_lt");
-	if (has("_gte") || has("_lte")) return read("between", [at("_gte") ?? null, at("_lte") ?? null], "_gte", "_lte");
-	if (anyOf) return read("isAnyOf", ids(at(anyOf)), anyOf);
-	if (noneOf) return read("isNoneOf", ids(at(noneOf)), noneOf);
-	if (!has()) return undefined;
-	if (operators.includes("isTrue")) return read(at() === true || at() === "true" ? "isTrue" : "isFalse", undefined, "");
-	if (operators.includes("isAnyOf")) return read("isAnyOf", ids(at()), "");
+	}
+
+	if (has("_gt")) {
+		return read("greaterThan", at("_gt"), "_gt");
+	}
+
+	if (has("_lt")) {
+		return read("lessThan", at("_lt"), "_lt");
+	}
+
+	if (has("_gte") || has("_lte")) {
+		return read("between", [at("_gte") ?? null, at("_lte") ?? null], "_gte", "_lte");
+	}
+
+	if (anyOf) {
+		return read("isAnyOf", ids(at(anyOf)), anyOf);
+	}
+
+	if (noneOf) {
+		return read("isNoneOf", ids(at(noneOf)), noneOf);
+	}
+
+	if (!has()) {
+		return undefined;
+	}
+
+	if (operators.includes("isTrue")) {
+		return read(at() === true || at() === "true" ? "isTrue" : "isFalse", undefined, "");
+	}
+
+	if (operators.includes("isAnyOf")) {
+		return read("isAnyOf", ids(at()), "");
+	}
 
 	return read("is", at(), "");
 }
@@ -126,6 +159,14 @@ export function toFilterState(values: FilterValues, fields: FieldDefinition[], m
 	};
 }
 
+function topNodes(where: FilterState["where"]) {
+	if (!where) {
+		return [];
+	}
+
+	return "and" in where ? where.and : [where];
+}
+
 export function toFilterValues(
 	state: FilterState,
 	previous: FilterValues,
@@ -134,7 +175,7 @@ export function toFilterValues(
 ): FilterValues {
 	const shown = new Set(fields.flatMap((field) => conditionOf(field, previous, mapping)?.keys ?? []));
 	const others = Object.entries(previous).filter(([key]) => key !== "q" && !shown.has(key));
-	const conditions = !state.where ? [] : "and" in state.where ? state.where.and : [state.where];
+	const conditions = topNodes(state.where);
 
 	return Object.assign(
 		Object.fromEntries(others),
@@ -157,11 +198,15 @@ export const dayAfter = (day: string) => {
 };
 
 function resolveFilterValues(values: FilterValues | undefined, timeZone: string | undefined) {
-	if (!values || !Object.keys(values).some((key) => key.endsWith("_within"))) return values;
+	if (!values || !Object.keys(values).some((key) => key.endsWith("_within"))) {
+		return values;
+	}
 
 	return Object.fromEntries(
 		Object.entries(values).flatMap(([key, value]) => {
-			if (!key.endsWith("_within")) return [[key, value]];
+			if (!key.endsWith("_within")) {
+				return [[key, value]];
+			}
 
 			const field = key.slice(0, -"_within".length);
 			const { from, to } = resolveDateRange(value as DateRange, { now: Date.now(), timeZone });

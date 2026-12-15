@@ -124,7 +124,9 @@ function AppLayout() {
 		);
 	}
 
-	if (!session.data) return <Navigate to={`${base}/session-expired`} replace />;
+	if (!session.data) {
+		return <Navigate to={`${base}/session-expired`} replace />;
+	}
 
 	return (
 		<AppFrame

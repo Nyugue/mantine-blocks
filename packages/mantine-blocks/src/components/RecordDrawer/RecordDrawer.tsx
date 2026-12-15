@@ -123,7 +123,6 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		attributes,
 		vars,
 	});
-
 	const { resolvedClassNames, resolvedStyles } = useResolvedStylesApi<RecordDrawerFactory>({
 		classNames,
 		styles,
@@ -137,7 +136,9 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 	const step = (offset: number) => {
 		const id = recordIds?.[index + offset];
 
-		if (id !== undefined) onRecordChange?.(id);
+		if (id !== undefined) {
+			onRecordChange?.(id);
+		}
 	};
 	const record = position ?? (listed && recordIds ? { index, total: recordIds.length } : undefined);
 	const onPrevious = ownPrevious ?? (listed ? () => step(-1) : undefined);

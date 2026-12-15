@@ -20,6 +20,14 @@ export interface CreateProps<RecordType extends Omit<RaRecord, "id"> = any>
 	redirect?: CreateBaseProps<RecordType>["redirect"];
 }
 
+function pageAfterSaving(hasShow: boolean | undefined, hasEdit: boolean | undefined): "show" | "edit" | "list" {
+	if (hasShow) {
+		return "show";
+	}
+
+	return hasEdit ? "edit" : "list";
+}
+
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function Create<RecordType extends Omit<RaRecord, "id"> = any>({
 	title,
@@ -30,7 +38,7 @@ export function Create<RecordType extends Omit<RaRecord, "id"> = any>({
 	const { hasShow, hasEdit } = useResourceDefinition(props);
 
 	return (
-		<CreateBase<RecordType> redirect={redirect ?? (hasShow ? "show" : hasEdit ? "edit" : "list")} {...props}>
+		<CreateBase<RecordType> redirect={redirect ?? pageAfterSaving(hasShow, hasEdit)} {...props}>
 			<CreateView title={title}>{children}</CreateView>
 		</CreateBase>
 	);

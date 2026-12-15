@@ -203,7 +203,10 @@ function DataTableSelectionBar({ actions, children }: Pick<SelectionBarProps, "a
 }
 
 function BulkDeleteBar() {
-	return <DataTableSelectionBar actions={useBulkDeleteAction()} />;
+	const actions = useBulkDeleteAction();
+
+	// Without the right to delete there is nothing to offer
+	return actions.length > 0 ? <DataTableSelectionBar actions={actions} /> : null;
 }
 
 DataTable.Col = DataTableCol;

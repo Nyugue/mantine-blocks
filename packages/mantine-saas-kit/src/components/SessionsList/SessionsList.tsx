@@ -208,6 +208,7 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 							label={revokeOthersLabel}
 							consequence={revokeOthersConsequence}
 							tone="danger"
+							errorMessage={errorMessage}
 							onConfirm={async () => {
 								await onRevokeOthers();
 							}}

@@ -29,6 +29,7 @@ const existingNames = ["Owner", "Admin", "Member", "Billing manager"];
 
 const save = async (role: RoleDraft) => {
 	await wait();
+
 	if (role.permissions.includes("members.manage") && !role.permissions.includes("members.invite")) {
 		throw new Error("A role that changes people's roles must also be able to invite them.");
 	}

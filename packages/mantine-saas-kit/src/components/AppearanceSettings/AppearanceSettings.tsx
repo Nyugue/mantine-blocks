@@ -15,7 +15,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { useBlocksTheme } from "mantine-blocks";
+import { useBlocksTheme, useHydrated } from "mantine-blocks";
 import type { ReactNode } from "react";
 import { useOptimisticSettings } from "../../shared/optimisticSettings";
 import { SegmentedField } from "../../shared/SegmentedField";
@@ -115,14 +115,18 @@ export const AppearanceSettings = factory<AppearanceSettingsFactory>((_props) =>
 	});
 
 	const { colorScheme, setColorScheme } = useMantineColorScheme();
+	const hydrated = useHydrated();
 	const [theme, setTheme] = useBlocksTheme();
 	const { shown, change, failure, saving } = useOptimisticSettings<AppearanceSettingsValue>({
 		value,
-		applied: { colorScheme, density: theme.density ?? "default" },
+		applied: { colorScheme: hydrated ? colorScheme : "auto", density: theme.density ?? "default" },
 		onChange,
 		apply: (field, settings) => {
-			if (field === "colorScheme") setColorScheme(settings.colorScheme);
-			else setTheme((current) => ({ ...current, density: settings.density }));
+			if (field === "colorScheme") {
+				setColorScheme(settings.colorScheme);
+			} else {
+				setTheme((current) => ({ ...current, density: settings.density }));
+			}
 		},
 		errorMessage,
 	});

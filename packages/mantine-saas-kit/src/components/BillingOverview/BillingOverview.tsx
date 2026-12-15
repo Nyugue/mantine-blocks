@@ -159,8 +159,19 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 	const money = (amount: number, currency?: string) =>
 		formatMoney(amount, currency ?? settings.currency, settings.locale);
 
-	const term = endsAt != null ? endsLabel(date(endsAt)) : renewsAt != null ? renewsLabel(date(renewsAt)) : undefined;
-	const summary = [price && priceLabel(money(price.amount, price.currency), price.interval), term].filter(Boolean);
+	const term = () => {
+		if (endsAt != null) {
+			return endsLabel(date(endsAt));
+		}
+
+		if (renewsAt != null) {
+			return renewsLabel(date(renewsAt));
+		}
+
+		return undefined;
+	};
+
+	const summary = [price && priceLabel(money(price.amount, price.currency), price.interval), term()].filter(Boolean);
 
 	return (
 		<Paper withBorder p="lg" {...getStyles("root")} {...others}>

@@ -6,10 +6,18 @@ export const cleared: FilterNode = { and: [] };
 
 export const filtersParser = createParser({ parse: (text) => decodeFilters(text) ?? null, serialize: encodeFilters });
 
+function whereFromUrl(where: FilterNode | null, defaultWhere: FilterNode | undefined) {
+	if (where === null) {
+		return defaultWhere;
+	}
+
+	return isEmptyGroup(where) ? undefined : where;
+}
+
 export function filtersFromUrl(where: FilterNode | null, search: string | null, defaultValue: Partial<FilterState>) {
 	return {
 		search: search ?? defaultValue.search ?? "",
-		where: where === null ? defaultValue.where : isEmptyGroup(where) ? undefined : where,
+		where: whereFromUrl(where, defaultValue.where),
 	};
 }
 

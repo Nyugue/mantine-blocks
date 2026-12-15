@@ -118,7 +118,6 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 		attributes,
 		vars,
 	});
-
 	const { resolvedClassNames, resolvedStyles } = useResolvedStylesApi<UserMenuFactory>({
 		classNames,
 		styles,
@@ -132,10 +131,11 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 		onChange,
 	});
 
+	const colorSchemeId = useId();
+
 	const { colorScheme, setColorScheme } = useMantineColorScheme();
 	const dialog = useShortcutsDialog();
 	const { pending, failure, run } = useAsyncAction(errorMessage);
-	const colorSchemeId = useId();
 
 	const scheme = (value: MantineColorScheme, label: string, icon: ReactNode) => ({
 		value,

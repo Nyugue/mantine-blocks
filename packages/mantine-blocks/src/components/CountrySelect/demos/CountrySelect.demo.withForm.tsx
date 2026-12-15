@@ -32,7 +32,6 @@ function Demo() {
 
 function Demo() {
 	const [submitted, setSubmitted] = useState<{ country: string | null }>();
-
 	const form = useForm({
 		initialValues: { country: null as string | null },
 		validate: { country: isNotEmpty("Choose a country") },

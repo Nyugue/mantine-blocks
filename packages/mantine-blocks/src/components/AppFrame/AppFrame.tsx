@@ -147,12 +147,13 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		attributes,
 		vars,
 	});
-
 	const { resolvedClassNames, resolvedStyles } = useResolvedStylesApi<AppFrameFactory>({
 		classNames,
 		styles,
 		props: props,
 	});
+
+	const content = useRef<HTMLDivElement>(null);
 
 	const frame = useAppFrame({
 		sidebarWidth,
@@ -170,8 +171,6 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 	});
 
 	const rail = frame.nav.collapsed;
-
-	const content = useRef<HTMLDivElement>(null);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new page starts at its top
 	useEffect(() => {

@@ -38,13 +38,17 @@ const read = (text: string | null): Preferences => {
 };
 
 function hydrateLocalPreferences() {
-	if (hydrated) return;
+	if (hydrated) {
+		return;
+	}
 
 	hydrated = true;
 	localPreferences.setState((current) => ({ ...read(localStorage.getItem(storageKey)), ...current }));
 	localPreferences.subscribe((state) => localStorage.setItem(storageKey, JSON.stringify(state)));
 	window.addEventListener("storage", (event) => {
-		if (event.key === storageKey) localPreferences.setState(read(event.newValue));
+		if (event.key === storageKey) {
+			localPreferences.setState(read(event.newValue));
+		}
 	});
 }
 
@@ -54,39 +58,48 @@ export const PreferencesContext = createContext<PreferencesStore>(localPreferenc
 export function usePreference<Value>(key: string | undefined, defaultValue: Value, ownStore?: PreferencesStore) {
 	const fromContext = use(PreferencesContext);
 	const store = ownStore ?? fromContext;
-	const stored = useSyncExternalStore(
-		store.subscribe,
-		() => (key === undefined ? undefined : store.getState()[key]),
-		() => (key === undefined || store === localPreferences ? undefined : store.getState()[key]),
-	);
 	const [unkeyed, setUnkeyed] = useState(defaultValue);
-
-	useEffect(() => {
-		if (store === localPreferences) hydrateLocalPreferences();
-	}, [store]);
-
-	const value = key === undefined ? unkeyed : ((stored as Value | undefined) ?? defaultValue);
 
 	const set = useCallback(
 		(next: Value | ((current: Value) => Value)) => {
 			const resolve = (current: Value) =>
 				typeof next === "function" ? (next as (current: Value) => Value)(current) : next;
 
-			if (key === undefined) setUnkeyed(resolve);
-			else store.setState((state) => ({ ...state, [key]: resolve((state[key] as Value | undefined) ?? defaultValue) }));
+			if (key === undefined) {
+				setUnkeyed(resolve);
+			} else {
+				store.setState((state) => ({ ...state, [key]: resolve((state[key] as Value | undefined) ?? defaultValue) }));
+			}
 		},
 		[store, key, defaultValue],
 	);
-
 	const reset = useCallback(() => {
-		if (key === undefined) setUnkeyed(defaultValue);
-		else
+		if (key === undefined) {
+			setUnkeyed(defaultValue);
+		} else {
 			store.setState((state) => {
 				const others = { ...state };
+
 				delete others[key];
+
 				return others;
 			});
+		}
 	}, [store, key, defaultValue]);
+
+	const stored = useSyncExternalStore(
+		store.subscribe,
+		() => (key === undefined ? undefined : store.getState()[key]),
+		() => (key === undefined || store === localPreferences ? undefined : store.getState()[key]),
+	);
+
+	useEffect(() => {
+		if (store === localPreferences) {
+			hydrateLocalPreferences();
+		}
+	}, [store]);
+
+	const value = key === undefined ? unkeyed : ((stored as Value | undefined) ?? defaultValue);
 
 	return [value, set, reset] as const;
 }
@@ -100,15 +113,20 @@ export function useSettingsPreference<Value extends object>(
 	ownStore?: PreferencesStore,
 ) {
 	const [changes, setChanges] = usePreference<Partial<Value>>(key, noChanges, ownStore);
-	const value = useMemo((): Value => ({ ...defaults, ...changes }), [defaults, changes]);
 
+	const value = useMemo((): Value => ({ ...defaults, ...changes }), [defaults, changes]);
 	const set = useCallback(
 		(next: Value | ((current: Value) => Value)) =>
 			setChanges((current) => {
 				const resolved = typeof next === "function" ? next({ ...defaults, ...current }) : next;
 				const changed: Partial<Value> = {};
-				for (const name of Object.keys(resolved) as (keyof Value)[])
-					if (!Object.is(resolved[name], defaults[name])) changed[name] = resolved[name];
+
+				for (const name of Object.keys(resolved) as (keyof Value)[]) {
+					if (!Object.is(resolved[name], defaults[name])) {
+						changed[name] = resolved[name];
+					}
+				}
+
 				return changed;
 			}),
 		[defaults, setChanges],

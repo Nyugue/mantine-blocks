@@ -92,7 +92,6 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 		attributes,
 		vars,
 	});
-
 	const { resolvedClassNames, resolvedStyles } = useResolvedStylesApi<ColumnsMenuFactory>({
 		classNames,
 		styles,
@@ -100,12 +99,13 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 	});
 
 	const { columns } = dataTable;
-	const layout = useColumnLayout(dataTable);
-
 	const [dragged, setDragged] = useState<string | null>(null);
 	const [over, setOver] = useState<string | null>(null);
 	const [announcement, setAnnouncement] = useState("");
+
 	const hintId = useId();
+
+	const layout = useColumnLayout(dataTable);
 
 	const byAccessor = new Map(columns.map((column) => [String(column.accessor), column]));
 	const visible = (accessor: string) => !layout.hidden.includes(accessor);
@@ -125,6 +125,7 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 
 	const move = (accessor: string, target: string, title: string) => {
 		const moved = movable.filter((candidate) => candidate !== accessor);
+
 		moved.splice(movable.indexOf(target), 0, accessor);
 
 		const slots = moved.values();
@@ -180,7 +181,9 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 									setDragged(accessor);
 								}}
 								onDragOver={(event) => {
-									if (!dragged || !canMove) return;
+									if (!dragged || !canMove) {
+										return;
+									}
 
 									event.preventDefault();
 									setOver(accessor);
@@ -190,7 +193,10 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 									event.preventDefault();
 
 									const source = items.find((item) => item.accessor === dragged);
-									if (source && source.accessor !== accessor) move(source.accessor, accessor, source.title);
+
+									if (source && source.accessor !== accessor) {
+										move(source.accessor, accessor, source.title);
+									}
 								}}
 								onDragEnd={() => {
 									setDragged(null);
@@ -206,14 +212,20 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 										display="flex"
 										{...getStyles("handle", { style: { cursor: "grab" } })}
 										onKeyDown={(event) => {
-											if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+											if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+												return;
+											}
 
 											event.preventDefault();
 
 											const target = movable[movable.indexOf(accessor) + (event.key === "ArrowUp" ? -1 : 1)];
-											if (!target) return;
+
+											if (!target) {
+												return;
+											}
 
 											const handle = event.currentTarget;
+
 											flushSync(() => move(accessor, target, title));
 											handle.focus();
 										}}

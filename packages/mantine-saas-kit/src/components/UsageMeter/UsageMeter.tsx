@@ -48,6 +48,14 @@ const defaultProps = {
 	unlimitedLabel: (_: number, formatted: string) => `${formatted} · Unlimited`,
 } satisfies Partial<UsageMeterProps>;
 
+function toneOf(ratio: number, warnAt: number) {
+	if (ratio > 1) {
+		return "danger";
+	}
+
+	return ratio >= warnAt ? "warning" : undefined;
+}
+
 export const UsageMeter = factory<UsageMeterFactory>((_props) => {
 	"use memo";
 
@@ -85,12 +93,13 @@ export const UsageMeter = factory<UsageMeterFactory>((_props) => {
 	});
 
 	const id = useId();
+
 	const [{ locale }] = useFormatSettings();
 	const format = (value: number) => formatNumber(value, { locale, compact });
 
 	const limited = limit !== undefined && limit !== null;
 	const ratio = limited && used > 0 ? used / limit : 0;
-	const tone = !limited ? undefined : ratio > 1 ? "danger" : ratio >= warnAt ? "warning" : undefined;
+	const tone = limited ? toneOf(ratio, warnAt) : undefined;
 	const amount = limited ? usedLabel(used, limit, format(used), format(limit)) : unlimitedLabel(used, format(used));
 
 	return (

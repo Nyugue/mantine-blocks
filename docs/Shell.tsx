@@ -112,10 +112,10 @@ function Navigation({ onNavigate }: { onNavigate: () => void }) {
 }
 
 function Frame() {
+	const [navigationOpened, { toggle: toggleNavigation, close: closeNavigation }] = useDisclosure();
+
 	const navigate = useNavigate();
-
 	const { setColorScheme } = useMantineColorScheme();
-
 	const colorScheme = useComputedColorScheme("light", { getInitialValueInEffect: true });
 
 	const toggleColorScheme = () => {
@@ -127,8 +127,6 @@ function Frame() {
 			document.startViewTransition(() => flushSync(() => setColorScheme(next)));
 		}
 	};
-
-	const [navigationOpened, { toggle: toggleNavigation, close: closeNavigation }] = useDisclosure();
 
 	return (
 		<CodeHighlightAdapterProvider adapter={shikiAdapter}>
@@ -167,7 +165,8 @@ function Frame() {
 								</ActionIcon>
 								<ThemeEditor />
 								<ActionIcon aria-label="Toggle colour scheme" onClick={toggleColorScheme}>
-									{colorScheme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
+									<Box component={IconSun} size={18} lightHidden />
+									<Box component={IconMoon} size={18} darkHidden />
 								</ActionIcon>
 							</Group>
 						</Group>

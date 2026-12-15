@@ -52,14 +52,19 @@ export type PaymentFailedBannerFactory = Factory<{
 }>;
 
 const defaultProps = {
-	message: ({ amount, retryAt, suspendsAt }: PaymentFailedDetails) =>
-		`We couldn't charge ${amount}.${
-			suspendsAt
-				? ` Update your payment method before ${suspendsAt} to keep access.`
-				: retryAt
-					? ` We'll try again on ${retryAt}.`
-					: " Update your payment method to keep access."
-		}`,
+	message: ({ amount, retryAt, suspendsAt }: PaymentFailedDetails) => {
+		const failed = `We couldn't charge ${amount}.`;
+
+		if (suspendsAt) {
+			return `${failed} Update your payment method before ${suspendsAt} to keep access.`;
+		}
+
+		if (retryAt) {
+			return `${failed} We'll try again on ${retryAt}.`;
+		}
+
+		return `${failed} Update your payment method to keep access.`;
+	},
 	updatePaymentLabel: "Update payment method",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<PaymentFailedBannerProps>;

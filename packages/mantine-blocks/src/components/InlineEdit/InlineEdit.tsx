@@ -85,12 +85,12 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 	const Input = type?.input;
 	const saveOnChange = type?.saveOnChange === true;
 
-	const id = useId();
 	const [editing, setEditing] = useState(false);
 	const [draft, setDraft] = useState<unknown>(value);
 	const [failure, setFailure] = useState<{ message: string | null } | null>(null);
 	const [pending, startTransition] = useTransition();
 
+	const id = useId();
 	const refocus = useRef<Refocus>(null);
 	const displayRef = useRef<HTMLButtonElement>(null);
 	const editorRef = useRef<HTMLFieldSetElement>(null);
@@ -98,18 +98,25 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 	useEffect(() => {
 		const target = refocus.current;
 
-		if (!target || pending) return;
+		if (!target || pending) {
+			return;
+		}
 
 		refocus.current = null;
 
 		if (!editing) {
 			displayRef.current?.focus();
+
 			return;
 		}
 
 		const control = editorRef.current?.querySelector<HTMLElement>("input, textarea, select, button");
+
 		control?.focus();
-		if (target === "open") control?.click();
+
+		if (target === "open") {
+			control?.click();
+		}
 	}, [editing, pending]);
 
 	const open = () => {
@@ -126,8 +133,13 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 	};
 
 	const commit = (next: unknown, fromKeyboard: boolean) => {
-		if (pending) return;
-		if (Object.is(next, value)) return close(fromKeyboard);
+		if (pending) {
+			return;
+		}
+
+		if (Object.is(next, value)) {
+			return close(fromKeyboard);
+		}
 
 		startTransition(async () => {
 			setFailure(null);
@@ -141,6 +153,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 					refocus.current = fromKeyboard ? "input" : null;
 					setFailure({ message });
 				});
+
 				return;
 			}
 
@@ -154,11 +167,13 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 		</div>
 	);
 
-	return (
-		<Box {...getStyles("root")} {...others}>
-			{!Input ? (
-				display
-			) : !editing ? (
+	const content = () => {
+		if (!Input) {
+			return display;
+		}
+
+		if (!editing) {
+			return (
 				<div {...getStyles("display")}>
 					{display}
 					<UnstyledButton
@@ -171,46 +186,66 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 						<IconPencil size="1em" aria-hidden />
 					</UnstyledButton>
 				</div>
-			) : (
-				<fieldset
-					ref={editorRef}
-					disabled={pending}
-					data-failed={failure ? true : undefined}
-					{...getStyles("editor")}
-					onKeyDown={(event) => {
-						if (event.nativeEvent.isComposing) return;
+			);
+		}
 
-						if (event.key === "Escape") {
-							event.preventDefault();
-							close(true);
-						} else if (event.key === "Enter" && !saveOnChange && event.target instanceof HTMLInputElement) {
-							event.preventDefault();
-							commit(draft, true);
+		const settled = failure ? "failed" : "idle";
+
+		return (
+			<fieldset
+				ref={editorRef}
+				disabled={pending}
+				data-failed={failure ? true : undefined}
+				{...getStyles("editor")}
+				onKeyDown={(event) => {
+					if (event.nativeEvent.isComposing) {
+						return;
+					}
+
+					if (event.key === "Escape") {
+						event.preventDefault();
+						close(true);
+					} else if (event.key === "Enter" && !saveOnChange && event.target instanceof HTMLInputElement) {
+						event.preventDefault();
+						commit(draft, true);
+					}
+				}}
+				onBlur={(event) => {
+					if (pending || failure || event.currentTarget.contains(event.relatedTarget as Node | null)) {
+						return;
+					}
+
+					if (saveOnChange) {
+						close(false);
+					} else {
+						commit(draft, false);
+					}
+				}}
+			>
+				<Input
+					field={field}
+					aria-label={fieldLabel(field)}
+					value={draft}
+					onChange={(next) => {
+						setDraft(next);
+
+						if (saveOnChange) {
+							commit(next, true);
 						}
 					}}
-					onBlur={(event) => {
-						if (pending || failure || event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+				/>
+				<AutosaveStatus
+					status={pending ? "saving" : settled}
+					error={failure?.message}
+					onRetry={() => commit(draft, true)}
+				/>
+			</fieldset>
+		);
+	};
 
-						if (saveOnChange) close(false);
-						else commit(draft, false);
-					}}
-				>
-					<Input
-						field={field}
-						aria-label={fieldLabel(field)}
-						value={draft}
-						onChange={(next) => {
-							setDraft(next);
-							if (saveOnChange) commit(next, true);
-						}}
-					/>
-					<AutosaveStatus
-						status={pending ? "saving" : failure ? "failed" : "idle"}
-						error={failure?.message}
-						onRetry={() => commit(draft, true)}
-					/>
-				</fieldset>
-			)}
+	return (
+		<Box {...getStyles("root")} {...others}>
+			{content()}
 		</Box>
 	);
 });

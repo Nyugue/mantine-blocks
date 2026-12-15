@@ -172,48 +172,56 @@ function PersonRow({
 	const current = levels.find((candidate) => candidate.value === person.level);
 	const name = person.user.name;
 
+	const access = () => {
+		if (current?.disabledReason) {
+			return <Locked label={current.label} reason={current.disabledReason} />;
+		}
+
+		if (!onLevelChange) {
+			return <Text size="sm">{current?.label ?? person.level}</Text>;
+		}
+
+		return (
+			<Group gap={4} wrap="nowrap">
+				<Select
+					size="xs"
+					w="8rem"
+					data={levels.filter((candidate) => !candidate.disabledReason)}
+					value={level}
+					allowDeselect={false}
+					comboboxProps={{ width: "max-content", position: "bottom-end" }}
+					aria-label={levelSelectLabel(name)}
+					readOnly={pending}
+					rightSection={pending && key === levelKey ? <Loader size="xs" /> : undefined}
+					onChange={(value) =>
+						value !== null &&
+						run(async () => {
+							setLevel(value);
+							await onLevelChange(person, value);
+						}, levelKey)
+					}
+				/>
+				<Tooltip label={removeLabel(name)}>
+					<ActionIcon
+						variant="subtle"
+						color="neutral"
+						aria-label={removeLabel(name)}
+						loading={pending && key === removeKey}
+						disabled={pending && key !== removeKey}
+						onClick={() => run(() => onLevelChange(person, null), removeKey)}
+					>
+						<IconX size="1em" aria-hidden />
+					</ActionIcon>
+				</Tooltip>
+			</Group>
+		);
+	};
+
 	return (
 		<Box role="listitem" {...getStyles("person")}>
 			<Group justify="space-between" gap="sm" wrap="nowrap">
 				<UserChip user={person.user} withEmail />
-				{current?.disabledReason ? (
-					<Locked label={current.label} reason={current.disabledReason} />
-				) : onLevelChange ? (
-					<Group gap={4} wrap="nowrap">
-						<Select
-							size="xs"
-							w="8rem"
-							data={levels.filter((candidate) => !candidate.disabledReason)}
-							value={level}
-							allowDeselect={false}
-							comboboxProps={{ width: "max-content", position: "bottom-end" }}
-							aria-label={levelSelectLabel(name)}
-							readOnly={pending}
-							rightSection={pending && key === levelKey ? <Loader size="xs" /> : undefined}
-							onChange={(value) =>
-								value !== null &&
-								run(async () => {
-									setLevel(value);
-									await onLevelChange(person, value);
-								}, levelKey)
-							}
-						/>
-						<Tooltip label={removeLabel(name)}>
-							<ActionIcon
-								variant="subtle"
-								color="neutral"
-								aria-label={removeLabel(name)}
-								loading={pending && key === removeKey}
-								disabled={pending && key !== removeKey}
-								onClick={() => run(() => onLevelChange(person, null), removeKey)}
-							>
-								<IconX size="1em" aria-hidden />
-							</ActionIcon>
-						</Tooltip>
-					</Group>
-				) : (
-					<Text size="sm">{current?.label ?? person.level}</Text>
-				)}
+				{access()}
 			</Group>
 
 			{failure && (key === levelKey || key === removeKey) && (
@@ -280,11 +288,13 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 		vars,
 	});
 
-	const peopleId = useId();
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
-	const [picked, setPicked] = useState<ShareCandidate["id"][]>([]);
+	const [pickedIds, setPicked] = useState<ShareCandidate["id"][]>([]);
 	const [pickedLevel, setPickedLevel] = useState<string | null>(null);
 	const [access, setAccess] = useOptimistic(generalAccess);
+
+	const peopleId = useId();
+
 	const inviting = useAsyncAction(errorMessage);
 	const changingAccess = useAsyncAction(errorMessage);
 	const changingPerson = useAsyncAction<string>(errorMessage);
@@ -292,6 +302,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 	const grantable = levels.filter((level) => !level.disabledReason);
 	const inviteLevel = pickedLevel ?? grantable[0]?.value ?? null;
 	const peopleIds = new Set(people.map((person) => person.id));
+	const picked = pickedIds.filter((id) => !peopleIds.has(id));
 	const available = candidates.filter((candidate) => !peopleIds.has(candidate.id));
 	const candidatesById = new Map(
 		candidates.map(
@@ -332,7 +343,9 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 	const invite = () => {
 		const users = picked.flatMap((id) => candidatesById.get(id)?.candidate ?? []);
 
-		if (!onInvite || inviteLevel === null) return;
+		if (!onInvite || inviteLevel === null) {
+			return;
+		}
 
 		inviting.run(async () => {
 			await onInvite({ users, level: inviteLevel });
@@ -341,7 +354,9 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 	};
 
 	const changeAccess = (value: GeneralAccess) => {
-		if (!onGeneralAccessChange) return;
+		if (!onGeneralAccessChange) {
+			return;
+		}
 
 		changingAccess.run(async () => {
 			setAccess(value);

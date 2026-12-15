@@ -21,10 +21,11 @@ export function IdentifierInput({
 	...others
 }: IdentifierInputProps & Pick<MaskInputProps, "mask" | "modify">) {
 	const [raw, setRaw] = useUncontrolled({ value, defaultValue, finalValue: "", onChange });
-
 	const [held, setHeld] = useState({ raw, key: 0 });
 
-	if (held.raw !== raw) setHeld({ raw, key: held.key + 1 });
+	if (held.raw !== raw) {
+		setHeld({ raw, key: held.key + 1 });
+	}
 
 	return (
 		<MaskInput
@@ -35,7 +36,10 @@ export function IdentifierInput({
 			slotChar={null}
 			value={formatMask(raw, { mask, modify, transform: upperCase })}
 			onChangeRaw={(next) => {
-				if (next === raw) return;
+				if (next === raw) {
+					return;
+				}
+
 				setHeld((current) => ({ ...current, raw: next }));
 				setRaw(next);
 			}}

@@ -150,13 +150,20 @@ export const humanize = (value: string) => sentence(wordsOf(/[a-z]/.test(value) 
 
 /** A field's label, or its name in words with a trailing "at" read as "date" and a trailing "id" left out */
 export function fieldLabel({ name, label }: Pick<FieldDefinition, "name" | "label">) {
-	if (label !== undefined) return label;
+	if (label !== undefined) {
+		return label;
+	}
 
 	const words = wordsOf(name);
 	const last = words.at(-1);
 
-	if (words.length > 1 && last === "at") words[words.length - 1] = "date";
-	if (words.length > 1 && last === "id") words.pop();
+	if (words.length > 1 && last === "at") {
+		words[words.length - 1] = "date";
+	}
+
+	if (words.length > 1 && last === "id") {
+		words.pop();
+	}
 
 	return sentence(words);
 }
@@ -172,11 +179,21 @@ const takesNoValue = (operator: FilterOperator) =>
 const isBlank = (value: unknown) => value == null || value === "" || (Array.isArray(value) && value.length === 0);
 
 export function isEmptyCondition({ operator, value }: FilterCondition) {
-	if (takesNoValue(operator)) return false;
-	if (value == null || value === "") return true;
-	if (Array.isArray(value)) return operator === "between" ? value.every((end) => end == null) : value.length === 0;
-	if (typeof value === "object")
+	if (takesNoValue(operator)) {
+		return false;
+	}
+
+	if (value == null || value === "") {
+		return true;
+	}
+
+	if (Array.isArray(value)) {
+		return operator === "between" ? value.every((end) => end == null) : value.length === 0;
+	}
+
+	if (typeof value === "object") {
 		return !isRelative(value) && !("from" in value && value.from) && !("to" in value && value.to);
+	}
 
 	return false;
 }
@@ -185,7 +202,9 @@ export function resolveFilters(
 	where: FilterNode | undefined,
 	{ now = Date.now(), ...options }: Partial<ResolveDateRangeOptions> = {},
 ): FilterNode | undefined {
-	if (!where) return undefined;
+	if (!where) {
+		return undefined;
+	}
 
 	if ("and" in where || "or" in where) {
 		const conjunction = "and" in where ? "and" : "or";
@@ -196,30 +215,41 @@ export function resolveFilters(
 		return children.length > 0 ? ({ [conjunction]: children } as FilterGroup) : undefined;
 	}
 
-	if (isEmptyCondition(where)) return undefined;
+	if (isEmptyCondition(where)) {
+		return undefined;
+	}
 
 	return where.operator === "within"
 		? { ...where, value: resolveDateRange(where.value as DateRange, { now, ...options }) }
 		: where;
 }
 
-const hasDateRange = (node: FilterNode): boolean =>
-	"and" in node
-		? node.and.some(hasDateRange)
-		: "or" in node
-			? node.or.some(hasDateRange)
-			: node.operator === "within" && !isEmptyCondition(node);
+function hasDateRange(node: FilterNode): boolean {
+	if ("and" in node) {
+		return node.and.some(hasDateRange);
+	}
+
+	if ("or" in node) {
+		return node.or.some(hasDateRange);
+	}
+
+	return node.operator === "within" && !isEmptyCondition(node);
+}
 
 function shiftBack(node: FilterNode, options: ResolveDateRangeOptions): FilterNode | undefined {
 	if ("and" in node || "or" in node) {
 		const children = ("and" in node ? node.and : node.or).map((child) => shiftBack(child, options));
 
-		if (children.includes(undefined)) return undefined;
+		if (children.includes(undefined)) {
+			return undefined;
+		}
 
 		return { ["and" in node ? "and" : "or"]: children } as FilterGroup;
 	}
 
-	if (node.operator !== "within" || isEmptyCondition(node)) return node;
+	if (node.operator !== "within" || isEmptyCondition(node)) {
+		return node;
+	}
 
 	const value = previousDateRange(node.value as DateRange, options);
 
@@ -230,7 +260,9 @@ export function previousPeriod(
 	where: FilterNode | undefined,
 	{ now = Date.now(), ...options }: Partial<ResolveDateRangeOptions> = {},
 ): FilterNode | undefined {
-	if (!where || !hasDateRange(where)) return undefined;
+	if (!where || !hasDateRange(where)) {
+		return undefined;
+	}
 
 	const shifted = shiftBack(where, { now, ...options });
 
@@ -242,17 +274,29 @@ const sameText = (actual: unknown, expected: unknown) =>
 		? actual.toLowerCase() === expected.toLowerCase()
 		: actual === expected;
 
+function listOf(actual: unknown): unknown[] {
+	if (Array.isArray(actual)) {
+		return actual;
+	}
+
+	return actual == null ? [] : [actual];
+}
+
 const ids = (actual: unknown) =>
-	(Array.isArray(actual) ? actual : actual == null ? [] : [actual]).map((item) =>
+	listOf(actual).map((item) =>
 		typeof item === "object" && item !== null && "id" in item ? String(item.id) : String(item),
 	);
 
 function dayOf(actual: unknown, timeZone: string | undefined) {
-	if (typeof actual === "string" && /^\d{4}-\d{2}-\d{2}$/.test(actual)) return actual;
+	if (typeof actual === "string" && /^\d{4}-\d{2}-\d{2}$/.test(actual)) {
+		return actual;
+	}
 
 	const date = dayjs(actual as Date | string | number);
 
-	if (actual == null || !date.isValid()) return undefined;
+	if (actual == null || !date.isValid()) {
+		return undefined;
+	}
 
 	return (timeZone ? date.tz(timeZone) : date).format("YYYY-MM-DD");
 }
@@ -274,11 +318,13 @@ function matchCondition(actual: unknown, { operator, value }: FilterCondition, t
 			return typeof actual === "number" && actual > Number(value);
 		case "lessThan":
 			return typeof actual === "number" && actual < Number(value);
+
 		case "between": {
 			const [min, max] = value as [number | null, number | null];
 
 			return typeof actual === "number" && (min == null || actual >= min) && (max == null || actual <= max);
 		}
+
 		case "within": {
 			const { from, to } = value as { from?: string; to?: string };
 
@@ -292,6 +338,7 @@ function matchCondition(actual: unknown, { operator, value }: FilterCondition, t
 
 			return day !== undefined && (!from || day >= from) && (!to || day <= to);
 		}
+
 		case "isAnyOf":
 			return ids(actual).some((id) => (value as unknown[]).map(String).includes(id));
 		case "isNoneOf":
@@ -308,8 +355,13 @@ function matchCondition(actual: unknown, { operator, value }: FilterCondition, t
 }
 
 function matches(record: object, node: FilterNode, timeZone: string | undefined): boolean {
-	if ("and" in node) return node.and.every((child) => matches(record, child, timeZone));
-	if ("or" in node) return node.or.some((child) => matches(record, child, timeZone));
+	if ("and" in node) {
+		return node.and.every((child) => matches(record, child, timeZone));
+	}
+
+	if ("or" in node) {
+		return node.or.some((child) => matches(record, child, timeZone));
+	}
 
 	return matchCondition(readPath(record, node.field), node, timeZone);
 }
@@ -331,14 +383,23 @@ const units = (list: readonly string[]) => (unit: unknown) => list.includes(unit
 const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 function isDateRange(value: unknown) {
-	if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+	if (typeof value !== "object" || value === null || Array.isArray(value)) {
+		return false;
+	}
 
 	const range = value as Record<string, unknown>;
 
-	if ("last" in range)
+	if ("last" in range) {
 		return typeof range.last === "number" && units(["minute", "hour", "day", "week", "month"])(range.unit);
-	if ("current" in range) return units(["day", "week", "month", "quarter", "year"])(range.current);
-	if ("previous" in range) return units(["day", "week", "month", "quarter", "year"])(range.previous);
+	}
+
+	if ("current" in range) {
+		return units(["day", "week", "month", "quarter", "year"])(range.current);
+	}
+
+	if ("previous" in range) {
+		return units(["day", "week", "month", "quarter", "year"])(range.previous);
+	}
 
 	return (range.from === undefined || isDay(range.from)) && (range.to === undefined || isDay(range.to));
 }
@@ -364,12 +425,19 @@ const valueChecks: Record<FilterOperator, (value: unknown) => boolean> = {
 };
 
 function isFilterNode(node: unknown): node is FilterNode {
-	if (typeof node !== "object" || node === null) return false;
+	if (typeof node !== "object" || node === null) {
+		return false;
+	}
 
 	const candidate = node as Record<string, unknown>;
 
-	if ("and" in candidate) return Array.isArray(candidate.and) && candidate.and.every(isFilterNode);
-	if ("or" in candidate) return Array.isArray(candidate.or) && candidate.or.every(isFilterNode);
+	if ("and" in candidate) {
+		return Array.isArray(candidate.and) && candidate.and.every(isFilterNode);
+	}
+
+	if ("or" in candidate) {
+		return Array.isArray(candidate.or) && candidate.or.every(isFilterNode);
+	}
 
 	const check = valueChecks[candidate.operator as FilterOperator];
 
@@ -379,7 +447,9 @@ function isFilterNode(node: unknown): node is FilterNode {
 }
 
 export function decodeFilters(text: string | null | undefined): FilterNode | undefined {
-	if (!text) return undefined;
+	if (!text) {
+		return undefined;
+	}
 
 	try {
 		const node: unknown = JSON.parse(text);
@@ -391,21 +461,35 @@ export function decodeFilters(text: string | null | undefined): FilterNode | und
 }
 
 export function conditionOf(where: FilterNode | undefined, field: string) {
-	if (!where) return undefined;
-	if ("field" in where) return where.field === field ? where : undefined;
-	if ("and" in where) return where.and.find((node): node is FilterCondition => "field" in node && node.field === field);
+	if (!where) {
+		return undefined;
+	}
+
+	if ("field" in where) {
+		return where.field === field ? where : undefined;
+	}
+
+	if ("and" in where) {
+		return where.and.find((node): node is FilterCondition => "field" in node && node.field === field);
+	}
 
 	return undefined;
 }
 
+function withoutField(where: FilterNode | undefined, field: string) {
+	if (!where) {
+		return [];
+	}
+
+	if ("and" in where) {
+		return where.and.filter((node) => !("field" in node && node.field === field));
+	}
+
+	return "field" in where && where.field === field ? [] : [where];
+}
+
 export function withCondition(where: FilterNode | undefined, field: string, condition: FilterCondition | undefined) {
-	const others = !where
-		? []
-		: "and" in where
-			? where.and.filter((node) => !("field" in node && node.field === field))
-			: "field" in where && where.field === field
-				? []
-				: [where];
+	const others = withoutField(where, field);
 
 	const nodes = condition && !isEmptyCondition(condition) ? [...others, condition] : others;
 
