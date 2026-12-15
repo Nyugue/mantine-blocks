@@ -153,7 +153,7 @@ interface PersonRowProps {
 	onLevelChange: ShareDialogProps["onLevelChange"];
 	levelSelectLabel: (name: string) => string;
 	removeLabel: (name: string) => string;
-	errorMessage: ReactNode;
+	action: ReturnType<typeof useAsyncAction<string>>;
 	getStyles: GetStylesApi<ShareDialogFactory>;
 }
 
@@ -163,10 +163,11 @@ function PersonRow({
 	onLevelChange,
 	levelSelectLabel,
 	removeLabel,
-	errorMessage,
+	action: { pending, failure, key, run },
 	getStyles,
 }: PersonRowProps) {
-	const { pending, failure, key, run } = useAsyncAction<"level" | "remove">(errorMessage);
+	const levelKey = `level:${person.id}`;
+	const removeKey = `remove:${person.id}`;
 	const [level, setLevel] = useOptimistic(person.level);
 	const current = levels.find((candidate) => candidate.value === person.level);
 	const name = person.user.name;
@@ -188,13 +189,13 @@ function PersonRow({
 							comboboxProps={{ width: "max-content", position: "bottom-end" }}
 							aria-label={levelSelectLabel(name)}
 							readOnly={pending}
-							rightSection={pending && key === "level" ? <Loader size="xs" /> : undefined}
+							rightSection={pending && key === levelKey ? <Loader size="xs" /> : undefined}
 							onChange={(value) =>
 								value !== null &&
 								run(async () => {
 									setLevel(value);
 									await onLevelChange(person, value);
-								}, "level")
+								}, levelKey)
 							}
 						/>
 						<Tooltip label={removeLabel(name)}>
@@ -202,9 +203,9 @@ function PersonRow({
 								variant="subtle"
 								color="neutral"
 								aria-label={removeLabel(name)}
-								loading={pending && key === "remove"}
-								disabled={pending && key !== "remove"}
-								onClick={() => run(() => onLevelChange(person, null), "remove")}
+								loading={pending && key === removeKey}
+								disabled={pending && key !== removeKey}
+								onClick={() => run(() => onLevelChange(person, null), removeKey)}
 							>
 								<IconX size="1em" aria-hidden />
 							</ActionIcon>
@@ -215,7 +216,7 @@ function PersonRow({
 				)}
 			</Group>
 
-			{failure && (
+			{failure && (key === levelKey || key === removeKey) && (
 				<Alert color="danger" variant="light" role="alert" mt="xs" p="xs" {...getStyles("error")}>
 					{failure}
 				</Alert>
@@ -286,6 +287,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 	const [access, setAccess] = useOptimistic(generalAccess);
 	const inviting = useAsyncAction(errorMessage);
 	const changingAccess = useAsyncAction(errorMessage);
+	const changingPerson = useAsyncAction<string>(errorMessage);
 
 	const grantable = levels.filter((level) => !level.disabledReason);
 	const inviteLevel = pickedLevel ?? grantable[0]?.value ?? null;
@@ -324,6 +326,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 		setPickedLevel(null);
 		inviting.clearFailure();
 		changingAccess.clearFailure();
+		changingPerson.clearFailure();
 	};
 
 	const invite = () => {
@@ -353,7 +356,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 			opened={opened}
 			onChange={setOpened}
 			onExitTransitionEnd={reset}
-			pending={inviting.pending || changingAccess.pending}
+			pending={inviting.pending || changingAccess.pending || changingPerson.pending}
 			title={title}
 			closeLabel={closeLabel}
 			actions={
@@ -437,7 +440,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 									onLevelChange={onLevelChange}
 									levelSelectLabel={levelSelectLabel}
 									removeLabel={removeLabel}
-									errorMessage={errorMessage}
+									action={changingPerson}
 									getStyles={getStyles}
 								/>
 							))}

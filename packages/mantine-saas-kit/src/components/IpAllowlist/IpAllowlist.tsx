@@ -357,7 +357,8 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 						noValidate
 						onSubmit={address.onSubmit(async (value) => {
 							const name = label.trim();
-							await onAdd({ value, ...(name !== "" && { label: name }) });
+							if (!entries.some((entry) => entry.value.toLowerCase() === value))
+								await onAdd({ value, ...(name !== "" && { label: name }) });
 							setLabel("");
 						})}
 						{...getStyles("form")}

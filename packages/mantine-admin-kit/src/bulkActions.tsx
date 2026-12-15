@@ -3,9 +3,11 @@ import { IconTrash } from "@tabler/icons-react";
 import type { BulkAction } from "mantine-blocks";
 import {
 	type RaRecord,
+	type UseBulkDeleteControllerParams,
 	useBulkDeleteController,
 	useCanAccess,
 	useGetMany,
+	useGetResourceLabel,
 	useListContext,
 	useResourceContext,
 	useTranslate,
@@ -15,11 +17,16 @@ import type { ResourceDefinition } from "./defineResource";
 import { useAllowedActions } from "./pageActions";
 import { isCommand, type ResourceCommand, useActionForm } from "./resourceActions";
 
-export function useBulkDeleteAction(): BulkAction[] {
-	const resource = useResourceContext() ?? "";
-	const { handleDelete } = useBulkDeleteController({});
+/** The Delete action of a `DataTable`'s `bulkActions`, empty when deleting isn't allowed. It asks first under a `mutationMode` other than undoable. */
+export function useBulkDeleteAction(params: UseBulkDeleteControllerParams = {}): BulkAction[] {
+	const resource = useResourceContext(params) ?? "";
+	const { handleDelete } = useBulkDeleteController(params);
 	const { canAccess } = useCanAccess({ action: "delete", resource });
+	const { selectedIds } = useListContext();
 	const translate = useTranslate();
+	const getResourceLabel = useGetResourceLabel();
+	const asks = (params.mutationMode ?? "undoable") !== "undoable";
+	const count = selectedIds.length;
 
 	if (!canAccess) return [];
 
@@ -28,6 +35,16 @@ export function useBulkDeleteAction(): BulkAction[] {
 			label: translate("ra.action.delete"),
 			icon: <IconTrash size="1em" />,
 			tone: "danger",
+			...(asks && {
+				title: translate("ra.message.bulk_delete_title", {
+					name: getResourceLabel(resource, count),
+					smart_count: count,
+				}),
+				confirm: translate("ra.message.bulk_delete_content", {
+					name: getResourceLabel(resource, 1),
+					smart_count: count,
+				}),
+			}),
 			run: handleDelete,
 		},
 	];

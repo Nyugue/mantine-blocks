@@ -73,14 +73,6 @@ export function useDeleteAction(enabled: boolean): PageAction[] {
 	];
 }
 
-export function useRecordPage(resource: string) {
-	const { hasShow, hasEdit } = useResourceDefinition({ resource });
-	const { canAccess: canShow } = useCanAccess({ action: "show", resource, enabled: hasShow });
-	const { canAccess: canEdit } = useCanAccess({ action: "edit", resource, enabled: hasEdit });
-
-	return hasShow && canShow ? "show" : hasEdit && canEdit ? "edit" : undefined;
-}
-
 export function useAllowedActions(resource: string, names: string[], record: RaRecord | null | undefined) {
 	const authProvider = useAuthProvider();
 	const checked = Boolean(authProvider?.canAccess);
@@ -104,6 +96,14 @@ export function useAllowedActions(resource: string, names: string[], record: RaR
 	});
 
 	return (name: string) => !checked || allowed?.[name] === true;
+}
+
+export function useRecordPage(resource: string) {
+	const { hasShow, hasEdit } = useResourceDefinition({ resource });
+	const pages = [...(hasShow ? ["show" as const] : []), ...(hasEdit ? ["edit" as const] : [])];
+	const allowed = useAllowedActions(resource, pages, null);
+
+	return pages.find(allowed);
 }
 
 export function useRecordActions<RecordType extends RaRecord>(

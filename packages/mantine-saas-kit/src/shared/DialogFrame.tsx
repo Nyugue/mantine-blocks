@@ -35,16 +35,15 @@ export function DialogFrame({
 	children,
 	...others
 }: DialogFrameProps) {
-	if (disabledReason)
-		return trigger ? <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate> : null;
-
 	const close = () => {
 		if (!pending) onChange(false);
 	};
 
 	return (
 		<>
-			{withTrigger(trigger, () => onChange(true))}
+			{disabledReason
+				? trigger && <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate>
+				: withTrigger(trigger, () => onChange(true))}
 			<Modal.Root {...others} onClose={close}>
 				<Modal.Overlay />
 				<Modal.Content>
@@ -62,7 +61,11 @@ export function DialogFrame({
 									</Button>
 								)}
 								{actions}
-								{doneLabel !== undefined && <Button onClick={close}>{doneLabel}</Button>}
+								{doneLabel !== undefined && (
+									<Button disabled={pending} onClick={close}>
+										{doneLabel}
+									</Button>
+								)}
 							</Group>
 						</Modal.Footer>
 					)}

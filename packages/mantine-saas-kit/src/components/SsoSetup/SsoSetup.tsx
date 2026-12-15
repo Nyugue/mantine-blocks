@@ -297,15 +297,15 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 	const testing = useAsyncAction(errorMessage);
 
 	const [draft, setDraft] = useState(() => draftOf(defaultValues));
-	const [saved, setSaved] = useState(() => configOf(draftOf(defaultValues)));
+	const [saved, setSaved] = useState(() => (defaultValues ? configOf(draftOf(defaultValues)) : null));
 	const [submitted, setSubmitted] = useState(false);
 	const [tested, setTested] = useState(false);
 
 	const update = (change: Partial<Draft>) => setDraft({ ...draft, ...change });
 
 	const config = configOf(draft);
-	const changed = !sameConfig(config, saved);
-	const keepsSecret = saved.protocol === "oidc" && saved.clientSecret === undefined;
+	const changed = saved === null || !sameConfig(config, saved);
+	const keepsSecret = saved?.protocol === "oidc" && saved.clientSecret === undefined;
 	const lockedReason = domains.length === 0 ? noDomainReason : undefined;
 
 	const required = (value: string) => (value.trim() === "" ? requiredMessage : undefined);
@@ -323,6 +323,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 	const shown = (field: Field) => submitted && errors[field];
 
 	const submit = (form: HTMLFormElement) => {
+		if (testing.pending) return;
 		setSubmitted(true);
 		const first = (Object.keys(errors) as Field[]).find((field) => errors[field]);
 		if (first) {
@@ -333,7 +334,8 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 
 		saving.run(async () => {
 			await onSubmit(config);
-			setSaved(config);
+			setDraft((current) => ({ ...current, clientSecret: "" }));
+			setSaved(configOf({ ...draft, clientSecret: "" }));
 			setSubmitted(false);
 			setTested(false);
 			testing.clearFailure();
@@ -512,6 +514,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 							<Button
 								variant="default"
 								loading={testing.pending}
+								disabled={saving.pending}
 								onClick={() => {
 									setTested(false);
 									testing.run(async () => {
@@ -524,7 +527,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 							</Button>
 						</PermissionGate>
 					)}
-					<Button type="submit" loading={saving.pending} disabled={!changed}>
+					<Button type="submit" loading={saving.pending} disabled={!changed || testing.pending}>
 						{saveLabel}
 					</Button>
 				</Group>

@@ -315,7 +315,14 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 				</RowList>
 
 				{onAdd && (
-					<Box component="form" noValidate onSubmit={domainInput.onSubmit(onAdd)} {...getStyles("form")}>
+					<Box
+						component="form"
+						noValidate
+						onSubmit={domainInput.onSubmit(
+							(value) => domains.some(({ domain }) => domain.toLowerCase() === value) || onAdd(value),
+						)}
+						{...getStyles("form")}
+					>
 						<TextInput
 							label={domainLabel}
 							placeholder={domainPlaceholder}

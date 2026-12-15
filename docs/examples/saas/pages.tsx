@@ -697,7 +697,7 @@ function SecurityPage() {
 									{codes.data && (
 										<RecoveryCodes
 											codes={codes.data}
-											fileName="northwind-recovery-codes.data.txt"
+											fileName="northwind-recovery-codes.txt"
 											onRegenerate={async () => {
 												await api.security.regenerate();
 												await refetch("recovery-codes");

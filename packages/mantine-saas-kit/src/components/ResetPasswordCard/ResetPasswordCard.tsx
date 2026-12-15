@@ -114,7 +114,7 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 	const passwordInput = useRef<HTMLInputElement>(null);
 
 	const submit = () => {
-		if (!passwordRules.every((rule) => rule.test(password))) {
+		if (password === "" || !passwordRules.every((rule) => rule.test(password))) {
 			setWeak(true);
 			passwordInput.current?.focus();
 			return;

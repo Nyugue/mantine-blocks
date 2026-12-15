@@ -22,7 +22,7 @@ import {
 	useFormatSettings,
 	useNotificationsStore,
 } from "mantine-blocks";
-import { type MouseEvent, type ReactElement, type ReactNode, useId } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useId, useRef, useState } from "react";
 import { DialogFrame } from "../../shared/DialogFrame";
 import { focusFirstDigit, OneTimeCodeInput, useOneTimeCode } from "../../shared/oneTimeCode";
 
@@ -149,9 +149,13 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [{ locale }] = useFormatSettings();
 	const code = useOneTimeCode(codeLength);
+	const [submitted, setSubmitted] = useState(false);
+	const firstDigit = useRef<HTMLInputElement>(null);
+	const incomplete = submitted && !code.complete;
 
 	const reset = () => {
 		code.reset();
+		setSubmitted(false);
 		clearFailure();
 	};
 
@@ -191,7 +195,9 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 				noValidate
 				onSubmit={(event) => {
 					event.preventDefault();
+					setSubmitted(true);
 					if (code.complete) verify(code.value);
+					else firstDigit.current?.focus();
 				}}
 			>
 				<Stack gap="xl" {...getStyles("body")}>
@@ -229,11 +235,12 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 						)}
 
 						<OneTimeCodeInput
+							ref={firstDigit}
 							code={code}
 							getInputProps={focusFirstDigit}
 							onComplete={verify}
 							ariaLabel={codeLabel}
-							error={Boolean(failure)}
+							error={incomplete || Boolean(failure)}
 							disabled={pending}
 							{...getStyles("pin")}
 						/>

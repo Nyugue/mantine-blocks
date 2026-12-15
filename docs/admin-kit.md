@@ -241,7 +241,7 @@ function OrderEdit() {
 const orders = defineResource<Order>({ name: "orders", fields, list: OrderList, show: OrderShow, edit: OrderEdit });
 ```
 
-`DataTable`'s `bulkActions` are the actions of the bar that opens when rows are selected, as [`SelectionBar`](blocks/SelectionBar) takes them: Delete by default, and on a `ResourceTable` the definition's actions too, unless it has `delete: false`. `bulkActionButtons`, as in react-admin, adds buttons of your own after them, and `false` leaves the rows without checkboxes, as the built record pages do for their lists of related records.
+`DataTable`'s `bulkActions` are the actions of the bar that opens when rows are selected, as [`SelectionBar`](blocks/SelectionBar) takes them: Delete by default, and on a `ResourceTable` the definition's actions too, unless it has `delete: false`. `bulkActionButtons`, as in react-admin, puts buttons of your own in their place, and `useBulkDeleteAction()` gives Delete back to `bulkActions`, asking first under a `mutationMode` other than undoable. On a `ResourceTable` the buttons come after its actions, and `false` leaves the rows without checkboxes, as the built record pages do for their lists of related records.
 
 ## Layout
 

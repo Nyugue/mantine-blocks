@@ -136,7 +136,7 @@ export const ProfileSection = factory<ProfileSectionFactory>((_props) => {
 	const [name, setName] = useState(defaultValues.name);
 	const [email, setEmail] = useState(defaultValues.email);
 	const [saved, setSaved] = useState(defaultValues);
-	const [problems, setProblems] = useState<Problem[]>([]);
+	const [submitted, setSubmitted] = useState(false);
 	const nameInput = useRef<HTMLInputElement>(null);
 	const emailInput = useRef<HTMLInputElement>(null);
 	const resetPicker = useRef<() => void>(null);
@@ -144,12 +144,13 @@ export const ProfileSection = factory<ProfileSectionFactory>((_props) => {
 	const values: ProfileValues = { name: name.trim(), email: email.trim() };
 	const changed = values.name !== saved.name || values.email !== saved.email;
 
-	const submit = () => {
-		const found: Problem[] = [];
-		if (values.name === "") found.push("name");
-		if (!isEmail(values.email)) found.push("email");
+	const found: Problem[] = [];
+	if (values.name === "") found.push("name");
+	if (!isEmail(values.email)) found.push("email");
+	const problems = submitted ? found : [];
 
-		setProblems(found);
+	const submit = () => {
+		setSubmitted(true);
 		const [first] = found;
 		if (first) {
 			({ name: nameInput, email: emailInput })[first].current?.focus();
@@ -159,6 +160,7 @@ export const ProfileSection = factory<ProfileSectionFactory>((_props) => {
 		saving.run(async () => {
 			await onSubmit(values);
 			setSaved(values);
+			setSubmitted(false);
 		});
 	};
 

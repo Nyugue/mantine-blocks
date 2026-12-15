@@ -19,7 +19,7 @@ import {
 	useDialogState,
 	useFormatSettings,
 } from "mantine-blocks";
-import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import { DialogFrame } from "../../shared/DialogFrame";
 
 export type CancelSubscriptionStylesNames =
@@ -175,6 +175,15 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 	const details = { reason: reason ?? "", comment: comment.trim() };
 	const offered = reason !== null && offer ? offer(details) : null;
 
+	const once = (action: () => void) => ({
+		onClick: (event: MouseEvent) => {
+			if (event.detail <= 1) action();
+		},
+		onKeyDown: (event: KeyboardEvent) => {
+			if (event.repeat) event.preventDefault();
+		},
+	});
+
 	const closeAfter = (action: () => unknown) =>
 		run(async () => {
 			await action();
@@ -210,23 +219,23 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 						</Button>
 					)}
 					{step === "confirm" ? (
-						<Button color="danger" loading={pending} onClick={() => closeAfter(() => onCancel(details))}>
+						<Button color="danger" loading={pending} {...once(() => closeAfter(() => onCancel(details)))}>
 							{confirmLabel}
 						</Button>
 					) : (
 						<Button
 							variant="default"
 							disabled={pending}
-							onClick={() => {
+							{...once(() => {
 								clearFailure();
 								setStep(step === "reason" && offered ? "offer" : "confirm");
-							}}
+							})}
 						>
 							{continueLabel}
 						</Button>
 					)}
 					{step === "offer" && offered && (
-						<Button loading={pending} onClick={() => closeAfter(offered.onAccept)}>
+						<Button loading={pending} {...once(() => closeAfter(offered.onAccept))}>
 							{offered.acceptLabel}
 						</Button>
 					)}

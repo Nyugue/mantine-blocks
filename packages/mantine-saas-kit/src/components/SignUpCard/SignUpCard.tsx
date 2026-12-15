@@ -228,7 +228,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 		const found: Problem[] = [];
 		if (withName && name.trim() === "") found.push("name");
 		if (!isEmail(email)) found.push("email");
-		if (!passwordRules.every((rule) => rule.test(password))) found.push("password");
+		if (password === "" || !passwordRules.every((rule) => rule.test(password))) found.push("password");
 
 		setProblems(found);
 		const [first] = found;

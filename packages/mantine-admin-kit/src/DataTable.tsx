@@ -86,7 +86,8 @@ export function DataTable<RecordType extends RaRecord = any>({
 		setPerPage,
 		sort,
 		setSort,
-		isFetching,
+		isPending,
+		isPlaceholderData,
 		hasNextPage,
 		resource,
 		filterValues,
@@ -130,7 +131,7 @@ export function DataTable<RecordType extends RaRecord = any>({
 		<>
 			<RecordTable<RecordType>
 				records={records}
-				fetching={isFetching}
+				fetching={isPending || isPlaceholderData}
 				columns={columns}
 				{...(known > smallestPage && {
 					totalRecords: known,

@@ -17,7 +17,7 @@ export type AsyncStateStylesNames = "skeleton" | "error" | "empty" | "actions" |
 export interface AsyncStateProps extends StylesApiProps<AsyncStateFactory> {
 	/** The content, once it has loaded */
 	children?: ReactNode;
-	/** Shows the skeleton in place of the content, as well as while `query` is pending */
+	/** Shows the skeleton in place of the content, as well as while `query` is loading */
 	loading?: boolean;
 	/** Replaces the default skeleton */
 	skeleton?: ReactNode;
@@ -25,8 +25,8 @@ export interface AsyncStateProps extends StylesApiProps<AsyncStateFactory> {
 	error?: { message: string } | null;
 	/** Adds a retry button to the error, instead of `query`'s refetch */
 	onRetry?: () => void;
-	/** Shows this query's state, such as a TanStack Query result's: the skeleton while it's pending, then its error with a retry button that refetches it */
-	query?: { isPending?: boolean; error: { message: string } | null; refetch: () => unknown };
+	/** Shows this query's state, such as a TanStack Query result's: the skeleton while it's loading, then its error with a retry button that refetches it */
+	query?: { isLoading?: boolean; error: { message: string } | null; refetch: () => unknown };
 	/** Shows the empty state in place of the content */
 	empty?: boolean;
 	/** Turns the empty state into "nothing matches", with a button that calls it */
@@ -104,7 +104,7 @@ export const AsyncState = factory<AsyncStateFactory>((_props) => {
 	const error = ownError ?? query?.error;
 	const onRetry = ownRetry ?? (query && (() => void query.refetch()));
 
-	if (loading || query?.isPending) {
+	if (loading || query?.isLoading) {
 		return (
 			skeleton ?? (
 				<Stack gap="sm" aria-busy {...getStyles("skeleton")}>
