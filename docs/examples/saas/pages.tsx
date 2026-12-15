@@ -14,7 +14,7 @@ import { AsyncState, ConfirmAction, PageHeader, Panel, SettingsLayout, useAsyncA
 import {
 	ApiKeysTable,
 	BillingOverview,
-	CancelSubscriptionFlow,
+	CancelSubscription,
 	CreateApiKey,
 	CreateWebhook,
 	InviteMembers,
@@ -103,9 +103,9 @@ export function OverviewPage() {
 					<Usage plan={subscription.data.plan} seats={subscription.data.seats} />
 				</Panel>
 			)}
-			<Panel title="Latest jobs">
+			<Panel title="Latest jobs" bodyPadding={0}>
 				<AsyncState query={runs} loading={runs.isPending}>
-					<RunsTable runs={runs.data?.slice(0, 3) ?? []} />
+					<RunsTable runs={runs.data?.slice(0, 3) ?? []} withTableBorder={false} />
 				</AsyncState>
 			</Panel>
 		</Stack>
@@ -122,8 +122,6 @@ export function JobsPage() {
 			<AsyncState query={runs} loading={runs.isPending}>
 				<RunsTable
 					runs={runs.data ?? []}
-					withTableBorder
-					borderRadius="md"
 					renderDetails={(run) => <Attempts runId={run.id} />}
 					onRetry={async (run) => {
 						await api.jobs.retry(run.id);
@@ -174,7 +172,7 @@ function MembersPage() {
 					seats={
 						subscription.data && {
 							used: (members.data?.length ?? 0) + (invites.data?.length ?? 0),
-							total: subscription.data.seats,
+							limit: subscription.data.seats,
 						}
 					}
 					onSubmit={async (invite) => {
@@ -191,8 +189,6 @@ function MembersPage() {
 					invites={invites.data}
 					roles={roles.data ?? []}
 					currentUserId="usr_1"
-					withTableBorder
-					borderRadius="md"
 					onRoleChange={async (member, role) => {
 						await api.members.changeRole(member.id, role);
 						await refetch("members");
@@ -201,8 +197,8 @@ function MembersPage() {
 						await api.members.remove(member.id);
 						await refetch("members");
 					}}
-					onResetTwoStep={async (member) => {
-						await api.members.resetTwoStep(member.id);
+					onResetMfa={async (member) => {
+						await api.members.resetMfa(member.id);
 						await refetch("members");
 					}}
 					onRevokeInvite={async (invite) => {
@@ -255,7 +251,7 @@ function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangePr
 			]}
 			dueToday={Math.max(0, credit + charge)}
 			currency="EUR"
-			nextRenewal={{ amount: to, date: renewsAt }}
+			nextRenewal={{ amount: to, renewsAt }}
 			onConfirm={async () => {
 				await api.billing.changePlan(chosen.id, interval);
 				await refetch("subscription");
@@ -342,10 +338,11 @@ function BillingPage() {
 					/>
 				)}
 			</Modal>
-			<Panel title="Invoices">
+			<Panel title="Invoices" bodyPadding={0}>
 				<AsyncState query={invoices} loading={invoices.isPending}>
 					<InvoicesTable
 						invoices={invoices.data ?? []}
+						withTableBorder={false}
 						statusLabels={invoiceStatuses}
 						onDownload={api.billing.invoiceFile}
 					/>
@@ -353,7 +350,7 @@ function BillingPage() {
 			</Panel>
 			{current && plan && current.status !== "canceled" && (
 				<Group>
-					<CancelSubscriptionFlow
+					<CancelSubscription
 						reasons={cancellationReasons}
 						endsAt={current.renewsAt}
 						offer={({ reason, close }) =>
@@ -367,7 +364,7 @@ function BillingPage() {
 						<Button variant="light" color="danger">
 							Cancel subscription
 						</Button>
-					</CancelSubscriptionFlow>
+					</CancelSubscription>
 				</Group>
 			)}
 		</Stack>
@@ -645,8 +642,6 @@ function ApiKeysPage() {
 				<ApiKeysTable
 					keys={keys.data ?? []}
 					scopes={scopes}
-					withTableBorder
-					borderRadius="md"
 					onRevoke={async (key) => {
 						await api.developers.revokeKey(key.id);
 						await refetch("api-keys");
@@ -679,8 +674,6 @@ function WebhooksPage() {
 			<AsyncState query={webhooks} loading={webhooks.isPending}>
 				<WebhooksTable
 					endpoints={webhooks.data ?? []}
-					withTableBorder
-					borderRadius="md"
 					onToggle={async (endpoint, enabled) => {
 						await api.developers.toggleWebhook(endpoint.id, enabled);
 						await refetch("webhooks");

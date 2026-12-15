@@ -1,9 +1,9 @@
-# InviteAcceptCard
+# AcceptInviteCard
 
 <!-- description: An invitation to join a workspace, with who sent it, the role it gives and the address it went to, to accept or decline -->
 
 ```tsx
-import { InviteAcceptCard } from "mantine-saas-kit";
+import { AcceptInviteCard } from "mantine-saas-kit";
 ```
 
 ## Usage
@@ -14,7 +14,7 @@ import { InviteAcceptCard } from "mantine-saas-kit";
 
 <!-- props:start -->
 
-<!-- Generated from InviteAcceptCard.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+<!-- Generated from AcceptInviteCard.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
 | Prop             | Type                               | Default                                             | Description                                                                                               |
 | ---------------- | ---------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |

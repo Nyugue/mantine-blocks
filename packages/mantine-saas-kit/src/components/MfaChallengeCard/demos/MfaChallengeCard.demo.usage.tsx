@@ -1,7 +1,7 @@
 import { Button, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
-import { MfaChallenge } from "../MfaChallenge";
+import { MfaChallengeCard } from "../MfaChallengeCard";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
@@ -19,7 +19,7 @@ function Demo() {
 		);
 
 	return (
-		<MfaChallenge
+		<MfaChallengeCard
 			maw={380}
 			mx="auto"
 			signInHref="#sign-in"
@@ -34,7 +34,7 @@ function Demo() {
 
 const code = `
 import { Button, Stack, Text } from "@mantine/core";
-import { MfaChallenge } from "mantine-saas-kit";
+import { MfaChallengeCard } from "mantine-saas-kit";
 import { useState } from "react";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
@@ -53,7 +53,7 @@ function Demo() {
     );
 
   return (
-    <MfaChallenge
+    <MfaChallengeCard
       maw={380}
       mx="auto"
       signInHref="#sign-in"

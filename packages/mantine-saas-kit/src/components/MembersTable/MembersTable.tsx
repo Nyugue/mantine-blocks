@@ -6,7 +6,6 @@ import {
 	emptyValue,
 	Locked,
 	RecordTable,
-	type RecordTableProps,
 	RelativeTime,
 	type RowAction,
 	UserChip,
@@ -14,13 +13,11 @@ import {
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic } from "react";
 import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
+import type { TableBlockProps } from "../../shared/tableProps";
 
-export type MemberAction = "roleChange" | "resendInvite" | "revokeInvite" | "resetTwoStep" | "remove";
+export type MemberAction = "roleChange" | "resendInvite" | "revokeInvite" | "resetMfa" | "remove";
 
-export type MembersTableProps = Omit<
-	RecordTableProps<WorkspaceMember>,
-	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor" | "renderDetails" | "detailsTitle"
-> & {
+export type MembersTableProps = Omit<TableBlockProps<WorkspaceMember>, "renderDetails" | "detailsTitle"> & {
 	members: WorkspaceMember[];
 	/** Listed after the members, as invited */
 	invites?: WorkspaceInvite[];
@@ -33,8 +30,8 @@ export type MembersTableProps = Omit<
 	onResendInvite?: (invite: WorkspaceInvite) => unknown;
 	/** Adds a menu item to invites, which asks first and may be async */
 	onRevokeInvite?: (invite: WorkspaceInvite) => unknown;
-	/** Adds a menu item to members with two-step on, which asks first and may be async */
-	onResetTwoStep?: (member: WorkspaceMember) => unknown;
+	/** Adds a menu item to members with two-factor on, which asks first and may be async */
+	onResetMfa?: (member: WorkspaceMember) => unknown;
 	/** Adds a menu item to other members, which asks first and may be async */
 	onRemove?: (member: WorkspaceMember) => unknown;
 	/** Whether the user may take the actions it has handlers for, for all of them or each action and member or invite */
@@ -49,16 +46,16 @@ export type MembersTableProps = Omit<
 	roleLabel?: string;
 	/** @default "Status" */
 	statusLabel?: string;
-	/** @default "Two-step" */
-	twoStepLabel?: string;
+	/** @default "Two-factor" */
+	mfaLabel?: string;
 	/** @default "Last active" */
 	lastActiveLabel?: string;
 	/** After the user's own name @default "You" */
 	youLabel?: string;
 	/** @default "On" */
-	twoStepOnLabel?: string;
+	mfaOnLabel?: string;
 	/** @default "Off" */
-	twoStepOffLabel?: string;
+	mfaOffLabel?: string;
 	/** Accessible name of a row's role @default (name) => `Role of ${name}` */
 	roleSelectLabel?: (name: string) => string;
 	/** Why the user's own role can't change @default "Someone else has to change your role" */
@@ -69,16 +66,14 @@ export type MembersTableProps = Omit<
 	revokeInviteLabel?: (name: string) => string;
 	/** @default "The link in the email stops working. You can invite them again later." */
 	revokeInviteConsequence?: ReactNode;
-	/** @default (name) => `Reset two-step of ${name}` */
-	resetTwoStepLabel?: (name: string) => string;
+	/** @default (name) => `Reset two-factor of ${name}` */
+	resetMfaLabel?: (name: string) => string;
 	/** @default "They set it up again the next time they sign in." */
-	resetTwoStepConsequence?: ReactNode;
+	resetMfaConsequence?: ReactNode;
 	/** @default (name) => `Remove ${name} from the workspace` */
 	removeLabel?: (name: string) => string;
 	/** @default (name) => `${name} loses access straight away.` */
 	removeConsequence?: (name: string) => ReactNode;
-	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
-	errorMessage?: ReactNode;
 };
 
 type MemberRow =
@@ -96,18 +91,18 @@ const defaultProps = {
 	memberLabel: "Member",
 	roleLabel: "Role",
 	statusLabel: "Status",
-	twoStepLabel: "Two-step",
+	mfaLabel: "Two-factor",
 	lastActiveLabel: "Last active",
 	youLabel: "You",
-	twoStepOnLabel: "On",
-	twoStepOffLabel: "Off",
+	mfaOnLabel: "On",
+	mfaOffLabel: "Off",
 	roleSelectLabel: (name: string) => `Role of ${name}`,
 	ownRoleReason: "Someone else has to change your role",
 	resendInviteLabel: (name: string) => `Resend the invite of ${name}`,
 	revokeInviteLabel: (name: string) => `Revoke the invite of ${name}`,
 	revokeInviteConsequence: "The link in the email stops working. You can invite them again later.",
-	resetTwoStepLabel: (name: string) => `Reset two-step of ${name}`,
-	resetTwoStepConsequence: "They set it up again the next time they sign in.",
+	resetMfaLabel: (name: string) => `Reset two-factor of ${name}`,
+	resetMfaConsequence: "They set it up again the next time they sign in.",
 	removeLabel: (name: string) => `Remove ${name} from the workspace`,
 	removeConsequence: (name: string) => `${name} loses access straight away.`,
 	errorMessage: "That didn't work. Try again.",
@@ -128,6 +123,7 @@ function RoleCell({ member, roles, label, errorMessage, onChange }: RoleCellProp
 	return (
 		<Select
 			size="xs"
+			miw="7.5rem"
 			data={roles.filter((candidate) => !candidate.disabledReason)}
 			value={role}
 			allowDeselect={false}
@@ -160,7 +156,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		onRoleChange,
 		onResendInvite,
 		onRevokeInvite,
-		onResetTwoStep,
+		onResetMfa,
 		onRemove,
 		access,
 		statusNamespace,
@@ -168,18 +164,18 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		memberLabel,
 		roleLabel,
 		statusLabel,
-		twoStepLabel,
+		mfaLabel,
 		lastActiveLabel,
 		youLabel,
-		twoStepOnLabel,
-		twoStepOffLabel,
+		mfaOnLabel,
+		mfaOffLabel,
 		roleSelectLabel,
 		ownRoleReason,
 		resendInviteLabel,
 		revokeInviteLabel,
 		revokeInviteConsequence,
-		resetTwoStepLabel,
-		resetTwoStepConsequence,
+		resetMfaLabel,
+		resetMfaConsequence,
 		removeLabel,
 		removeConsequence,
 		errorMessage,
@@ -235,13 +231,13 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		if (roleOf(member)?.disabledReason) return [];
 
 		return [
-			member.twoStep &&
-				onResetTwoStep &&
-				allow("resetTwoStep", member, {
-					label: resetTwoStepLabel(name),
+			member.mfa &&
+				onResetMfa &&
+				allow("resetMfa", member, {
+					label: resetMfaLabel(name),
 					icon: <IconShieldOff size="1em" aria-hidden />,
-					confirm: resetTwoStepConsequence,
-					run: () => onResetTwoStep(member),
+					confirm: resetMfaConsequence,
+					run: () => onResetMfa(member),
 				}),
 			onRemove &&
 				allow("remove", member, {
@@ -255,7 +251,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 	};
 
 	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
-	const withTwoStep = members.some((member) => member.twoStep !== undefined);
+	const withMfa = members.some((member) => member.mfa !== undefined);
 	const sortable = others.onSortStatusChange !== undefined;
 	const withLastActive = members.some((member) => member.lastActiveAt !== undefined);
 
@@ -312,18 +308,18 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 				},
 				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace, sortable },
 				{
-					accessor: "twoStep",
-					title: twoStepLabel,
-					hidden: !withTwoStep,
+					accessor: "mfa",
+					title: mfaLabel,
+					hidden: !withMfa,
 					visibleFrom: "sm",
 					render: (member) =>
-						member.invite || member.twoStep === undefined ? (
+						member.invite || member.mfa === undefined ? (
 							emptyValue
 						) : (
-							<Group gap={4} wrap="nowrap" c={member.twoStep ? "success" : "warning"}>
-								{member.twoStep ? <IconShieldCheck size="1em" aria-hidden /> : <IconShieldOff size="1em" aria-hidden />}
+							<Group gap={4} wrap="nowrap" c={member.mfa ? "success" : "warning"}>
+								{member.mfa ? <IconShieldCheck size="1em" aria-hidden /> : <IconShieldOff size="1em" aria-hidden />}
 								<Text size="sm" inherit>
-									{member.twoStep ? twoStepOnLabel : twoStepOffLabel}
+									{member.mfa ? mfaOnLabel : mfaOffLabel}
 								</Text>
 							</Group>
 						),
@@ -333,7 +329,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					title: lastActiveLabel,
 					sortable,
 					hidden: !withLastActive,
-					visibleFrom: "sm",
+					visibleFrom: "xl",
 					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
 				},
 			]}

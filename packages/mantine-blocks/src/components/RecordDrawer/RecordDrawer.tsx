@@ -39,12 +39,12 @@ export interface RecordDrawerProps
 	onPrevious?: () => void;
 	/** Adds an arrow and the `j` key */
 	onNext?: () => void;
-	/** The records the arrows move through, by id, such as a table's page: with `recordId` and `onNavigate`, in place of `position`, `onPrevious` and `onNext` */
-	ids?: RecordId[];
-	/** The open record's id, among `ids` */
+	/** The records the arrows move through, by id, such as a table's page: with `recordId` and `onRecordChange`, in place of `position`, `onPrevious` and `onNext` */
+	recordIds?: RecordId[];
+	/** The open record's id, among `recordIds` */
 	recordId?: RecordId | null;
-	/** Opens the record before or after it in `ids`, from an arrow or the `j` and `k` keys */
-	onNavigate?: (id: RecordId) => void;
+	/** Opens the record before or after it in `recordIds`, from an arrow or the `j` and `k` keys */
+	onRecordChange?: (id: RecordId) => void;
 	/** The record's details */
 	children?: ReactNode;
 	/** @default "Previous" */
@@ -91,9 +91,9 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 		position,
 		onPrevious: ownPrevious,
 		onNext: ownNext,
-		ids,
+		recordIds,
 		recordId,
-		onNavigate,
+		onRecordChange,
 		children,
 		previousLabel,
 		nextLabel,
@@ -132,14 +132,14 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 
 	const [{ locale }] = useFormatSettings();
 
-	const index = ids?.findIndex((id) => String(id) === String(recordId)) ?? -1;
-	const listed = onNavigate !== undefined && index >= 0;
+	const index = recordIds?.findIndex((id) => String(id) === String(recordId)) ?? -1;
+	const listed = onRecordChange !== undefined && index >= 0;
 	const step = (offset: number) => {
-		const id = ids?.[index + offset];
+		const id = recordIds?.[index + offset];
 
-		if (id !== undefined) onNavigate?.(id);
+		if (id !== undefined) onRecordChange?.(id);
 	};
-	const record = position ?? (listed && ids ? { index, total: ids.length } : undefined);
+	const record = position ?? (listed && recordIds ? { index, total: recordIds.length } : undefined);
 	const onPrevious = ownPrevious ?? (listed ? () => step(-1) : undefined);
 	const onNext = ownNext ?? (listed ? () => step(1) : undefined);
 

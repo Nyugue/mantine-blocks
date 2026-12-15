@@ -43,7 +43,7 @@ export interface CommandPaletteProps
 	/** Between the keys of a place's `shortcut` @default "then" */
 	thenLabel?: string;
 	/** Describes the palette's shortcut in the shortcuts dialog @default "Open the command palette" */
-	shortcutLabel?: string;
+	shortcutDescription?: string;
 	/** Opens the `ShortcutsDialog`, listed while one is mounted @default "Keyboard shortcuts" */
 	shortcutsLabel?: string;
 	/** Finds records for the typed text, usually through your API, and lists them first */
@@ -89,7 +89,7 @@ const defaultProps = {
 	placeholder: "Search or run a command",
 	navigationLabel: "Go to",
 	thenLabel: "then",
-	shortcutLabel: "Open the command palette",
+	shortcutDescription: "Open the command palette",
 	shortcutsLabel: "Keyboard shortcuts",
 	recordsLabel: "Records",
 	recentLabel: entitySearchDefaults.recentLabel,
@@ -146,7 +146,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 		placeholder,
 		navigationLabel,
 		thenLabel,
-		shortcutLabel,
+		shortcutDescription,
 		shortcutsLabel,
 		search,
 		recents,
@@ -182,7 +182,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 	const { actions, running, run } = useRegisteredActions();
 	const dialog = useShortcutsDialog();
 
-	useShortcut(shortcut, spotlight.open, { description: shortcutLabel });
+	useShortcut(shortcut, spotlight.open, { description: shortcutDescription });
 
 	const { trimmed, options, loading, showingRecents } = records;
 	const searching = search !== undefined && loading && !showingRecents;

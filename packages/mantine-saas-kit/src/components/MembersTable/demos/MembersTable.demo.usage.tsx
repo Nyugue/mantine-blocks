@@ -18,7 +18,7 @@ const initialMembers: WorkspaceMember[] = [
 		user: { name: "Ada Moreau", email: "ada@example.com" },
 		role: "owner",
 		status: "active",
-		twoStep: true,
+		mfa: true,
 		lastActiveAt: new Date(now - hour / 4),
 	},
 	{
@@ -26,7 +26,7 @@ const initialMembers: WorkspaceMember[] = [
 		user: { name: "Bilal Haddad", email: "bilal@example.com" },
 		role: "admin",
 		status: "active",
-		twoStep: true,
+		mfa: true,
 		lastActiveAt: new Date(now - 3 * hour),
 	},
 	{
@@ -34,7 +34,7 @@ const initialMembers: WorkspaceMember[] = [
 		user: { name: "Chen Wei", email: "chen@example.com" },
 		role: "member",
 		status: "active",
-		twoStep: false,
+		mfa: false,
 		lastActiveAt: new Date(now - 50 * hour),
 	},
 	{
@@ -42,7 +42,7 @@ const initialMembers: WorkspaceMember[] = [
 		user: { name: "Dana Okafor", email: "dana@example.com" },
 		role: "member",
 		status: "suspended",
-		twoStep: true,
+		mfa: true,
 		lastActiveAt: new Date(now - 400 * hour),
 	},
 ];
@@ -60,8 +60,6 @@ function Demo() {
 
 	return (
 		<MembersTable
-			withTableBorder
-			borderRadius="md"
 			members={members}
 			invites={invites}
 			roles={roles}
@@ -70,9 +68,9 @@ function Demo() {
 				await wait();
 				change(member.id, { role });
 			}}
-			onResetTwoStep={async (member) => {
+			onResetMfa={async (member) => {
 				await wait();
-				change(member.id, { twoStep: false });
+				change(member.id, { mfa: false });
 			}}
 			onResendInvite={wait}
 			onRemove={async (member) => {
@@ -107,7 +105,7 @@ const initialMembers: WorkspaceMember[] = [
     user: { name: "Ada Moreau", email: "ada@example.com" },
     role: "owner",
     status: "active",
-    twoStep: true,
+    mfa: true,
     lastActiveAt: new Date(now - hour / 4),
   },
   {
@@ -115,7 +113,7 @@ const initialMembers: WorkspaceMember[] = [
     user: { name: "Bilal Haddad", email: "bilal@example.com" },
     role: "admin",
     status: "active",
-    twoStep: true,
+    mfa: true,
     lastActiveAt: new Date(now - 3 * hour),
   },
   {
@@ -123,7 +121,7 @@ const initialMembers: WorkspaceMember[] = [
     user: { name: "Chen Wei", email: "chen@example.com" },
     role: "member",
     status: "active",
-    twoStep: false,
+    mfa: false,
     lastActiveAt: new Date(now - 50 * hour),
   },
   {
@@ -131,7 +129,7 @@ const initialMembers: WorkspaceMember[] = [
     user: { name: "Dana Okafor", email: "dana@example.com" },
     role: "member",
     status: "suspended",
-    twoStep: true,
+    mfa: true,
     lastActiveAt: new Date(now - 400 * hour),
   },
 ];
@@ -149,8 +147,6 @@ function Demo() {
 
   return (
     <MembersTable
-      withTableBorder
-      borderRadius="md"
       members={members}
       invites={invites}
       roles={roles}
@@ -159,9 +155,9 @@ function Demo() {
         await wait();
         change(member.id, { role });
       }}
-      onResetTwoStep={async (member) => {
+      onResetMfa={async (member) => {
         await wait();
-        change(member.id, { twoStep: false });
+        change(member.id, { mfa: false });
       }}
       onResendInvite={wait}
       onRemove={async (member) => {

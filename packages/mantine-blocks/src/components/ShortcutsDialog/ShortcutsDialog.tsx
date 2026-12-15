@@ -37,7 +37,7 @@ export interface ShortcutsDialogProps
 	/** @default "Keyboard shortcuts" */
 	title?: ReactNode;
 	/** Describes the dialog's own shortcut in the list @default "Show keyboard shortcuts" */
-	shortcutLabel?: string;
+	shortcutDescription?: string;
 }
 
 export type ShortcutsDialogFactory = Factory<{
@@ -49,7 +49,7 @@ const defaultProps = {
 	shortcut: "?",
 	title: "Keyboard shortcuts",
 	closeLabel: "Close",
-	shortcutLabel: "Show keyboard shortcuts",
+	shortcutDescription: "Show keyboard shortcuts",
 } satisfies Partial<ShortcutsDialogProps>;
 
 function byGroup(shortcuts: RegisteredShortcut[]) {
@@ -72,7 +72,7 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 		onClose,
 		closeLabel,
 		title,
-		shortcutLabel,
+		shortcutDescription,
 		classNames,
 		styles,
 		unstyled,
@@ -103,7 +103,7 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 
 	const store = use(ShortcutStoreContext);
 
-	useShortcut(shortcut, () => setOpened(true), { description: shortcutLabel });
+	useShortcut(shortcut, () => setOpened(true), { description: shortcutDescription });
 
 	useEffect(() => {
 		store?.setDialog({ shortcut });

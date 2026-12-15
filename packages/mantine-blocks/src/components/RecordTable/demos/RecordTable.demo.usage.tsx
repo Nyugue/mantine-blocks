@@ -60,8 +60,6 @@ function Demo() {
 
 	return (
 		<RecordTable<Order>
-			withTableBorder
-			borderRadius="md"
 			records={orders}
 			columns={[
 				{ accessor: "id", title: "Order", render: (order) => `#${order.id}`, href: (order) => `#order-${order.id}` },
@@ -128,8 +126,6 @@ function Demo() {
 
   return (
     <RecordTable<Order>
-      withTableBorder
-      borderRadius="md"
       records={orders}
       columns={[
         { accessor: "id", title: "Order", render: (order) => \`#\${order.id}\`, href: (order) => \`#order-\${order.id}\` },

@@ -1,5 +1,4 @@
 import {
-	Alert,
 	Anchor,
 	type BoxProps,
 	Button,
@@ -7,17 +6,15 @@ import {
 	type ElementProps,
 	type Factory,
 	factory,
-	Paper,
-	Stack,
 	type StylesApiProps,
 	Text,
 	TextInput,
-	Title,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { AuthCard } from "../../shared/AuthCard";
 import type { PasswordRule } from "../../shared/passwordRules";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
 import { NewPasswordInput } from "../NewPasswordInput/NewPasswordInput";
@@ -193,99 +190,76 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	};
 
 	return (
-		<Paper
-			component="form"
-			withBorder
-			p="xl"
-			noValidate
-			onSubmit={(event) => {
-				event.preventDefault();
-				submit();
-			}}
-			{...getStyles("root")}
+		<AuthCard
+			getStyles={getStyles}
+			title={title}
+			description={description}
+			failure={failure}
+			onSubmit={submit}
 			{...others}
 		>
-			<Stack gap="md" {...getStyles("inner")}>
-				<div {...getStyles("header")}>
-					<Title order={1} size="h3" {...getStyles("title")}>
-						{title}
-					</Title>
-					{description && (
-						<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
-							{description}
-						</Text>
-					)}
-				</div>
-
-				{failure && (
-					<Alert color="danger" variant="light" role="alert">
-						{failure}
-					</Alert>
-				)}
-
-				{providers && onProvider && (
-					<>
-						<ProviderButtons
-							providers={providers}
-							label={providerLabel}
-							pending={redirecting}
-							disabled={submitting}
-							onPick={(provider) => {
-								action.run(() => onProvider(provider), "provider");
-							}}
-						/>
-						<Divider label={orLabel} labelPosition="center" />
-					</>
-				)}
-
-				{withName && (
-					<TextInput
-						ref={nameInput}
-						label={nameLabel}
-						autoComplete="name"
-						value={name}
-						onChange={(event) => setName(event.currentTarget.value)}
-						error={problems.includes("name") && missingNameMessage}
+			{providers && onProvider && (
+				<>
+					<ProviderButtons
+						providers={providers}
+						label={providerLabel}
+						pending={redirecting}
+						disabled={submitting}
+						onPick={(provider) => {
+							action.run(() => onProvider(provider), "provider");
+						}}
 					/>
-				)}
+					<Divider label={orLabel} labelPosition="center" />
+				</>
+			)}
 
+			{withName && (
 				<TextInput
-					ref={emailInput}
-					label={emailLabel}
-					placeholder={emailPlaceholder}
-					type="email"
-					autoComplete="email"
-					value={email}
-					onChange={(event) => setEmail(event.currentTarget.value)}
-					error={problems.includes("email") && invalidEmailMessage}
+					ref={nameInput}
+					label={nameLabel}
+					autoComplete="name"
+					value={name}
+					onChange={(event) => setName(event.currentTarget.value)}
+					error={problems.includes("name") && missingNameMessage}
 				/>
+			)}
 
-				<NewPasswordInput
-					ref={passwordInput}
-					label={passwordLabel}
-					rules={passwordRules}
-					value={password}
-					onChange={(event) => setPassword(event.currentTarget.value)}
-					error={problems.includes("password") && weakPasswordMessage}
-				/>
+			<TextInput
+				ref={emailInput}
+				label={emailLabel}
+				placeholder={emailPlaceholder}
+				type="email"
+				autoComplete="email"
+				value={email}
+				onChange={(event) => setEmail(event.currentTarget.value)}
+				error={problems.includes("email") && invalidEmailMessage}
+			/>
 
-				<Button type="submit" fullWidth loading={submitting} disabled={redirecting || password === ""}>
-					{submitLabel}
-				</Button>
+			<NewPasswordInput
+				ref={passwordInput}
+				label={passwordLabel}
+				rules={passwordRules}
+				value={password}
+				onChange={(event) => setPassword(event.currentTarget.value)}
+				error={problems.includes("password") && weakPasswordMessage}
+			/>
 
-				{terms && (
-					<Text size="xs" c="dimmed" ta="center" {...getStyles("terms")}>
-						{terms}
-					</Text>
-				)}
+			<Button type="submit" fullWidth loading={submitting} disabled={redirecting}>
+				{submitLabel}
+			</Button>
 
-				{signInHref && (
-					<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
-						{signInLabel}
-					</Anchor>
-				)}
-			</Stack>
-		</Paper>
+			{terms && (
+				<Text size="xs" c="dimmed" ta="center" {...getStyles("terms")}>
+					{terms}
+				</Text>
+			)}
+
+			{signInHref && (
+				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+					{signInLabel}
+				</Anchor>
+			)}
+		</AuthCard>
 	);
 });
 

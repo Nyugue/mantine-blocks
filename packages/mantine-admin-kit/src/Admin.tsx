@@ -14,7 +14,7 @@ import polyglotI18nProvider from "ra-i18n-polyglot";
 import englishMessages from "ra-language-english";
 import { type ReactNode, useMemo } from "react";
 import { AdminNotifications } from "./AdminNotifications";
-import { DefinitionsContext, type ResourceDefinition } from "./defineResource";
+import { DefinitionsContext, type ResourceDefinition, useDefinition } from "./defineResource";
 import { CreatePage, EditPage } from "./FormPages";
 import { fieldTypes } from "./fieldTypes";
 import { resolvingDateRanges } from "./filterValues";
@@ -145,8 +145,10 @@ function AdminLoading() {
 }
 
 function ListPage() {
+	const { sort } = useDefinition("Admin");
+
 	return (
-		<List>
+		<List sort={sort} perPage={25}>
 			<ResourceFilterBar />
 			<ResourceTable />
 		</List>

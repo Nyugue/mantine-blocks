@@ -155,13 +155,13 @@ const user = { id: "usr_1", name: "Ada Moreau", email: "ada@northwind.dev" };
 
 const db = {
 	members: [
-		{ id: "usr_1", user, role: "owner", status: "active", twoStep: true, lastActiveAt: new Date(now) },
+		{ id: "usr_1", user, role: "owner", status: "active", mfa: true, lastActiveAt: new Date(now) },
 		{
 			id: "usr_2",
 			user: { name: "Bruno Silva", email: "bruno@northwind.dev" },
 			role: "admin",
 			status: "active",
-			twoStep: true,
+			mfa: true,
 			lastActiveAt: new Date(now - 2 * 3_600_000),
 		},
 		{
@@ -169,7 +169,7 @@ const db = {
 			user: { name: "Chloé Martin", email: "chloe@northwind.dev" },
 			role: "member",
 			status: "active",
-			twoStep: false,
+			mfa: false,
 			lastActiveAt: new Date(now - 3 * day),
 		},
 		{
@@ -177,7 +177,7 @@ const db = {
 			user: { name: "Dev Patel", email: "dev@northwind.dev" },
 			role: "viewer",
 			status: "suspended",
-			twoStep: false,
+			mfa: false,
 			lastActiveAt: new Date(now - 40 * day),
 		},
 	] as WorkspaceMember[],
@@ -328,7 +328,7 @@ const db = {
 			responseStatus: 500,
 			duration: 3012,
 			attempt: 3,
-			at: new Date(now - 2 * day),
+			sentAt: new Date(now - 2 * day),
 			request: { type: "invoice.payment_failed", invoice: { number: "INV-2026-0045" } },
 			response: { error: "Internal Server Error" },
 		},
@@ -446,7 +446,7 @@ export const api = {
 	},
 	invite: {
 		get: async () => ({
-			workspace: { name: "Northwind Analytics" },
+			workspace: { name: "Northwind" },
 			invitedBy: { name: user.name, email: user.email },
 			role: "Member",
 			email: "emma@northwind.dev",
@@ -459,7 +459,7 @@ export const api = {
 				user: { name: "Emma Laurent", email: "emma@northwind.dev" },
 				role: "member",
 				status: "active",
-				twoStep: false,
+				mfa: false,
 				lastActiveAt: new Date(),
 			});
 		},
@@ -504,9 +504,9 @@ export const api = {
 			await wait();
 			db.members = db.members.filter((member) => member.id !== id);
 		},
-		resetTwoStep: async (id: string | number) => {
+		resetMfa: async (id: string | number) => {
 			await wait();
-			db.members = db.members.map((member) => (member.id === id ? { ...member, twoStep: false } : member));
+			db.members = db.members.map((member) => (member.id === id ? { ...member, mfa: false } : member));
 		},
 		revokeInvite: async (id: string | number) => {
 			await wait();
@@ -627,7 +627,7 @@ export const api = {
 				responseStatus: 200,
 				duration: 201,
 				attempt: (delivery.attempt ?? 1) + 1,
-				at: new Date(),
+				sentAt: new Date(),
 				response: { ok: true },
 			});
 		},

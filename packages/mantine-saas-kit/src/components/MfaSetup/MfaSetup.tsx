@@ -194,6 +194,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 								type="number"
 								oneTimeCode
 								ariaLabel={codeLabel}
+								placeholder=""
 								error={Boolean(verification.failure)}
 								disabled={verification.pending}
 								{...getStyles("pin")}

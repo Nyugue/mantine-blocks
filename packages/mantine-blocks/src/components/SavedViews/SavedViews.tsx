@@ -60,7 +60,7 @@ export interface SavedViewsProps extends BoxProps, StylesApiProps<SavedViewsFact
 		state: SavedViewState;
 	}) => SavedView["id"] | Promise<SavedView["id"]>;
 	/** Adds Delete to the menu of the open view */
-	onDelete?: (id: SavedView["id"]) => void | Promise<void>;
+	onDelete?: (id: SavedView["id"]) => unknown;
 	/** The first tab, which resets the list to its defaults @default "All" */
 	defaultLabel?: string;
 	/** Follows the name of a view that was changed since it was opened @default "Modified" */

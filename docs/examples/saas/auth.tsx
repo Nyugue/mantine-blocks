@@ -3,15 +3,16 @@ import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AsyncState, notifications } from "mantine-blocks";
 import {
+	AcceptInviteCard,
 	CheckEmailCard,
 	ForgotPasswordCard,
-	InviteAcceptCard,
-	MfaChallenge,
+	MfaChallengeCard,
 	passwordRules,
 	ResetPasswordCard,
 	SignInCard,
 	SignUpCard,
 } from "mantine-saas-kit";
+import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { api } from "./api";
 import { base } from "./base";
@@ -22,6 +23,14 @@ const providers = [
 	{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
 	{ value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
 ];
+
+function ExampleNote({ children }: { children: ReactNode }) {
+	return (
+		<Text size="sm" c="dimmed" ta="center" mt="md">
+			{children}
+		</Text>
+	);
+}
 
 function useEnter() {
 	const navigate = useNavigate();
@@ -38,32 +47,34 @@ export function SignInPage() {
 	const enter = useEnter();
 
 	return (
-		<SignInCard
-			description='Any email signs in, while the password "wrong" and GitHub fail.'
-			defaultEmail="ada@northwind.dev"
-			methods={["password", "link"]}
-			forgotPasswordHref={`${base}/forgot-password`}
-			signUpHref={`${base}/sign-up`}
-			providers={providers}
-			onProvider={async (provider) => {
-				await api.auth.signInWith(provider);
-				await enter();
-			}}
-			onSubmit={async (values) => {
-				if (values.method === "link") {
-					await api.auth.sendReset(values.email);
-					navigate(`${base}/check-email`, { state: { email: values.email } });
-					return;
-				}
-				const { mfa } = await api.auth.signIn(values);
-				if (mfa) {
-					navigate(`${base}/two-factor`);
-					return;
-				}
-				await api.auth.completeSignIn();
-				await enter();
-			}}
-		/>
+		<>
+			<SignInCard
+				defaultEmail="ada@northwind.dev"
+				methods={["password", "link"]}
+				forgotPasswordHref={`${base}/forgot-password`}
+				signUpHref={`${base}/sign-up`}
+				providers={providers}
+				onProvider={async (provider) => {
+					await api.auth.signInWith(provider);
+					await enter();
+				}}
+				onSubmit={async (values) => {
+					if (values.method === "link") {
+						await api.auth.sendReset(values.email);
+						navigate(`${base}/check-email`, { state: { email: values.email } });
+						return;
+					}
+					const { mfa } = await api.auth.signIn(values);
+					if (mfa) {
+						navigate(`${base}/two-factor`);
+						return;
+					}
+					await api.auth.completeSignIn();
+					await enter();
+				}}
+			/>
+			<ExampleNote>Any email signs in, while the password "wrong" and GitHub fail.</ExampleNote>
+		</>
 	);
 }
 
@@ -71,14 +82,16 @@ export function TwoFactorPage() {
 	const enter = useEnter();
 
 	return (
-		<MfaChallenge
-			description="Enter the code from your authenticator app. Any code but 000000 works here."
-			signInHref={`${base}/sign-in`}
-			onSubmit={async ({ code }) => {
-				await api.auth.verify(code);
-				await enter();
-			}}
-		/>
+		<>
+			<MfaChallengeCard
+				signInHref={`${base}/sign-in`}
+				onSubmit={async ({ code }) => {
+					await api.auth.verify(code);
+					await enter();
+				}}
+			/>
+			<ExampleNote>Any code but 000000 works here.</ExampleNote>
+		</>
 	);
 }
 
@@ -130,13 +143,13 @@ export function ForgotPasswordPage() {
 				signInHref={`${base}/sign-in`}
 				onSubmit={api.auth.sendReset}
 			/>
-			<Text size="sm" c="dimmed" ta="center">
+			<ExampleNote>
 				This example sends no email:{" "}
 				<Anchor inherit renderRoot={(props) => <Link {...props} to={`${base}/reset-password`} />}>
 					open the reset link
 				</Anchor>
 				.
-			</Text>
+			</ExampleNote>
 		</>
 	);
 }
@@ -165,7 +178,7 @@ export function InvitePage() {
 	return (
 		<AsyncState query={invite} loading={invite.isPending}>
 			{invite.data && (
-				<InviteAcceptCard
+				<AcceptInviteCard
 					workspace={invite.data.workspace}
 					invitedBy={invite.data.invitedBy}
 					memberRole={invite.data.role}

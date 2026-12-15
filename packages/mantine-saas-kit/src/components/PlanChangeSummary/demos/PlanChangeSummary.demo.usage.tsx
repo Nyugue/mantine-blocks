@@ -21,7 +21,7 @@ function Demo() {
 					]}
 					dueToday={3700}
 					currency="EUR"
-					nextRenewal={{ amount: 4900, date: "2027-01-14" }}
+					nextRenewal={{ amount: 4900, renewsAt: "2027-01-14" }}
 					onConfirm={async () => {
 						await wait();
 						close();
@@ -54,7 +54,7 @@ function Demo() {
           ]}
           dueToday={3700}
           currency="EUR"
-          nextRenewal={{ amount: 4900, date: "2027-01-14" }}
+          nextRenewal={{ amount: 4900, renewsAt: "2027-01-14" }}
           onConfirm={async () => {
             await api.changePlan("pro");
             close();

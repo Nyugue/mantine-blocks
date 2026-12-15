@@ -12,6 +12,8 @@ import {
 	Skeleton,
 	Text,
 	Tooltip,
+	useMantineTheme,
+	useMatches,
 	useProps,
 	VisuallyHidden,
 } from "@mantine/core";
@@ -130,6 +132,8 @@ export type RecordTableFactory = Factory<{
 
 const defaultProps = {
 	defaultColumnProps: { noWrap: true },
+	withTableBorder: true,
+	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
 	actionsLabel: "Actions",
 	moreActionsLabel: "More actions",
@@ -174,15 +178,19 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 	const { linkComponent: Link } = useBlocksSettings();
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [confirming, setConfirming] = useState(false);
+	const theme = useMantineTheme();
 
 	const { label, icon, tone, run: act, confirm, fields, schema, defaultValues, disabledReason } = action;
+
+	const hover = tone && !failure ? theme.variantColorResolver({ color: tone, variant: "subtle", theme }) : undefined;
 
 	const button = (
 		<RowDownload action={action} onStart={clearFailure} onError={(error) => run(() => Promise.reject(error))}>
 			{(download, downloading) => (
 				<ActionIcon
 					variant="subtle"
-					color={failure ? "danger" : (tone ?? "neutral")}
+					color={failure ? "danger" : "neutral"}
+					style={hover ? { "--ai-hover": hover.hover, "--ai-hover-color": hover.color } : undefined}
 					aria-label={label}
 					loading={pending || downloading}
 					renderRoot={linkRoot(Link, action)}
@@ -369,6 +377,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const fieldType = useFieldTypes();
 	const { linkComponent: Link } = useBlocksSettings();
 	const { search, where } = useFilters();
+	const wide = useMatches({ base: false, sm: true });
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
 	const records = others.records ?? [];
@@ -535,7 +544,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const table = (
 		<DataTable<Row>
-			pinLastColumn={withActions}
+			pinLastColumn={withActions && wide}
 			{...(others as object)}
 			onRowClick={onRowClick}
 			minHeight={minHeight}
@@ -587,9 +596,9 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				opened={Boolean(details?.opened && detailed)}
 				onClose={() => setDetails((current) => current && { ...current, opened: false })}
 				title={detailed && titleOf(detailed)}
-				ids={records.map(idOf)}
+				recordIds={records.map(idOf)}
 				recordId={details?.id}
-				onNavigate={openDetails}
+				onRecordChange={openDetails}
 			>
 				{detailed && renderDetails(detailed)}
 			</RecordDrawer>

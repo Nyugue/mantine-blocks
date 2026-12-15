@@ -1,4 +1,4 @@
-import { DataList, type DataListProps, type Factory, factory, useProps } from "@mantine/core";
+import { DataList, type DataListProps, type Factory, factory, Text, useProps } from "@mantine/core";
 import type { ReactNode } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
@@ -54,7 +54,13 @@ export const RecordDetails = factory<RecordDetailsFactory>((_props) => {
 				const value = readPath(record, field.name);
 				return empty(value) ? null : (
 					<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
-						<FieldValue {...field} value={value} />
+						{field.type === "longtext" && typeof value === "string" ? (
+							<Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
+								{value}
+							</Text>
+						) : (
+							<FieldValue {...field} value={value} />
+						)}
 					</RecordDetailsItem>
 				);
 			})}

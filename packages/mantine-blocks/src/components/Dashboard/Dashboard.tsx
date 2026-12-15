@@ -24,15 +24,7 @@ import { type FilterNode, previousPeriod, resolveFilters } from "../../core/filt
 import { useAsyncAction } from "../../shared/asyncAction";
 import { type ChartOptions, useChartTypes } from "../../shared/chartTypes";
 import { FieldFilter } from "../../shared/fieldTypes";
-import {
-	emptyState,
-	type FieldMap,
-	type FilterState,
-	mapFields,
-	sameState,
-	useFilterScope,
-	useFilters,
-} from "../../shared/filterScope";
+import { emptyState, type FilterState, sameState, useFilterScope, useFilters } from "../../shared/filterScope";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { FilterScope, type FilterScopeProps } from "../FilterScope/FilterScope";
 import { MetricCard, type MetricCardProps } from "../MetricCard/MetricCard";
@@ -45,13 +37,11 @@ export interface DashboardMetric
 		Pick<MetricCardProps, "type" | "description" | "icon" | "goodWhen" | "aggregate" | "sparkline"> {
 	/** Names its query: metrics with the same name and filters share one request */
 	name: string;
-	/** What it shows for the dashboard's filters, renamed by `map` and with their dates resolved in the provider's time zone: a number, in the currency's minor unit for money, or what its chart takes, usually rows. May return a promise. */
+	/** What it shows for the dashboard's filters, under the dashboard's field names and with their dates resolved in the provider's time zone: a number, in the currency's minor unit for money, or what its chart takes, usually rows. May return a promise. */
 	query: (where: FilterNode | undefined) => unknown;
-	/** New names for the dashboard's fields in this metric's `query` and `href`, such as `{ period: "issuedAt" }`, where `null` leaves a filter out */
-	map?: FieldMap;
 	/** Runs a number's query again on the period just before, and shows the change */
 	compare?: boolean;
-	/** Where the card links to, such as a list page on the same filters from `filtersHref`. It gets them renamed by `map`, with relative dates kept. */
+	/** Where the card links to, such as a list page on the same filters from `filtersHref`. It gets them with relative dates kept. */
 	href?: (where: FilterNode | undefined) => string;
 }
 
@@ -141,9 +131,9 @@ interface MetricProps {
 function Metric({ metric, chart, deltaLabel }: MetricProps) {
 	"use memo";
 
-	const { name, query, href, map, compare, ...card } = metric;
+	const { name, query, href, compare, ...card } = metric;
 	const [{ timeZone }] = useFormatSettings();
-	const where = mapFields(useFilters().where, map);
+	const { where } = useFilters();
 	const previousWhere = compare && !chart ? previousPeriod(where, { timeZone }) : undefined;
 
 	const current = useQuery({
@@ -178,7 +168,6 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 	const props = useProps("Dashboard", defaultProps, _props);
 	const {
 		fields,
-		map,
 		urlKey,
 		value,
 		defaultValue,
@@ -315,14 +304,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 	}, [refreshInterval]);
 
 	return (
-		<FilterScope
-			fields={fields}
-			map={map}
-			urlKey={urlKey}
-			value={value}
-			defaultValue={defaultValue}
-			onChange={onChange}
-		>
+		<FilterScope fields={fields} urlKey={urlKey} value={value} defaultValue={defaultValue} onChange={onChange}>
 			<DashboardContext
 				value={{
 					register,

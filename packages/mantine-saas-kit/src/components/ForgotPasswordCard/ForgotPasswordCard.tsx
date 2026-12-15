@@ -1,5 +1,4 @@
 import {
-	Alert,
 	Anchor,
 	type BoxProps,
 	Button,
@@ -7,17 +6,14 @@ import {
 	extractStyleProps,
 	type Factory,
 	factory,
-	Paper,
-	Stack,
 	type StylesApiProps,
-	Text,
 	TextInput,
-	Title,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { AuthCard } from "../../shared/AuthCard";
 import { CheckEmailCard, type CheckEmailCardProps } from "../CheckEmailCard/CheckEmailCard";
 
 export type ForgotPasswordCardStylesNames = "root" | "inner" | "header" | "title" | "description";
@@ -169,58 +165,35 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 	};
 
 	return (
-		<Paper
-			component="form"
-			withBorder
-			p="xl"
-			noValidate
-			onSubmit={(event) => {
-				event.preventDefault();
-				submit();
-			}}
-			{...getStyles("root")}
+		<AuthCard
+			getStyles={getStyles}
+			title={title}
+			description={description}
+			failure={submission.failure}
+			onSubmit={submit}
 			{...others}
 		>
-			<Stack gap="md" {...getStyles("inner")}>
-				<div {...getStyles("header")}>
-					<Title order={1} size="h3" {...getStyles("title")}>
-						{title}
-					</Title>
-					{description && (
-						<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
-							{description}
-						</Text>
-					)}
-				</div>
+			<TextInput
+				ref={emailInput}
+				label={emailLabel}
+				placeholder={emailPlaceholder}
+				type="email"
+				autoComplete="email"
+				value={email}
+				onChange={(event) => setEmail(event.currentTarget.value)}
+				error={invalidEmail && invalidEmailMessage}
+			/>
 
-				{submission.failure && (
-					<Alert color="danger" variant="light" role="alert">
-						{submission.failure}
-					</Alert>
-				)}
+			<Button type="submit" fullWidth loading={submission.pending}>
+				{submitLabel}
+			</Button>
 
-				<TextInput
-					ref={emailInput}
-					label={emailLabel}
-					placeholder={emailPlaceholder}
-					type="email"
-					autoComplete="email"
-					value={email}
-					onChange={(event) => setEmail(event.currentTarget.value)}
-					error={invalidEmail && invalidEmailMessage}
-				/>
-
-				<Button type="submit" fullWidth loading={submission.pending}>
-					{submitLabel}
-				</Button>
-
-				{signInHref && (
-					<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
-						{signInLabel}
-					</Anchor>
-				)}
-			</Stack>
-		</Paper>
+			{signInHref && (
+				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+					{signInLabel}
+				</Anchor>
+			)}
+		</AuthCard>
 	);
 });
 

@@ -35,7 +35,7 @@ export type UserStackFactory = Factory<{
 const defaultProps = {
 	max: 3,
 	size: "sm",
-	spacing: "xs",
+	spacing: 4,
 } satisfies Partial<UserStackProps>;
 
 export const UserStack = factory<UserStackFactory>((_props) => {

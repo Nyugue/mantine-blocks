@@ -31,7 +31,6 @@ function Demo() {
 
 	return (
 		<WebhooksTable
-			withTableBorder
 			endpoints={endpoints}
 			onToggle={(endpoint, enabled) =>
 				setEndpoints((current) => current.map((item) => (item.id === endpoint.id ? { ...item, enabled } : item)))
@@ -67,7 +66,6 @@ function Demo() {
 
 	return (
 		<WebhooksTable
-			withTableBorder
 			endpoints={endpoints}
 			onToggle={(endpoint, enabled) =>
 				setEndpoints((current) => current.map((item) => (item.id === endpoint.id ? { ...item, enabled } : item)))

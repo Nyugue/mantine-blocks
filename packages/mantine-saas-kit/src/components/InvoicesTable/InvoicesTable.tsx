@@ -1,7 +1,8 @@
 import { type Factory, factory, useProps } from "@mantine/core";
 import { IconDownload } from "@tabler/icons-react";
 import type { DateLike } from "mantine-blocks";
-import { RecordTable, type RecordTableProps } from "mantine-blocks";
+import { RecordTable } from "mantine-blocks";
+import type { TableBlockProps } from "../../shared/tableProps";
 
 export interface Invoice {
 	id: string | number;
@@ -15,10 +16,7 @@ export interface Invoice {
 	href?: string;
 }
 
-export type InvoicesTableProps = Omit<
-	RecordTableProps<Invoice>,
-	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
-> & {
+export type InvoicesTableProps = TableBlockProps<Invoice> & {
 	invoices: Invoice[];
 	/** Fetches an invoice's file, such as a PDF behind a login, for a download button on every invoice in place of `href`. A `File` keeps its name. */
 	onDownload?: (invoice: Invoice) => Promise<Blob> | Blob;

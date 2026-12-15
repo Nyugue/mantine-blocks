@@ -64,7 +64,7 @@ export interface ConfirmActionProps extends DialogStateProps, StylesApiProps<Con
 	disabledReason?: ReactNode;
 	/** Runs on confirm. The confirmation stays open while it runs and shows the error if it throws, with the messages of its `errors`, one per field, on their fields. */
 	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
-	onConfirm: (details: { reason?: string; values: Record<string, any> }) => void | Promise<void>;
+	onConfirm: (details: { reason?: string; values: Record<string, any> }) => unknown;
 	/** @default "Cancel" */
 	cancelLabel?: string;
 	/** @default "Reason" */

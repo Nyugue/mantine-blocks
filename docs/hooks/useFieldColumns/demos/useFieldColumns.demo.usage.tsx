@@ -88,7 +88,7 @@ function OrdersTable() {
   const sorted = state.sort ? matching.toSorted(by(state.sort)) : matching;
   const records = sorted.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
 
-  return <RecordTable withTableBorder borderRadius="md" records={records} totalRecords={matching.length} {...table} />;
+  return <RecordTable records={records} totalRecords={matching.length} {...table} />;
 }
 
 function Demo() {
@@ -208,7 +208,7 @@ function OrdersTable() {
 	const sorted = state.sort ? matching.toSorted(by(state.sort)) : matching;
 	const records = sorted.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
 
-	return <RecordTable withTableBorder borderRadius="md" records={records} totalRecords={matching.length} {...table} />;
+	return <RecordTable records={records} totalRecords={matching.length} {...table} />;
 }
 
 function Demo() {

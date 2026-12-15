@@ -1,21 +1,17 @@
 import {
-	Alert,
 	Anchor,
 	type BoxProps,
 	Button,
 	type ElementProps,
 	type Factory,
 	factory,
-	Paper,
-	Stack,
 	type StylesApiProps,
-	Text,
-	Title,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { AuthCard } from "../../shared/AuthCard";
 import type { PasswordRule } from "../../shared/passwordRules";
 import { NewPasswordInput } from "../NewPasswordInput/NewPasswordInput";
 
@@ -123,58 +119,35 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 	};
 
 	return (
-		<Paper
-			component="form"
-			withBorder
-			p="xl"
-			noValidate
-			onSubmit={(event) => {
-				event.preventDefault();
-				submit();
-			}}
-			{...getStyles("root")}
+		<AuthCard
+			getStyles={getStyles}
+			title={title}
+			description={description}
+			failure={submission.failure}
+			onSubmit={submit}
 			{...others}
 		>
-			<Stack gap="md" {...getStyles("inner")}>
-				<div {...getStyles("header")}>
-					<Title order={1} size="h3" {...getStyles("title")}>
-						{title}
-					</Title>
-					{description && (
-						<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
-							{description}
-						</Text>
-					)}
-				</div>
+			{email !== undefined && <input hidden readOnly name="username" autoComplete="username" value={email} />}
 
-				{submission.failure && (
-					<Alert color="danger" variant="light" role="alert">
-						{submission.failure}
-					</Alert>
-				)}
+			<NewPasswordInput
+				ref={passwordInput}
+				label={passwordLabel}
+				rules={passwordRules}
+				value={password}
+				onChange={(event) => setPassword(event.currentTarget.value)}
+				error={weak && weakPasswordMessage}
+			/>
 
-				{email !== undefined && <input hidden readOnly name="username" autoComplete="username" value={email} />}
+			<Button type="submit" fullWidth loading={submission.pending}>
+				{submitLabel}
+			</Button>
 
-				<NewPasswordInput
-					ref={passwordInput}
-					label={passwordLabel}
-					rules={passwordRules}
-					value={password}
-					onChange={(event) => setPassword(event.currentTarget.value)}
-					error={weak && weakPasswordMessage}
-				/>
-
-				<Button type="submit" fullWidth loading={submission.pending} disabled={password === ""}>
-					{submitLabel}
-				</Button>
-
-				{signInHref && (
-					<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
-						{signInLabel}
-					</Anchor>
-				)}
-			</Stack>
-		</Paper>
+			{signInHref && (
+				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+					{signInLabel}
+				</Anchor>
+			)}
+		</AuthCard>
 	);
 });
 

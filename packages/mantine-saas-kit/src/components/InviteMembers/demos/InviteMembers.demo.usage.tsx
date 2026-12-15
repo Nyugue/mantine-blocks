@@ -20,7 +20,7 @@ function Demo() {
 				roles={roles}
 				defaultRole="member"
 				existingEmails={["ada@example.com", "bilal@example.com", ...sent]}
-				seats={{ used: 8 + sent.length, total: 10 }}
+				seats={{ used: 8 + sent.length, limit: 10 }}
 				onSubmit={async ({ emails }) => {
 					await new Promise((resolve) => setTimeout(resolve, 600));
 					setSent((current) => [...current, ...emails]);
@@ -54,7 +54,7 @@ function Demo() {
         roles={roles}
         defaultRole="member"
         existingEmails={["ada@example.com", "bilal@example.com", ...sent]}
-        seats={{ used: 8 + sent.length, total: 10 }}
+        seats={{ used: 8 + sent.length, limit: 10 }}
         onSubmit={async ({ emails }) => {
           await new Promise((resolve) => setTimeout(resolve, 600));
           setSent((current) => [...current, ...emails]);

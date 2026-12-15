@@ -99,7 +99,7 @@ function Tasks({ view }: { view: ViewControls }) {
       <FilterBar>
         <ColumnsMenu dataTable={dataTable} />
       </FilterBar>
-      <RecordTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
+      <RecordTable records={records} totalRecords={records.length} {...dataTable} />
     </Stack>
   );
 }
@@ -184,7 +184,7 @@ function Tasks({ view }: { view: ViewControls }) {
 			<FilterBar>
 				<ColumnsMenu dataTable={dataTable} />
 			</FilterBar>
-			<RecordTable withTableBorder records={records} totalRecords={records.length} {...dataTable} />
+			<RecordTable records={records} totalRecords={records.length} {...dataTable} />
 		</Stack>
 	);
 }

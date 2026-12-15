@@ -43,7 +43,7 @@ const events: AuditEvent[] = [
 ];
 
 function Demo() {
-	return <AuditLog withTableBorder borderRadius="md" events={events} />;
+	return <AuditLog events={events} />;
 }
 
 const code = `
@@ -91,7 +91,7 @@ const events: AuditEvent[] = [
 ];
 
 function Demo() {
-  return <AuditLog withTableBorder borderRadius="md" events={events} />;
+  return <AuditLog events={events} />;
 }
 `;
 

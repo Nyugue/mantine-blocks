@@ -101,7 +101,7 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 		const chart = (card.type ?? "number") !== "number";
 		const byDay = period !== undefined && (sum !== undefined || chart || Boolean(card.sparkline));
 		const filterOf = (where: FilterNode | undefined) => {
-			const range = period === undefined ? undefined : conditionOf(where, period)?.value;
+			const range = period === undefined ? undefined : conditionOf(where, "period")?.value;
 
 			return range ? { ...filter, [`${period}_within`]: range } : filter;
 		};
@@ -109,7 +109,6 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 		return {
 			...card,
 			name: JSON.stringify([resource, sum, period, filter, byDay]),
-			map: { period: period ?? null },
 			format: money ? "money" : "number",
 			currency: field?.currency,
 			aggregate: card.aggregate ?? "sum",
@@ -130,7 +129,7 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 
 				if (!byDay) return Math.round(records.reduce((total, record) => total + amount(record), 0) * units);
 
-				const range = period === undefined ? undefined : (conditionOf(where, period)?.value as Days | undefined);
+				const range = period === undefined ? undefined : (conditionOf(where, "period")?.value as Days | undefined);
 				const days = new Map(daysOf(range ?? {}).map((day) => [day, 0]));
 
 				for (const record of records) {

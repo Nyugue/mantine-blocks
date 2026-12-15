@@ -57,11 +57,11 @@ export interface CommentsThreadProps extends BoxProps, StylesApiProps<CommentsTh
 	/** Their own comments get the edit and delete actions */
 	currentUser?: ThreadUser;
 	/** Adds a comment. It may be async: the form stays pending, clears when it's done and shows the error if it throws. */
-	onSubmit: (comment: CommentDraft) => void | Promise<void>;
+	onSubmit: (comment: CommentDraft) => unknown;
 	/** Saves an edited comment, and may be async like `onSubmit` */
-	onEdit?: (id: ThreadComment["id"], comment: CommentDraft) => void | Promise<void>;
+	onEdit?: (id: ThreadComment["id"], comment: CommentDraft) => unknown;
 	/** Deletes a comment once confirmed, and may be async */
-	onDelete?: (id: ThreadComment["id"]) => void | Promise<void>;
+	onDelete?: (id: ThreadComment["id"]) => unknown;
 	/** Finds people to mention after `@`, usually through your API */
 	mentionSearch?: (query: string) => ThreadUser[] | Promise<ThreadUser[]>;
 	/** Draws a comment's body under its author and time, such as with attachments or your own markup */

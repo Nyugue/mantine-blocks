@@ -122,12 +122,6 @@ export interface CountForms {
 	many?: string;
 }
 
-export function formatCount(count: number | Empty, forms: CountForms, locale?: string) {
-	if (!isNumber(count)) return emptyValue;
-
-	return `${formatNumber(count, { locale })} ${forms[new Intl.PluralRules(locale).select(count)] ?? forms.other}`;
-}
-
 export function formatPercent(
 	value: number | Empty,
 	{ decimals, locale, signed = false }: { decimals?: number; locale?: string; signed?: boolean } = {},
@@ -164,14 +158,16 @@ export function formatFileSize(bytes: number | Empty, locale?: string) {
 	}).format(value);
 }
 
-/** `dayIndex` 0 is Sunday */
-export function formatWeekday(
-	dayIndex: number | Empty,
-	{ style = "long", locale }: { style?: "long" | "short" | "narrow"; locale?: string } = {},
-) {
-	if (!isNumber(dayIndex)) return emptyValue;
+type DurationUnit = "day" | "hour" | "minute" | "second" | "millisecond";
 
-	return new Intl.DateTimeFormat(locale, { weekday: style, timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + dayIndex));
+function formatUnits(parts: [DurationUnit, number][], locale?: string, decimals?: number) {
+	return new Intl.ListFormat(locale, { style: "narrow", type: "unit" }).format(
+		parts.map(([unit, value]) =>
+			new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "narrow", ...fractionDigits(decimals) }).format(
+				value,
+			),
+		),
+	);
 }
 
 /** Rounds to days and hours, hours and minutes, or minutes */
@@ -182,8 +178,19 @@ export function formatDuration(minutes: number | Empty, locale?: string) {
 	const days = Math.floor(total / 1440);
 	const hours = Math.floor((total % 1440) / 60);
 
-	return new Intl.DurationFormat(locale, { style: "narrow" }).format(
-		days > 0 ? { days, hours } : hours > 0 ? { hours, minutes: total % 60 } : { minutes: total },
+	return formatUnits(
+		days > 0
+			? [
+					["day", days],
+					["hour", hours],
+				]
+			: hours > 0
+				? [
+						["hour", hours],
+						["minute", total % 60],
+					]
+				: [["minute", total]],
+		locale,
 	);
 }
 
@@ -191,25 +198,29 @@ export function formatDuration(minutes: number | Empty, locale?: string) {
 export function formatElapsed(milliseconds: number | Empty, locale?: string) {
 	if (!isNumber(milliseconds)) return emptyValue;
 
-	if (milliseconds < 999.5)
-		return new Intl.DurationFormat(locale, { style: "narrow" }).format({ milliseconds: Math.round(milliseconds) });
-	if (milliseconds < 10_000) {
-		const tenths = Math.round(milliseconds / 100);
-		return new Intl.DurationFormat(locale, { style: "narrow", milliseconds: "numeric", fractionalDigits: 1 }).format({
-			seconds: Math.floor(tenths / 10),
-			milliseconds: (tenths % 10) * 100,
-		});
-	}
+	if (milliseconds < 999.5) return formatUnits([["millisecond", Math.round(milliseconds)]], locale);
+	if (milliseconds < 10_000) return formatUnits([["second", Math.round(milliseconds / 100) / 10]], locale, 1);
 
-	const narrow = new Intl.DurationFormat(locale, { style: "narrow" });
 	const seconds = Math.round(milliseconds / 1000);
 	const hours = Math.floor(seconds / 3600);
 	const minutes = Math.floor((seconds % 3600) / 60);
 
-	return narrow.format(hours > 0 ? { hours, minutes } : minutes > 0 ? { minutes, seconds: seconds % 60 } : { seconds });
+	return formatUnits(
+		hours > 0
+			? [
+					["hour", hours],
+					["minute", minutes],
+				]
+			: minutes > 0
+				? [
+						["minute", minutes],
+						["second", seconds % 60],
+					]
+				: [["second", seconds]],
+		locale,
+	);
 }
 
-/** A time of day such as "14:30" or "14:30:15", as the locale writes it */
 export function formatTime(value: string | Empty, locale?: string) {
 	const [hours, minutes, seconds] = (value ?? "").split(":").map(Number);
 

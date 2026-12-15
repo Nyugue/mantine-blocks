@@ -18,24 +18,21 @@ Its components take their theme and settings from `BlocksProvider`, set up as [t
 
 ## Statuses
 
-Status badges take their tone from `BlocksProvider`'s `statuses`, under these namespaces, which each component's `statusNamespace` changes:
+Status badges take their tone from `BlocksProvider`'s `statuses`, under these namespaces, which each component's `statusNamespace` changes. `saasStatuses` holds a tone for each of the kit's statuses:
 
-| Namespace  | Components                           |
-| ---------- | ------------------------------------ |
-| `member`   | `MembersTable`                       |
-| `invoice`  | `InvoicesTable`                      |
-| `run`      | `RunsTable`, `RunAttempts`           |
-| `delivery` | `WebhooksTable`, `WebhookDeliveries` |
+| Namespace      | Components                           |
+| -------------- | ------------------------------------ |
+| `member`       | `MembersTable`                       |
+| `invoice`      | `InvoicesTable`                      |
+| `subscription` | `BillingOverview`                    |
+| `run`          | `RunsTable`, `RunAttempts`           |
+| `delivery`     | `WebhooksTable`, `WebhookDeliveries` |
 
 ```tsx
-const statuses = {
-	member: { active: "success", invited: "info", suspended: "neutral" },
-	invoice: { paid: "success", due: "warning", overdue: "danger" },
-	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger" },
-	delivery: { succeeded: "success", pending: "info", failed: "danger" },
-} as const;
+import { BlocksProvider } from "mantine-blocks";
+import { saasStatuses } from "mantine-saas-kit";
 
 export function App() {
-	return <BlocksProvider statuses={statuses}>{/* Your app */}</BlocksProvider>;
+	return <BlocksProvider statuses={saasStatuses}>{/* Your app */}</BlocksProvider>;
 }
 ```

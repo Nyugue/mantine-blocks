@@ -12,7 +12,7 @@ import { useShortcut } from "./useShortcut";
 
 export interface AppFrameOptions {
 	/** Width of the full sidebar @default 240 */
-	width?: number | string;
+	sidebarWidth?: number | string;
 	/** Width of the collapsed rail @default 64 */
 	railWidth?: number | string;
 	/** Below it, the burger opens the navbar over the page instead of collapsing it to a rail @default "sm" */
@@ -20,52 +20,52 @@ export interface AppFrameOptions {
 	/** Keeps the collapsed choice in the preferences under this key, and the dragged width under it with `-width` @default "mantine-blocks:sidebar" */
 	storageKey?: string;
 	/** Narrowest width the sidebar's edge drags to @default 180 */
-	minWidth?: number;
+	sidebarMinWidth?: number;
 	/** Widest width the sidebar's edge drags to @default 480 */
-	maxWidth?: number;
+	sidebarMaxWidth?: number;
 	/** Accessible name of the sidebar's edge, which resizes it @default "Resize sidebar" */
 	resizeLabel?: string;
 	/** @default "Open navigation" */
-	openLabel?: string;
+	openNavigationLabel?: string;
 	/** @default "Close navigation" */
-	closeLabel?: string;
+	closeNavigationLabel?: string;
 	/** @default "Collapse sidebar" */
 	collapseLabel?: string;
 	/** @default "Expand sidebar" */
 	expandLabel?: string;
 	/** Describes `mod+B` in the shortcuts dialog @default "Collapse or expand the sidebar" */
-	shortcutLabel?: string;
+	shortcutDescription?: string;
 }
 
 const defaultOptions = {
-	width: 240,
+	sidebarWidth: 240,
 	railWidth: 64,
 	breakpoint: "sm",
 	storageKey: "mantine-blocks:sidebar",
-	minWidth: 180,
-	maxWidth: 480,
+	sidebarMinWidth: 180,
+	sidebarMaxWidth: 480,
 	resizeLabel: "Resize sidebar",
-	openLabel: "Open navigation",
-	closeLabel: "Close navigation",
+	openNavigationLabel: "Open navigation",
+	closeNavigationLabel: "Close navigation",
 	collapseLabel: "Collapse sidebar",
 	expandLabel: "Expand sidebar",
-	shortcutLabel: "Collapse or expand the sidebar",
+	shortcutDescription: "Collapse or expand the sidebar",
 } satisfies AppFrameOptions;
 
 export function useAppFrame(options: AppFrameOptions = {}) {
 	const {
-		width,
+		sidebarWidth,
 		railWidth,
 		breakpoint,
 		storageKey,
-		minWidth,
-		maxWidth,
+		sidebarMinWidth,
+		sidebarMaxWidth,
 		resizeLabel,
-		openLabel,
-		closeLabel,
+		openNavigationLabel,
+		closeNavigationLabel,
 		collapseLabel,
 		expandLabel,
-		shortcutLabel,
+		shortcutDescription,
 	} = useProps("AppFrame", defaultOptions, options);
 
 	const theme = useMantineTheme();
@@ -76,26 +76,32 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 
 	const toggleCollapsed = () => setCollapsed((current) => !current);
 
-	useShortcut("mod+B", toggleCollapsed, { description: shortcutLabel });
+	useShortcut("mod+B", toggleCollapsed, { description: shortcutDescription });
 
 	const railed = collapsed && !phone;
 
 	const [draggedWidth, setDraggedWidth] = usePreference<number | undefined>(`${storageKey}-width`, undefined);
 
 	const resize = useAppShellResize({
-		navbar: railed ? undefined : { min: minWidth, max: maxWidth, label: resizeLabel },
+		navbar: railed ? undefined : { min: sidebarMinWidth, max: sidebarMaxWidth, label: resizeLabel },
 		initialSizes: draggedWidth === undefined ? undefined : { navbar: draggedWidth },
 		onResizeEnd: (sizes) => setDraggedWidth(sizes.navbar),
 	});
 
 	return {
 		phone,
-		navbar: { width: railed ? railWidth : width, breakpoint, collapsed: { mobile: !opened } },
+		navbar: { width: railed ? railWidth : sidebarWidth, breakpoint, collapsed: { mobile: !opened } },
 		burger: {
 			size: "sm",
 			opened: phone && opened,
 			onClick: phone ? toggle : toggleCollapsed,
-			"aria-label": phone ? (opened ? closeLabel : openLabel) : railed ? expandLabel : collapseLabel,
+			"aria-label": phone
+				? opened
+					? closeNavigationLabel
+					: openNavigationLabel
+				: railed
+					? expandLabel
+					: collapseLabel,
 			"aria-expanded": phone ? opened : !railed,
 		},
 		nav: { collapsed: railed, onNavigate: close },

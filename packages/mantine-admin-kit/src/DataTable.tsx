@@ -63,6 +63,8 @@ export type DataTableProps<RecordType extends RaRecord = any> = Omit<
 };
 
 const selectAllLimit = 250;
+const smallestPage = 10;
+const pageSizes = [smallestPage, 25, 50, 100];
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function DataTable<RecordType extends RaRecord = any>({
@@ -125,19 +127,20 @@ export function DataTable<RecordType extends RaRecord = any>({
 				records={records}
 				fetching={isPending}
 				columns={columns}
-				totalRecords={total ?? 0}
-				page={page}
-				onPageChange={setPage}
-				recordsPerPage={perPage}
-				onRecordsPerPageChange={setPerPage}
-				recordsPerPageOptions={[10, 25, 50, 100]}
+				{...((total ?? 0) > smallestPage && {
+					totalRecords: total ?? 0,
+					page,
+					onPageChange: setPage,
+					recordsPerPage: perPage,
+					onRecordsPerPageChange: setPerPage,
+					recordsPerPageOptions: pageSizes,
+					recordsPerPageLabel: translate("ra.navigation.page_rows_per_page"),
+					paginationText: ({ from, to, totalRecords }: { from: number; to: number; totalRecords: number }) =>
+						translate("ra.navigation.page_range_info", { offsetBegin: from, offsetEnd: to, total: totalRecords }),
+				})}
 				sortStatus={{ columnAccessor: sort.field, direction: sort.order === "DESC" ? "desc" : "asc" }}
 				onSortStatusChange={({ columnAccessor, direction }) =>
 					setSort({ field: String(columnAccessor), order: direction === "desc" ? "DESC" : "ASC" })
-				}
-				recordsPerPageLabel={translate("ra.navigation.page_rows_per_page")}
-				paginationText={({ from, to, totalRecords }) =>
-					translate("ra.navigation.page_range_info", { offsetBegin: from, offsetEnd: to, total: totalRecords })
 				}
 				noRecordsText={translate(
 					Object.keys(filterValues ?? {}).length > 0 ? "ra.navigation.no_filtered_results" : "ra.navigation.no_results",

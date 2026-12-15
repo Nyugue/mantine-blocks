@@ -50,7 +50,7 @@ function RecordPage() {
 			{pointing.map(({ other, field }) => (
 				<Panel key={`${other.name}.${field.name}`} title={getResourceLabel(other.name, 2)} bodyPadding={0}>
 					<ReferenceManyFieldBase reference={other.name} target={field.name}>
-						<ResourceTable omit={[field.name]} bulkActionButtons={false} />
+						<ResourceTable omit={[field.name]} bulkActionButtons={false} withTableBorder={false} />
 					</ReferenceManyFieldBase>
 				</Panel>
 			))}

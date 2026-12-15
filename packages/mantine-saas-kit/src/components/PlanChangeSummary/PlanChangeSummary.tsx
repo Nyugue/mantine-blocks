@@ -54,9 +54,10 @@ export interface PlanChangeSummaryProps
 	lines?: PlanChangeLine[];
 	/** In the currency's smallest unit */
 	dueToday: number;
-	currency: string;
+	/** ISO 4217 code @default the provider's currency */
+	currency?: string;
 	/** What the new plan costs at its next renewal, and when */
-	nextRenewal?: { amount: number; date: DateLike };
+	nextRenewal?: { amount: number; renewsAt: DateLike };
 	/** Changes the plan. It may be async: the button stays pending and the error shows if it throws. */
 	onConfirm: () => unknown;
 	/** Shows a button to go back, such as to the plans or out of the modal */
@@ -105,7 +106,7 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 		to,
 		lines,
 		dueToday,
-		currency,
+		currency: ownCurrency,
 		nextRenewal,
 		onConfirm,
 		onBack,
@@ -141,6 +142,7 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 	});
 
 	const [settings] = useFormatSettings();
+	const currency = ownCurrency ?? settings.currency;
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	const plan = (summary: PlanSummary, label: string, current: boolean) => (
@@ -159,7 +161,7 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 			{summary.price && (
 				<Text size="sm" c="dimmed">
 					{priceLabel(
-						formatMoney(summary.price.amount, summary.price.currency, settings.locale),
+						formatMoney(summary.price.amount, summary.price.currency ?? currency, settings.locale),
 						summary.price.interval,
 					)}
 				</Text>
@@ -200,7 +202,7 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 						<Text size="sm" c="dimmed" mt={4} {...getStyles("renewal")}>
 							{nextRenewalLabel(
 								formatMoney(nextRenewal.amount, currency, settings.locale),
-								formatDate(nextRenewal.date, "date", settings.locale, settings.timeZone, settings),
+								formatDate(nextRenewal.renewsAt, "date", settings.locale, settings.timeZone, settings),
 							)}
 						</Text>
 					)}

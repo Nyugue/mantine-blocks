@@ -15,15 +15,7 @@ async function fetchInvoice(invoice: Invoice) {
 }
 
 function Demo() {
-	return (
-		<InvoicesTable
-			withTableBorder
-			borderRadius="md"
-			invoices={invoices}
-			statusLabels={statusLabels}
-			onDownload={fetchInvoice}
-		/>
-	);
+	return <InvoicesTable invoices={invoices} statusLabels={statusLabels} onDownload={fetchInvoice} />;
 }
 
 const code = `
@@ -45,8 +37,6 @@ async function fetchInvoice(invoice: Invoice) {
 function Demo() {
   return (
     <InvoicesTable
-      withTableBorder
-      borderRadius="md"
       invoices={invoices}
       statusLabels={statusLabels}
       onDownload={fetchInvoice}

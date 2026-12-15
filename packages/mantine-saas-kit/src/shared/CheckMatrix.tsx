@@ -69,11 +69,11 @@ export function CheckMatrix<R extends Row, C extends Item>({
 	getStyles,
 }: CheckMatrixProps<R, C>) {
 	return (
-		<Table.ScrollContainer minWidth={`${14 + columns.length * 6}rem`}>
+		<Table.ScrollContainer type="native" minWidth={`${11 + columns.length * 5}rem`}>
 			<Table {...getStyles("table")}>
 				<Table.Thead>
 					<Table.Tr>
-						<Table.Th>{rowsLabel}</Table.Th>
+						<Table.Th {...getStyles("label")}>{rowsLabel}</Table.Th>
 						{columns.map((column) => (
 							<Table.Th key={column.value} ta="center">
 								<Center>{header(column)}</Center>

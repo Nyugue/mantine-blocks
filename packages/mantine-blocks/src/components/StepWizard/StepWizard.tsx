@@ -22,9 +22,9 @@ import {
 	useState,
 	useTransition,
 } from "react";
-import classes from "./StepFlow.module.css";
+import classes from "./StepWizard.module.css";
 
-export interface StepFlowStepProps
+export interface StepWizardStepProps
 	extends Omit<
 		StepperStepProps,
 		"step" | "state" | "loading" | "allowStepClick" | "allowStepSelect" | "orientation" | "label" | "children"
@@ -37,22 +37,22 @@ export interface StepFlowStepProps
 	children?: ReactNode;
 }
 
-function StepFlowStep(_props: StepFlowStepProps) {
+function StepWizardStep(_props: StepWizardStepProps) {
 	return null;
 }
 
-StepFlowStep.displayName = "mantine-blocks/StepFlowStep";
+StepWizardStep.displayName = "mantine-blocks/StepWizardStep";
 
-export interface StepFlowProps
+export interface StepWizardProps
 	extends Omit<StepperProps, "active" | "onStepClick" | "children" | "allowNextStepsSelect"> {
-	/** `StepFlow.Step` elements, each with a `label`, its fields and an `onNext` that returns `false` to keep it, then an optional `StepFlow.Completed` */
+	/** `StepWizard.Step` elements, each with a `label`, its fields and an `onNext` that returns `false` to keep it, then an optional `StepWizard.Completed` */
 	children: ReactNode;
 	/** Index of the current step, which reaches the number of steps once finished */
 	active?: number;
 	/** @default 0 */
 	defaultActive?: number;
 	onActiveChange?: (active: number) => void;
-	/** Runs on Finish, after the last step's `onNext`. The flow stays pending while it runs, shows the error if it throws, then moves to `StepFlow.Completed`. */
+	/** Runs on Finish, after the last step's `onNext`. The flow stays pending while it runs, shows the error if it throws, then moves to `StepWizard.Completed`. */
 	onFinish: () => unknown;
 	/** @default "Back" */
 	backLabel?: string;
@@ -64,10 +64,10 @@ export interface StepFlowProps
 	errorMessage?: ReactNode;
 }
 
-export type StepFlowFactory = Factory<{
-	props: StepFlowProps;
+export type StepWizardFactory = Factory<{
+	props: StepWizardProps;
 	ref: HTMLFormElement;
-	staticComponents: { Step: typeof StepFlowStep; Completed: typeof Stepper.Completed };
+	staticComponents: { Step: typeof StepWizardStep; Completed: typeof Stepper.Completed };
 }>;
 
 const defaultProps = {
@@ -75,9 +75,9 @@ const defaultProps = {
 	nextLabel: "Next",
 	finishLabel: "Finish",
 	errorMessage: "That didn't work. Try again.",
-} satisfies Partial<StepFlowProps>;
+} satisfies Partial<StepWizardProps>;
 
-export const StepFlow = factory<StepFlowFactory>((_props) => {
+export const StepWizard = factory<StepWizardFactory>((_props) => {
 	"use memo";
 
 	const {
@@ -91,10 +91,10 @@ export const StepFlow = factory<StepFlowFactory>((_props) => {
 		finishLabel,
 		errorMessage,
 		...others
-	} = useProps("StepFlow", defaultProps, _props);
+	} = useProps("StepWizard", defaultProps, _props);
 
 	const elements = Children.toArray(children).filter(isValidElement);
-	const steps = elements.filter((child): child is ReactElement<StepFlowStepProps> => child.type === StepFlowStep);
+	const steps = elements.filter((child): child is ReactElement<StepWizardStepProps> => child.type === StepWizardStep);
 	const completed = elements.find(
 		(child): child is ReactElement<{ children?: ReactNode }> => child.type === Stepper.Completed,
 	);
@@ -218,6 +218,6 @@ export const StepFlow = factory<StepFlowFactory>((_props) => {
 	);
 });
 
-StepFlow.displayName = "mantine-blocks/StepFlow";
-StepFlow.Step = StepFlowStep;
-StepFlow.Completed = Stepper.Completed;
+StepWizard.displayName = "mantine-blocks/StepWizard";
+StepWizard.Step = StepWizardStep;
+StepWizard.Completed = Stepper.Completed;

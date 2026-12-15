@@ -1,21 +1,12 @@
 import { type Factory, factory, Text, useProps } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import type { ActionAccess } from "mantine-blocks";
-import {
-	accessTo,
-	RecordTable,
-	type RecordTableProps,
-	RelativeTime,
-	TruncatedText,
-	useFormatSettings,
-} from "mantine-blocks";
+import { accessTo, RecordTable, RelativeTime, TruncatedText, useFormatSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
 import type { ApiKey, ApiScope } from "../../shared/apiKeys";
+import type { TableBlockProps } from "../../shared/tableProps";
 
-export type ApiKeysTableProps = Omit<
-	RecordTableProps<ApiKey>,
-	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
-> & {
+export type ApiKeysTableProps = TableBlockProps<ApiKey> & {
 	keys: ApiKey[];
 	/** Names each scope a key has */
 	scopes: ApiScope[];
@@ -41,8 +32,6 @@ export type ApiKeysTableProps = Omit<
 	revokeLabel?: (name: string) => string;
 	/** @default "Requests that use this key start failing straight away." */
 	revokeConsequence?: ReactNode;
-	/** Shown when `onRevoke` throws something other than an Error @default "That didn't work. Try again." */
-	errorMessage?: ReactNode;
 };
 
 export type ApiKeysTableFactory = Factory<{
@@ -60,7 +49,6 @@ const defaultProps = {
 	writeLabel: "Read and write",
 	revokeLabel: (name: string) => `Revoke ${name}`,
 	revokeConsequence: "Requests that use this key start failing straight away.",
-	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ApiKeysTableProps>;
 
 export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
@@ -80,7 +68,6 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 		writeLabel,
 		revokeLabel,
 		revokeConsequence,
-		errorMessage,
 		...others
 	} = useProps("ApiKeysTable", defaultProps, _props);
 
@@ -97,7 +84,6 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 	return (
 		<RecordTable<ApiKey>
 			records={keys}
-			errorMessage={errorMessage}
 			{...(others as object)}
 			columns={[
 				{

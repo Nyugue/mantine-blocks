@@ -1,8 +1,8 @@
 import { Anchor, Box, Center, Group, Loader, Stack, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppFrame, BlocksProvider, type Statuses, SystemBanner, UserMenu } from "mantine-blocks";
-import { PaymentFailedBanner, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
+import { AppFrame, BlocksProvider, SystemBanner, UserMenu } from "mantine-blocks";
+import { PaymentFailedBanner, saasStatuses, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
@@ -38,14 +38,6 @@ export function HydrateFallback() {
 		</BlocksProvider>
 	);
 }
-
-const statuses = {
-	member: { active: "success", invited: "info", suspended: "neutral" },
-	invoice: { paid: "success", due: "warning", overdue: "danger" },
-	subscription: { trialing: "info", active: "success", past_due: "warning", unpaid: "danger", canceled: "neutral" },
-	delivery: { succeeded: "success", failed: "danger", pending: "info" },
-	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger", canceled: "neutral" },
-} satisfies Statuses;
 
 const defaultFormats = { locale: "en-GB", currency: "EUR" };
 
@@ -192,7 +184,7 @@ export default function SaasApp() {
 		<BlocksProvider
 			defaultColorScheme="auto"
 			defaultTheme={{ primaryColor: "teal" }}
-			statuses={statuses}
+			statuses={saasStatuses}
 			defaultFormats={defaultFormats}
 			linkComponent={RouterLink}
 		>

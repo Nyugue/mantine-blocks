@@ -39,7 +39,7 @@ export interface InviteMembersProps extends DialogStateProps, StylesApiProps<Inv
 	/** Addresses already in the workspace or invited, which can't be invited again */
 	existingEmails?: string[];
 	/** Says how many seats the invites leave, and refuses more than the plan has */
-	seats?: { used: number; total: number };
+	seats?: { used: number; limit: number };
 	/** Disables the trigger and shows why */
 	disabledReason?: ReactNode;
 	/** Sends the invites. It may be async: the dialog stays open and pending, and shows the error if it throws. */
@@ -58,8 +58,8 @@ export interface InviteMembersProps extends DialogStateProps, StylesApiProps<Inv
 	invalidEmailsLabel?: (emails: string[]) => string;
 	/** @default (emails) => `${emails.join(", ")} ${emails.length === 1 ? "is" : "are"} already in the workspace or invited.` */
 	existingEmailsLabel?: (emails: string[]) => string;
-	/** @default (left, total, formattedLeft, formattedTotal) => `You'll have ${formattedLeft} of ${formattedTotal} seats left.` */
-	seatsLeftLabel?: (left: number, total: number, formattedLeft: string, formattedTotal: string) => string;
+	/** @default (left, total, formattedLeft, formattedTotal) => `You'll have ${formattedLeft} of ${formattedLimit} seats left.` */
+	seatsLeftLabel?: (left: number, limit: number, formattedLeft: string, formattedLimit: string) => string;
 	/** Shown when the invites exceed the seats left, with how many too many @default "That's 2 seats more than your plan has. Remove some addresses or add seats." */
 	overSeatsLabel?: (count: number, formatted: string) => string;
 	/** @default (count, formatted) => count === 0 ? "Send invites" : count === 1 ? "Send 1 invite" : `Send ${formatted} invites` */
@@ -85,8 +85,8 @@ const defaultProps = {
 		`${emails.join(", ")} ${emails.length === 1 ? "isn't an email address" : "aren't email addresses"}.`,
 	existingEmailsLabel: (emails: string[]) =>
 		`${emails.join(", ")} ${emails.length === 1 ? "is" : "are"} already in the workspace or invited.`,
-	seatsLeftLabel: (_: number, __: number, formattedLeft: string, formattedTotal: string) =>
-		`You'll have ${formattedLeft} of ${formattedTotal} seats left.`,
+	seatsLeftLabel: (_: number, __: number, formattedLeft: string, formattedLimit: string) =>
+		`You'll have ${formattedLeft} of ${formattedLimit} seats left.`,
 	overSeatsLabel: (count: number, formatted: string) =>
 		`That's ${count === 1 ? "1 seat" : `${formatted} seats`} more than your plan has. Remove some addresses or add seats.`,
 	submitLabel: (count: number, formatted: string) =>
@@ -169,7 +169,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 	const invalid = emails.filter((email) => !isEmail(email));
 	const taken = emails.filter((email) => isEmail(email) && existing.has(email));
 	const valid = emails.filter((email) => isEmail(email) && !existing.has(email));
-	const left = seats === undefined ? undefined : seats.total - seats.used - valid.length;
+	const left = seats === undefined ? undefined : seats.limit - seats.used - valid.length;
 
 	const reset = () => {
 		setEmails([]);
@@ -250,7 +250,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 								<Text size="sm" c={left < 0 ? "danger" : "dimmed"} {...getStyles("seats")}>
 									{left < 0
 										? overSeatsLabel(-left, format(-left))
-										: seatsLeftLabel(left, seats.total, format(left), format(seats.total))}
+										: seatsLeftLabel(left, seats.limit, format(left), format(seats.limit))}
 								</Text>
 							)}
 

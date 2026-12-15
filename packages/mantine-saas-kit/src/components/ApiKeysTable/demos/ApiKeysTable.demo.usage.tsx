@@ -37,8 +37,6 @@ function Demo() {
 
 	return (
 		<ApiKeysTable
-			withTableBorder
-			borderRadius="md"
 			keys={keys}
 			scopes={scopes}
 			onRevoke={async (key) => {
@@ -88,8 +86,6 @@ function Demo() {
 
   return (
     <ApiKeysTable
-      withTableBorder
-      borderRadius="md"
       keys={keys}
       scopes={scopes}
       onRevoke={async (key) => {

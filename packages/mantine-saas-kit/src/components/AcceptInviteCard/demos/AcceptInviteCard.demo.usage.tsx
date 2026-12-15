@@ -1,7 +1,7 @@
 import { Button, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
-import { InviteAcceptCard } from "../InviteAcceptCard";
+import { AcceptInviteCard } from "../AcceptInviteCard";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
@@ -20,7 +20,7 @@ function Demo() {
 		);
 
 	return (
-		<InviteAcceptCard
+		<AcceptInviteCard
 			maw={400}
 			mx="auto"
 			workspace={{ name: "Acme" }}
@@ -46,7 +46,7 @@ function Demo() {
 
 const code = `
 import { Button, Stack, Text } from "@mantine/core";
-import { InviteAcceptCard } from "mantine-saas-kit";
+import { AcceptInviteCard } from "mantine-saas-kit";
 import { useState } from "react";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
@@ -66,7 +66,7 @@ function Demo() {
     );
 
   return (
-    <InviteAcceptCard
+    <AcceptInviteCard
       maw={400}
       mx="auto"
       workspace={{ name: "Acme" }}

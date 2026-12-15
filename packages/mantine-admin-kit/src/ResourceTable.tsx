@@ -1,4 +1,4 @@
-import { type RaRecord, useCreatePath } from "ra-core";
+import { type RaRecord, useCreatePath, useRedirect } from "ra-core";
 import { DataTable, type DataTableProps } from "./DataTable";
 import { definedField, useDefinition } from "./defineResource";
 import { ResourceBulkActions } from "./ResourceBulkActions";
@@ -15,6 +15,7 @@ export function ResourceTable({
 }: ResourceTableProps) {
 	const definition = useDefinition("ResourceTable");
 	const createPath = useCreatePath();
+	const redirect = useRedirect();
 
 	const shown = definition.columns?.map((name) => definedField(definition, name, "ResourceTable")) ?? definition.fields;
 	const fields = shown.filter(({ name }) => !omit.includes(name));
@@ -22,7 +23,11 @@ export function ResourceTable({
 	const recordPath = (record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: "show" });
 
 	return (
-		<DataTable bulkActionButtons={bulkActionButtons} {...props}>
+		<DataTable
+			bulkActionButtons={bulkActionButtons}
+			onRowClick={definition.show === false ? undefined : ({ record }) => redirect("show", definition.name, record.id)}
+			{...props}
+		>
 			{fields.map((field) => (
 				<DataTable.Col
 					key={field.name}

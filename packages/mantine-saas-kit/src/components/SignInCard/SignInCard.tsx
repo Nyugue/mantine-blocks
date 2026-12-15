@@ -1,5 +1,4 @@
 import {
-	Alert,
 	Anchor,
 	type BoxProps,
 	Button,
@@ -7,20 +6,17 @@ import {
 	type ElementProps,
 	type Factory,
 	factory,
-	Group,
-	Paper,
 	PasswordInput,
 	Stack,
 	type StylesApiProps,
-	Text,
 	TextInput,
-	Title,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { IconMail } from "@tabler/icons-react";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { AuthCard } from "../../shared/AuthCard";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
 
 export type SignInMethod = "password" | "link";
@@ -168,8 +164,9 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const [chosen, setChosen] = useState<SignInMethod | null>(null);
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [password, setPassword] = useState("");
-	const [invalidEmail, setInvalidEmail] = useState(false);
+	const [problem, setProblem] = useState<"email" | "password" | null>(null);
 	const emailInput = useRef<HTMLInputElement>(null);
+	const passwordInput = useRef<HTMLInputElement>(null);
 
 	const method = chosen !== null && methods.includes(chosen) ? chosen : (methods[0] ?? "password");
 	const other = methods.find((candidate) => candidate !== method);
@@ -177,13 +174,14 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const pending = action.pending;
 
 	const submit = () => {
-		if (!isEmail(email)) {
-			setInvalidEmail(true);
-			emailInput.current?.focus();
+		const found = !isEmail(email) ? "email" : method === "password" && password === "" ? "password" : null;
+
+		setProblem(found);
+		if (found) {
+			(found === "email" ? emailInput : passwordInput).current?.focus();
 			return;
 		}
 
-		setInvalidEmail(false);
 		action.run(
 			() => onSubmit({ method, email: email.trim(), password: method === "password" ? password : undefined }),
 			"submit",
@@ -191,103 +189,82 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	};
 
 	return (
-		<Paper
-			component="form"
-			withBorder
-			p="xl"
-			noValidate
-			onSubmit={(event) => {
-				event.preventDefault();
-				submit();
-			}}
-			{...getStyles("root")}
+		<AuthCard
+			getStyles={getStyles}
+			title={title}
+			description={description}
+			failure={failure}
+			onSubmit={submit}
 			{...others}
 		>
-			<Stack gap="md" {...getStyles("inner")}>
-				<div {...getStyles("header")}>
-					<Title order={1} size="h3" {...getStyles("title")}>
-						{title}
-					</Title>
-					{description && (
-						<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
-							{description}
-						</Text>
-					)}
-				</div>
-
-				{failure && (
-					<Alert color="danger" variant="light" role="alert">
-						{failure}
-					</Alert>
-				)}
-
-				{providers && onProvider && (
-					<>
-						<ProviderButtons
-							providers={providers}
-							label={providerLabel}
-							pending={redirecting}
-							disabled={submitting}
-							onPick={(provider) => {
-								action.run(() => onProvider(provider), "provider");
-							}}
-						/>
-						<Divider label={orLabel} labelPosition="center" />
-					</>
-				)}
-
-				<TextInput
-					ref={emailInput}
-					label={emailLabel}
-					placeholder={emailPlaceholder}
-					type="email"
-					autoComplete="email"
-					value={email}
-					onChange={(event) => setEmail(event.currentTarget.value)}
-					error={invalidEmail && invalidEmailMessage}
-				/>
-
-				{method === "password" && (
-					<PasswordInput
-						label={passwordLabel}
-						autoComplete="current-password"
-						value={password}
-						onChange={(event) => setPassword(event.currentTarget.value)}
+			{providers && onProvider && (
+				<>
+					<ProviderButtons
+						providers={providers}
+						label={providerLabel}
+						pending={redirecting}
+						disabled={submitting}
+						onPick={(provider) => {
+							action.run(() => onProvider(provider), "provider");
+						}}
 					/>
-				)}
+					<Divider label={orLabel} labelPosition="center" />
+				</>
+			)}
 
-				<Button
-					type="submit"
-					fullWidth
-					loading={submitting}
-					disabled={redirecting || (method === "password" && password === "")}
-					leftSection={method === "link" ? <IconMail size="1em" aria-hidden /> : undefined}
-				>
-					{method === "link" ? sendLinkLabel : submitLabel}
-				</Button>
+			<TextInput
+				ref={emailInput}
+				label={emailLabel}
+				placeholder={emailPlaceholder}
+				type="email"
+				autoComplete="email"
+				value={email}
+				onChange={(event) => setEmail(event.currentTarget.value)}
+				error={problem === "email" && invalidEmailMessage}
+			/>
 
-				{(other || (method === "password" && forgotPasswordHref)) && (
-					<Group justify="center" gap="md">
-						{other && (
-							<Anchor component="button" type="button" size="sm" disabled={pending} onClick={() => setChosen(other)}>
-								{other === "link" ? useLinkLabel : usePasswordLabel}
-							</Anchor>
-						)}
-						{method === "password" && forgotPasswordHref && (
-							<Anchor size="sm" renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}>
-								{forgotPasswordLabel}
-							</Anchor>
-						)}
-					</Group>
-				)}
+			{method === "password" && (
+				<PasswordInput
+					ref={passwordInput}
+					label={passwordLabel}
+					autoComplete="current-password"
+					value={password}
+					onChange={(event) => setPassword(event.currentTarget.value)}
+					error={problem === "password"}
+				/>
+			)}
 
-				{signUpHref && (
-					<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signUpHref} />}>
-						{signUpLabel}
-					</Anchor>
-				)}
-			</Stack>
-		</Paper>
+			<Button
+				type="submit"
+				fullWidth
+				loading={submitting}
+				disabled={redirecting}
+				leftSection={method === "link" ? <IconMail size="1em" aria-hidden /> : undefined}
+			>
+				{method === "link" ? sendLinkLabel : submitLabel}
+			</Button>
+
+			{(other || (method === "password" && forgotPasswordHref)) && (
+				<Stack gap="xs" align="center">
+					{other && (
+						<Anchor component="button" type="button" size="sm" disabled={pending} onClick={() => setChosen(other)}>
+							{other === "link" ? useLinkLabel : usePasswordLabel}
+						</Anchor>
+					)}
+					{method === "password" && forgotPasswordHref && (
+						<Anchor size="sm" renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}>
+							{forgotPasswordLabel}
+						</Anchor>
+					)}
+				</Stack>
+			)}
+
+			{signUpHref && (
+				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signUpHref} />}>
+					{signUpLabel}
+				</Anchor>
+			)}
+		</AuthCard>
 	);
 });
 

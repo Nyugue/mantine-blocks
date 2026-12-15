@@ -25,7 +25,7 @@ import {
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 
-export type CancelSubscriptionFlowStylesNames = "body" | "reasons" | "comment" | "offer" | "consequence" | "actions";
+export type CancelSubscriptionStylesNames = "body" | "reasons" | "comment" | "offer" | "consequence" | "actions";
 
 export interface CancellationReason {
 	value: string;
@@ -37,7 +37,7 @@ export interface CancellationDetails {
 	comment: string;
 }
 
-export interface CancelSubscriptionFlowProps extends DialogStateProps, StylesApiProps<CancelSubscriptionFlowFactory> {
+export interface CancelSubscriptionProps extends DialogStateProps, StylesApiProps<CancelSubscriptionFactory> {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Why the customer leaves, one they may pick */
@@ -74,9 +74,9 @@ export interface CancelSubscriptionFlowProps extends DialogStateProps, StylesApi
 	errorMessage?: ReactNode;
 }
 
-export type CancelSubscriptionFlowFactory = Factory<{
-	props: CancelSubscriptionFlowProps;
-	stylesNames: CancelSubscriptionFlowStylesNames;
+export type CancelSubscriptionFactory = Factory<{
+	props: CancelSubscriptionProps;
+	stylesNames: CancelSubscriptionStylesNames;
 }>;
 
 type Step = "reason" | "offer" | "confirm";
@@ -96,12 +96,12 @@ const defaultProps = {
 	confirmLabel: "Cancel subscription",
 	closeLabel: "Close",
 	errorMessage: "That didn't work. Try again.",
-} satisfies Partial<CancelSubscriptionFlowProps>;
+} satisfies Partial<CancelSubscriptionProps>;
 
-export const CancelSubscriptionFlow = factory<CancelSubscriptionFlowFactory>((_props) => {
+export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("CancelSubscriptionFlow", defaultProps, _props);
+	const props = useProps("CancelSubscription", defaultProps, _props);
 	const {
 		children,
 		reasons,
@@ -130,8 +130,8 @@ export const CancelSubscriptionFlow = factory<CancelSubscriptionFlowFactory>((_p
 		attributes,
 	} = props;
 
-	const getStyles = useStyles<CancelSubscriptionFlowFactory>({
-		name: "CancelSubscriptionFlow",
+	const getStyles = useStyles<CancelSubscriptionFactory>({
+		name: "CancelSubscription",
 		classes: {},
 		props,
 		classNames,
@@ -261,4 +261,4 @@ export const CancelSubscriptionFlow = factory<CancelSubscriptionFlowFactory>((_p
 	);
 });
 
-CancelSubscriptionFlow.displayName = "mantine-saas-kit/CancelSubscriptionFlow";
+CancelSubscription.displayName = "mantine-saas-kit/CancelSubscription";

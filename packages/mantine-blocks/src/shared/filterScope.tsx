@@ -4,7 +4,6 @@ import {
 	encodeFilters,
 	type FieldDefinition,
 	type FilterCondition,
-	type FilterGroup,
 	type FilterNode,
 	withCondition,
 } from "../core/filters";
@@ -41,26 +40,6 @@ export function combine(outer: FilterState, inner: FilterState): FilterState {
 		search: [outer.search, inner.search].filter(Boolean).join(" "),
 		where: where.length > 1 ? { and: where } : where[0],
 	};
-}
-
-export type FieldMap = Record<string, string | null>;
-
-export function mapFields(where: FilterNode | undefined, map: FieldMap | undefined): FilterNode | undefined {
-	if (!where || !map) return where;
-
-	if ("and" in where || "or" in where) {
-		const children = ("and" in where ? where.and : where.or).flatMap((child) => mapFields(child, map) ?? []);
-
-		if (children.length === 0) return undefined;
-
-		return ("and" in where ? { and: children } : { or: children }) satisfies FilterGroup;
-	}
-
-	const field = map[where.field];
-
-	if (field === null) return undefined;
-
-	return field === undefined ? where : { ...where, field };
 }
 
 export const sameWhere = (first: FilterNode | undefined, second: FilterNode | undefined) =>

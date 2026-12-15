@@ -46,7 +46,7 @@ const invoices: Invoice[] = [
 const statusLabels = { paid: "Paid", due: "Due", overdue: "Overdue" };
 
 function Demo() {
-	return <InvoicesTable withTableBorder borderRadius="md" invoices={invoices} statusLabels={statusLabels} />;
+	return <InvoicesTable invoices={invoices} statusLabels={statusLabels} />;
 }
 
 const code = `
@@ -65,7 +65,7 @@ const invoices: Invoice[] = [
 const statusLabels = { paid: "Paid", due: "Due", overdue: "Overdue" };
 
 function Demo() {
-  return <InvoicesTable withTableBorder borderRadius="md" invoices={invoices} statusLabels={statusLabels} />;
+  return <InvoicesTable invoices={invoices} statusLabels={statusLabels} />;
 }
 `;
 

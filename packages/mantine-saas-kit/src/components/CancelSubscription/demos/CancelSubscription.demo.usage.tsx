@@ -1,6 +1,6 @@
 import { Button, Paper, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { CancelSubscriptionFlow } from "../CancelSubscriptionFlow";
+import { CancelSubscription } from "../CancelSubscription";
 
 const reasons = [
 	{ value: "price", label: "It costs too much" },
@@ -21,7 +21,7 @@ const cancel = ({ reason }: { reason: string }) =>
 
 function Demo() {
 	return (
-		<CancelSubscriptionFlow
+		<CancelSubscription
 			reasons={reasons}
 			endsAt={endsAt}
 			onCancel={cancel}
@@ -42,13 +42,13 @@ function Demo() {
 			<Button variant="default" color="danger">
 				Cancel subscription
 			</Button>
-		</CancelSubscriptionFlow>
+		</CancelSubscription>
 	);
 }
 
 const code = `
 import { Button, Paper, Stack, Text } from "@mantine/core";
-import { CancelSubscriptionFlow } from "mantine-saas-kit";
+import { CancelSubscription } from "mantine-saas-kit";
 
 const reasons = [
   { value: "price", label: "It costs too much" },
@@ -65,7 +65,7 @@ const cancel = ({ reason }: { reason: string }) =>
 
 function Demo({ endsAt }: { endsAt: Date }) {
   return (
-    <CancelSubscriptionFlow
+    <CancelSubscription
       reasons={reasons}
       endsAt={endsAt}
       onCancel={cancel}
@@ -86,7 +86,7 @@ function Demo({ endsAt }: { endsAt: Date }) {
       <Button variant="default" color="danger">
         Cancel subscription
       </Button>
-    </CancelSubscriptionFlow>
+    </CancelSubscription>
   );
 }
 `;

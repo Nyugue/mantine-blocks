@@ -99,8 +99,8 @@ import {
 	SplitView,
 	StatusBadge,
 	StatusMenu,
-	StepFlow,
 	StepGraph,
+	StepWizard,
 	SystemBanner,
 	TenantSwitcher,
 	TextFilter,
@@ -115,19 +115,19 @@ import {
 	WorkflowGraph,
 } from "mantine-blocks";
 import {
+	AcceptInviteCard,
 	ApiKeysTable,
 	ApiScopesPicker,
 	BillingOverview,
-	CancelSubscriptionFlow,
+	CancelSubscription,
 	CheckEmailCard,
 	CreateApiKey,
 	CreateWebhook,
 	ForgotPasswordCard,
-	InviteAcceptCard,
 	InviteMembers,
 	InvoicesTable,
 	MembersTable,
-	MfaChallenge,
+	MfaChallengeCard,
 	MfaSetup,
 	NewPasswordInput,
 	NotificationPreferences,
@@ -587,7 +587,6 @@ const componentPreviews: Record<string, ReactNode> = {
 	RecordTable: (
 		<Zoom factor={0.55}>
 			<RecordTable
-				withTableBorder
 				records={payouts}
 				columns={[
 					{ accessor: "customer", title: "Customer", type: "text" },
@@ -658,15 +657,15 @@ const componentPreviews: Record<string, ReactNode> = {
 		</div>
 	),
 	SchemaForm: schemaForm,
-	StepFlow: (
+	StepWizard: (
 		<Zoom factor={0.6}>
-			<StepFlow defaultActive={1} onFinish={noop} miw={420}>
-				<StepFlow.Step label="Company" />
-				<StepFlow.Step label="Billing">
+			<StepWizard defaultActive={1} onFinish={noop} miw={420}>
+				<StepWizard.Step label="Company" />
+				<StepWizard.Step label="Billing">
 					<TextInput label="Billing email" defaultValue="billing@acme.com" />
-				</StepFlow.Step>
-				<StepFlow.Step label="Review" />
-			</StepFlow>
+				</StepWizard.Step>
+				<StepWizard.Step label="Review" />
+			</StepWizard>
 		</Zoom>
 	),
 
@@ -766,7 +765,6 @@ const componentPreviews: Record<string, ReactNode> = {
 	AuditLog: (
 		<Zoom factor={0.55}>
 			<AuditLog
-				withTableBorder
 				events={[
 					{
 						id: 2,
@@ -937,9 +935,9 @@ const componentPreviews: Record<string, ReactNode> = {
 			<CheckEmailCard email="ada@example.com" onResend={noop} signInHref="#" maw={380} mx="auto" />
 		</Zoom>
 	),
-	InviteAcceptCard: (
+	AcceptInviteCard: (
 		<Zoom factor={0.4}>
-			<InviteAcceptCard
+			<AcceptInviteCard
 				workspace={{ name: "Acme" }}
 				invitedBy={{ name: "Ada Moreau" }}
 				memberRole="Admin"
@@ -983,7 +981,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			]}
 			dueToday={3700}
 			currency="EUR"
-			nextRenewal={{ amount: 4900, date: "2027-01-14" }}
+			nextRenewal={{ amount: 4900, renewsAt: "2027-01-14" }}
 			onConfirm={noop}
 			onBack={noop}
 			maw={420}
@@ -1008,12 +1006,12 @@ const componentPreviews: Record<string, ReactNode> = {
 			<SeatsInput w={260} defaultValue={8} used={6} max={50} pricePerSeat={1200} interval="month" />
 		</Zoom>
 	),
-	CancelSubscriptionFlow: (
-		<CancelSubscriptionFlow reasons={[{ value: "price", label: "It costs too much" }]} onCancel={noop}>
+	CancelSubscription: (
+		<CancelSubscription reasons={[{ value: "price", label: "It costs too much" }]} onCancel={noop}>
 			<Button variant="default" color="danger">
 				Cancel subscription
 			</Button>
-		</CancelSubscriptionFlow>
+		</CancelSubscription>
 	),
 	WorkspaceSwitcher: (
 		<WorkspaceSwitcher
@@ -1066,9 +1064,9 @@ const componentPreviews: Record<string, ReactNode> = {
 			/>
 		</Zoom>
 	),
-	MfaChallenge: (
+	MfaChallengeCard: (
 		<Zoom factor={0.4}>
-			<MfaChallenge maw={380} mx="auto" signInHref="#" onSubmit={noop} />
+			<MfaChallengeCard maw={380} mx="auto" signInHref="#" onSubmit={noop} />
 		</Zoom>
 	),
 	MfaSetup: (
@@ -1320,15 +1318,14 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	MembersTable: (
 		<Zoom factor={0.5}>
 			<MembersTable
-				withTableBorder
 				members={[
-					{ id: 1, user: ada, role: "owner", status: "active", twoStep: true },
+					{ id: 1, user: ada, role: "owner", status: "active", mfa: true },
 					{
 						id: 2,
 						user: { name: "Bilal Haddad", email: "bilal@example.com" },
 						role: "admin",
 						status: "active",
-						twoStep: true,
+						mfa: true,
 					},
 				]}
 				invites={[{ id: 3, email: "chen@example.com", role: "member" }]}
@@ -1344,7 +1341,6 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	ApiKeysTable: (
 		<Zoom factor={0.5}>
 			<ApiKeysTable
-				withTableBorder
 				scopes={apiScopes}
 				keys={[
 					{
@@ -1372,7 +1368,6 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	InvoicesTable: (
 		<Zoom factor={0.55}>
 			<InvoicesTable
-				withTableBorder
 				statusLabels={{ paid: "Paid", due: "Due" }}
 				invoices={[
 					{ id: 2, number: "INV-0048", issuedAt: minutes(-3 * 1440), amount: 12000, currency: "EUR", status: "due" },
@@ -1384,7 +1379,6 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	WebhooksTable: (
 		<Zoom factor={0.5}>
 			<WebhooksTable
-				withTableBorder
 				endpoints={[
 					{ id: 1, url: "https://hooks.acme.example/accounting", events: ["invoice.paid"], enabled: true },
 					{ id: 2, url: "https://crm.acme.example/customers", events: ["customer.created"], enabled: false },
@@ -1410,7 +1404,7 @@ const saasKitPreviews: Record<string, ReactNode> = {
 						status: "succeeded",
 						responseStatus: 200,
 						duration: 184,
-						at: "2026-12-07T09:11:00Z",
+						sentAt: "2026-12-07T09:11:00Z",
 					},
 					{
 						id: 2,
@@ -1418,7 +1412,7 @@ const saasKitPreviews: Record<string, ReactNode> = {
 						status: "failed",
 						responseStatus: 503,
 						duration: 30000,
-						at: "2026-12-07T09:12:00Z",
+						sentAt: "2026-12-07T09:12:00Z",
 					},
 				]}
 				onReplay={noop}
@@ -1448,7 +1442,6 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	RunsTable: (
 		<Zoom factor={0.5}>
 			<RunsTable
-				withTableBorder
 				runs={[
 					{
 						id: 1,

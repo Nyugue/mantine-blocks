@@ -4,7 +4,7 @@ import { useUrlViewState } from "../../hooks/useUrlViewState";
 import { defaultViewState, ViewContext, type ViewState, viewControls } from "../../shared/viewState";
 import { FilterScope, type FilterScopeProps } from "../FilterScope/FilterScope";
 
-export type ViewScopeProps = Pick<FilterScopeProps, "fields" | "map"> & {
+export type ViewScopeProps = Pick<FilterScopeProps, "fields"> & {
 	/** Keeps the view in the URL under this name, such as `issues` for `?issues.sort=-createdAt` */
 	urlKey?: string;
 	/** Controlled state, in place of the URL */

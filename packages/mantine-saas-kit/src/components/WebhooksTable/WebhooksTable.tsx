@@ -16,7 +16,6 @@ import {
 	type DateLike,
 	formatNumber,
 	RecordTable,
-	type RecordTableProps,
 	RelativeTime,
 	StatusBadge,
 	TruncatedText,
@@ -25,6 +24,7 @@ import {
 	useFormatSettings,
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic } from "react";
+import type { TableBlockProps } from "../../shared/tableProps";
 
 export interface WebhookEndpoint {
 	id: string | number;
@@ -39,10 +39,7 @@ export interface WebhookEndpoint {
 	lastStatus?: string;
 }
 
-export type WebhooksTableProps = Omit<
-	RecordTableProps<WebhookEndpoint>,
-	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor" | "onToggle"
-> & {
+export type WebhooksTableProps = Omit<TableBlockProps<WebhookEndpoint>, "onToggle"> & {
 	endpoints: WebhookEndpoint[];
 	/** Makes the enabled column a switch. It may be async. */
 	onToggle?: (endpoint: WebhookEndpoint, enabled: boolean) => unknown;
@@ -74,8 +71,6 @@ export type WebhooksTableProps = Omit<
 	removeLabel?: (url: string) => string;
 	/** @default "It stops receiving events straight away." */
 	removeConsequence?: ReactNode;
-	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
-	errorMessage?: ReactNode;
 };
 
 export type WebhooksTableFactory = Factory<{
@@ -167,27 +162,20 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 				{
 					accessor: "url",
 					title: endpointLabel,
+					width: "30%",
 					render: (endpoint) => (
 						<div>
-							{endpoint.name && (
-								<Text size="sm" fw={500}>
-									{endpoint.name}
-								</Text>
-							)}
-							<TruncatedText
-								value={endpoint.url}
-								size={endpoint.name ? "xs" : "sm"}
-								c={endpoint.name ? "dimmed" : undefined}
-								ff="monospace"
-							/>
+							<Text size="sm" fw={500}>
+								{endpoint.name ?? (URL.canParse(endpoint.url) ? new URL(endpoint.url).host : endpoint.url)}
+							</Text>
+							<TruncatedText value={endpoint.url} size="xs" c="dimmed" ff="monospace" />
 						</div>
 					),
 				},
 				{
 					accessor: "events",
 					title: eventsLabel,
-					noWrap: false,
-					width: "40%",
+					width: "30%",
 					render: (endpoint) =>
 						endpoint.events.length === 0 ? (
 							<Text size="sm" c="dimmed">
@@ -204,8 +192,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 										<Popover.Target>
 											<Button
 												size="compact-xs"
-												variant="subtle"
-												color="neutral"
+												variant="default"
 												style={tabularStyle}
 												aria-label={moreEventsLabel(hidden.length, formatNumber(hidden.length, { locale }))}
 												onClick={(event) => event.stopPropagation()}

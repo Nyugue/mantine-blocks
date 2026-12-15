@@ -4,13 +4,13 @@ import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
 import { formatSiret, isValidSiret } from "../../../core/identifiers";
 import { SiretInput } from "../../SiretInput/SiretInput";
-import { StepFlow } from "../StepFlow";
+import { StepWizard } from "../StepWizard";
 
 const code = `
 import { Button, Checkbox, DataList, Select, Stack, Text, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useState } from "react";
-import { formatSiret, isValidSiret, SiretInput, StepFlow } from "mantine-blocks";
+import { formatSiret, isValidSiret, SiretInput, StepWizard } from "mantine-blocks";
 
 const plans = [
   { value: "free", label: "Free" },
@@ -47,13 +47,13 @@ function Demo() {
     <Stack>
       <Checkbox label="Make the server fail" checked={failing} onChange={(event) => setFailing(event.currentTarget.checked)} />
 
-      <StepFlow
+      <StepWizard
         active={active}
         onActiveChange={setActive}
         onFinish={() => server("Couldn't create the workspace. Try again.")}
         finishLabel="Create workspace"
       >
-        <StepFlow.Step
+        <StepWizard.Step
           label="Company"
           description="Checked in the company register"
           onNext={async () => {
@@ -65,16 +65,16 @@ function Demo() {
             <TextInput label="Name" {...form.getInputProps("name")} />
             <SiretInput label="SIRET" {...form.getInputProps("siret")} />
           </Stack>
-        </StepFlow.Step>
+        </StepWizard.Step>
 
-        <StepFlow.Step label="Billing" description="Plan and invoices" onNext={() => valid("email")}>
+        <StepWizard.Step label="Billing" description="Plan and invoices" onNext={() => valid("email")}>
           <Stack>
             <TextInput label="Billing email" type="email" {...form.getInputProps("email")} />
             <Select label="Plan" data={plans} allowDeselect={false} {...form.getInputProps("plan")} />
           </Stack>
-        </StepFlow.Step>
+        </StepWizard.Step>
 
-        <StepFlow.Step label="Review">
+        <StepWizard.Step label="Review">
           <DataList>
             <DataList.Item>
               <DataList.ItemLabel>Company</DataList.ItemLabel>
@@ -93,9 +93,9 @@ function Demo() {
               <DataList.ItemValue>{plans.find((plan) => plan.value === values.plan)?.label}</DataList.ItemValue>
             </DataList.Item>
           </DataList>
-        </StepFlow.Step>
+        </StepWizard.Step>
 
-        <StepFlow.Completed>
+        <StepWizard.Completed>
           <Stack align="flex-start">
             <Text>{values.name} is ready.</Text>
             <Button
@@ -108,8 +108,8 @@ function Demo() {
               Set up another workspace
             </Button>
           </Stack>
-        </StepFlow.Completed>
-      </StepFlow>
+        </StepWizard.Completed>
+      </StepWizard>
     </Stack>
   );
 }
@@ -154,13 +154,13 @@ function Demo() {
 				onChange={(event) => setFailing(event.currentTarget.checked)}
 			/>
 
-			<StepFlow
+			<StepWizard
 				active={active}
 				onActiveChange={setActive}
 				onFinish={() => server("Couldn't create the workspace. Try again.")}
 				finishLabel="Create workspace"
 			>
-				<StepFlow.Step
+				<StepWizard.Step
 					label="Company"
 					description="Checked in the company register"
 					onNext={async () => {
@@ -172,16 +172,16 @@ function Demo() {
 						<TextInput label="Name" {...form.getInputProps("name")} />
 						<SiretInput label="SIRET" {...form.getInputProps("siret")} />
 					</Stack>
-				</StepFlow.Step>
+				</StepWizard.Step>
 
-				<StepFlow.Step label="Billing" description="Plan and invoices" onNext={() => valid("email")}>
+				<StepWizard.Step label="Billing" description="Plan and invoices" onNext={() => valid("email")}>
 					<Stack>
 						<TextInput label="Billing email" type="email" {...form.getInputProps("email")} />
 						<Select label="Plan" data={plans} allowDeselect={false} {...form.getInputProps("plan")} />
 					</Stack>
-				</StepFlow.Step>
+				</StepWizard.Step>
 
-				<StepFlow.Step label="Review">
+				<StepWizard.Step label="Review">
 					<DataList>
 						<DataList.Item>
 							<DataList.ItemLabel>Company</DataList.ItemLabel>
@@ -200,9 +200,9 @@ function Demo() {
 							<DataList.ItemValue>{plans.find((plan) => plan.value === values.plan)?.label}</DataList.ItemValue>
 						</DataList.Item>
 					</DataList>
-				</StepFlow.Step>
+				</StepWizard.Step>
 
-				<StepFlow.Completed>
+				<StepWizard.Completed>
 					<Stack align="flex-start">
 						<Text>{values.name} is ready.</Text>
 						<Button
@@ -215,8 +215,8 @@ function Demo() {
 							Set up another workspace
 						</Button>
 					</Stack>
-				</StepFlow.Completed>
-			</StepFlow>
+				</StepWizard.Completed>
+			</StepWizard>
 		</Stack>
 	);
 }

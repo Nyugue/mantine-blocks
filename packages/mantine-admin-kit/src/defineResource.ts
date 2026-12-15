@@ -79,6 +79,8 @@ export interface ResourceDefinition<Row = any> {
 	/** Its name for people, such as in the sidebar @default `resources.<name>.name` from the i18nProvider, else the name in words */
 	label?: string;
 	icon?: ComponentType<{ size?: number | string }>;
+	/** The order its list starts in, such as `{ field: "date", order: "DESC" }` */
+	sort?: { field: FieldPath<Row>; order: "ASC" | "DESC" };
 	/** The fields its list shows as columns, in order @default every field */
 	columns?: FieldPath<Row>[];
 	/** What its create and edit forms edit: fields by name, in one group, or groups of them, each a `FormSection` @default every field whose type has an input */

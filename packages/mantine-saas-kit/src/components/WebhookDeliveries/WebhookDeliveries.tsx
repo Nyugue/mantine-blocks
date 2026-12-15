@@ -28,7 +28,7 @@ export interface WebhookDelivery {
 	duration?: number | null;
 	/** Which try this was, from 1 */
 	attempt?: number;
-	at: DateLike;
+	sentAt: DateLike;
 	/** When a failed or pending delivery is tried again, shown under its status */
 	nextRetryAt?: DateLike | null;
 	/** What was sent, such as the payload */
@@ -141,7 +141,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 						}
 						description={
 							<>
-								<RelativeTime value={delivery.at} inherit />
+								<RelativeTime value={delivery.sentAt} inherit />
 								{delivery.responseStatus != null && ` · ${delivery.responseStatus}`}
 							</>
 						}
@@ -185,7 +185,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 					<RecordDetails>
 						<RecordDetails.Item label={statusLabel}>{badge(delivery)}</RecordDetails.Item>
 						<RecordDetails.Item label={sentLabel}>
-							<DateText value={delivery.at} format="datetime" />
+							<DateText value={delivery.sentAt} format="datetime" />
 						</RecordDetails.Item>
 						<RecordDetails.Item label={nextRetryLabel}>
 							{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}

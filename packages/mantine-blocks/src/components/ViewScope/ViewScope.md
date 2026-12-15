@@ -22,13 +22,12 @@ With a `urlKey`, the view lives in the URL, through [nuqs's adapter for your rou
 
 <!-- Generated from ViewScope.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop           | Type                         | Default | Description                                                                                                                                                   |
-| -------------- | ---------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultValue` | `Partial<ViewState>`         |         | The filters, sort and page size it starts with, and goes back to on reset                                                                                     |
-| `fields`       | `FieldDefinition[]`          |         | The fields its filters can target                                                                                                                             |
-| `map`          | `FieldMap`                   |         | New names for the fields of the conditions that the scopes around it set, such as `{ period: "createdAt" }` inside a `Dashboard`, where `null` leaves one out |
-| `onChange`     | `(state: ViewState) => void` |         |                                                                                                                                                               |
-| `urlKey`       | `string`                     |         | Keeps the view in the URL under this name, such as `issues` for `?issues.sort=-createdAt`                                                                     |
-| `value`        | `ViewState`                  |         | Controlled state, in place of the URL                                                                                                                         |
+| Prop           | Type                         | Default | Description                                                                               |
+| -------------- | ---------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `defaultValue` | `Partial<ViewState>`         |         | The filters, sort and page size it starts with, and goes back to on reset                 |
+| `fields`       | `FieldDefinition[]`          |         | The fields its filters can target                                                         |
+| `onChange`     | `(state: ViewState) => void` |         |                                                                                           |
+| `urlKey`       | `string`                     |         | Keeps the view in the URL under this name, such as `issues` for `?issues.sort=-createdAt` |
+| `value`        | `ViewState`                  |         | Controlled state, in place of the URL                                                     |
 
 <!-- props:end -->

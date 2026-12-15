@@ -24,7 +24,7 @@ export interface InviteWorkspace {
 	logoUrl?: string;
 }
 
-export type InviteAcceptCardStylesNames =
+export type AcceptInviteCardStylesNames =
 	| "root"
 	| "inner"
 	| "header"
@@ -34,9 +34,9 @@ export type InviteAcceptCardStylesNames =
 	| "details"
 	| "actions";
 
-export interface InviteAcceptCardProps
+export interface AcceptInviteCardProps
 	extends BoxProps,
-		StylesApiProps<InviteAcceptCardFactory>,
+		StylesApiProps<AcceptInviteCardFactory>,
 		ElementProps<"div", "title"> {
 	/** The workspace the invitation is to */
 	workspace: InviteWorkspace;
@@ -71,10 +71,10 @@ export interface InviteAcceptCardProps
 	errorMessage?: ReactNode;
 }
 
-export type InviteAcceptCardFactory = Factory<{
-	props: InviteAcceptCardProps;
+export type AcceptInviteCardFactory = Factory<{
+	props: AcceptInviteCardProps;
 	ref: HTMLDivElement;
-	stylesNames: InviteAcceptCardStylesNames;
+	stylesNames: AcceptInviteCardStylesNames;
 }>;
 
 const defaultProps = {
@@ -86,12 +86,12 @@ const defaultProps = {
 	declineLabel: "Decline",
 	expiredMessage: "This invitation has expired. Ask for a new one.",
 	errorMessage: "That didn't work. Try again.",
-} satisfies Partial<InviteAcceptCardProps>;
+} satisfies Partial<AcceptInviteCardProps>;
 
-export const InviteAcceptCard = factory<InviteAcceptCardFactory>((_props) => {
+export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("InviteAcceptCard", defaultProps, _props);
+	const props = useProps("AcceptInviteCard", defaultProps, _props);
 	const {
 		workspace,
 		invitedBy,
@@ -119,8 +119,8 @@ export const InviteAcceptCard = factory<InviteAcceptCardFactory>((_props) => {
 		...others
 	} = props;
 
-	const getStyles = useStyles<InviteAcceptCardFactory>({
-		name: "InviteAcceptCard",
+	const getStyles = useStyles<AcceptInviteCardFactory>({
+		name: "AcceptInviteCard",
 		classes: {},
 		props,
 		className,
@@ -221,4 +221,4 @@ export const InviteAcceptCard = factory<InviteAcceptCardFactory>((_props) => {
 	);
 });
 
-InviteAcceptCard.displayName = "mantine-saas-kit/InviteAcceptCard";
+AcceptInviteCard.displayName = "mantine-saas-kit/AcceptInviteCard";

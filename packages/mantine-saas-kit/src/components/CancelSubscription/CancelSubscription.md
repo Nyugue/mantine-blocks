@@ -1,9 +1,9 @@
-# CancelSubscriptionFlow
+# CancelSubscription
 
 <!-- description: Dialog that asks why a customer cancels, may make them an offer, then says when access ends and cancels -->
 
 ```tsx
-import { CancelSubscriptionFlow } from "mantine-saas-kit";
+import { CancelSubscription } from "mantine-saas-kit";
 ```
 
 ## Usage
@@ -14,7 +14,7 @@ import { CancelSubscriptionFlow } from "mantine-saas-kit";
 
 <!-- props:start -->
 
-<!-- Generated from CancelSubscriptionFlow.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
+<!-- Generated from CancelSubscription.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
 | Prop             | Type                                                                                                                                 | Default                                                                                                                                                 | Description                                                                                                                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

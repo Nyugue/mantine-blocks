@@ -19,6 +19,7 @@ export const orders = defineResource<Order>({
 	icon: IconShoppingCart,
 	title: "reference",
 	status: "status",
+	sort: { field: "date", order: "DESC" },
 	fields: [
 		{ name: "date", type: "datetime", sortable: true, filterable: true },
 		{ name: "reference", type: "text", sortable: true },
@@ -151,6 +152,8 @@ const pending = (review: Review) => (review.status === "pending" ? undefined : `
 
 export const reviews = defineResource<Review>({
 	name: "reviews",
+	title: (review) => `Review ${review.id}`,
+	sort: { field: "date", order: "DESC" },
 	icon: IconMessage,
 	status: "status",
 	fields: [

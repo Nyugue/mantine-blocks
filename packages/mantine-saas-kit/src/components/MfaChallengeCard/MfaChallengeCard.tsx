@@ -1,40 +1,36 @@
 import {
-	Alert,
 	Anchor,
 	type BoxProps,
 	Button,
 	type ElementProps,
 	type Factory,
 	factory,
-	Group,
-	Paper,
 	PinInput,
 	Stack,
 	type StylesApiProps,
-	Text,
 	TextInput,
-	Title,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useState } from "react";
+import { AuthCard } from "../../shared/AuthCard";
 
 export type MfaMethod = "totp" | "recovery";
 
-export interface MfaChallengeValues {
+export interface MfaChallengeCardValues {
 	method: MfaMethod;
 	code: string;
 }
 
-export type MfaChallengeStylesNames = "root" | "inner" | "header" | "title" | "description";
+export type MfaChallengeCardStylesNames = "root" | "inner" | "header" | "title" | "description";
 
-export interface MfaChallengeProps
+export interface MfaChallengeCardProps
 	extends BoxProps,
-		StylesApiProps<MfaChallengeFactory>,
+		StylesApiProps<MfaChallengeCardFactory>,
 		ElementProps<"form", "onSubmit" | "title"> {
 	/** Checks the code from the authenticator app, or a recovery code. It may be async: the card stays pending and shows the error if it throws. */
-	onSubmit: (values: MfaChallengeValues) => unknown;
+	onSubmit: (values: MfaChallengeCardValues) => unknown;
 	/** Shows a link back to sign in, through the provider's `linkComponent` */
 	signInHref?: string;
 	/** @default 6 */
@@ -50,7 +46,7 @@ export interface MfaChallengeProps
 	/** @default "Recovery code" */
 	recoveryCodeLabel?: string;
 	/** @default "Verify" */
-	verifyLabel?: string;
+	submitLabel?: string;
 	/** @default "Use a recovery code instead" */
 	useRecoveryLabel?: string;
 	/** @default "Use your authenticator app instead" */
@@ -61,10 +57,10 @@ export interface MfaChallengeProps
 	errorMessage?: ReactNode;
 }
 
-export type MfaChallengeFactory = Factory<{
-	props: MfaChallengeProps;
+export type MfaChallengeCardFactory = Factory<{
+	props: MfaChallengeCardProps;
 	ref: HTMLFormElement;
-	stylesNames: MfaChallengeStylesNames;
+	stylesNames: MfaChallengeCardStylesNames;
 }>;
 
 const defaultProps = {
@@ -74,17 +70,17 @@ const defaultProps = {
 	recoveryDescription: "Enter one of the recovery codes you saved when you turned on two-factor authentication.",
 	codeLabel: "Code",
 	recoveryCodeLabel: "Recovery code",
-	verifyLabel: "Verify",
+	submitLabel: "Verify",
 	useRecoveryLabel: "Use a recovery code instead",
 	useAppLabel: "Use your authenticator app instead",
 	signInLabel: "Back to sign in",
 	errorMessage: "That code didn't work. Try again.",
-} satisfies Partial<MfaChallengeProps>;
+} satisfies Partial<MfaChallengeCardProps>;
 
-export const MfaChallenge = factory<MfaChallengeFactory>((_props) => {
+export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("MfaChallenge", defaultProps, _props);
+	const props = useProps("MfaChallengeCard", defaultProps, _props);
 	const {
 		onSubmit,
 		signInHref,
@@ -94,7 +90,7 @@ export const MfaChallenge = factory<MfaChallengeFactory>((_props) => {
 		recoveryDescription,
 		codeLabel,
 		recoveryCodeLabel,
-		verifyLabel,
+		submitLabel,
 		useRecoveryLabel,
 		useAppLabel,
 		signInLabel,
@@ -109,8 +105,8 @@ export const MfaChallenge = factory<MfaChallengeFactory>((_props) => {
 		...others
 	} = props;
 
-	const getStyles = useStyles<MfaChallengeFactory>({
-		name: "MfaChallenge",
+	const getStyles = useStyles<MfaChallengeCardFactory>({
+		name: "MfaChallengeCard",
 		classes: {},
 		props,
 		className,
@@ -130,10 +126,11 @@ export const MfaChallenge = factory<MfaChallengeFactory>((_props) => {
 	const [recoveryCode, setRecoveryCode] = useState("");
 	const [attempt, setAttempt] = useState(0);
 	const [switched, setSwitched] = useState(false);
+	const [incomplete, setIncomplete] = useState(false);
 
 	const complete = method === "totp" ? code.replace(/\s/g, "").length === codeLength : recoveryCode.trim() !== "";
 
-	const submit = (values: MfaChallengeValues) =>
+	const submit = (values: MfaChallengeCardValues) =>
 		submission.run(async () => {
 			try {
 				await onSubmit(values);
@@ -148,91 +145,76 @@ export const MfaChallenge = factory<MfaChallengeFactory>((_props) => {
 
 	const switchMethod = (next: MfaMethod) => {
 		submission.clearFailure();
+		setIncomplete(false);
 		setSwitched(true);
 		setMethod(next);
 	};
 
 	return (
-		<Paper
-			component="form"
-			withBorder
-			p="xl"
-			noValidate
-			onSubmit={(event) => {
-				event.preventDefault();
-				if (!complete) return;
+		<AuthCard
+			getStyles={getStyles}
+			title={title}
+			description={method === "totp" ? description : recoveryDescription}
+			failure={submission.failure}
+			onSubmit={(form) => {
+				setIncomplete(!complete);
+				if (!complete) return form.querySelector("input")?.focus();
 				submit(method === "totp" ? { method, code } : { method, code: recoveryCode.trim() });
 			}}
-			{...getStyles("root")}
 			{...others}
 		>
-			<Stack gap="md" {...getStyles("inner")}>
-				<div {...getStyles("header")}>
-					<Title order={1} size="h3" {...getStyles("title")}>
-						{title}
-					</Title>
-					<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
-						{method === "totp" ? description : recoveryDescription}
-					</Text>
-				</div>
+			{method === "totp" ? (
+				<PinInput
+					key={attempt}
+					autoFocus={switched || attempt > 0}
+					length={codeLength}
+					value={code}
+					onChange={setCode}
+					onComplete={(value) => submit({ method: "totp", code: value })}
+					type="number"
+					oneTimeCode
+					ariaLabel={codeLabel}
+					placeholder=""
+					styles={{ root: { justifyContent: "center" } }}
+					error={incomplete || Boolean(submission.failure)}
+					disabled={submission.pending}
+				/>
+			) : (
+				<TextInput
+					label={recoveryCodeLabel}
+					autoComplete="one-time-code"
+					autoCapitalize="off"
+					spellCheck={false}
+					autoFocus
+					value={recoveryCode}
+					onChange={(event) => setRecoveryCode(event.currentTarget.value)}
+					error={incomplete}
+					styles={{ input: { fontFamily: "var(--mantine-font-family-monospace)" } }}
+				/>
+			)}
 
-				{submission.failure && (
-					<Alert color="danger" variant="light" role="alert">
-						{submission.failure}
-					</Alert>
-				)}
+			<Button type="submit" fullWidth loading={submission.pending}>
+				{submitLabel}
+			</Button>
 
-				{method === "totp" ? (
-					<PinInput
-						key={attempt}
-						autoFocus={switched || attempt > 0}
-						length={codeLength}
-						value={code}
-						onChange={setCode}
-						onComplete={(value) => submit({ method: "totp", code: value })}
-						type="number"
-						oneTimeCode
-						ariaLabel={codeLabel}
-						styles={{ root: { justifyContent: "space-between" } }}
-						error={Boolean(submission.failure)}
-						disabled={submission.pending}
-					/>
-				) : (
-					<TextInput
-						label={recoveryCodeLabel}
-						autoComplete="one-time-code"
-						autoCapitalize="off"
-						spellCheck={false}
-						autoFocus
-						value={recoveryCode}
-						onChange={(event) => setRecoveryCode(event.currentTarget.value)}
-						styles={{ input: { fontFamily: "var(--mantine-font-family-monospace)" } }}
-					/>
-				)}
-
-				<Button type="submit" fullWidth loading={submission.pending} disabled={!complete}>
-					{verifyLabel}
-				</Button>
-
-				<Group justify="center" gap="md">
-					<Anchor
-						component="button"
-						type="button"
-						size="sm"
-						disabled={submission.pending}
-						onClick={() => switchMethod(method === "totp" ? "recovery" : "totp")}
-					>
-						{method === "totp" ? useRecoveryLabel : useAppLabel}
+			<Stack gap="xs" align="center">
+				<Anchor
+					component="button"
+					type="button"
+					size="sm"
+					disabled={submission.pending}
+					onClick={() => switchMethod(method === "totp" ? "recovery" : "totp")}
+				>
+					{method === "totp" ? useRecoveryLabel : useAppLabel}
+				</Anchor>
+				{signInHref && (
+					<Anchor size="sm" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+						{signInLabel}
 					</Anchor>
-					{signInHref && (
-						<Anchor size="sm" renderRoot={(root) => <Link {...root} href={signInHref} />}>
-							{signInLabel}
-						</Anchor>
-					)}
-				</Group>
+				)}
 			</Stack>
-		</Paper>
+		</AuthCard>
 	);
 });
 
-MfaChallenge.displayName = "mantine-saas-kit/MfaChallenge";
+MfaChallengeCard.displayName = "mantine-saas-kit/MfaChallengeCard";

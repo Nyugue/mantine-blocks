@@ -6,7 +6,6 @@ import {
 	formatElapsed,
 	formatNumber,
 	RecordTable,
-	type RecordTableProps,
 	RelativeTime,
 	StatusBadge,
 	tabularStyle,
@@ -14,6 +13,7 @@ import {
 	useNow,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
+import type { TableBlockProps } from "../../shared/tableProps";
 
 export interface Run {
 	id: string | number;
@@ -30,10 +30,7 @@ export interface Run {
 	error?: string | null;
 }
 
-export type RunsTableProps = Omit<
-	RecordTableProps<Run>,
-	"columns" | "records" | "rowActions" | "errorMessage" | "idAccessor"
-> & {
+export type RunsTableProps = TableBlockProps<Run> & {
 	runs: Run[];
 	/** Adds a retry button to runs whose status is in `retryStatuses`. It may be async. */
 	onRetry?: (run: Run) => unknown;
@@ -67,8 +64,6 @@ export type RunsTableProps = Omit<
 	cancelLabel?: (name: string) => string;
 	/** @default "It stops where it is and won't be retried." */
 	cancelConsequence?: ReactNode;
-	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
-	errorMessage?: ReactNode;
 };
 
 export type RunsTableFactory = Factory<{
@@ -90,7 +85,6 @@ const defaultProps = {
 	retryLabel: (name: string) => `Retry ${name}`,
 	cancelLabel: (name: string) => `Cancel ${name}`,
 	cancelConsequence: "It stops where it is and won't be retried.",
-	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<RunsTableProps>;
 
 const noLabels: Record<string, string> = {};
@@ -124,7 +118,6 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 		retryLabel,
 		cancelLabel,
 		cancelConsequence,
-		errorMessage,
 		...others
 	} = useProps("RunsTable", defaultProps, _props);
 
@@ -142,7 +135,6 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 					</Text>
 				</>
 			)}
-			errorMessage={errorMessage}
 			{...(others as object)}
 			columns={[
 				{ accessor: "name", title: nameLabel, noWrap: false },
@@ -177,7 +169,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 					hidden: !runs.some(retried),
 					visibleFrom: "sm",
 					render: (run) =>
-						retried(run) && (
+						retried(run) ? (
 							<Text size="sm" style={tabularStyle}>
 								{run.maxAttempts === undefined
 									? formatNumber(run.attempt, { locale })
@@ -186,6 +178,8 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 											formatNumber(run.maxAttempts, { locale }),
 										)}
 							</Text>
+						) : (
+							emptyValue
 						),
 				},
 				{

@@ -18,8 +18,8 @@ export interface WorkspaceMember {
 	role: string;
 	/** Invites come through `MembersTable`'s `invites` */
 	status: Exclude<MemberStatus, "invited">;
-	/** Adds the two-step column to `MembersTable` */
-	twoStep?: boolean;
+	/** Adds the two-factor column to `MembersTable` */
+	mfa?: boolean;
 	/** Adds the last active column to `MembersTable` */
 	lastActiveAt?: DateLike | null;
 }

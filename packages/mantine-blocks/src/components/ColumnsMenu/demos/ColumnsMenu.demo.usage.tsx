@@ -62,7 +62,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
       <Group justify="flex-end">
         <ColumnsMenu dataTable={dataTable} />
       </Group>
-      <RecordTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
+      <RecordTable records={tasks} totalRecords={tasks.length} {...dataTable} />
     </Stack>
   );
 }
@@ -120,7 +120,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 			<Group justify="flex-end">
 				<ColumnsMenu dataTable={dataTable} />
 			</Group>
-			<RecordTable withTableBorder records={tasks} totalRecords={tasks.length} {...dataTable} />
+			<RecordTable records={tasks} totalRecords={tasks.length} {...dataTable} />
 		</Stack>
 	);
 }

@@ -23,7 +23,6 @@ const runs: Run[] = [
 function Demo() {
 	return (
 		<RunsTable
-			withTableBorder
 			runs={runs}
 			onRetry={() => new Promise((resolve) => setTimeout(resolve, 600))}
 			onCancel={() => new Promise((resolve) => setTimeout(resolve, 600))}
@@ -66,7 +65,6 @@ const runs: Run[] = [
 function Demo() {
 	return (
 		<RunsTable
-			withTableBorder
 			runs={runs}
 			onRetry={() => new Promise((resolve) => setTimeout(resolve, 600))}
 			onCancel={() => new Promise((resolve) => setTimeout(resolve, 600))}
