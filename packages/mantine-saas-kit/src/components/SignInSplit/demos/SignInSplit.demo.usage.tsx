@@ -1,6 +1,5 @@
-import { Anchor, Stack, Text } from "@mantine/core";
+import { Anchor, Image, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { UserChip } from "mantine-blocks";
 import { SignInCard } from "../../SignInCard/SignInCard";
 import { SignInSplit } from "../SignInSplit";
 
@@ -15,14 +14,7 @@ function Demo() {
 					Northwind Analytics
 				</Text>
 			}
-			aside={
-				<Stack gap="lg">
-					<Text size="xl" fw={500}>
-						“We stopped arguing about numbers. Every team reads the same dashboards now.”
-					</Text>
-					<UserChip user={{ name: "Grace Lindqvist" }}>Head of data, Kestrel Labs</UserChip>
-				</Stack>
-			}
+			aside={<Image src={`${import.meta.env.BASE_URL}mountains.jpg`} alt="" pos="absolute" inset={0} h="100%" />}
 			footer={
 				<>
 					<Anchor size="xs" c="dimmed" href="#terms">
@@ -46,8 +38,7 @@ function Demo() {
 }
 
 const code = `
-import { Anchor, Stack, Text } from "@mantine/core";
-import { UserChip } from "mantine-blocks";
+import { Anchor, Image, Text } from "@mantine/core";
 import { SignInCard, SignInSplit } from "mantine-saas-kit";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 600));
@@ -61,14 +52,7 @@ function Demo() {
           Northwind Analytics
         </Text>
       }
-      aside={
-        <Stack gap="lg">
-          <Text size="xl" fw={500}>
-            “We stopped arguing about numbers. Every team reads the same dashboards now.”
-          </Text>
-          <UserChip user={{ name: "Grace Lindqvist" }}>Head of data, Kestrel Labs</UserChip>
-        </Stack>
-      }
+      aside={<Image src="/mountains.jpg" alt="" pos="absolute" inset={0} h="100%" />}
       footer={
         <>
           <Anchor size="xs" c="dimmed" href="#terms">

@@ -1,7 +1,7 @@
-import { Anchor, Center, Loader, Stack, Text } from "@mantine/core";
+import { Anchor, Center, Image, Loader, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppFrame, BlocksProvider, SystemBanner, UserChip, UserMenu } from "mantine-blocks";
+import { AppFrame, BlocksProvider, SystemBanner, UserMenu } from "mantine-blocks";
 import { PaymentFailedBanner, SignInSplit, saasStatuses, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps } from "react";
@@ -55,7 +55,7 @@ const authPages = [
 	{ label: "Invite", to: "invite" },
 ];
 
-function AuthLayout({ withQuote = false }: { withQuote?: boolean }) {
+function AuthLayout({ withPicture = false }: { withPicture?: boolean }) {
 	return (
 		<SignInSplit
 			logo={
@@ -64,13 +64,8 @@ function AuthLayout({ withQuote = false }: { withQuote?: boolean }) {
 				</Text>
 			}
 			aside={
-				withQuote && (
-					<Stack gap="lg">
-						<Text size="xl" fw={500}>
-							“We stopped arguing about numbers. Every team reads the same dashboards now.”
-						</Text>
-						<UserChip user={{ name: "Grace Lindqvist" }}>Head of data, Kestrel Labs</UserChip>
-					</Stack>
+				withPicture && (
+					<Image src={`${import.meta.env.BASE_URL}mountains.jpg`} alt="" pos="absolute" inset={0} h="100%" />
 				)
 			}
 			footer={authPages.map((page) => (
@@ -197,7 +192,7 @@ export default function SaasApp() {
 		>
 			<NuqsAdapter>
 				<Routes>
-					<Route element={<AuthLayout withQuote />}>
+					<Route element={<AuthLayout withPicture />}>
 						<Route path="sign-in" element={<SignInPage />} />
 						<Route path="sign-up" element={<SignUpPage />} />
 						<Route path="forgot-password" element={<ForgotPasswordPage />} />

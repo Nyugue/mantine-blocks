@@ -7,6 +7,7 @@ import {
 	DataList,
 	FileInput,
 	Group,
+	Image,
 	JsonInput,
 	Menu,
 	MultiSelect,
@@ -1147,11 +1148,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			<SignInSplit
 				mih={560}
 				w={1000}
-				aside={
-					<Text size="xl" fw={500}>
-						“Every team reads the same dashboards now.”
-					</Text>
-				}
+				aside={<Image src={`${import.meta.env.BASE_URL}mountains.jpg`} alt="" pos="absolute" inset={0} h="100%" />}
 			>
 				<SignInCard onSubmit={noop} />
 			</SignInSplit>

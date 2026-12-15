@@ -47,6 +47,7 @@
 	min-width: 0;
 	padding: var(--mantine-spacing-xl);
 	overflow: hidden;
+	contain: size;
 	background-color: var(--mantine-color-surface-muted);
 }
 
