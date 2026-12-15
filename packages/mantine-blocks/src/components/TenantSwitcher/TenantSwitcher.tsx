@@ -57,6 +57,7 @@ export interface TenantSwitcherProps
 	createLabel?: string;
 	/** Shown when `onChange` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	__staticSelector?: string;
 }
 
 export type TenantSwitcherFactory = Factory<{
@@ -98,6 +99,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		nothingFoundLabel,
 		createLabel,
 		errorMessage,
+		__staticSelector,
 		classNames,
 		className,
 		style,
@@ -110,7 +112,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	} = props;
 
 	const getStyles = useStyles<TenantSwitcherFactory>({
-		name: "TenantSwitcher",
+		name: ["TenantSwitcher", __staticSelector],
 		classes: {},
 		props,
 		className,

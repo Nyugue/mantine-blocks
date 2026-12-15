@@ -17,6 +17,7 @@ import {
 	TextInput,
 } from "@mantine/core";
 import {
+	IconBrandGithub,
 	IconBrandGoogle,
 	IconCircleDot,
 	IconDownload,
@@ -121,6 +122,8 @@ import {
 	BillingOverview,
 	CancelSubscription,
 	CheckEmailCard,
+	CodeSnippetTabs,
+	ConnectedAccounts,
 	CreateApiKey,
 	CreateWebhook,
 	ForgotPasswordCard,
@@ -131,11 +134,13 @@ import {
 	MfaSetup,
 	NewPasswordInput,
 	NotificationPreferences,
+	PasskeysList,
 	PaymentFailedBanner,
 	PaymentMethodCard,
 	PermissionMatrix,
 	PlanChangeSummary,
 	PricingTable,
+	ProfileSection,
 	passwordRules,
 	RecoveryCodes,
 	ResetPasswordCard,
@@ -147,6 +152,7 @@ import {
 	SignInCard,
 	SignUpCard,
 	TrialEndingBanner,
+	UpgradeGate,
 	UsageMeter,
 	WebhookDeliveries,
 	WebhooksTable,
@@ -1108,6 +1114,63 @@ const componentPreviews: Record<string, ReactNode> = {
 			onRevoke={noop}
 			onRevokeOthers={noop}
 		/>
+	),
+	PasskeysList: (
+		<PasskeysList
+			maw={560}
+			passkeys={[
+				{ id: "pk_1", name: "MacBook Touch ID", createdAt: "2026-08-02T10:00:00Z", lastUsedAt: "2026-12-14T09:40:00Z" },
+				{ id: "pk_2", name: "YubiKey 5C", createdAt: "2026-02-11T10:00:00Z", lastUsedAt: "2026-11-03T18:05:00Z" },
+			]}
+			onAdd={noop}
+			onRename={noop}
+			onRemove={noop}
+		/>
+	),
+	ConnectedAccounts: (
+		<ConnectedAccounts
+			maw={560}
+			providers={[
+				{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
+				{ value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
+			]}
+			accounts={[{ provider: "google", name: "ada@gmail.com", connectedAt: "2026-03-02T10:00:00Z" }]}
+			onConnect={noop}
+			onDisconnect={noop}
+		/>
+	),
+	ProfileSection: (
+		<Zoom factor={0.6}>
+			<ProfileSection
+				w={520}
+				defaultValues={{ name: "Ada Moreau", email: "ada@northwind.dev" }}
+				onAvatarChange={noop}
+				onSubmit={noop}
+			/>
+		</Zoom>
+	),
+	UpgradeGate: (
+		<Zoom factor={0.6}>
+			<UpgradeGate w={520} allowed={false} plan="Business" onUpgrade={noop}>
+				{null}
+			</UpgradeGate>
+		</Zoom>
+	),
+	CodeSnippetTabs: (
+		<Zoom factor={0.6}>
+			<CodeSnippetTabs
+				w={520}
+				snippets={[
+					{
+						value: "curl",
+						label: "cURL",
+						language: "bash",
+						code: 'curl https://api.example.com/v1/events \\\n  -H "Authorization: Bearer $API_KEY"',
+					},
+					{ value: "node", label: "Node.js", language: "js", code: 'await fetch("https://api.example.com/v1/events")' },
+				]}
+			/>
+		</Zoom>
 	),
 
 	PermissionMatrix: (

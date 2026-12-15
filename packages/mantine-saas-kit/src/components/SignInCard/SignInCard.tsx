@@ -41,8 +41,8 @@ export interface SignInCardProps
 	methods?: SignInMethod[];
 	/** The email the field starts with, such as the one last used on this device */
 	defaultEmail?: string;
-	/** Signs in, or sends the link. It may be async: the button stays pending and the card shows the error if it throws. */
-	onSubmit: (values: SignInValues) => unknown;
+	/** Signs in, or sends the link. It may be async: the button stays pending and the card shows the error if it throws. Without it, the card shows only its `providers`. */
+	onSubmit?: (values: SignInValues) => unknown;
 	/** Services to sign in with, such as Google or a company's single sign-on, each a button above the email */
 	providers?: SignInProvider[];
 	/** Signs in with the picked provider's `value`. It may be async like `onSubmit`, such as while it redirects. */
@@ -157,9 +157,10 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	});
 
 	const { linkComponent: Link } = useBlocksSettings();
-	const action = useAsyncAction<"submit" | "provider">(errorMessage);
-	const submitting = action.pending && action.key === "submit";
-	const redirecting = action.pending && action.key === "provider";
+	const action = useAsyncAction<string>(errorMessage);
+	const provider = action.pending ? action.key : undefined;
+	const submitting = action.pending && provider === undefined;
+	const redirecting = provider !== undefined;
 
 	const [chosen, setChosen] = useState<SignInMethod | null>(null);
 	const [email, setEmail] = useState(defaultEmail ?? "");
@@ -174,6 +175,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const pending = action.pending;
 
 	const submit = () => {
+		if (!onSubmit) return;
+
 		const found = !isEmail(email) ? "email" : method === "password" && password === "" ? "password" : null;
 
 		setProblem(found);
@@ -182,10 +185,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 			return;
 		}
 
-		action.run(
-			() => onSubmit({ method, email: email.trim(), password: method === "password" ? password : undefined }),
-			"submit",
-		);
+		action.run(() => onSubmit({ method, email: email.trim(), password: method === "password" ? password : undefined }));
 	};
 
 	return (
@@ -198,65 +198,66 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 			{...others}
 		>
 			{providers && onProvider && (
-				<>
-					<ProviderButtons
-						providers={providers}
-						label={providerLabel}
-						pending={redirecting}
-						disabled={submitting}
-						onPick={(provider) => {
-							action.run(() => onProvider(provider), "provider");
-						}}
-					/>
-					<Divider label={orLabel} labelPosition="center" />
-				</>
-			)}
-
-			<TextInput
-				ref={emailInput}
-				label={emailLabel}
-				placeholder={emailPlaceholder}
-				type="email"
-				autoComplete="email"
-				value={email}
-				onChange={(event) => setEmail(event.currentTarget.value)}
-				error={problem === "email" && invalidEmailMessage}
-			/>
-
-			{method === "password" && (
-				<PasswordInput
-					ref={passwordInput}
-					label={passwordLabel}
-					autoComplete="current-password"
-					value={password}
-					onChange={(event) => setPassword(event.currentTarget.value)}
-					error={problem === "password"}
+				<ProviderButtons
+					providers={providers}
+					label={providerLabel}
+					pending={provider}
+					disabled={submitting}
+					onPick={(picked) => action.run(() => onProvider(picked), picked)}
 				/>
 			)}
 
-			<Button
-				type="submit"
-				fullWidth
-				loading={submitting}
-				disabled={redirecting}
-				leftSection={method === "link" ? <IconMail size="1em" aria-hidden /> : undefined}
-			>
-				{method === "link" ? sendLinkLabel : submitLabel}
-			</Button>
+			{providers && onProvider && onSubmit && <Divider label={orLabel} labelPosition="center" />}
 
-			{(other || (method === "password" && forgotPasswordHref)) && (
-				<Stack gap="xs" align="center">
-					{other && (
-						<Anchor component="button" type="button" size="sm" disabled={pending} onClick={() => setChosen(other)}>
-							{other === "link" ? useLinkLabel : usePasswordLabel}
-						</Anchor>
+			{onSubmit && (
+				<>
+					<TextInput
+						ref={emailInput}
+						label={emailLabel}
+						placeholder={emailPlaceholder}
+						type="email"
+						autoComplete="email"
+						value={email}
+						onChange={(event) => setEmail(event.currentTarget.value)}
+						error={problem === "email" && invalidEmailMessage}
+					/>
+
+					{method === "password" && (
+						<PasswordInput
+							ref={passwordInput}
+							label={passwordLabel}
+							autoComplete="current-password"
+							value={password}
+							onChange={(event) => setPassword(event.currentTarget.value)}
+							error={problem === "password"}
+						/>
 					)}
-					{method === "password" && forgotPasswordHref && (
-						<Anchor size="sm" renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}>
-							{forgotPasswordLabel}
-						</Anchor>
+
+					<Button
+						type="submit"
+						fullWidth
+						loading={submitting}
+						disabled={redirecting}
+						leftSection={method === "link" ? <IconMail size="1em" aria-hidden /> : undefined}
+					>
+						{method === "link" ? sendLinkLabel : submitLabel}
+					</Button>
+
+					{(other || (method === "password" && forgotPasswordHref)) && (
+						<Stack gap="xs" align="center">
+							{other && (
+								<Anchor component="button" type="button" size="sm" disabled={pending} onClick={() => setChosen(other)}>
+									{other === "link" ? useLinkLabel : usePasswordLabel}
+								</Anchor>
+							)}
+							{method === "password" && forgotPasswordHref && (
+								<Anchor size="sm" renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}>
+									{forgotPasswordLabel}
+								</Anchor>
+							)}
+						</Stack>
 					)}
-				</Stack>
+				</>
 			)}
 
 			{signUpHref && (

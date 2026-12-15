@@ -19,7 +19,7 @@ import { base } from "./base";
 
 const rules = [passwordRules.minLength(12), passwordRules.number()];
 
-const providers = [
+export const providers = [
 	{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
 	{ value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
 ];

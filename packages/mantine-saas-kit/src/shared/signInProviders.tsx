@@ -1,5 +1,5 @@
 import { Button, Stack } from "@mantine/core";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 
 /** A service to sign in with, such as Google, GitHub or a company's single sign-on */
 export interface SignInProvider {
@@ -11,14 +11,12 @@ export interface SignInProvider {
 interface ProviderButtonsProps {
 	providers: SignInProvider[];
 	label: (label: string) => string;
-	pending: boolean;
+	pending: string | undefined;
 	disabled: boolean;
 	onPick: (provider: string) => void;
 }
 
 export function ProviderButtons({ providers, label, pending, disabled, onPick }: ProviderButtonsProps) {
-	const [picked, setPicked] = useState<string | null>(null);
-
 	return (
 		<Stack gap="xs">
 			{providers.map((provider) => (
@@ -27,12 +25,9 @@ export function ProviderButtons({ providers, label, pending, disabled, onPick }:
 					variant="default"
 					fullWidth
 					leftSection={provider.icon}
-					loading={pending && picked === provider.value}
-					disabled={disabled || (pending && picked !== provider.value)}
-					onClick={() => {
-						setPicked(provider.value);
-						onPick(provider.value);
-					}}
+					loading={pending === provider.value}
+					disabled={disabled || (pending !== undefined && pending !== provider.value)}
+					onClick={() => onPick(provider.value)}
 				>
 					{label(provider.label)}
 				</Button>

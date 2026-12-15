@@ -42,6 +42,8 @@ const shikiAdapter = createShikiAdapter(async () => {
 			bundledLanguages.css,
 			bundledLanguages.json,
 			bundledLanguages.diff,
+			bundledLanguages.javascript,
+			bundledLanguages.python,
 		],
 		themes: [],
 		engine: createJavaScriptRegexEngine(),

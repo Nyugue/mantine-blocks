@@ -91,6 +91,7 @@ export const saasKitNavigation = [
 			"TrialEndingBanner",
 			"PaymentFailedBanner",
 			"CancelSubscription",
+			"UpgradeGate",
 		],
 	},
 	{
@@ -102,9 +103,21 @@ export const saasKitNavigation = [
 			"CreateWebhook",
 			"WebhooksTable",
 			"WebhookDeliveries",
+			"CodeSnippetTabs",
 		],
 	},
-	{ label: "Account", components: ["MfaSetup", "RecoveryCodes", "SessionsList", "NotificationPreferences"] },
+	{
+		label: "Account",
+		components: [
+			"ProfileSection",
+			"MfaSetup",
+			"RecoveryCodes",
+			"PasskeysList",
+			"SessionsList",
+			"ConnectedAccounts",
+			"NotificationPreferences",
+		],
+	},
 	{ label: "Jobs", components: ["RunsTable", "RunAttempts"] },
 ];
 

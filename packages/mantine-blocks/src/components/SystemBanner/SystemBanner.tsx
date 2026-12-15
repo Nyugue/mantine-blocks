@@ -38,6 +38,7 @@ export interface SystemBannerProps extends BoxProps, StylesApiProps<SystemBanner
 	action?: SystemBannerAction | ReactNode;
 	/** Shown when the action's `run` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	__staticSelector?: string;
 	/** @default a user with a shield for impersonation, a flask for an environment, none otherwise */
 	icon?: ReactNode;
 }
@@ -72,6 +73,7 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 		action,
 		errorMessage,
 		icon,
+		__staticSelector,
 		classNames,
 		className,
 		style,
@@ -83,7 +85,7 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 	} = props;
 
 	const getStyles = useStyles<SystemBannerFactory>({
-		name: "SystemBanner",
+		name: ["SystemBanner", __staticSelector],
 		classes,
 		props,
 		className,

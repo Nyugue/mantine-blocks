@@ -242,6 +242,16 @@ const db = {
 	),
 	events: 812_400,
 	mfa: { enabled: true, recoveryCodes: codes() },
+	avatar: null as string | null,
+	passkeys: [
+		{ id: "pk_1", name: "MacBook Touch ID", createdAt: new Date(now - 120 * day), lastUsedAt: new Date(now - 2 * day) },
+		{ id: "pk_2", name: "YubiKey 5C", createdAt: new Date(now - 300 * day), lastUsedAt: new Date(now - 41 * day) },
+	] as { id: string; name: string; createdAt: Date; lastUsedAt?: Date }[],
+	linkedAccounts: [{ provider: "google", name: "ada.moreau@gmail.com", connectedAt: new Date(now - 200 * day) }] as {
+		provider: string;
+		name: string;
+		connectedAt: Date;
+	}[],
 	sessions: [
 		{
 			id: "ses_1",
@@ -548,6 +558,16 @@ export const api = {
 		},
 	},
 	account: {
+		profile: async () => ({ name: user.name, email: user.email, avatar: db.avatar }),
+		updateProfile: async ({ name, email }: { name: string; email: string }) => {
+			await wait();
+			if (!email.endsWith("@northwind.dev")) fail("Use your @northwind.dev address.");
+			Object.assign(user, { name, email });
+		},
+		setAvatar: async (file: File | null) => {
+			await wait();
+			db.avatar = file ? URL.createObjectURL(file) : null;
+		},
 		notifications: async () => copy(db.notifications),
 		setNotifications: async (preferences: NotificationPreferencesValue) => {
 			await wait();
@@ -582,6 +602,29 @@ export const api = {
 		revokeOthers: async () => {
 			await wait();
 			db.sessions = db.sessions.filter((session) => session.current);
+		},
+		passkeys: async () => copy(db.passkeys),
+		addPasskey: async () => {
+			await wait(900);
+			db.passkeys.push({ id: `pk_${nextId++}`, name: "Passkey", createdAt: new Date() });
+		},
+		renamePasskey: async (id: string, name: string) => {
+			await wait();
+			if (name.trim() === "") fail("Give the passkey a name.");
+			db.passkeys = db.passkeys.map((passkey) => (passkey.id === id ? { ...passkey, name: name.trim() } : passkey));
+		},
+		removePasskey: async (id: string) => {
+			await wait();
+			db.passkeys = db.passkeys.filter((passkey) => passkey.id !== id);
+		},
+		linkedAccounts: async () => copy(db.linkedAccounts),
+		link: async (provider: string) => {
+			await wait(800);
+			db.linkedAccounts.push({ provider, name: `${user.email.split("@")[0]} on ${provider}`, connectedAt: new Date() });
+		},
+		unlink: async (provider: string) => {
+			await wait();
+			db.linkedAccounts = db.linkedAccounts.filter((account) => account.provider !== provider);
 		},
 	},
 	developers: {

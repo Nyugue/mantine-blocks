@@ -32,8 +32,8 @@ export interface SignUpCardProps
 	extends BoxProps,
 		StylesApiProps<SignUpCardFactory>,
 		ElementProps<"form", "onSubmit" | "title"> {
-	/** Creates the account. It may be async: the button stays pending and the card shows the error if it throws. */
-	onSubmit: (values: SignUpValues) => unknown;
+	/** Creates the account. It may be async: the button stays pending and the card shows the error if it throws. Without it, the card shows only its `providers`. */
+	onSubmit?: (values: SignUpValues) => unknown;
 	/** Listed under the password, which must meet them all, such as `passwordRules.minLength(12)` */
 	passwordRules?: PasswordRule[];
 	/** Asks for a name @default true */
@@ -159,9 +159,10 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	});
 
 	const { linkComponent: Link } = useBlocksSettings();
-	const action = useAsyncAction<"submit" | "provider">(errorMessage);
-	const submitting = action.pending && action.key === "submit";
-	const redirecting = action.pending && action.key === "provider";
+	const action = useAsyncAction<string>(errorMessage);
+	const provider = action.pending ? action.key : undefined;
+	const submitting = action.pending && provider === undefined;
+	const redirecting = provider !== undefined;
 
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState(defaultEmail ?? "");
@@ -174,6 +175,8 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	const failure = action.failure ?? error;
 
 	const submit = () => {
+		if (!onSubmit) return;
+
 		const found: Problem[] = [];
 		if (withName && name.trim() === "") found.push("name");
 		if (!isEmail(email)) found.push("email");
@@ -186,7 +189,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 			return;
 		}
 
-		action.run(() => onSubmit({ name: withName ? name.trim() : undefined, email: email.trim(), password }), "submit");
+		action.run(() => onSubmit({ name: withName ? name.trim() : undefined, email: email.trim(), password }));
 	};
 
 	return (
@@ -199,54 +202,55 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 			{...others}
 		>
 			{providers && onProvider && (
-				<>
-					<ProviderButtons
-						providers={providers}
-						label={providerLabel}
-						pending={redirecting}
-						disabled={submitting}
-						onPick={(provider) => {
-							action.run(() => onProvider(provider), "provider");
-						}}
-					/>
-					<Divider label={orLabel} labelPosition="center" />
-				</>
-			)}
-
-			{withName && (
-				<TextInput
-					ref={nameInput}
-					label={nameLabel}
-					autoComplete="name"
-					value={name}
-					onChange={(event) => setName(event.currentTarget.value)}
-					error={problems.includes("name") && missingNameMessage}
+				<ProviderButtons
+					providers={providers}
+					label={providerLabel}
+					pending={provider}
+					disabled={submitting}
+					onPick={(picked) => action.run(() => onProvider(picked), picked)}
 				/>
 			)}
 
-			<TextInput
-				ref={emailInput}
-				label={emailLabel}
-				placeholder={emailPlaceholder}
-				type="email"
-				autoComplete="email"
-				value={email}
-				onChange={(event) => setEmail(event.currentTarget.value)}
-				error={problems.includes("email") && invalidEmailMessage}
-			/>
+			{providers && onProvider && onSubmit && <Divider label={orLabel} labelPosition="center" />}
 
-			<NewPasswordInput
-				ref={passwordInput}
-				label={passwordLabel}
-				rules={passwordRules}
-				value={password}
-				onChange={(event) => setPassword(event.currentTarget.value)}
-				error={problems.includes("password") && weakPasswordMessage}
-			/>
+			{onSubmit && (
+				<>
+					{withName && (
+						<TextInput
+							ref={nameInput}
+							label={nameLabel}
+							autoComplete="name"
+							value={name}
+							onChange={(event) => setName(event.currentTarget.value)}
+							error={problems.includes("name") && missingNameMessage}
+						/>
+					)}
 
-			<Button type="submit" fullWidth loading={submitting} disabled={redirecting}>
-				{submitLabel}
-			</Button>
+					<TextInput
+						ref={emailInput}
+						label={emailLabel}
+						placeholder={emailPlaceholder}
+						type="email"
+						autoComplete="email"
+						value={email}
+						onChange={(event) => setEmail(event.currentTarget.value)}
+						error={problems.includes("email") && invalidEmailMessage}
+					/>
+
+					<NewPasswordInput
+						ref={passwordInput}
+						label={passwordLabel}
+						rules={passwordRules}
+						value={password}
+						onChange={(event) => setPassword(event.currentTarget.value)}
+						error={problems.includes("password") && weakPasswordMessage}
+					/>
+
+					<Button type="submit" fullWidth loading={submitting} disabled={redirecting}>
+						{submitLabel}
+					</Button>
+				</>
+			)}
 
 			{terms && (
 				<Text size="xs" c="dimmed" ta="center" {...getStyles("terms")}>

@@ -56,6 +56,7 @@ export const WorkspaceSwitcher = factory<WorkspaceSwitcherFactory>((_props) => {
 
 	return (
 		<TenantSwitcher
+			__staticSelector="WorkspaceSwitcher"
 			tenants={workspaces}
 			searchable={searchable ?? workspaces.length > 7}
 			onChange={(value) => (value === null ? undefined : onChange?.(value))}

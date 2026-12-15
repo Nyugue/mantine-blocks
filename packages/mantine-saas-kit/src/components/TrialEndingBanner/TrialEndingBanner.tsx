@@ -83,7 +83,13 @@ export const TrialEndingBanner = factory<TrialEndingBannerFactory>((_props) => {
 		: onChoosePlan && { label: choosePlanLabel, run: onChoosePlan };
 
 	return (
-		<SystemBanner tone={tone} icon={icon ?? <IconHourglass size="1.25em" aria-hidden />} action={action} {...others}>
+		<SystemBanner
+			__staticSelector="TrialEndingBanner"
+			tone={tone}
+			icon={icon ?? <IconHourglass size="1.25em" aria-hidden />}
+			action={action}
+			{...others}
+		>
 			{message(
 				daysLeft,
 				daysLeft === null ? "" : formatNumber(Math.abs(daysLeft), { locale: settings.locale }),

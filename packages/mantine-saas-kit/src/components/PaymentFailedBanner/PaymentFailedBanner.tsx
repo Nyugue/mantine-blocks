@@ -91,6 +91,7 @@ export const PaymentFailedBanner = factory<PaymentFailedBannerFactory>((_props) 
 
 	return (
 		<SystemBanner
+			__staticSelector="PaymentFailedBanner"
 			tone="danger"
 			icon={icon ?? <IconCreditCardOff size="1.25em" aria-hidden />}
 			action={action}

@@ -5,6 +5,7 @@ import {
 	IconCreditCard,
 	IconPlus,
 	IconShieldLock,
+	IconUser,
 	IconUserShield,
 	IconUsers,
 	IconWebhook,
@@ -15,6 +16,8 @@ import {
 	ApiKeysTable,
 	BillingOverview,
 	CancelSubscription,
+	CodeSnippetTabs,
+	ConnectedAccounts,
 	CreateApiKey,
 	CreateWebhook,
 	InviteMembers,
@@ -22,16 +25,19 @@ import {
 	MembersTable,
 	MfaSetup,
 	NotificationPreferences,
+	PasskeysList,
 	PermissionMatrix,
 	PlanChangeSummary,
 	type PricingPlan,
 	PricingTable,
+	ProfileSection,
 	RecoveryCodes,
 	RoleEditor,
 	RunAttempts,
 	RunsTable,
 	SeatsInput,
 	SessionsList,
+	UpgradeGate,
 	UsageMeter,
 	WebhookDeliveries,
 	WebhooksTable,
@@ -51,6 +57,7 @@ import {
 	scopes,
 	seatPriceOf,
 } from "./api";
+import { providers } from "./auth";
 import { base } from "./base";
 
 const intervals = [
@@ -441,31 +448,37 @@ function YearlyOffer({ plan, onDone }: { plan: string; onDone: () => void }) {
 function RolesPage() {
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const grants = useQuery({ queryKey: ["grants"], queryFn: api.roles.grants });
+	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const [creating, setCreating] = useState(false);
 	const queryClient = useQueryClient();
 	const refetch = useRefetch();
+	const allowed = subscription.data?.plan === "business";
 
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Roles" description="What each role can do in the workspace">
-				<Button leftSection={<IconPlus size={16} />} onClick={() => setCreating(true)}>
-					New role
-				</Button>
-			</PageHeader>
-			<AsyncState query={grants} loading={grants.isPending || roles.isPending}>
-				{roles.data && grants.data && (
-					<PermissionMatrix
-						roles={roles.data.map((role) =>
-							role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
-						)}
-						permissions={permissions}
-						value={grants.data}
-						onChange={(value) => {
-							queryClient.setQueryData(["grants"], value);
-							void api.roles.setGrants(value);
-						}}
-					/>
+				{allowed && (
+					<Button leftSection={<IconPlus size={16} />} onClick={() => setCreating(true)}>
+						New role
+					</Button>
 				)}
+			</PageHeader>
+			<AsyncState query={grants} loading={grants.isPending || roles.isPending || subscription.isPending}>
+				<UpgradeGate allowed={allowed} plan="Business" upgradeHref={`${base}/settings/billing`} withPreview>
+					{roles.data && grants.data && (
+						<PermissionMatrix
+							roles={roles.data.map((role) =>
+								role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
+							)}
+							permissions={permissions}
+							value={grants.data}
+							onChange={(value) => {
+								queryClient.setQueryData(["grants"], value);
+								void api.roles.setGrants(value);
+							}}
+						/>
+					)}
+				</UpgradeGate>
 			</AsyncState>
 			<Modal opened={creating} onClose={() => setCreating(false)} title="New role" size="lg">
 				<RoleEditor
@@ -479,6 +492,34 @@ function RolesPage() {
 					onCancel={() => setCreating(false)}
 				/>
 			</Modal>
+		</Stack>
+	);
+}
+
+function ProfilePage() {
+	const profile = useQuery({ queryKey: ["profile"], queryFn: api.account.profile });
+	const refetch = useRefetch();
+
+	return (
+		<Stack gap="lg">
+			<PageHeader title="Profile" description="How the people in your workspaces see you" />
+			<AsyncState query={profile} loading={profile.isPending}>
+				{profile.data && (
+					<ProfileSection
+						defaultValues={{ name: profile.data.name, email: profile.data.email }}
+						avatar={profile.data.avatar}
+						emailDescription="Your @northwind.dev address, where we send sign-in links."
+						onAvatarChange={async (file) => {
+							await api.account.setAvatar(file);
+							await refetch("profile");
+						}}
+						onSubmit={async (values) => {
+							await api.account.updateProfile(values);
+							await refetch("profile", "session");
+						}}
+					/>
+				)}
+			</AsyncState>
 		</Stack>
 	);
 }
@@ -537,12 +578,14 @@ function SecurityPage() {
 		enabled: !!mfa.data?.enabled && showingCodes,
 	});
 	const sessions = useQuery({ queryKey: ["sessions"], queryFn: api.security.sessions });
+	const passkeys = useQuery({ queryKey: ["passkeys"], queryFn: api.security.passkeys });
+	const accounts = useQuery({ queryKey: ["linked-accounts"], queryFn: api.security.linkedAccounts });
 	const [settingUp, setSettingUp] = useState(false);
 	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
-			<PageHeader title="Security" description="Two-factor authentication and the devices signed in" />
+			<PageHeader title="Security" description="How you sign in, and the devices signed in" />
 			<Panel
 				title="Two-factor authentication"
 				actions={
@@ -600,6 +643,41 @@ function SecurityPage() {
 			<Modal opened={settingUp} onClose={() => setSettingUp(false)} title="Set up two-factor authentication" size="lg">
 				<TwoFactorSetup onDone={() => setSettingUp(false)} />
 			</Modal>
+			<Panel title="Passkeys">
+				<AsyncState query={passkeys} loading={passkeys.isPending}>
+					<PasskeysList
+						passkeys={passkeys.data ?? []}
+						onAdd={async () => {
+							await api.security.addPasskey();
+							await refetch("passkeys");
+						}}
+						onRename={async (passkey, name) => {
+							await api.security.renamePasskey(passkey.id, name);
+							await refetch("passkeys");
+						}}
+						onRemove={async (passkey) => {
+							await api.security.removePasskey(passkey.id);
+							await refetch("passkeys");
+						}}
+					/>
+				</AsyncState>
+			</Panel>
+			<Panel title="Connected accounts">
+				<AsyncState query={accounts} loading={accounts.isPending}>
+					<ConnectedAccounts
+						providers={providers}
+						accounts={accounts.data ?? []}
+						onConnect={async (provider) => {
+							await api.security.link(provider);
+							await refetch("linked-accounts");
+						}}
+						onDisconnect={async (account) => {
+							await api.security.unlink(account.provider);
+							await refetch("linked-accounts");
+						}}
+					/>
+				</AsyncState>
+			</Panel>
 			<Panel title="Signed-in devices">
 				<AsyncState query={sessions} loading={sessions.isPending}>
 					<SessionsList
@@ -618,6 +696,37 @@ function SecurityPage() {
 		</Stack>
 	);
 }
+
+const eventSnippets = [
+	{
+		value: "curl",
+		label: "cURL",
+		language: "bash",
+		code: `curl https://api.northwind.dev/v1/events \\
+  -H "Authorization: Bearer $NORTHWIND_KEY" \\
+  -d '{ "name": "report.viewed", "user": "usr_42" }'`,
+	},
+	{
+		value: "node",
+		label: "Node.js",
+		language: "js",
+		code: `await fetch("https://api.northwind.dev/v1/events", {
+  method: "POST",
+  headers: { Authorization: \`Bearer \${process.env.NORTHWIND_KEY}\` },
+  body: JSON.stringify({ name: "report.viewed", user: "usr_42" }),
+});`,
+	},
+	{
+		value: "python",
+		label: "Python",
+		language: "python",
+		code: `requests.post(
+    "https://api.northwind.dev/v1/events",
+    headers={"Authorization": f"Bearer {os.environ['NORTHWIND_KEY']}"},
+    json={"name": "report.viewed", "user": "usr_42"},
+)`,
+	},
+];
 
 function ApiKeysPage() {
 	const keys = useQuery({ queryKey: ["api-keys"], queryFn: api.developers.apiKeys });
@@ -648,6 +757,9 @@ function ApiKeysPage() {
 					}}
 				/>
 			</AsyncState>
+			<Panel title="Send an event">
+				<CodeSnippetTabs snippets={eventSnippets} />
+			</Panel>
 		</Stack>
 	);
 }
@@ -712,6 +824,7 @@ const settingsSections = [
 	{
 		label: "Account",
 		items: [
+			{ label: "Profile", href: `${base}/settings/profile`, icon: <IconUser size={18} /> },
 			{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock size={18} /> },
 			{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell size={18} /> },
 		],
@@ -734,6 +847,7 @@ export function SettingsPages() {
 				<Route path="members" element={<MembersPage />} />
 				<Route path="roles" element={<RolesPage />} />
 				<Route path="billing" element={<BillingPage />} />
+				<Route path="profile" element={<ProfilePage />} />
 				<Route path="security" element={<SecurityPage />} />
 				<Route path="notifications" element={<NotificationsPage />} />
 				<Route path="api-keys" element={<ApiKeysPage />} />
