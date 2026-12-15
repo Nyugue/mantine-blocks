@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { render } from "../../../mantine-blocks/src/test/render";
+import { SignInCard } from "../components/SignInCard/SignInCard";
 import { CheckEmailStep, checkEmailDefaults } from "./CheckEmailStep";
 
 const card = {
@@ -56,4 +57,14 @@ it("shows why a resend failed and stays ready to try again", async () => {
 	expect(await screen.findByText("Échec de l'envoi.")).toBeInTheDocument();
 	expect(screen.queryByText("Envoyé de nouveau.")).toBeNull();
 	await waitFor(() => expect(screen.getByRole("button", { name: "Resend the email" })).toBeEnabled());
+});
+
+it("goes back to the form on its email field, keeping the address to fix", async () => {
+	render(<SignInCard methods={["link"]} onSubmit={vi.fn()} />);
+	await userEvent.type(screen.getByRole("textbox", { name: "Email" }), "jnae@acme.com");
+	await userEvent.click(screen.getByRole("button", { name: "Email me a sign-in link" }));
+	await userEvent.click(await screen.findByRole("button", { name: "Use a different email" }));
+
+	expect(screen.getByRole("textbox", { name: "Email" })).toHaveFocus();
+	expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("jnae@acme.com");
 });

@@ -26,9 +26,10 @@ export function useOneTimeCode(length: number) {
 
 interface OneTimeCodeInputProps extends Omit<PinInputProps, "length" | "value" | "onChange"> {
 	code: ReturnType<typeof useOneTimeCode>;
+	digitLabel?: (position: number, length: number) => string;
 }
 
-export function OneTimeCodeInput({ code, autoFocus, ...others }: OneTimeCodeInputProps) {
+export function OneTimeCodeInput({ code, autoFocus, digitLabel, getInputProps, ...others }: OneTimeCodeInputProps) {
 	return (
 		<PinInput
 			key={code.attempt}
@@ -39,6 +40,10 @@ export function OneTimeCodeInput({ code, autoFocus, ...others }: OneTimeCodeInpu
 			type="number"
 			oneTimeCode
 			placeholder=""
+			getInputProps={(index) => ({
+				...(digitLabel && { "aria-label": digitLabel(index + 1, code.length) }),
+				...getInputProps?.(index),
+			})}
 			{...others}
 		/>
 	);

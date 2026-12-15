@@ -36,7 +36,7 @@ export interface RoleEditorProps extends DialogStateProps, StylesApiProps<RoleEd
 	/** The role being edited, or a new role's starting values */
 	defaultValues?: RoleDraft;
 	/** Saves the role. It may be async: the dialog stays open and pending, and shows the error if it throws. */
-	onSave: (role: RoleDraft) => unknown;
+	onSubmit: (role: RoleDraft) => unknown;
 	/** The roles' names, which this one can't take, whatever their case. In `"edit"` mode, its own saved name stays free. */
 	existingNames?: string[];
 	/** Shows the role without letting it change, such as a built-in one, and says why */
@@ -69,7 +69,7 @@ export interface RoleEditorProps extends DialogStateProps, StylesApiProps<RoleEd
 	cancelLabel?: string;
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
-	/** Shown when `onSave` throws something other than an Error @default "That didn't work. Try again." */
+	/** Shown when `onSubmit` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
 
@@ -109,7 +109,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		mode,
 		permissions,
 		defaultValues,
-		onSave,
+		onSubmit,
 		existingNames = noNames,
 		readOnlyReason,
 		createTitle,
@@ -185,7 +185,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		}
 
 		run(async () => {
-			await onSave({ ...role, name, description: role.description.trim() });
+			await onSubmit({ ...role, name, description: role.description.trim() });
 			setOpened(false);
 		});
 	};

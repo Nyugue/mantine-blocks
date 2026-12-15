@@ -12,7 +12,7 @@ import { Dashboard, useDashboardRefresh } from "mantine-blocks";
 
 ## From metrics
 
-With `metrics`, the dashboard adds the toolbar and a `MetricCard` per metric. Each names a query that gets the dashboard's filters and loads through TanStack Query, and a `type` that says how it shows: a number, as money with `format: "money"`, or any of Mantine's charts, such as `bar`, `line`, `donut`, `funnel`, `gauge` or `heatmap`, drawn from its rows with the metric's `dataKey` and `series`, and `chartProps` for the chart's own props. A number whose query returns rows shows the last one, or their sum with `aggregate: "sum"`, and draws them with `sparkline`. `BlocksProvider`'s `chartTypes` adds types of your own, as `fieldTypes` does for fields. The toolbar shows a filter per filterable field unless `toolbar` replaces it, and the children come under the charts.
+With `metrics`, the dashboard adds the toolbar and a `MetricCard` per metric. Each names a query that gets the dashboard's filters and loads through TanStack Query, and a `type` that says how it shows: a number, as money with `format: "money"`, or any of Mantine's charts, such as `bar`, `line`, `donut`, `funnel`, `gauge` or `heatmap`, drawn from its rows with the metric's `dataKey` and `series`, and `chartProps` for the chart's own props. A number whose query returns rows shows the last one, or their sum with `aggregate: "sum"`, and draws them with `withSparkline`. `BlocksProvider`'s `chartTypes` adds types of your own, as `fieldTypes` does for fields. The toolbar shows a filter per filterable field unless `toolbar` replaces it, and the children come under the charts.
 
 <!-- demo:metrics -->
 

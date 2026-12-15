@@ -504,7 +504,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				label="Signups"
 				data={weeklySignups}
 				series={[{ name: "count" }]}
-				sparkline
+				withSparkline
 				delta={0.042}
 				deltaLabel="vs last week"
 			/>
@@ -1064,7 +1064,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				{ value: "invoices.send", group: "Invoices", label: "Send invoices" },
 				{ value: "members.invite", group: "Members", label: "Invite people" },
 			]}
-			onSave={noop}
+			onSubmit={noop}
 		>
 			<Button leftSection={<IconPlus size="1em" />}>New role</Button>
 		</RoleEditor>

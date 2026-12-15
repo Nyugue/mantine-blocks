@@ -125,7 +125,7 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 		const money = field?.type === "money";
 		const units = money ? 10 ** currencyFractionDigits(field.currency ?? currency, locale) : 1;
 		const chart = (card.type ?? "number") !== "number";
-		const byDay = period !== undefined && (sum !== undefined || chart || Boolean(card.sparkline));
+		const byDay = period !== undefined && (sum !== undefined || chart || Boolean(card.withSparkline));
 		const filterOf = (where: FilterNode | undefined) => {
 			const range = period === undefined ? undefined : conditionOf(where, "period")?.value;
 			const within = `${period}_within`;

@@ -1,6 +1,6 @@
 import { Center, Stack, Text } from "@mantine/core";
 import { SignInCard, type SignInCardProps } from "mantine-saas-kit";
-import { useDefaultTitle, useLogin, useTranslate } from "ra-core";
+import { useAuthProvider, useDefaultTitle, useLogin, useTranslate } from "ra-core";
 
 export type LoginProps = Partial<SignInCardProps>;
 
@@ -14,12 +14,17 @@ function messageOf(error: unknown) {
 
 export function Login(props: LoginProps) {
 	const login = useLogin();
+	const authProvider = useAuthProvider();
 	const translate = useTranslate();
 	const title = useDefaultTitle();
 
 	const signIn = async (params: Record<string, unknown>) => {
+		// A sign-in link opens no session yet, so `useLogin`'s redirect would leave the "check your email" step
+		const viaProvider = params.method === "link" && authProvider;
+		const send = viaProvider ? () => viaProvider.login(params) : () => login(params);
+
 		try {
-			await login(params);
+			await send();
 		} catch (error) {
 			const message = messageOf(error);
 

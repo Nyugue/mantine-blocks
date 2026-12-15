@@ -40,7 +40,7 @@ function Demo() {
         opened={customer !== undefined}
         onClose={() => setIndex(null)}
         title={customer?.name}
-        position={index === null ? undefined : { index, total: customers.length }}
+        recordPosition={index === null ? undefined : { index, total: customers.length }}
         onPrevious={() => setIndex((current) => (current ?? 0) - 1)}
         onNext={() => setIndex((current) => (current ?? 0) + 1)}
       >
@@ -99,7 +99,7 @@ function Demo() {
 				opened={customer !== undefined}
 				onClose={() => setIndex(null)}
 				title={customer?.name}
-				position={index === null ? undefined : { index, total: customers.length }}
+				recordPosition={index === null ? undefined : { index, total: customers.length }}
 				onPrevious={() => setIndex((current) => (current ?? 0) - 1)}
 				onNext={() => setIndex((current) => (current ?? 0) + 1)}
 			>

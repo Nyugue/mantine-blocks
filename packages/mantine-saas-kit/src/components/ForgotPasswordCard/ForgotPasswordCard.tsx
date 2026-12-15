@@ -12,6 +12,7 @@ import {
 } from "@mantine/core";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AuthCard } from "../../shared/AuthCard";
 import { CheckEmailStep } from "../../shared/CheckEmailStep";
 
@@ -61,6 +62,8 @@ export interface ForgotPasswordCardProps
 	resendCountdownLabel?: (seconds: number, formattedSeconds: string) => string;
 	/** Shown once the link went again @default "We sent the email again." */
 	resentMessage?: ReactNode;
+	/** The button back to the form, once the email is sent @default "Use a different email" */
+	backLabel?: string;
 	/** Shown when `onSubmit` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -81,6 +84,7 @@ const defaultProps = {
 	submitLabel: "Send the link",
 	signInLabel: "Back to sign in",
 	sentTitle: "Check your email",
+	backLabel: "Use a different email",
 	sentDescription: (email: string) => `If an account uses ${email}, we sent it a link to choose a new password.`,
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ForgotPasswordCardProps>;
@@ -106,6 +110,7 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 		resendLabel,
 		resendCountdownLabel,
 		resentMessage,
+		backLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -146,6 +151,10 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 				card={props}
 				email={sentTo}
 				onResend={() => onSubmit(sentTo)}
+				onBack={() => {
+					flushSync(() => setSentTo(null));
+					emailInput.current?.focus();
+				}}
 				signInHref={signInHref}
 				signInLabel={signInLabel}
 			/>

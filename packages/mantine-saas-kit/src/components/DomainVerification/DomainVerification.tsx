@@ -59,6 +59,8 @@ export interface DomainVerificationProps
 	onVerify?: (domain: WorkspaceDomain) => unknown;
 	/** Adds a button that removes each domain, which asks first and may be async */
 	onRemove?: (domain: WorkspaceDomain) => unknown;
+	/** Frames the list @default true */
+	withBorder?: boolean;
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "domain" */
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default { pending: "Pending", verified: "Verified", failed: "Failed" } */
@@ -102,6 +104,7 @@ export type DomainVerificationFactory = Factory<{
 }>;
 
 const defaultProps = {
+	withBorder: true,
 	statusNamespace: "domain",
 	statusLabels: { pending: "Pending", verified: "Verified", failed: "Failed" },
 	emptyLabel: "No domains yet",
@@ -246,6 +249,7 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 		onAdd,
 		onVerify,
 		onRemove,
+		withBorder,
 		statusNamespace,
 		statusLabels,
 		emptyLabel,
@@ -299,7 +303,7 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
 				<RowList
-					withBorder
+					withBorder={withBorder}
 					empty={domains.length === 0 && <EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />}
 					{...getStyles("list")}
 				>

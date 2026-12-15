@@ -34,7 +34,7 @@ export interface RecordDrawerProps
 	/** Buttons or a menu, before the record arrows */
 	actions?: ReactNode;
 	/** The record, from 0, among the ones the arrows move through */
-	position?: { index: number; total: number };
+	recordPosition?: { index: number; total: number };
 	/** Adds an arrow and the `k` key */
 	onPrevious?: () => void;
 	/** Adds an arrow and the `j` key */
@@ -88,7 +88,7 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 	const {
 		title,
 		actions,
-		position,
+		recordPosition,
 		onPrevious: ownPrevious,
 		onNext: ownNext,
 		recordIds,
@@ -140,7 +140,7 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 			onRecordChange?.(id);
 		}
 	};
-	const record = position ?? (listed && recordIds ? { index, total: recordIds.length } : undefined);
+	const record = recordPosition ?? (listed && recordIds ? { index, total: recordIds.length } : undefined);
 	const onPrevious = ownPrevious ?? (listed ? () => step(-1) : undefined);
 	const onNext = ownNext ?? (listed ? () => step(1) : undefined);
 

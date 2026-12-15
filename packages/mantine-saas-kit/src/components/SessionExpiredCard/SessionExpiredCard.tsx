@@ -23,14 +23,14 @@ export interface SessionExpiredCardProps
 	/** Shows a link to sign in again, through the provider's `linkComponent`, in place of the button */
 	signInHref?: string;
 	/** Shows a button to sign in again. It may be async: the button stays pending and the card shows the error if it throws. */
-	onSignIn?: () => unknown;
+	onSubmit?: () => unknown;
 	/** @default "Your session expired" */
 	title?: ReactNode;
 	/** @default "For your security, you were signed out. Sign in again to continue." */
 	description?: ReactNode;
 	/** @default "Sign in again" */
-	signInLabel?: string;
-	/** Shown when `onSignIn` throws something other than an Error @default "That didn't work. Try again." */
+	submitLabel?: string;
+	/** Shown when `onSubmit` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
 
@@ -43,7 +43,7 @@ export type SessionExpiredCardFactory = Factory<{
 const defaultProps = {
 	title: "Your session expired",
 	description: "For your security, you were signed out. Sign in again to continue.",
-	signInLabel: "Sign in again",
+	submitLabel: "Sign in again",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SessionExpiredCardProps>;
 
@@ -54,10 +54,10 @@ export const SessionExpiredCard = factory<SessionExpiredCardFactory>((_props) =>
 	const {
 		email,
 		signInHref,
-		onSignIn,
+		onSubmit,
 		title,
 		description,
-		signInLabel,
+		submitLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -91,19 +91,19 @@ export const SessionExpiredCard = factory<SessionExpiredCardFactory>((_props) =>
 			title={title}
 			description={description}
 			failure={failure}
-			onSubmit={() => onSignIn && run(onSignIn)}
+			onSubmit={() => onSubmit && run(onSubmit)}
 			{...others}
 		>
 			{email && <UserChip user={{ name: email }} {...getStyles("account")} />}
 
 			{signInHref ? (
 				<Button fullWidth renderRoot={(root) => <Link {...root} href={signInHref} />}>
-					{signInLabel}
+					{submitLabel}
 				</Button>
 			) : (
-				onSignIn && (
+				onSubmit && (
 					<Button type="submit" fullWidth loading={pending}>
-						{signInLabel}
+						{submitLabel}
 					</Button>
 				)
 			)}

@@ -16,6 +16,7 @@ import {
 import { IconMail } from "@tabler/icons-react";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { AuthCard } from "../../shared/AuthCard";
 import { CheckEmailStep, checkEmailDefaults } from "../../shared/CheckEmailStep";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
@@ -90,6 +91,8 @@ export interface SignInCardProps
 	resendCountdownLabel?: (seconds: number, formattedSeconds: string) => string;
 	/** Shown once the link went again @default "We sent the email again." */
 	resentMessage?: ReactNode;
+	/** The button back to the form, once the email is sent @default "Use a different email" */
+	backLabel?: string;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -153,6 +156,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		resendLabel,
 		resendCountdownLabel,
 		resentMessage,
+		backLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -204,6 +208,10 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 				card={props}
 				email={sentTo}
 				onResend={() => onSubmit?.({ method: "link", email: sentTo })}
+				onBack={() => {
+					flushSync(() => setSentTo(null));
+					emailInput.current?.focus();
+				}}
 			/>
 		);
 	}

@@ -63,6 +63,8 @@ export interface MfaSetupProps extends DialogStateProps, StylesApiProps<MfaSetup
 	verifyDescription?: (length: number, formattedLength: string) => ReactNode;
 	/** Read before each digit's position, such as "Code 1 of 6" @default "Code" */
 	codeLabel?: string;
+	/** Accessible name of each digit of the code @default `${codeLabel} ${position} of ${length}` */
+	digitLabel?: (position: number, length: number) => string;
 	/** @default "Verify" */
 	verifyLabel?: string;
 	/** @default "Cancel" */
@@ -116,6 +118,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		verifyTitle,
 		verifyDescription,
 		codeLabel,
+		digitLabel,
 		verifyLabel,
 		cancelLabel,
 		closeLabel,
@@ -248,6 +251,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 							getInputProps={focusFirstDigit}
 							onComplete={verify}
 							ariaLabel={codeLabel}
+							digitLabel={digitLabel}
 							error={incomplete || Boolean(failure)}
 							readOnly={pending}
 							{...getStyles("pin")}

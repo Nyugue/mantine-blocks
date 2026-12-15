@@ -10,11 +10,7 @@ export type ChangePlanStylesNames = "body" | "plans" | "summary" | "error" | "ac
 /** What switching to a plan costs, as `PlanChangeSummary` shows it */
 export type PlanChangePreview = Pick<PlanChangeSummaryProps, "from" | "to" | "lines" | "dueToday" | "nextRenewal">;
 
-export interface ChangePlanProps
-	extends DialogStateProps,
-		Pick<PricingTableProps, "selectLabel" | "currentLabel" | "freeLabel" | "customPriceLabel">,
-		Pick<PlanChangeSummaryProps, "priceLabel" | "fromLabel" | "toLabel" | "dueTodayLabel" | "nextRenewalLabel">,
-		StylesApiProps<ChangePlanFactory> {
+export interface ChangePlanProps extends DialogStateProps, StylesApiProps<ChangePlanFactory> {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** The plans to pick from */
@@ -33,6 +29,23 @@ export interface ChangePlanProps
 	onConfirm: (plan: PricingPlan, interval: string | undefined) => unknown;
 	/** Disables the trigger and shows why */
 	disabledReason?: ReactNode;
+	/** Props of the `PricingTable` it picks from, such as its labels */
+	pricingTableProps?: Omit<
+		Partial<PricingTableProps>,
+		| "plans"
+		| "intervals"
+		| "interval"
+		| "onIntervalChange"
+		| "currentPlan"
+		| "currentInterval"
+		| "currency"
+		| "onSelect"
+	>;
+	/** Props of the `PlanChangeSummary` it confirms with, such as its labels */
+	planChangeSummaryProps?: Omit<
+		Partial<PlanChangeSummaryProps>,
+		keyof PlanChangePreview | "currency" | "onConfirm" | "onBack"
+	>;
 	/** @default "Change plan" */
 	title?: ReactNode;
 	/** @default "Confirm change" */
@@ -83,15 +96,8 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 		confirmLabel,
 		backLabel,
 		closeLabel,
-		selectLabel,
-		currentLabel,
-		freeLabel,
-		customPriceLabel,
-		priceLabel,
-		fromLabel,
-		toLabel,
-		dueTodayLabel,
-		nextRenewalLabel,
+		pricingTableProps,
+		planChangeSummaryProps,
 		errorMessage,
 		opened: openedProp,
 		onOpen,
@@ -177,17 +183,14 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 			<Stack gap="md" {...getStyles("body")}>
 				{chosen ? (
 					<PlanChangeSummary
+						{...planChangeSummaryProps}
 						{...chosen.summary}
 						currency={currency}
-						priceLabel={priceLabel}
-						fromLabel={fromLabel}
-						toLabel={toLabel}
-						dueTodayLabel={dueTodayLabel}
-						nextRenewalLabel={nextRenewalLabel}
 						{...getStyles("summary")}
 					/>
 				) : (
 					<PricingTable
+						{...pricingTableProps}
 						plans={plans}
 						intervals={intervals}
 						interval={shownInterval}
@@ -196,10 +199,6 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 						currentInterval={currentInterval}
 						currency={currency}
 						onSelect={pick}
-						selectLabel={selectLabel}
-						currentLabel={currentLabel}
-						freeLabel={freeLabel}
-						customPriceLabel={customPriceLabel}
 						errorMessage={errorMessage}
 						{...getStyles("plans")}
 					/>

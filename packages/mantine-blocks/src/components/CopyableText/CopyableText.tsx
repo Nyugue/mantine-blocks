@@ -31,7 +31,7 @@ export interface CopyableTextProps
 	/** Shows the button's label in a tooltip @default true */
 	withTooltip?: boolean;
 	/** Props passed to the copy button, a Mantine ActionIcon */
-	buttonProps?: Omit<ActionIconProps, "children"> & ElementProps<"button", "children">;
+	copyButtonProps?: Omit<ActionIconProps, "children"> & ElementProps<"button", "children">;
 	/** Props passed to the Tooltip */
 	tooltipProps?: Omit<TooltipProps, "label" | "children">;
 }
@@ -63,7 +63,7 @@ export const CopyableText = factory<CopyableTextFactory>((_props) => {
 		timeout,
 		onCopy,
 		withTooltip,
-		buttonProps,
+		copyButtonProps,
 		tooltipProps,
 		onClick,
 		classNames,
@@ -104,7 +104,7 @@ export const CopyableText = factory<CopyableTextFactory>((_props) => {
 			{value !== undefined && (
 				<CopyActionIcon
 					size={size}
-					{...buttonProps}
+					{...copyButtonProps}
 					value={value}
 					copyLabel={copyLabel}
 					copiedLabel={copiedLabel}
@@ -113,7 +113,7 @@ export const CopyableText = factory<CopyableTextFactory>((_props) => {
 					onCopy={onCopy}
 					withTooltip={withTooltip}
 					tooltipProps={tooltipProps}
-					{...getStyles("button", { className: buttonProps?.className, style: buttonProps?.style })}
+					{...getStyles("button", { className: copyButtonProps?.className, style: copyButtonProps?.style })}
 				/>
 			)}
 		</Box>

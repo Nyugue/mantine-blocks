@@ -48,3 +48,18 @@ it("clears a wrong code, says why and puts the focus back on its first digit", a
 	await waitFor(() => expect(digits().map((digit) => digit.value)).toEqual(["", "", "", "", "", ""]));
 	await waitFor(() => expect(firstDigit()).toHaveFocus());
 });
+
+it("names each digit in the app's words when it gives them", () => {
+	render(
+		<MfaChallengeCard onSubmit={vi.fn()} digitLabel={(position, length) => `Chiffre ${position} sur ${length}`} />,
+	);
+
+	expect(digits().map((digit) => digit.getAttribute("aria-label"))).toEqual([
+		"Chiffre 1 sur 6",
+		"Chiffre 2 sur 6",
+		"Chiffre 3 sur 6",
+		"Chiffre 4 sur 6",
+		"Chiffre 5 sur 6",
+		"Chiffre 6 sur 6",
+	]);
+});

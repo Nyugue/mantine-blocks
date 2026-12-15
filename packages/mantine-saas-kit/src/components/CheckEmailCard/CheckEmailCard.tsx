@@ -42,6 +42,8 @@ export interface CheckEmailCardProps
 	resendCooldown?: number;
 	/** Shows a link back to sign in, through the provider's `linkComponent` */
 	signInHref?: string;
+	/** Shows a button back to the form the email was typed in, such as to fix the address */
+	onBack?: () => void;
 	/** @default "Check your email" */
 	title?: ReactNode;
 	/** @default (email) => `We sent an email to ${email}. Open the link in it to continue.` */
@@ -54,6 +56,8 @@ export interface CheckEmailCardProps
 	resentMessage?: ReactNode;
 	/** @default "Back to sign in" */
 	signInLabel?: string;
+	/** @default "Use a different email" */
+	backLabel?: string;
 	/** Shown when `onResend` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 	__staticSelector?: string;
@@ -66,6 +70,7 @@ export type CheckEmailCardFactory = Factory<{
 }>;
 
 const defaultProps = {
+	backLabel: "Use a different email",
 	resendCooldown: 30,
 	title: "Check your email",
 	description: (email: string) => `We sent an email to ${email}. Open the link in it to continue.`,
@@ -91,6 +96,8 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 		resendCountdownLabel,
 		resentMessage,
 		signInLabel,
+		onBack,
+		backLabel,
 		errorMessage,
 		__staticSelector,
 		classNames,
@@ -175,6 +182,12 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 					<Button fullWidth variant="default" loading={resend.pending} disabled={cooldown.running} onClick={resendNow}>
 						{cooldown.running ? resendCountdownLabel(seconds, formatNumber(seconds, { locale })) : resendLabel}
 					</Button>
+				)}
+
+				{onBack && (
+					<Anchor component="button" type="button" size="sm" ta="center" onClick={onBack}>
+						{backLabel}
+					</Anchor>
 				)}
 
 				{signInHref && (

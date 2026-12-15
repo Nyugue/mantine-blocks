@@ -8,6 +8,7 @@ export const checkEmailDefaults = {
 	resendLabel: "Resend the email",
 	resendCountdownLabel: (_seconds: number, formattedSeconds: string) => `Resend in ${formattedSeconds}s`,
 	resentMessage: "We sent the email again.",
+	backLabel: "Use a different email",
 };
 
 interface CheckEmailStepCardProps extends BoxProps {
@@ -17,6 +18,7 @@ interface CheckEmailStepCardProps extends BoxProps {
 	resendLabel?: string;
 	resendCountdownLabel?: (seconds: number, formattedSeconds: string) => string;
 	resentMessage?: ReactNode;
+	backLabel?: string;
 	errorMessage: ReactNode;
 	classNames?: unknown;
 	styles?: unknown;
@@ -24,7 +26,8 @@ interface CheckEmailStepCardProps extends BoxProps {
 	attributes?: unknown;
 }
 
-interface CheckEmailStepProps extends Pick<CheckEmailCardProps, "email" | "onResend" | "signInHref" | "signInLabel"> {
+interface CheckEmailStepProps
+	extends Pick<CheckEmailCardProps, "email" | "onResend" | "onBack" | "signInHref" | "signInLabel"> {
 	selector: string;
 	card: CheckEmailStepCardProps;
 }
@@ -45,6 +48,7 @@ export function CheckEmailStep({ selector, card, ...others }: CheckEmailStepProp
 			resendLabel={card.resendLabel}
 			resendCountdownLabel={card.resendCountdownLabel}
 			resentMessage={card.resentMessage}
+			backLabel={card.backLabel}
 			errorMessage={card.errorMessage}
 			className={card.className}
 			style={card.style}

@@ -43,6 +43,8 @@ export interface MfaChallengeCardProps
 	recoveryDescription?: ReactNode;
 	/** Read before each digit's position, such as "Code 1 of 6" @default "Code" */
 	codeLabel?: string;
+	/** Accessible name of each digit of the code @default `${codeLabel} ${position} of ${length}` */
+	digitLabel?: (position: number, length: number) => string;
 	/** @default "Recovery code" */
 	recoveryCodeLabel?: string;
 	/** @default "Verify" */
@@ -89,6 +91,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 		description,
 		recoveryDescription,
 		codeLabel,
+		digitLabel,
 		recoveryCodeLabel,
 		submitLabel,
 		useRecoveryLabel,
@@ -172,6 +175,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 					autoFocus={switched}
 					onComplete={(value) => submit({ method: "totp", code: value })}
 					ariaLabel={codeLabel}
+					digitLabel={digitLabel}
 					styles={{ root: { justifyContent: "center" } }}
 					error={incomplete || Boolean(submission.failure)}
 					readOnly={submission.pending}

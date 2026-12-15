@@ -20,10 +20,10 @@ import { SessionExpiredCard } from "mantine-saas-kit";
 | -------------- | ----------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `description`  | `React.ReactNode` | `"For your security, you were signed out. Sign in again to continue."` |                                                                                                                       |
 | `email`        | `string`          |                                                                        | The account that was signed in                                                                                        |
-| `errorMessage` | `React.ReactNode` | `"That didn't work. Try again."`                                       | Shown when `onSignIn` throws something other than an Error                                                            |
-| `onSignIn`     | `() => unknown`   |                                                                        | Shows a button to sign in again. It may be async: the button stays pending and the card shows the error if it throws. |
+| `errorMessage` | `React.ReactNode` | `"That didn't work. Try again."`                                       | Shown when `onSubmit` throws something other than an Error                                                            |
+| `onSubmit`     | `() => unknown`   |                                                                        | Shows a button to sign in again. It may be async: the button stays pending and the card shows the error if it throws. |
 | `signInHref`   | `string`          |                                                                        | Shows a link to sign in again, through the provider's `linkComponent`, in place of the button                         |
-| `signInLabel`  | `string`          | `"Sign in again"`                                                      |                                                                                                                       |
+| `submitLabel`  | `string`          | `"Sign in again"`                                                      |                                                                                                                       |
 | `title`        | `React.ReactNode` | `"Your session expired"`                                               |                                                                                                                       |
 
 <!-- props:end -->

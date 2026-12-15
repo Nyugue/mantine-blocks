@@ -38,7 +38,7 @@ const save = async (role: RoleDraft) => {
 function Demo() {
 	return (
 		<Group justify="center">
-			<RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSave={save}>
+			<RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSubmit={save}>
 				<Button leftSection={<IconPlus size="1em" />}>New role</Button>
 			</RoleEditor>
 			<RoleEditor
@@ -46,7 +46,7 @@ function Demo() {
 				permissions={permissions}
 				defaultValues={billingManager}
 				existingNames={existingNames}
-				onSave={save}
+				onSubmit={save}
 			>
 				<Button variant="default">Edit Billing manager</Button>
 			</RoleEditor>
@@ -87,7 +87,7 @@ const save = async (role: RoleDraft) => {
 function Demo() {
   return (
     <Group justify="center">
-      <RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSave={save}>
+      <RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSubmit={save}>
         <Button leftSection={<IconPlus size="1em" />}>New role</Button>
       </RoleEditor>
       <RoleEditor
@@ -95,7 +95,7 @@ function Demo() {
         permissions={permissions}
         defaultValues={billingManager}
         existingNames={existingNames}
-        onSave={save}
+        onSubmit={save}
       >
         <Button variant="default">Edit Billing manager</Button>
       </RoleEditor>

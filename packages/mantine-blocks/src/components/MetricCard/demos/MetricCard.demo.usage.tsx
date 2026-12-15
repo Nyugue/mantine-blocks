@@ -38,7 +38,7 @@ export const usage: MantineDemo = {
 		{ prop: "label", type: "string", initialValue: "Revenue", libraryValue: null },
 		{ prop: "format", type: "segmented", initialValue: "money", libraryValue: "number", data: ["number", "money"] },
 		{ prop: "aggregate", type: "segmented", initialValue: "last", libraryValue: "last", data: ["last", "sum"] },
-		{ prop: "sparkline", type: "boolean", initialValue: true, libraryValue: false },
+		{ prop: "withSparkline", type: "boolean", initialValue: true, libraryValue: false },
 		{ prop: "deltaLabel", type: "string", initialValue: "vs previous week", libraryValue: "" },
 		{ prop: "goodWhen", type: "segmented", initialValue: "up", libraryValue: "up", data: ["up", "down"] },
 		{ prop: "loading", type: "boolean", initialValue: false, libraryValue: false },

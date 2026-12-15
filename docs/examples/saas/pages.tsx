@@ -453,7 +453,7 @@ function RolesPage() {
 						mode="create"
 						permissions={permissions}
 						existingNames={roles.data?.map((role) => role.label)}
-						onSave={async (role) => {
+						onSubmit={async (role) => {
 							await api.roles.create(role);
 							await refetch("roles", "grants");
 						}}

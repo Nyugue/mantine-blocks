@@ -13,7 +13,7 @@ function Demo() {
 	return (
 		<SchemaForm
 			mode="create"
-			columns={2}
+			cols={2}
 			fields={fields}
 			errorSummary="top"
 			submitLabel="Create company"
@@ -40,7 +40,7 @@ function Demo() {
   return (
     <SchemaForm
       mode="create"
-      columns={2}
+      cols={2}
       fields={fields}
       errorSummary="top"
       submitLabel="Create company"

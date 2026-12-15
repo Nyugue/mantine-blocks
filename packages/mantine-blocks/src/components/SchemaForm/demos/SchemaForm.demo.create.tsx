@@ -25,7 +25,7 @@ function Demo() {
 	return (
 		<SchemaForm
 			mode="create"
-			columns={2}
+			cols={2}
 			fullWidth={["name"]}
 			fields={fields}
 			defaultValues={{ seats: 5, trial: false }}
@@ -60,7 +60,7 @@ function Demo() {
   return (
     <SchemaForm
       mode="create"
-      columns={2}
+      cols={2}
       fullWidth={["name"]}
       fields={fields}
       defaultValues={{ seats: 5, trial: false }}

@@ -35,7 +35,7 @@ import { paginate } from "./report";
 
 export interface DashboardMetric
 	extends ChartOptions,
-		Pick<MetricCardProps, "type" | "description" | "icon" | "goodWhen" | "aggregate" | "sparkline"> {
+		Pick<MetricCardProps, "type" | "description" | "icon" | "goodWhen" | "aggregate" | "withSparkline"> {
 	/** Names its query: metrics with the same name and filters share one request */
 	name: string;
 	/** What it shows for the dashboard's filters, under the dashboard's field names and with their dates resolved in the provider's time zone: a number, in the currency's minor unit for money, or what its chart takes, usually rows. May return a promise. */

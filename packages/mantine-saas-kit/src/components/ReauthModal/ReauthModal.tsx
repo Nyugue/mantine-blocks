@@ -59,6 +59,8 @@ export interface ReauthModalProps extends DialogStateProps, StylesApiProps<Reaut
 	passwordLabel?: string;
 	/** Read before each digit's position, such as "Code 1 of 6" @default "Code" */
 	codeLabel?: string;
+	/** Accessible name of each digit of the code @default `${codeLabel} ${position} of ${length}` */
+	digitLabel?: (position: number, length: number) => string;
 	/** Switches to the password method @default "Use your password instead" */
 	usePasswordLabel?: string;
 	/** Switches to the code method @default "Use your authenticator app instead" */
@@ -120,6 +122,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 		providersDescription,
 		passwordLabel,
 		codeLabel,
+		digitLabel,
 		usePasswordLabel,
 		useCodeLabel,
 		providerLabel,
@@ -284,6 +287,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 							getInputProps={focusFirstDigit}
 							onComplete={(value) => submit({ method: "code", code: value })}
 							ariaLabel={codeLabel}
+							digitLabel={digitLabel}
 							error={incomplete || Boolean(failure)}
 							readOnly={pending}
 						/>

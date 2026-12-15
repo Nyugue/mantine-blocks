@@ -56,7 +56,7 @@ export interface SchemaFormProps<S extends StandardSchema = never>
 	/** The groups of fields, each a `FormSection`. Only these fields are edited and saved. @default every field whose type has an input, in one group without a title */
 	sections?: SchemaFormSection[];
 	/** Lays the fields out side by side from the `sm` breakpoint up @default 1 */
-	columns?: number;
+	cols?: number;
 	/** Names of the fields that take the whole row when there are several columns, such as a title or a long text */
 	fullWidth?: string[];
 	/** The saved record, or a new record's starting values. Change the form's `key` to start over from other values. */
@@ -68,7 +68,7 @@ export interface SchemaFormProps<S extends StandardSchema = never>
 	/** The submit button of a create form @default "Create" */
 	submitLabel?: string;
 	/** Props of that button, such as `color: "danger"` */
-	submitProps?: ButtonProps;
+	submitButtonProps?: ButtonProps;
 	/** Adds a cancel button before a create form's submit button */
 	onCancel?: () => void;
 	/** @default "Cancel" */
@@ -95,7 +95,7 @@ export type SchemaFormFactory = Factory<{
 
 const defaultProps = {
 	mode: "edit",
-	columns: 1,
+	cols: 1,
 	submitLabel: "Create",
 	cancelLabel: "Cancel",
 	errorMessage: "Couldn't save. Try again.",
@@ -132,13 +132,13 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		schema,
 		fields,
 		sections,
-		columns,
+		cols,
 		fullWidth,
 		defaultValues,
 		onSubmit,
 		mode,
 		submitLabel,
-		submitProps,
+		submitButtonProps,
 		onCancel,
 		cancelLabel,
 		children,
@@ -242,7 +242,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 			{...getStyles("errorSummary")}
 		/>
 	);
-	const grid = { cols: { base: 1, sm: columns }, spacing: "md" };
+	const grid = { cols: { base: 1, sm: cols }, spacing: "md" };
 
 	const input = (name: string) => {
 		const field = visible.find((candidate) => candidate.name === name);
@@ -307,7 +307,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 								{cancelLabel}
 							</Button>
 						)}
-						<Button type="submit" loading={form.submitting} {...submitProps}>
+						<Button type="submit" loading={form.submitting} {...submitButtonProps}>
 							{submitLabel}
 						</Button>
 					</Group>
