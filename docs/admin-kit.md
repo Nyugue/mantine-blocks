@@ -42,7 +42,6 @@ const customers = defineResource<Customer>({
 
 const orders = defineResource<Order>({
 	name: "orders",
-	title: "reference",
 	status: "status",
 	fields: [
 		{ name: "reference", type: "text", sortable: true },
@@ -97,11 +96,12 @@ The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. I
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`                           | The name the data provider knows it by, such as `"orders"`                                                                                                                  |
 | `fields`                         | What its pages show, in order, each a [field](fields) of a [type](fields#built-in-types). A `relation` with a `resource` shows the record it points to, linked to its page. |
-| `title`                          | What names a record: a field, or a function of the record                                                                                                                   |
+| `title`                          | What names a record: a field, or a function of the record. By default, the first of its fields named `name`, `title`, `label` or `reference`                                |
 | `status`                         | The field its record page shows as a badge beside the title                                                                                                                 |
 | `idPattern`                      | How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id                                                                      |
 | `label`                          | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
 | `icon`                           | Its sidebar icon, a component such as `IconUsers`                                                                                                                           |
+| `sort`                           | The order its list starts in, such as `{ field: "date", order: "DESC" }`                                                                                                    |
 | `columns`                        | The fields its list shows, in order: every field by default                                                                                                                 |
 | `form`                           | The fields its forms edit, in one group, or groups of them, each with a `title`, a `description` and its `fields`: every field whose type has an input by default           |
 | `actions`                        | Its record page's buttons, by name, the last one filled                                                                                                                     |
@@ -112,6 +112,8 @@ An action has a `label`, and may have an `icon`, a `tone`, a `confirm` consequen
 - `update`: the changes to save to the record, or a function of the record and the values that gives them
 - `run(record, { dataProvider, values })`: code of your own, which may be async, after which the page loads again
 - `href(record)`: a link, with a `target` if needed
+
+Once it's done, an `update` shows its `successMessage`, by default `resources.<name>.notifications.updated` from the `i18nProvider`, else ra-core's `ra.notification.updated`, and a `run` shows its `successMessage` if it has one.
 
 The first two also show in the bar of rows selected in the list, where they apply to each record they're available for and ask for their values once. A field named there starts from the value the records share, and a `confirm` that gives each record its own text asks ra-core's `ra.message.bulk_update_content` question. An `update` object saves them in one `updateMany`, which can be undone, while an `update` function saves them one by one, straight away.
 
@@ -125,13 +127,28 @@ restock: {
 
 ## Filters
 
-The list sends its filters to the data provider in the format of FakeRest, which react-admin's demos run on: `q` for the search, then per field its name for equality, or the name with a suffix: `_q` for text it contains, `_neq`, `_gt`, `_lt`, `_gte` and `_lte`, `_eq_any` and `_neq_any` for a choice, `_inc_any` and `_ninc_any` for a list. A data provider for an API with other names maps them in its `getList`.
+The list sends its filters to the data provider in the format of FakeRest, which react-admin's demos run on: `q` for the search, then per field its name for equality, or the name with a suffix: `_q` for text it contains, `_neq`, `_gt`, `_lt`, `_gte` and `_lte`, `_eq_any` and `_neq_any` for a choice, `_inc_any` and `_ninc_any` for a list. A relation's ids go as strings. For an API with other names, map them before the data provider sends them, such as with ra-core's `withLifecycleCallbacks`:
+
+```tsx
+import { withLifecycleCallbacks } from "ra-core";
+import simpleRestProvider from "ra-data-simple-rest";
+
+const dataProvider = withLifecycleCallbacks(simpleRestProvider("https://api.example.com"), [
+	{
+		resource: "orders",
+		beforeGetList: async ({ filter: { status_eq_any, customer_id_eq_any, ...filter }, ...params }) => ({
+			...params,
+			filter: { ...filter, status: status_eq_any, customer_id: customer_id_eq_any?.map(Number) },
+		}),
+	},
+]);
+```
 
 A date range stays relative in the address, such as `date_within: { last: 30, unit: "day" }`, so a shared link to the last 30 days still means the last 30 days a week later. `Admin` turns it into `date_gte` and `date_lt` days on each request, in the panel's time zone.
 
 ## Dashboard
 
-`Admin`'s `dashboard` is the page at its root, first in the sidebar. `ResourceDashboard` builds one from metrics over your resources. A metric counts a resource's records through the data provider, or adds up one of their fields with `sum`, shown in that field's format. `filter` picks the records, as the data provider takes filters, and `period` names the date field that the dashboard's period applies to, the last 30 days at first. A metric links to its resource's list on the same filters, `compare` adds the change from the period before, and a chart `type`, such as `"area"`, draws each day of the period. Children come under the metrics:
+`Admin`'s `dashboard` is the page at its root, first in the sidebar. `ResourceDashboard` builds one from metrics over your resources. A metric counts a resource's records through the data provider, or adds up one of their fields with `sum`, shown in that field's format, beside the resource's icon unless it has an `icon` of its own. `filter` picks the records, as the data provider takes filters, and `period` names the date field that the dashboard's period applies to, the last 30 days at first. A metric links to its resource's list on the same filters, `compare` adds the change from the period before, and a chart `type`, such as `"area"`, draws each day of the period. Children come under the metrics:
 
 ```tsx
 import { ResourceDashboard, ResourceTable } from "mantine-admin-kit";
@@ -170,7 +187,7 @@ A sum or a chart loads every record of its period, a page at a time. For large t
 
 ## Sign-in
 
-With an `authProvider`, `Admin` signs people in at `/login` with an email and a password, and shows who is signed in at the bottom of the sidebar, from the provider's `getIdentity`, with a way to sign out. The provider's `login` receives the email as `email`, and as `username` for a provider written for react-admin's own form, and the `password`. `requireAuth` waits for the provider's `checkAuth` before showing any page.
+With an `authProvider`, `Admin` signs people in at `/login` with an email and a password, and shows who is signed in at the bottom of the sidebar, from the provider's `getIdentity`, with a way to sign out. The provider's `login` receives the email as `email`, and as `username` for a provider written for react-admin's own form, the `password`, and the `method`: `"password"`, or `"link"` when `Login`'s `methods` include it. With `providers`, each button calls `login({ provider })` with the provider's `value`. `requireAuth` waits for the provider's `checkAuth` before showing any page.
 
 `loginPage` takes a page of your own, or `Login` with the props of [`SignInCard`](saas-kit/SignInCard), such as a `description`:
 

@@ -16,13 +16,14 @@ import { type ReactNode, useMemo } from "react";
 import { AdminNotifications } from "./AdminNotifications";
 import { DefinitionsContext, type ResourceDefinition, useDefinition } from "./defineResource";
 import { CreatePage, EditPage } from "./FormPages";
-import { fieldTypes } from "./fieldTypes";
+import { fieldTypes, withoutEmpty } from "./fieldTypes";
 import { resolvingDateRanges } from "./filterValues";
 import { Layout } from "./Layout";
 import { List } from "./List";
 import { Login } from "./Login";
 import { ResourceFilterBar } from "./ResourceFilterBar";
 import { ResourceTable } from "./ResourceTable";
+import { titleOf } from "./record";
 import { ShowPage } from "./ShowPage";
 
 const defaultI18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{ locale: "en", name: "English" }], {
@@ -66,11 +67,14 @@ export function Admin({
 	...blocksProps
 }: AdminProps) {
 	const notifications = stores?.notifications ?? notificationsStore;
+	const ownTypes =
+		ownFieldTypes &&
+		Object.fromEntries(Object.entries(ownFieldTypes).map(([name, type]) => [name, withoutEmpty(type)]));
 
 	return (
 		<BlocksProvider
 			linkComponent={AdminLink}
-			fieldTypes={ownFieldTypes ? { ...fieldTypes, ...ownFieldTypes } : fieldTypes}
+			fieldTypes={ownTypes ? { ...fieldTypes, ...ownTypes } : fieldTypes}
 			stores={{ ...stores, notifications }}
 			{...blocksProps}
 		>
@@ -109,7 +113,7 @@ export function Admin({
 								show={definition.show === false ? undefined : (definition.show ?? ShowPage)}
 								edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
 								create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
-								recordRepresentation={definition.title}
+								recordRepresentation={titleOf(definition)}
 								icon={definition.icon}
 								options={{ label: definition.label }}
 							/>

@@ -9,7 +9,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { useAsyncAction, useBlocksSettings } from "mantine-blocks";
+import { notifications, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
 import type { PasswordRule } from "../../shared/passwordRules";
@@ -40,6 +40,8 @@ export interface ResetPasswordCardProps
 	submitLabel?: string;
 	/** @default "Back to sign in" */
 	signInLabel?: string;
+	/** Toast once the password is saved @default "Your password is changed." */
+	successMessage?: ReactNode;
 	/** Shown when `onSubmit` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -59,6 +61,7 @@ const defaultProps = {
 	weakPasswordMessage: "Choose a password that meets every rule",
 	submitLabel: "Save the password",
 	signInLabel: "Back to sign in",
+	successMessage: "Your password is changed.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ResetPasswordCardProps>;
 
@@ -77,6 +80,7 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 		weakPasswordMessage,
 		submitLabel,
 		signInLabel,
+		successMessage,
 		errorMessage,
 		classNames,
 		className,
@@ -115,7 +119,10 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 		}
 
 		setWeak(false);
-		submission.run(() => onSubmit(password));
+		submission.run(async () => {
+			await onSubmit(password);
+			if (successMessage) notifications.show({ color: "success", message: successMessage });
+		});
 	};
 
 	return (

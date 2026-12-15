@@ -11,14 +11,16 @@ import {
 	useResourceDefinition,
 	useTranslate,
 } from "ra-core";
-import type { ReactNode } from "react";
+import { type ReactNode, use } from "react";
+import { DefinitionsContext } from "./defineResource";
+import { useRecordActions } from "./pageActions";
 import { PageSkeleton } from "./Show";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface EditProps<RecordType extends RaRecord = any> extends Omit<EditBaseProps<RecordType>, "render"> {
 	/** @default the record's `recordRepresentation` */
 	title?: ReactNode;
-	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action */
+	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action @default Delete and the definition's `actions`, when the resource has no show page */
 	actions?: PageAction[] | ((record: RecordType) => PageAction[]);
 }
 
@@ -35,7 +37,7 @@ export function Edit<RecordType extends RaRecord = any>({ title, actions, childr
 
 function EditView<RecordType extends RaRecord>({
 	title,
-	actions = [],
+	actions,
 	children,
 }: Pick<EditProps<RecordType>, "title" | "actions" | "children">) {
 	const { record, resource } = useEditContext<RecordType>();
@@ -44,6 +46,10 @@ function EditView<RecordType extends RaRecord>({
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const { hasList, hasShow } = useResourceDefinition({ resource });
+	const recordActions = useRecordActions(
+		use(DefinitionsContext).find(({ name }) => name === resource),
+		"edit",
+	);
 
 	if (!record) return <PageSkeleton />;
 
@@ -58,7 +64,9 @@ function EditView<RecordType extends RaRecord>({
 			<PageHeader
 				title={heading}
 				breadcrumbs={trail.length > 0 ? [...trail, { label: translate("ra.action.edit") }] : undefined}
-				actions={typeof actions === "function" ? actions(record) : actions}
+				actions={
+					actions === undefined ? recordActions(record) : typeof actions === "function" ? actions(record) : actions
+				}
 			/>
 			{children}
 		</Stack>

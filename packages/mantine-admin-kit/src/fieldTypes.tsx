@@ -134,7 +134,7 @@ function MultiRelationInput(props: FieldTypeInputProps) {
 	);
 }
 
-const withoutEmpty = (type: FieldTypeDefinition): FieldTypeDefinition => ({
+export const withoutEmpty = (type: FieldTypeDefinition): FieldTypeDefinition => ({
 	...type,
 	operators: type.operators.filter((operator) => operator !== "isEmpty" && operator !== "isNotEmpty"),
 });

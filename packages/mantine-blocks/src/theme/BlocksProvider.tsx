@@ -22,7 +22,12 @@ import { ActionStoreContext, createActionStore } from "../shared/actions";
 import type { ChartTypeDefinition } from "../shared/chartTypes";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
 import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
-import { type BlocksStores, NotificationsStoreContext, PreferencesContext, usePreference } from "../shared/stores";
+import {
+	type BlocksStores,
+	NotificationsStoreContext,
+	PreferencesContext,
+	useSettingsPreference,
+} from "../shared/stores";
 import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions } from "./createTheme";
 import type { MANTINE_HUES } from "./palettes/mantine";
 
@@ -121,13 +126,17 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	// A provider inside another keeps its theme and formats to itself
 	const nested = useContext(NestedContext);
 	const [startingTheme] = useState(defaultTheme);
-	const [theme, setTheme] = usePreference<ThemeOptions<H>>(nested ? undefined : "theme", startingTheme, preferences);
+	const [theme, setTheme] = useSettingsPreference<ThemeOptions<H>>(
+		nested ? undefined : "theme",
+		startingTheme,
+		preferences,
+	);
 
 	const themeState = useMemo(() => [theme, setTheme], [theme, setTheme]);
 	const mantineTheme = useMemo(() => createTheme(theme, override), [theme, override]);
 
 	const [startingFormats] = useState((): FormatSettings => ({ currency: "EUR", ...defaultFormats }));
-	const [formats, setFormats] = usePreference(nested ? undefined : "formats", startingFormats, preferences);
+	const [formats, setFormats] = useSettingsPreference(nested ? undefined : "formats", startingFormats, preferences);
 
 	const outerClient = useContext(QueryClientContext);
 	const [ownClient] = useState(() => outerClient ?? new QueryClient());

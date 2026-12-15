@@ -40,6 +40,8 @@ export interface ConnectedAccountsProps
 	onConnect?: (provider: string) => unknown;
 	/** Adds a button that unlinks each account, which asks first and may be async */
 	onDisconnect?: (account: ConnectedAccount) => unknown;
+	/** Frames the list @default true */
+	withBorder?: boolean;
 	/** In place of the account, for a provider without one @default "Not connected" */
 	notConnectedLabel?: string;
 	/** After the account's name @default (date) => `Connected ${date}` */
@@ -65,6 +67,7 @@ export type ConnectedAccountsFactory = Factory<{
 }>;
 
 const defaultProps = {
+	withBorder: true,
 	notConnectedLabel: "Not connected",
 	connectedLabel: (date: string) => `Connected ${date}`,
 	connectLabel: "Connect",
@@ -85,6 +88,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 		accounts,
 		onConnect,
 		onDisconnect,
+		withBorder,
 		notConnectedLabel,
 		connectedLabel,
 		connectLabel,
@@ -120,7 +124,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 
 	return (
 		<Box {...getStyles("root")} {...others}>
-			<Paper withBorder role="list" {...getStyles("list")}>
+			<Paper withBorder={withBorder} role="list" {...getStyles("list")}>
 				{providers.map((provider, index) => {
 					const account = accounts.find((candidate) => candidate.provider === provider.value);
 

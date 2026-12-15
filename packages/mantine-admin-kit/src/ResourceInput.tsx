@@ -37,6 +37,7 @@ function BoundInput({ field }: { field: FieldDefinition }) {
 	const { field: input, fieldState } = useInput({
 		source: field.name,
 		format: same,
+		shouldUnregister: field.visibleWhen !== undefined,
 		validate: (value: unknown) => {
 			const error = fieldError(field, value, fieldType, messages);
 

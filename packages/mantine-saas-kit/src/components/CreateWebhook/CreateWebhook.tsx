@@ -10,7 +10,7 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { type DialogStateProps, PermissionGate, useAsyncAction, useDialogState, withTrigger } from "mantine-blocks";
-import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
 import { SecretDialog } from "../../shared/SecretDialog";
 
 export interface WebhookEventType {
@@ -27,7 +27,7 @@ export interface CreateWebhookProps extends DialogStateProps, StylesApiProps<Cre
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** What an endpoint can subscribe to */
 	eventTypes: WebhookEventType[];
-	/** Creates the endpoint. When it returns a signing `secret`, the dialog shows it once. It may be async: the dialog stays pending and shows the error if it throws. */
+	/** Creates the endpoint, with no `events` for every event. When it returns a signing `secret`, the dialog shows it once. It may be async: the dialog stays pending and shows the error if it throws. */
 	onCreate: (draft: { url: string; events: string[] }) => unknown;
 	/** Disables the trigger and shows why */
 	disabledReason?: ReactNode;
@@ -41,6 +41,8 @@ export interface CreateWebhookProps extends DialogStateProps, StylesApiProps<Cre
 	urlInvalidMessage?: ReactNode;
 	/** @default "Events to send" */
 	eventsLabel?: string;
+	/** The choice that sends every event @default "All events" */
+	allEventsLabel?: string;
 	/** @default "Add endpoint" */
 	createLabel?: string;
 	/** @default "Cancel" */
@@ -70,6 +72,7 @@ const defaultProps = {
 	urlPlaceholder: "https://example.com/webhooks",
 	urlInvalidMessage: "Enter an https:// address",
 	eventsLabel: "Events to send",
+	allEventsLabel: "All events",
 	createLabel: "Add endpoint",
 	cancelLabel: "Cancel",
 	createdTitle: "Copy the signing secret",
@@ -101,6 +104,7 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 		urlPlaceholder,
 		urlInvalidMessage,
 		eventsLabel,
+		allEventsLabel,
 		createLabel,
 		cancelLabel,
 		createdTitle,
@@ -133,6 +137,8 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
 	const [url, setUrl] = useState("");
 	const [events, setEvents] = useState<string[]>([]);
+	const [allEvents, setAllEvents] = useState(false);
+	const allValue = useId();
 	const [secret, setSecret] = useState<string | null>(null);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
@@ -145,13 +151,14 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 	const reset = () => {
 		setUrl("");
 		setEvents([]);
+		setAllEvents(false);
 		setSecret(null);
 		clearFailure();
 	};
 
 	const create = () =>
 		run(async () => {
-			const created = secretOf(await onCreate({ url: new URL(trimmed).href, events }));
+			const created = secretOf(await onCreate({ url: new URL(trimmed).href, events: allEvents ? [] : events }));
 
 			if (created === null) setOpened(false);
 			else setSecret(created);
@@ -175,7 +182,7 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 				doneLabel={doneLabel}
 				pending={pending}
 				failure={failure}
-				canCreate={secure(trimmed) && events.length > 0}
+				canCreate={secure(trimmed) && (allEvents || events.length > 0)}
 				onCreate={create}
 				getStyles={getStyles}
 			>
@@ -190,15 +197,23 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 					readOnly={pending}
 				/>
 
-				<Checkbox.Group label={eventsLabel} value={events} onChange={setEvents}>
+				<Checkbox.Group
+					label={eventsLabel}
+					value={allEvents ? [allValue, ...eventTypes.map(({ value }) => value)] : events}
+					onChange={(picked) => {
+						if (allEvents || picked.includes(allValue)) setAllEvents(!allEvents);
+						else setEvents(picked);
+					}}
+				>
 					<Stack gap="xs" mt="xs" {...getStyles("events")}>
+						<Checkbox value={allValue} label={allEventsLabel} disabled={pending} />
 						{eventTypes.map(({ value, description }) => (
 							<Checkbox
 								key={value}
 								value={value}
 								label={<Code>{value}</Code>}
 								description={description}
-								disabled={pending}
+								disabled={pending || allEvents}
 							/>
 						))}
 					</Stack>

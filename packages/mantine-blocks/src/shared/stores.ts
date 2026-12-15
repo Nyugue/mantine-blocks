@@ -1,6 +1,6 @@
 import { type NotificationsStore, notificationsStore } from "@mantine/notifications";
 import { createStore, type MantineStore } from "@mantine/store";
-import { createContext, use, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { createContext, use, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { createActionStore } from "./actions";
 import type { createShortcutStore } from "./shortcuts";
 
@@ -85,6 +85,32 @@ export function usePreference<Value>(key: string | undefined, defaultValue: Valu
 	}, [store, key, defaultValue]);
 
 	return [value, set, reset] as const;
+}
+
+const noChanges = {};
+
+/** Like `usePreference` for a settings object, remembering only what the user changed, so later defaults still reach them */
+export function useSettingsPreference<Value extends object>(
+	key: string | undefined,
+	defaults: Value,
+	ownStore?: PreferencesStore,
+) {
+	const [changes, setChanges] = usePreference<Partial<Value>>(key, noChanges, ownStore);
+	const value = useMemo((): Value => ({ ...defaults, ...changes }), [defaults, changes]);
+
+	const set = useCallback(
+		(next: Value | ((current: Value) => Value)) =>
+			setChanges((current) => {
+				const resolved = typeof next === "function" ? next({ ...defaults, ...current }) : next;
+				const changed: Partial<Value> = {};
+				for (const name of Object.keys(resolved) as (keyof Value)[])
+					if (!Object.is(resolved[name], defaults[name])) changed[name] = resolved[name];
+				return changed;
+			}),
+		[defaults, setChanges],
+	);
+
+	return [value, set] as const;
 }
 
 export const NotificationsStoreContext = createContext<NotificationsStore>(notificationsStore);

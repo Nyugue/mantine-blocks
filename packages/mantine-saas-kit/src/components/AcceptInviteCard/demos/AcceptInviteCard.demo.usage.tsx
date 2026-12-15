@@ -33,8 +33,6 @@ function Demo() {
 				setAccepts((count) => count + 1);
 
 				if (accepts === 0) throw new Error("Acme has no seat left. Ask Ada to add one.");
-
-				setAnswer("You joined Acme");
 			}}
 			onDecline={async () => {
 				await wait();
@@ -79,8 +77,6 @@ function Demo() {
         setAccepts((count) => count + 1);
 
         if (accepts === 0) throw new Error("Acme has no seat left. Ask Ada to add one.");
-
-        setAnswer("You joined Acme");
       }}
       onDecline={async () => {
         await wait();

@@ -18,8 +18,8 @@ import { RunAttempts } from "mantine-saas-kit";
 
 | Prop              | Type                                                  | Default                                                         | Description                                                                              |
 | ----------------- | ----------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `attemptLabel`    | `(number: number, formattedNumber: string) => string` | `` (number, formattedNumber) => `Attempt ${formattedNumber}` `` |                                                                                          |
 | `attempts`        | `RunAttempt[]`                                        | required                                                        |                                                                                          |
+| `attemptTitle`    | `(number: number, formattedNumber: string) => string` | `` (number, formattedNumber) => `Attempt ${formattedNumber}` `` | Each attempt's title                                                                     |
 | `renderAttempt`   | `(attempt: RunAttempt) => ReactNode`                  |                                                                 | Draws an attempt under its label and status, in place of the time, the bar and the error |
 | `statusLabels`    | `Record<string, string>`                              | `the status in words`                                           | Shown in the status badges, by status                                                    |
 | `statusNamespace` | `string`                                              | `"run"`                                                         | Colours come from `BlocksProvider`'s `statuses` under this name                          |

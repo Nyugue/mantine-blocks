@@ -11,6 +11,7 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
+import { Locked } from "mantine-blocks";
 import type { ApiScope, ApiScopeAccess, ApiScopesValue } from "../../shared/apiKeys";
 import { GroupedRows } from "../../shared/CheckMatrix";
 import classes from "../../shared/CheckMatrix.module.css";
@@ -98,13 +99,14 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 					{(scope) => (
 						<Table.Tr key={scope.value} {...getStyles("row")}>
 							<Table.Th scope="row" fw="normal" {...getStyles("label")}>
-								{scope.label}
+								{scope.disabledReason ? <Locked label={scope.label} reason={scope.disabledReason} /> : scope.label}
 							</Table.Th>
 							<Table.Td w="1%">
 								<SegmentedControl
 									fullWidth
 									aria-label={accessLabel(scope.label)}
 									readOnly={readOnly}
+									disabled={Boolean(scope.disabledReason)}
 									value={current[scope.value] ?? "none"}
 									onChange={(access) => setCurrent({ ...current, [scope.value]: access as ApiScopeAccess })}
 									data={[

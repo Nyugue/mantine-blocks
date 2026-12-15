@@ -306,7 +306,15 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 						);
 					},
 				},
-				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace, sortable },
+				{
+					accessor: "status",
+					title: statusLabel,
+					type: "enum",
+					options: statusOptions,
+					statusNamespace,
+					sortable,
+					visibleFrom: "xs",
+				},
 				{
 					accessor: "mfa",
 					title: mfaLabel,

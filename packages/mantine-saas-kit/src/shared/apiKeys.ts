@@ -1,4 +1,5 @@
 import type { DateLike } from "mantine-blocks";
+import type { ReactNode } from "react";
 
 export type ApiScopeAccess = "none" | "read" | "write";
 
@@ -9,6 +10,8 @@ export interface ApiScope {
 	group?: string;
 	/** Offers read access only */
 	readOnly?: boolean;
+	/** Keeps its access as it is, and says why */
+	disabledReason?: ReactNode;
 }
 
 export type ApiScopesValue = Record<string, ApiScopeAccess>;

@@ -34,7 +34,7 @@ const plans: PricingPlan[] = [
 ];
 
 function Demo() {
-	const [current, setCurrent] = useState("team");
+	const [current, setCurrent] = useState<{ plan: string; interval?: string }>({ plan: "team", interval: "month" });
 
 	return (
 		<PricingTable
@@ -43,10 +43,11 @@ function Demo() {
 				{ value: "month", label: "Monthly" },
 				{ value: "year", label: "Yearly" },
 			]}
-			currentPlan={current}
-			onSelect={async (plan) => {
+			currentPlan={current.plan}
+			currentInterval={current.interval}
+			onSelect={async (plan, interval) => {
 				await new Promise((resolve) => setTimeout(resolve, 600));
-				setCurrent(plan.id);
+				setCurrent({ plan: plan.id, interval });
 			}}
 		/>
 	);
@@ -81,7 +82,7 @@ const plans: PricingPlan[] = [
 ];
 
 function Demo() {
-	const [current, setCurrent] = useState("team");
+	const [current, setCurrent] = useState<{ plan: string; interval?: string }>({ plan: "team", interval: "month" });
 
 	return (
 		<PricingTable
@@ -90,10 +91,11 @@ function Demo() {
 				{ value: "month", label: "Monthly" },
 				{ value: "year", label: "Yearly" },
 			]}
-			currentPlan={current}
-			onSelect={async (plan) => {
+			currentPlan={current.plan}
+			currentInterval={current.interval}
+			onSelect={async (plan, interval) => {
 				await new Promise((resolve) => setTimeout(resolve, 600));
-				setCurrent(plan.id);
+				setCurrent({ plan: plan.id, interval });
 			}}
 		/>
 	);

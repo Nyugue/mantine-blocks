@@ -5,12 +5,14 @@ import {
 	type Factory,
 	factory,
 	type StylesApiProps,
+	Text,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import type { ReactNode } from "react";
-import { CheckMatrix, toggleIn } from "../../shared/CheckMatrix";
+import { useAsyncAction } from "mantine-blocks";
+import { type ReactNode, useOptimistic } from "react";
+import { CheckMatrix, cellKey, toggleIn } from "../../shared/CheckMatrix";
 import classes from "../../shared/CheckMatrix.module.css";
 
 export interface NotificationChannel {
@@ -33,7 +35,7 @@ export interface NotificationType {
 /** The channels each notification goes to, by notification `value` */
 export type NotificationPreferencesValue = Record<string, string[]>;
 
-export type NotificationPreferencesStylesNames = "root" | "table" | "group" | "label" | "description";
+export type NotificationPreferencesStylesNames = "root" | "table" | "group" | "label" | "description" | "error";
 
 export interface NotificationPreferencesProps
 	extends BoxProps,
@@ -45,7 +47,8 @@ export interface NotificationPreferencesProps
 	types: NotificationType[];
 	value?: NotificationPreferencesValue;
 	defaultValue?: NotificationPreferencesValue;
-	onChange?: (value: NotificationPreferencesValue) => void;
+	/** Saves a change. It may be async: the checkbox shows its new value and stays pending, and goes back and shows the error if it throws. */
+	onChange?: (value: NotificationPreferencesValue) => unknown;
 	readOnly?: boolean;
 	/** Frames the table @default true */
 	withBorder?: boolean;
@@ -55,6 +58,8 @@ export interface NotificationPreferencesProps
 	unavailableLabel?: string;
 	/** Accessible name of a checkbox @default (channel, type) => `${type}, ${channel}` */
 	checkboxLabel?: (channel: string, type: string) => string;
+	/** Shown when `onChange` throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
 }
 
 export type NotificationPreferencesFactory = Factory<{
@@ -68,6 +73,7 @@ const defaultProps = {
 	typeLabel: "Notification",
 	unavailableLabel: "Not available",
 	checkboxLabel: (channel: string, type: string) => `${type}, ${channel}`,
+	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<NotificationPreferencesProps>;
 
 const noPreferences: NotificationPreferencesValue = {};
@@ -87,6 +93,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 		typeLabel,
 		unavailableLabel,
 		checkboxLabel,
+		errorMessage,
 		classNames,
 		className,
 		style,
@@ -110,7 +117,22 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 		vars,
 	});
 
-	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPreferences, onChange });
+	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPreferences });
+	const [shown, setShown] = useOptimistic(current);
+	const { pending, failure, key, run } = useAsyncAction<string>(errorMessage);
+
+	const toggle = (type: string, channel: string) => {
+		const next = toggleIn(shown, type, channel);
+
+		run(
+			async () => {
+				setShown(next);
+				await onChange?.(next);
+				setCurrent(next);
+			},
+			cellKey(type, channel),
+		);
+	};
 
 	return (
 		<Box mod={{ "with-border": withBorder }} {...getStyles("root")} {...others}>
@@ -119,13 +141,19 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 				columns={channels}
 				rowsLabel={typeLabel}
 				readOnly={readOnly}
-				checked={(type, channel) => current[type.value]?.includes(channel.value) ?? false}
-				onToggle={(type, channel) => setCurrent(toggleIn(current, type.value, channel.value))}
+				saving={pending ? key : undefined}
+				checked={(type, channel) => shown[type.value]?.includes(channel.value) ?? false}
+				onToggle={(type, channel) => toggle(type.value, channel.value)}
 				shown={(type, channel) => type.channels?.includes(channel.value) ?? true}
 				unavailableLabel={unavailableLabel}
 				checkboxLabel={(type, channel) => checkboxLabel(channel.label, type.label)}
 				getStyles={getStyles}
 			/>
+			{failure && (
+				<Text size="sm" c="danger" role="alert" p="xs" {...getStyles("error")}>
+					{failure}
+				</Text>
+			)}
 		</Box>
 	);
 });

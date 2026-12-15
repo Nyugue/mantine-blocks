@@ -1,3 +1,4 @@
+import { Button } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { MfaSetup } from "../MfaSetup";
 
@@ -9,18 +10,20 @@ const uri = `otpauth://totp/Acme:ada@acme.com?secret=${secret}&issuer=Acme`;
 function Demo() {
 	return (
 		<MfaSetup
-			maw={560}
 			uri={uri}
 			secret={secret}
 			onVerify={async (code) => {
 				await wait();
 				if (code === "000000") throw new Error("That code didn't work. Check the time on your phone and try again.");
 			}}
-		/>
+		>
+			<Button>Set up two-factor authentication</Button>
+		</MfaSetup>
 	);
 }
 
 const code = `
+import { Button } from "@mantine/core";
 import { MfaSetup } from "mantine-saas-kit";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
@@ -31,16 +34,17 @@ const uri = \`otpauth://totp/Acme:ada@acme.com?secret=\${secret}&issuer=Acme\`;
 function Demo() {
   return (
     <MfaSetup
-      maw={560}
       uri={uri}
       secret={secret}
       onVerify={async (code) => {
         await wait();
         if (code === "000000") throw new Error("That code didn't work. Check the time on your phone and try again.");
       }}
-    />
+    >
+      <Button>Set up two-factor authentication</Button>
+    </MfaSetup>
   );
 }
 `;
 
-export const usage: MantineDemo = { type: "code", component: Demo, code };
+export const usage: MantineDemo = { type: "code", component: Demo, code, centered: true };

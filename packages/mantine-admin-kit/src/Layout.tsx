@@ -4,6 +4,7 @@ import {
 	type CoreLayoutProps,
 	useAuthProvider,
 	useBasename,
+	useCanAccessResources,
 	useCreatePath,
 	useDefaultTitle,
 	useGetIdentity,
@@ -21,6 +22,7 @@ export type LayoutProps = CoreLayoutProps & Partial<Omit<AppFrameProps, "childre
 export function Layout({ children, ...props }: LayoutProps) {
 	const title = useDefaultTitle();
 	const resources = useResourceDefinitions();
+	const { canAccess } = useCanAccessResources({ action: "list", resources: Object.keys(resources) });
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const authProvider = useAuthProvider();
@@ -35,7 +37,7 @@ export function Layout({ children, ...props }: LayoutProps) {
 		icon: <IconLayoutDashboard size={18} />,
 	};
 	const items = Object.values(resources)
-		.filter(({ hasList }) => hasList)
+		.filter(({ name, hasList }) => hasList && canAccess?.[name])
 		.map(({ name, icon: Icon }) => ({
 			label: getResourceLabel(name, 2),
 			href: createPath({ resource: name, type: "list" }),

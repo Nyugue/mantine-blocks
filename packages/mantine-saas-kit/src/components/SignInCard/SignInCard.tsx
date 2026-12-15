@@ -4,6 +4,7 @@ import {
 	Button,
 	Divider,
 	type ElementProps,
+	extractStyleProps,
 	type Factory,
 	factory,
 	PasswordInput,
@@ -18,6 +19,7 @@ import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
+import { CheckEmailCard, type CheckEmailCardProps } from "../CheckEmailCard/CheckEmailCard";
 
 export type SignInMethod = "password" | "link";
 
@@ -28,7 +30,7 @@ export interface SignInValues {
 	password?: string;
 }
 
-export type SignInCardStylesNames = "root" | "inner" | "header" | "title" | "description" | "error";
+export type SignInCardStylesNames = "root" | "inner" | "icon" | "header" | "title" | "description" | "error" | "resent";
 
 export interface SignInCardProps
 	extends BoxProps,
@@ -41,7 +43,7 @@ export interface SignInCardProps
 	methods?: SignInMethod[];
 	/** The email the field starts with, such as the one last used on this device */
 	defaultEmail?: string;
-	/** Signs in, or sends the link. It may be async: the button stays pending and the card shows the error if it throws. Without it, the card shows only its `providers`. */
+	/** Signs in, or sends the link. It may be async: the button stays pending and the card shows the error if it throws. Once a link is sent, the card asks to check the email, and its resend calls `onSubmit` again. Without it, the card shows only its `providers`. */
 	onSubmit?: (values: SignInValues) => unknown;
 	/** Services to sign in with, such as Google or a company's single sign-on, each a button above the email */
 	providers?: SignInProvider[];
@@ -53,6 +55,8 @@ export interface SignInCardProps
 	signUpHref?: string;
 	/** An error from elsewhere, such as a provider's sign-in that failed */
 	error?: ReactNode;
+	/** Seconds before the link can be sent again, once sent @default 30 */
+	resendCooldown?: number;
 	/** @default "Email" */
 	emailLabel?: string;
 	/** @default "name@company.com" */
@@ -77,6 +81,16 @@ export interface SignInCardProps
 	providerLabel?: (label: string) => string;
 	/** Between the providers and the email @default "or" */
 	orLabel?: string;
+	/** Title once the link is sent @default "Check your email" */
+	sentTitle?: ReactNode;
+	/** Description once the link is sent @default (email) => `If an account uses ${email}, we sent it a link to sign in.` */
+	sentDescription?: (email: string) => ReactNode;
+	/** Sends the link again, once sent @default "Resend the email" */
+	resendLabel?: string;
+	/** The resend button during the cooldown @default (seconds, formattedSeconds) => `Resend in ${formattedSeconds}s` */
+	resendCountdownLabel?: (seconds: number, formattedSeconds: string) => string;
+	/** Shown once the link went again @default "We sent the email again." */
+	resentMessage?: ReactNode;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -90,6 +104,7 @@ export type SignInCardFactory = Factory<{
 const defaultProps = {
 	title: "Sign in",
 	methods: ["password"],
+	resendCooldown: 30,
 	emailLabel: "Email",
 	emailPlaceholder: "name@company.com",
 	invalidEmailMessage: "Enter an email address like name@company.com",
@@ -102,8 +117,15 @@ const defaultProps = {
 	signUpLabel: "Create an account",
 	providerLabel: (label: string) => `Continue with ${label}`,
 	orLabel: "or",
+	sentTitle: "Check your email",
+	sentDescription: (email: string) => `If an account uses ${email}, we sent it a link to sign in.`,
+	resendLabel: "Resend the email",
+	resendCountdownLabel: (_seconds: number, formattedSeconds: string) => `Resend in ${formattedSeconds}s`,
+	resentMessage: "We sent the email again.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SignInCardProps>;
+
+const focus = (node: HTMLElement | null) => node?.focus();
 
 export const SignInCard = factory<SignInCardFactory>((_props) => {
 	"use memo";
@@ -120,6 +142,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		forgotPasswordHref,
 		signUpHref,
 		error,
+		resendCooldown,
 		emailLabel,
 		emailPlaceholder,
 		invalidEmailMessage,
@@ -132,6 +155,11 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		signUpLabel,
 		providerLabel,
 		orLabel,
+		sentTitle,
+		sentDescription,
+		resendLabel,
+		resendCountdownLabel,
+		resentMessage,
 		errorMessage,
 		classNames,
 		className,
@@ -166,6 +194,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [password, setPassword] = useState("");
 	const [problem, setProblem] = useState<"email" | "password" | null>(null);
+	const [sentTo, setSentTo] = useState<string | null>(null);
 	const emailInput = useRef<HTMLInputElement>(null);
 	const passwordInput = useRef<HTMLInputElement>(null);
 
@@ -173,6 +202,34 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const other = methods.find((candidate) => candidate !== method);
 	const failure = action.failure ?? error;
 	const pending = action.pending;
+
+	if (sentTo !== null) {
+		const { styleProps } = extractStyleProps(others);
+
+		return (
+			<CheckEmailCard
+				__staticSelector="SignInCard"
+				ref={focus}
+				tabIndex={-1}
+				email={sentTo}
+				onResend={() => onSubmit?.({ method: "link", email: sentTo })}
+				resendCooldown={resendCooldown}
+				title={sentTitle}
+				description={sentDescription}
+				resendLabel={resendLabel}
+				resendCountdownLabel={resendCountdownLabel}
+				resentMessage={resentMessage}
+				errorMessage={errorMessage}
+				className={className}
+				style={style}
+				classNames={classNames as CheckEmailCardProps["classNames"]}
+				styles={styles as CheckEmailCardProps["styles"]}
+				unstyled={unstyled}
+				attributes={attributes as CheckEmailCardProps["attributes"]}
+				{...styleProps}
+			/>
+		);
+	}
 
 	const submit = () => {
 		if (!onSubmit) return;
@@ -185,7 +242,11 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 			return;
 		}
 
-		action.run(() => onSubmit({ method, email: email.trim(), password: method === "password" ? password : undefined }));
+		const values = { method, email: email.trim(), password: method === "password" ? password : undefined };
+		action.run(async () => {
+			await onSubmit(values);
+			if (values.method === "link") setSentTo(values.email);
+		});
 	};
 
 	return (

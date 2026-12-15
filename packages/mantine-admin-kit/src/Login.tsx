@@ -9,6 +9,21 @@ export function Login(props: LoginProps) {
 	const translate = useTranslate();
 	const title = useDefaultTitle();
 
+	const signIn = async (params: Record<string, unknown>) => {
+		try {
+			await login(params);
+		} catch (error) {
+			const message =
+				typeof error === "string"
+					? error
+					: error instanceof Error && error.message
+						? error.message
+						: "ra.auth.sign_in_error";
+
+			throw new Error(translate(message, { _: message }));
+		}
+	};
+
 	return (
 		<Center component="main" mih="100dvh" p="md">
 			<Stack w="100%" maw={400} gap="lg">
@@ -22,20 +37,8 @@ export function Login(props: LoginProps) {
 					submitLabel={translate("ra.auth.sign_in")}
 					invalidEmailMessage={translate("ra.validation.email")}
 					errorMessage={translate("ra.auth.sign_in_error")}
-					onSubmit={async ({ email, password }) => {
-						try {
-							await login({ email, username: email, password });
-						} catch (error) {
-							const message =
-								typeof error === "string"
-									? error
-									: error instanceof Error && error.message
-										? error.message
-										: "ra.auth.sign_in_error";
-
-							throw new Error(translate(message, { _: message }));
-						}
-					}}
+					onSubmit={({ method, email, password }) => signIn({ method, email, username: email, password })}
+					onProvider={(provider) => signIn({ provider })}
 					{...props}
 				/>
 			</Stack>

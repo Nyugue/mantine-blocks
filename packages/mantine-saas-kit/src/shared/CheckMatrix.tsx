@@ -48,6 +48,7 @@ interface CheckMatrixProps<R extends Row, C extends Item> {
 	columns: C[];
 	rowsLabel: ReactNode;
 	readOnly?: boolean;
+	saving?: string;
 	checked: (row: R, column: C) => boolean;
 	onToggle: (row: R, column: C) => void;
 	shown?: (row: R, column: C) => boolean;
@@ -61,6 +62,7 @@ export function CheckMatrix<R extends Row, C extends Item>({
 	columns,
 	rowsLabel,
 	readOnly,
+	saving,
 	checked,
 	onToggle,
 	shown = () => true,
@@ -98,8 +100,11 @@ export function CheckMatrix<R extends Row, C extends Item>({
 										{shown(row, column) ? (
 											<Checkbox
 												aria-label={checkboxLabel(row, column)}
+												aria-busy={saving === cellKey(row.value, column.value) || undefined}
+												mod={{ pending: saving === cellKey(row.value, column.value) }}
 												checked={checked(row, column)}
 												disabled={readOnly || Boolean(row.disabledReason || column.disabledReason)}
+												readOnly={saving !== undefined}
 												onChange={() => onToggle(row, column)}
 											/>
 										) : (
@@ -118,6 +123,8 @@ export function CheckMatrix<R extends Row, C extends Item>({
 		</Table.ScrollContainer>
 	);
 }
+
+export const cellKey = (row: string, column: string) => JSON.stringify([row, column]);
 
 export const toggleIn = (value: Record<string, string[]>, key: string, item: string) => {
 	const items = value[key] ?? [];

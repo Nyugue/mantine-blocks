@@ -1,9 +1,13 @@
 import type { ResourceDefinition as CoreResourceDefinition, RaRecord } from "ra-core";
+import type { ResourceDefinition } from "./defineResource";
 
 export const valueAt = (record: RaRecord | undefined, path: string) =>
 	path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], record);
 
 const namingFields = ["name", "title", "label", "reference"];
+
+export const titleOf = ({ title, fields }: ResourceDefinition) =>
+	title ?? namingFields.find((name) => fields.some((field) => field.name === name));
 
 export function recordName(
 	{ recordRepresentation }: Pick<CoreResourceDefinition, "recordRepresentation">,

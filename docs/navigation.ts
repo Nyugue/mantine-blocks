@@ -68,6 +68,7 @@ export const saasKitNavigation = [
 		label: "Sign-in",
 		components: [
 			"SignInCard",
+			"SignInSplit",
 			"SignUpCard",
 			"ForgotPasswordCard",
 			"CheckEmailCard",
@@ -75,11 +76,18 @@ export const saasKitNavigation = [
 			"MfaChallengeCard",
 			"ReauthModal",
 			"SessionExpiredCard",
+			"WorkspacePicker",
 			"NewPasswordInput",
 		],
 	},
-	{ label: "Workspaces", components: ["WorkspaceSwitcher", "InviteMembers", "AcceptInviteCard", "MembersTable"] },
-	{ label: "Access", components: ["PermissionMatrix", "RoleEditor", "DomainVerification", "SsoSetup"] },
+	{
+		label: "Workspaces",
+		components: ["WorkspaceSwitcher", "InviteMembers", "AcceptInviteCard", "MembersTable", "RemoveMember"],
+	},
+	{
+		label: "Access",
+		components: ["PermissionMatrix", "RoleEditor", "ShareDialog", "DomainVerification", "SsoSetup", "IpAllowlist"],
+	},
 	{
 		label: "Billing",
 		components: [
@@ -87,6 +95,7 @@ export const saasKitNavigation = [
 			"PaymentMethodCard",
 			"PricingTable",
 			"PlanChangeSummary",
+			"ChangePlan",
 			"InvoicesTable",
 			"UsageMeter",
 			"SeatsInput",
@@ -112,6 +121,8 @@ export const saasKitNavigation = [
 		label: "Account",
 		components: [
 			"ProfileSection",
+			"RegionalSettings",
+			"AppearanceSettings",
 			"MfaSetup",
 			"RecoveryCodes",
 			"PasskeysList",

@@ -20,7 +20,7 @@ import {
 	useTranslate,
 } from "ra-core";
 import { type ReactNode, use } from "react";
-import { DefinitionsContext } from "./defineResource";
+import { DefinitionsContext, definedField } from "./defineResource";
 import { dayAfter, type FilterValues } from "./filterValues";
 import { valueAt } from "./record";
 
@@ -28,6 +28,8 @@ export interface ResourceMetric
 	extends Omit<DashboardMetric, "name" | "query" | "map" | "href" | "format" | "currency" | "dataKey" | "series"> {
 	/** The resource whose records it counts */
 	resource: string;
+	/** Beside the label @default the resource's icon */
+	icon?: ReactNode;
 	/** Sums this field of the records instead of counting them, in the field's format, such as money */
 	sum?: string;
 	/** The records' date field that the dashboard's period filters, and a chart spreads over its days. Without it, the metric counts records of any date. */
@@ -95,19 +97,26 @@ export function ResourceDashboard({ metrics = [], title, children, ...props }: R
 	const dayLabel = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
 
 	const toMetric = ({ resource, sum, period, filter = {}, ...card }: ResourceMetric): DashboardMetric => {
-		const field = definitions.find(({ name }) => name === resource)?.fields.find(({ name }) => name === sum);
+		const definition = definitions.find(({ name }) => name === resource);
+		const check = (name: string | undefined) =>
+			definition && name !== undefined ? definedField(definition, name, "ResourceDashboard") : undefined;
+		const field = check(sum);
+		check(period);
+		const Icon = resources[resource]?.icon;
 		const money = field?.type === "money";
 		const units = money ? 10 ** currencyFractionDigits(field.currency ?? currency, locale) : 1;
 		const chart = (card.type ?? "number") !== "number";
 		const byDay = period !== undefined && (sum !== undefined || chart || Boolean(card.sparkline));
 		const filterOf = (where: FilterNode | undefined) => {
 			const range = period === undefined ? undefined : conditionOf(where, "period")?.value;
+			const within = `${period}_within`;
 
-			return range ? { ...filter, [`${period}_within`]: range } : filter;
+			return range ? { ...filter, [within]: range } : filter;
 		};
 
 		return {
 			...card,
+			icon: card.icon ?? (Icon && <Icon size={18} />),
 			name: JSON.stringify([resource, sum, period, filter, byDay]),
 			format: money ? "money" : "number",
 			currency: field?.currency,

@@ -1,4 +1,4 @@
-import { IconCurrencyDollar, IconMessage, IconShoppingCart, IconUserPlus } from "@tabler/icons-react";
+import { IconCurrencyDollar, IconUserPlus } from "@tabler/icons-react";
 import { ResourceDashboard, ResourceTable } from "mantine-admin-kit";
 import { Panel } from "mantine-blocks";
 import { ListBase } from "ra-core";
@@ -18,14 +18,7 @@ export function Dashboard() {
 					filter: paid,
 					compare: true,
 				},
-				{
-					label: "Orders",
-					icon: <IconShoppingCart size={18} />,
-					resource: "orders",
-					period: "date",
-					filter: paid,
-					compare: true,
-				},
+				{ label: "Orders", resource: "orders", period: "date", filter: paid, compare: true },
 				{
 					label: "New customers",
 					icon: <IconUserPlus size={18} />,
@@ -33,12 +26,7 @@ export function Dashboard() {
 					period: "first_seen",
 					compare: true,
 				},
-				{
-					label: "Pending reviews",
-					icon: <IconMessage size={18} />,
-					resource: "reviews",
-					filter: { status: "pending" },
-				},
+				{ label: "Pending reviews", resource: "reviews", filter: { status: "pending" } },
 				{ label: "Revenue per day", type: "area", resource: "orders", sum: "total", period: "date", filter: paid },
 			]}
 		>
@@ -49,7 +37,7 @@ export function Dashboard() {
 					sort={{ field: "date", order: "DESC" }}
 					disableSyncWithLocation
 				>
-					<ResourceTable omit={["status", "returned"]} bulkActionButtons={false} withTableBorder={false} />
+					<ResourceTable omit={["status", "returned"]} bulkActionButtons={false} />
 				</ListBase>
 			</Panel>
 		</ResourceDashboard>

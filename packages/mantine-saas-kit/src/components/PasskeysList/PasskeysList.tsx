@@ -48,6 +48,8 @@ export interface PasskeysListProps extends BoxProps, StylesApiProps<PasskeysList
 	onRename?: (passkey: Passkey, name: string) => unknown;
 	/** Adds a button that removes each passkey, which asks first and may be async */
 	onRemove?: (passkey: Passkey) => unknown;
+	/** Frames the list @default true */
+	withBorder?: boolean;
 	/** @default "Add a passkey" */
 	addLabel?: string;
 	/** Shown while there's no passkey @default "No passkeys yet" */
@@ -77,6 +79,7 @@ export type PasskeysListFactory = Factory<{
 }>;
 
 const defaultProps = {
+	withBorder: true,
 	addLabel: "Add a passkey",
 	emptyLabel: "No passkeys yet",
 	createdLabel: (date: string) => `Added ${date}`,
@@ -100,6 +103,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 		onAdd,
 		onRename,
 		onRemove,
+		withBorder,
 		addLabel,
 		emptyLabel,
 		createdLabel,
@@ -159,13 +163,13 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
 				{passkeys.length === 0 ? (
-					<Paper withBorder p="lg" {...getStyles("list")}>
+					<Paper withBorder={withBorder} p="lg" {...getStyles("list")}>
 						<EmptyState size="sm" description={emptyLabel} {...getStyles("empty")}>
 							{addButton && <EmptyState.Actions {...getStyles("actions")}>{addButton}</EmptyState.Actions>}
 						</EmptyState>
 					</Paper>
 				) : (
-					<Paper withBorder role="list" {...getStyles("list")}>
+					<Paper withBorder={withBorder} role="list" {...getStyles("list")}>
 						{passkeys.map((passkey, index) => (
 							<Box
 								key={passkey.id}

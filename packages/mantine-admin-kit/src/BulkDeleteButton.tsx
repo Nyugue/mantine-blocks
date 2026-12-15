@@ -2,6 +2,7 @@ import { IconTrash } from "@tabler/icons-react";
 import {
 	type UseBulkDeleteControllerParams,
 	useBulkDeleteController,
+	useCanAccess,
 	useGetResourceLabel,
 	useListContext,
 	useResourceContext,
@@ -18,10 +19,13 @@ export function BulkDeleteButton({ label, ...props }: BulkDeleteButtonProps) {
 	const { handleDelete } = useBulkDeleteController(props);
 	const { selectedIds } = useListContext();
 	const resource = useResourceContext(props);
+	const { canAccess } = useCanAccess({ action: "delete", resource });
 	const translate = useTranslate();
 	const getResourceLabel = useGetResourceLabel();
 	const undoable = (props.mutationMode ?? "undoable") === "undoable";
 	const count = selectedIds.length;
+
+	if (!canAccess) return null;
 
 	return (
 		<BulkButton

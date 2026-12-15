@@ -14,3 +14,7 @@
 	z-index: 1;
 	background-color: var(--mantine-color-body);
 }
+
+.table [data-pending] {
+	opacity: 0.5;
+}

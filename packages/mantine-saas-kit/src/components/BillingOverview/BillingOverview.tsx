@@ -18,7 +18,11 @@ import {
 } from "@mantine/core";
 import { type DateLike, formatDate, formatMoney, StatusBadge, useAsyncAction, useFormatSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
-import { type PaymentMethod, PaymentMethodCard } from "../PaymentMethodCard/PaymentMethodCard";
+import {
+	type PaymentMethod,
+	PaymentMethodCard,
+	type PaymentMethodCardProps,
+} from "../PaymentMethodCard/PaymentMethodCard";
 
 export interface BillingPrice {
 	/** In the currency's smallest unit, such as cents */
@@ -60,6 +64,8 @@ export interface BillingOverviewProps extends BoxProps, StylesApiProps<BillingOv
 	onChangePlan?: () => unknown;
 	/** Shows a button to update the payment method, which may be async */
 	onUpdatePayment?: () => unknown;
+	/** Props of the `PaymentMethodCard`, such as its labels */
+	paymentMethodProps?: Omit<Partial<PaymentMethodCardProps>, "method" | "onUpdate">;
 	/** Under the figures, such as usage meters */
 	children?: ReactNode;
 	/** @default (amount, interval) => interval ? `${amount} / ${interval}` : amount */
@@ -76,7 +82,7 @@ export interface BillingOverviewProps extends BoxProps, StylesApiProps<BillingOv
 	paymentMethodLabel?: string;
 	/** @default "Change plan" */
 	changePlanLabel?: string;
-	/** Shown when `onChangePlan` throws something other than an Error @default "That didn't work. Try again." */
+	/** Shown when `onChangePlan` or `onUpdatePayment` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
 
@@ -114,6 +120,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 		paymentMethod,
 		onChangePlan,
 		onUpdatePayment,
+		paymentMethodProps,
 		children,
 		priceLabel,
 		renewsLabel,
@@ -205,11 +212,16 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 						{paymentMethodLabel}
 					</Text>
 					<PaymentMethodCard
-						method={paymentMethod}
-						onUpdate={onUpdatePayment}
 						withBorder={false}
 						p={0}
-						{...getStyles("paymentMethod")}
+						errorMessage={errorMessage}
+						{...paymentMethodProps}
+						method={paymentMethod}
+						onUpdate={onUpdatePayment}
+						{...getStyles("paymentMethod", {
+							className: paymentMethodProps?.className,
+							style: paymentMethodProps?.style,
+						})}
 					/>
 				</>
 			)}

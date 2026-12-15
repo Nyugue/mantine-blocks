@@ -40,13 +40,14 @@ function Demo() {
 				await wait();
 				setMessage(`Signed up with ${provider}`);
 			}}
-			onSubmit={async ({ name, email }) => {
+			onSubmit={async ({ email }) => {
 				await wait();
 
 				if (email === "taken@example.com") throw new Error("An account already uses this email");
-
-				setMessage(`Welcome, ${name}`);
 			}}
+			withCheckEmail
+			resendCooldown={10}
+			onResend={wait}
 		/>
 	);
 }
@@ -92,13 +93,14 @@ function Demo() {
         await wait();
         setMessage(\`Signed up with \${provider}\`);
       }}
-      onSubmit={async ({ name, email }) => {
+      onSubmit={async ({ email }) => {
         await wait();
 
         if (email === "taken@example.com") throw new Error("An account already uses this email");
-
-        setMessage(\`Welcome, \${name}\`);
       }}
+      withCheckEmail
+      resendCooldown={10}
+      onResend={wait}
     />
   );
 }

@@ -1,6 +1,6 @@
-import { Stack, Text } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { useState } from "react";
+import { IconPlus } from "@tabler/icons-react";
 import type { PermissionMatrixPermission } from "../../PermissionMatrix/PermissionMatrix";
 import { type RoleDraft, RoleEditor } from "../RoleEditor";
 
@@ -25,36 +25,38 @@ const billingManager: RoleDraft = {
 	permissions: ["invoices.view", "invoices.send", "invoices.refund"],
 };
 
-function Demo() {
-	const [saved, setSaved] = useState<RoleDraft | null>(null);
+const existingNames = ["Owner", "Admin", "Member", "Billing manager"];
 
+const save = async (role: RoleDraft) => {
+	await wait();
+	if (role.permissions.includes("members.manage") && !role.permissions.includes("members.invite")) {
+		throw new Error("A role that changes people's roles must also be able to invite them.");
+	}
+};
+
+function Demo() {
 	return (
-		<Stack maw={560}>
+		<Group justify="center">
+			<RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSave={save}>
+				<Button leftSection={<IconPlus size="1em" />}>New role</Button>
+			</RoleEditor>
 			<RoleEditor
+				mode="edit"
 				permissions={permissions}
-				defaultValue={billingManager}
-				existingNames={["Owner", "Admin", "Member"]}
-				onSave={async (role) => {
-					await wait();
-					if (role.permissions.includes("members.manage") && !role.permissions.includes("members.invite")) {
-						throw new Error("A role that changes people's roles must also be able to invite them.");
-					}
-					setSaved(role);
-				}}
-			/>
-			{saved && (
-				<Text size="sm" c="dimmed">
-					Saved {saved.name} with {saved.permissions.length} permissions
-				</Text>
-			)}
-		</Stack>
+				defaultValues={billingManager}
+				existingNames={existingNames}
+				onSave={save}
+			>
+				<Button variant="default">Edit Billing manager</Button>
+			</RoleEditor>
+		</Group>
 	);
 }
 
 const code = `
-import { Stack, Text } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
+import { IconPlus } from "@tabler/icons-react";
 import { type PermissionMatrixPermission, type RoleDraft, RoleEditor } from "mantine-saas-kit";
-import { useState } from "react";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
@@ -72,29 +74,31 @@ const billingManager: RoleDraft = {
   permissions: ["invoices.view", "invoices.send", "invoices.refund"],
 };
 
-function Demo() {
-  const [saved, setSaved] = useState<RoleDraft | null>(null);
+const existingNames = ["Owner", "Admin", "Member", "Billing manager"];
 
+const save = async (role: RoleDraft) => {
+  await wait();
+  if (role.permissions.includes("members.manage") && !role.permissions.includes("members.invite")) {
+    throw new Error("A role that changes people's roles must also be able to invite them.");
+  }
+};
+
+function Demo() {
   return (
-    <Stack maw={560}>
+    <Group justify="center">
+      <RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSave={save}>
+        <Button leftSection={<IconPlus size="1em" />}>New role</Button>
+      </RoleEditor>
       <RoleEditor
+        mode="edit"
         permissions={permissions}
-        defaultValue={billingManager}
-        existingNames={["Owner", "Admin", "Member"]}
-        onSave={async (role) => {
-          await wait();
-          if (role.permissions.includes("members.manage") && !role.permissions.includes("members.invite")) {
-            throw new Error("A role that changes people's roles must also be able to invite them.");
-          }
-          setSaved(role);
-        }}
-      />
-      {saved && (
-        <Text size="sm" c="dimmed">
-          Saved {saved.name} with {saved.permissions.length} permissions
-        </Text>
-      )}
-    </Stack>
+        defaultValues={billingManager}
+        existingNames={existingNames}
+        onSave={save}
+      >
+        <Button variant="default">Edit Billing manager</Button>
+      </RoleEditor>
+    </Group>
   );
 }
 `;

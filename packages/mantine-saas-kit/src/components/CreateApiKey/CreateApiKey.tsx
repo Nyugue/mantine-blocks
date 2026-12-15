@@ -3,7 +3,7 @@ import { type DialogStateProps, PermissionGate, useAsyncAction, useDialogState, 
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import type { ApiScope, ApiScopesValue } from "../../shared/apiKeys";
 import { SecretDialog } from "../../shared/SecretDialog";
-import { ApiScopesPicker } from "../ApiScopesPicker/ApiScopesPicker";
+import { ApiScopesPicker, type ApiScopesPickerProps } from "../ApiScopesPicker/ApiScopesPicker";
 
 export type CreateApiKeyStylesNames = "body" | "error" | "warning" | "actions";
 
@@ -26,10 +26,15 @@ export interface CreateApiKeyProps extends DialogStateProps, StylesApiProps<Crea
 	nameLabel?: string;
 	/** @default "So you can tell keys apart" */
 	nameDescription?: ReactNode;
-	/** @default "A key already has this name" */
-	nameTakenMessage?: ReactNode;
+	/** @default (name) => `There's already a key called ${name}.` */
+	nameTakenMessage?: (name: string) => ReactNode;
 	/** @default "Access" */
 	scopesLabel?: string;
+	/** Props of the `ApiScopesPicker`, such as its labels */
+	scopesPickerProps?: Omit<
+		Partial<ApiScopesPickerProps>,
+		"scopes" | "value" | "defaultValue" | "onChange" | "readOnly"
+	>;
 	/** @default "Create key" */
 	createLabel?: string;
 	/** @default "Cancel" */
@@ -55,7 +60,7 @@ const defaultProps = {
 	title: "Create an API key",
 	nameLabel: "Name",
 	nameDescription: "So you can tell keys apart",
-	nameTakenMessage: "A key already has this name",
+	nameTakenMessage: (name: string) => `There's already a key called ${name}.`,
 	scopesLabel: "Access",
 	createLabel: "Create key",
 	cancelLabel: "Cancel",
@@ -84,6 +89,7 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 		nameDescription,
 		nameTakenMessage,
 		scopesLabel,
+		scopesPickerProps,
 		createLabel,
 		cancelLabel,
 		createdTitle,
@@ -168,12 +174,18 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 					description={nameDescription}
 					value={name}
 					onChange={(event) => setName(event.currentTarget.value)}
-					error={taken && nameTakenMessage}
+					error={taken && nameTakenMessage(trimmed)}
 					readOnly={pending}
 				/>
 
 				<Input.Wrapper label={scopesLabel} labelElement="div">
-					<ApiScopesPicker scopes={scopes} value={access} onChange={setAccess} readOnly={pending} />
+					<ApiScopesPicker
+						{...scopesPickerProps}
+						scopes={scopes}
+						value={access}
+						onChange={setAccess}
+						readOnly={pending}
+					/>
 				</Input.Wrapper>
 			</SecretDialog>
 		</>

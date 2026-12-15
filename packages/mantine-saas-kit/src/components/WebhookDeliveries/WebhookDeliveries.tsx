@@ -2,10 +2,13 @@ import { JsonViewer } from "@mantine/code-highlight";
 import { Button, Code, type Factory, factory, Group, Stack, Text, Title, useProps } from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
 import {
+	type ActionAccess,
+	accessTo,
 	type DateLike,
 	DateText,
 	formatElapsed,
 	ListRow,
+	PermissionGate,
 	RecordDetails,
 	RelativeTime,
 	SplitView,
@@ -44,6 +47,8 @@ export interface WebhookDeliveriesProps
 	renderDelivery?: SplitViewProps<WebhookDelivery>["renderItem"];
 	/** Adds a button that sends a delivery again. It may be async. */
 	onReplay?: (delivery: WebhookDelivery) => unknown;
+	/** Whether the user may send deliveries again, for all of them or each delivery */
+	access?: ActionAccess | ((action: "replay", delivery: WebhookDelivery) => ActionAccess);
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "delivery" */
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status in words */
@@ -102,6 +107,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 		deliveries,
 		renderDelivery,
 		onReplay,
+		access,
 		statusNamespace,
 		statusLabels = noLabels,
 		eventLabel,
@@ -150,80 +156,86 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 				))
 			}
 		>
-			{(delivery) => (
-				<Stack key={delivery.id} p="lg" gap="md">
-					<Group justify="space-between" align="flex-start" wrap="nowrap">
-						<div>
-							<Text size="xs" c="dimmed">
-								{eventLabel}
-							</Text>
-							<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
-								{delivery.event}
-							</Title>
-						</div>
-						{onReplay && (
-							<Button
-								variant="default"
-								size="xs"
-								flex="none"
-								leftSection={<IconRefresh size="1em" aria-hidden />}
-								loading={pending && replaying === delivery.id}
-								disabled={pending && replaying !== delivery.id}
-								onClick={() => run(() => onReplay(delivery), delivery.id)}
-							>
-								{replayLabel}
-							</Button>
-						)}
-					</Group>
+			{(delivery) => {
+				const { allowed, disabledReason } = accessTo(access, "replay", delivery);
 
-					{failure && replaying === delivery.id && (
-						<Text size="sm" c="danger" role="alert">
-							{failure}
-						</Text>
-					)}
-
-					<RecordDetails>
-						<RecordDetails.Item label={statusLabel}>{badge(delivery)}</RecordDetails.Item>
-						<RecordDetails.Item label={sentLabel}>
-							<DateText value={delivery.sentAt} format="datetime" />
-						</RecordDetails.Item>
-						<RecordDetails.Item label={nextRetryLabel}>
-							{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}
-						</RecordDetails.Item>
-						<RecordDetails.Item label={responseLabel}>
-							{delivery.responseStatus != null && (
-								<Code c={delivery.responseStatus >= 400 ? "danger" : undefined}>{delivery.responseStatus}</Code>
-							)}
-						</RecordDetails.Item>
-						<RecordDetails.Item label={attemptLabel}>{delivery.attempt}</RecordDetails.Item>
-						<RecordDetails.Item label={durationLabel}>
-							{delivery.duration != null && (
-								<Text size="sm" style={tabularStyle}>
-									{formatElapsed(delivery.duration, locale)}
+				return (
+					<Stack key={delivery.id} p="lg" gap="md">
+						<Group justify="space-between" align="flex-start" wrap="nowrap">
+							<div>
+								<Text size="xs" c="dimmed">
+									{eventLabel}
 								</Text>
+								<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
+									{delivery.event}
+								</Title>
+							</div>
+							{onReplay && (
+								<PermissionGate allowed={allowed} disabledReason={disabledReason}>
+									<Button
+										variant="default"
+										size="xs"
+										flex="none"
+										leftSection={<IconRefresh size="1em" aria-hidden />}
+										loading={pending && replaying === delivery.id}
+										disabled={pending && replaying !== delivery.id}
+										onClick={() => run(() => onReplay(delivery), delivery.id)}
+									>
+										{replayLabel}
+									</Button>
+								</PermissionGate>
 							)}
-						</RecordDetails.Item>
-					</RecordDetails>
+						</Group>
 
-					{delivery.request != null && (
-						<div>
-							<Text size="sm" fw={500} mb="xs">
-								{requestLabel}
+						{failure && replaying === delivery.id && (
+							<Text size="sm" c="danger" role="alert">
+								{failure}
 							</Text>
-							<JsonViewer value={delivery.request} defaultExpandDepth={5} />
-						</div>
-					)}
+						)}
 
-					{delivery.response != null && (
-						<div>
-							<Text size="sm" fw={500} mb="xs">
-								{responseLabel}
-							</Text>
-							<JsonViewer value={delivery.response} defaultExpandDepth={5} />
-						</div>
-					)}
-				</Stack>
-			)}
+						<RecordDetails>
+							<RecordDetails.Item label={statusLabel}>{badge(delivery)}</RecordDetails.Item>
+							<RecordDetails.Item label={sentLabel}>
+								<DateText value={delivery.sentAt} format="datetime" />
+							</RecordDetails.Item>
+							<RecordDetails.Item label={nextRetryLabel}>
+								{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}
+							</RecordDetails.Item>
+							<RecordDetails.Item label={responseLabel}>
+								{delivery.responseStatus != null && (
+									<Code c={delivery.responseStatus >= 400 ? "danger" : undefined}>{delivery.responseStatus}</Code>
+								)}
+							</RecordDetails.Item>
+							<RecordDetails.Item label={attemptLabel}>{delivery.attempt}</RecordDetails.Item>
+							<RecordDetails.Item label={durationLabel}>
+								{delivery.duration != null && (
+									<Text size="sm" style={tabularStyle}>
+										{formatElapsed(delivery.duration, locale)}
+									</Text>
+								)}
+							</RecordDetails.Item>
+						</RecordDetails>
+
+						{delivery.request != null && (
+							<div>
+								<Text size="sm" fw={500} mb="xs">
+									{requestLabel}
+								</Text>
+								<JsonViewer value={delivery.request} defaultExpandDepth={5} />
+							</div>
+						)}
+
+						{delivery.response != null && (
+							<div>
+								<Text size="sm" fw={500} mb="xs">
+									{responseLabel}
+								</Text>
+								<JsonViewer value={delivery.response} defaultExpandDepth={5} />
+							</div>
+						)}
+					</Stack>
+				);
+			}}
 		</SplitView>
 	);
 });

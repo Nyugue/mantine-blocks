@@ -17,7 +17,6 @@ const settled = (order: Order) => (order.status === "ordered" ? undefined : `It'
 export const orders = defineResource<Order>({
 	name: "orders",
 	icon: IconShoppingCart,
-	title: "reference",
 	status: "status",
 	sort: { field: "date", order: "DESC" },
 	fields: [
@@ -62,7 +61,6 @@ export const orders = defineResource<Order>({
 export const products = defineResource<Product>({
 	name: "products",
 	icon: IconPhoto,
-	title: "reference",
 	fields: [
 		{ name: "reference", type: "text", sortable: true, required: true },
 		{ name: "category_id", type: "relation", resource: "categories", required: true, filterable: true },
@@ -93,7 +91,6 @@ export const products = defineResource<Product>({
 export const categories = defineResource<Category>({
 	name: "categories",
 	icon: IconBookmark,
-	title: "name",
 	fields: [{ name: "name", type: "text", sortable: true, required: true }],
 });
 

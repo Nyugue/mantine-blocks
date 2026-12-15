@@ -2,7 +2,9 @@ import type {
 	ApiKey,
 	ApiScope,
 	ApiScopesValue,
+	GeneralAccess,
 	Invoice,
+	IpAllowlistEntry,
 	NotificationChannel,
 	NotificationPreferencesValue,
 	NotificationType,
@@ -13,6 +15,7 @@ import type {
 	RoleDraft,
 	Run,
 	RunAttempt,
+	SharePerson,
 	SsoConfig,
 	WebhookDelivery,
 	WebhookEndpoint,
@@ -256,6 +259,17 @@ const db = {
 		},
 	] satisfies WorkspaceDomain[] as WorkspaceDomain[],
 	sso: undefined as SsoConfig | undefined,
+	allowlist: {
+		entries: [
+			{ value: "203.0.113.0/24", label: "Paris office" },
+			{ value: "2001:db8:42::/48", label: "Lisbon office" },
+		] as IpAllowlistEntry[],
+		enforced: false,
+	},
+	report: {
+		people: [{ id: "usr_1", user, level: "owner" }] as SharePerson[],
+		generalAccess: "workspace" as GeneralAccess,
+	},
 	passkeys: [
 		{ id: "pk_1", name: "MacBook Touch ID", createdAt: new Date(now - 120 * day), lastUsedAt: new Date(now - 2 * day) },
 		{ id: "pk_2", name: "YubiKey 5C", createdAt: new Date(now - 300 * day), lastUsedAt: new Date(now - 41 * day) },
@@ -540,6 +554,42 @@ export const api = {
 				fail("Your identity provider didn't answer.");
 		},
 	},
+	network: {
+		allowlist: async () => ({ ...copy(db.allowlist), currentIp: "198.51.100.7" }),
+		add: async (entry: IpAllowlistEntry) => {
+			await wait();
+			if (db.allowlist.entries.some((other) => other.value === entry.value))
+				fail("That address is already on the list.");
+			db.allowlist.entries.push(copy(entry));
+		},
+		remove: async (value: string) => {
+			await wait();
+			db.allowlist.entries = db.allowlist.entries.filter((entry) => entry.value !== value);
+		},
+		setEnforced: async (enforced: boolean) => {
+			await wait();
+			db.allowlist.enforced = enforced;
+		},
+	},
+	reports: {
+		access: async () => copy(db.report),
+		share: async (people: { id: string | number; user: SharePerson["user"] }[], level: string) => {
+			await wait();
+			db.report.people.push(...people.map((person) => ({ ...copy(person), level })));
+		},
+		setLevel: async (id: string | number, level: string | null) => {
+			await wait();
+			db.report.people =
+				level === null
+					? db.report.people.filter((person) => person.id !== id)
+					: db.report.people.map((person) => (person.id === id ? { ...person, level } : person));
+		},
+		setGeneralAccess: async (value: GeneralAccess) => {
+			await wait();
+			if (value === "link") fail("Public links are off for this workspace.");
+			db.report.generalAccess = value;
+		},
+	},
 	workspaces: {
 		list: async () => copy(workspaces),
 		current: async () => db.workspace,
@@ -636,6 +686,7 @@ export const api = {
 			await wait();
 			db.notifications = copy(preferences);
 		},
+		savePreferences: () => wait(),
 	},
 	security: {
 		mfa: async () => ({ enabled: db.mfa.enabled }),

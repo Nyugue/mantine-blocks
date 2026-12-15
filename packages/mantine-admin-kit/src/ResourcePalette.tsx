@@ -2,6 +2,7 @@ import { CommandPalette, type CommandPaletteProps, type CommandPaletteRecord } f
 import {
 	type ResourceDefinition as CoreResourceDefinition,
 	type RaRecord,
+	useCanAccessResources,
 	useCreatePath,
 	useDataProvider,
 	useGetResourceLabel,
@@ -26,8 +27,14 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 	const createPath = useCreatePath();
 	const getResourceLabel = useGetResourceLabel();
 	const translate = useTranslate();
+	const names = Object.keys(resources);
+	const { canAccess: canShow } = useCanAccessResources({ action: "show", resources: names });
+	const { canAccess: canEdit } = useCanAccessResources({ action: "edit", resources: names });
 
-	const opened = Object.values(resources).filter(({ hasShow, hasEdit }) => hasShow || hasEdit);
+	const opensShow = ({ name, hasShow }: CoreResourceDefinition) => hasShow && canShow?.[name];
+	const opened = Object.values(resources).filter(
+		(resource) => opensShow(resource) || (resource.hasEdit && canEdit?.[resource.name]),
+	);
 
 	const option = (resource: CoreResourceDefinition, record: RaRecord): CommandPaletteRecord => {
 		const Icon = resource.icon;
@@ -37,7 +44,7 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 			name: recordName(resource, record),
 			description: getResourceLabel(resource.name, 1),
 			icon: Icon && <Icon size={18} />,
-			href: createPath({ resource: resource.name, id: record.id, type: resource.hasShow ? "show" : "edit" }),
+			href: createPath({ resource: resource.name, id: record.id, type: opensShow(resource) ? "show" : "edit" }),
 		};
 	};
 

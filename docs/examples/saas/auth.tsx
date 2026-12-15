@@ -1,10 +1,9 @@
 import { Anchor, Text } from "@mantine/core";
 import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AsyncState, notifications } from "mantine-blocks";
+import { AsyncState } from "mantine-blocks";
 import {
 	AcceptInviteCard,
-	CheckEmailCard,
 	ForgotPasswordCard,
 	MfaChallengeCard,
 	passwordRules,
@@ -12,9 +11,10 @@ import {
 	SessionExpiredCard,
 	SignInCard,
 	SignUpCard,
+	WorkspacePicker,
 } from "mantine-saas-kit";
 import type { ReactNode } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { api } from "./api";
 import { base } from "./base";
 
@@ -39,7 +39,7 @@ function useEnter() {
 
 	return async () => {
 		await queryClient.invalidateQueries({ queryKey: ["session"], refetchType: "all" });
-		navigate(base);
+		navigate(`${base}/workspaces`);
 	};
 }
 
@@ -59,12 +59,9 @@ export function SignInPage() {
 					await api.auth.signInWith(provider);
 					await enter();
 				}}
+				sentDescription={(email) => `We sent a link to ${email}. Open it on this device to carry on.`}
 				onSubmit={async (values) => {
-					if (values.method === "link") {
-						await api.auth.sendLink(values.email);
-						navigate(`${base}/check-email`, { state: { email: values.email } });
-						return;
-					}
+					if (values.method === "link") return api.auth.sendLink(values.email);
 					const { mfa } = await api.auth.signIn(values);
 					if (mfa) {
 						navigate(`${base}/two-factor`);
@@ -97,7 +94,6 @@ export function TwoFactorPage() {
 }
 
 export function SignUpPage() {
-	const navigate = useNavigate();
 	const enter = useEnter();
 
 	return (
@@ -114,24 +110,9 @@ export function SignUpPage() {
 					By creating an account, you agree to the <Anchor inherit>terms of service</Anchor>.
 				</>
 			}
-			onSubmit={async ({ email }) => {
-				await api.auth.signUp({ email });
-				navigate(`${base}/check-email`, { state: { email } });
-			}}
-		/>
-	);
-}
-
-export function CheckEmailPage() {
-	const { state } = useLocation();
-	const email = (state as { email?: string } | null)?.email ?? "ada@northwind.dev";
-
-	return (
-		<CheckEmailCard
-			email={email}
-			description={(address) => `We sent a link to ${address}. Open it on this device to carry on.`}
-			onResend={() => api.auth.sendLink(email)}
-			signInHref={`${base}/sign-in`}
+			withCheckEmail
+			onSubmit={({ email }) => api.auth.signUp({ email })}
+			onResend={api.auth.sendLink}
 		/>
 	);
 }
@@ -163,9 +144,9 @@ export function ResetPasswordPage() {
 			email="ada@northwind.dev"
 			passwordRules={rules}
 			signInHref={`${base}/sign-in`}
+			successMessage="Your password is changed. Sign in with it."
 			onSubmit={async (password) => {
 				await api.auth.resetPassword(password);
-				notifications.show({ color: "success", message: "Your password is changed. Sign in with it." });
 				navigate(`${base}/sign-in`);
 			}}
 		/>
@@ -177,7 +158,7 @@ export function InvitePage() {
 	const invite = useQuery({ queryKey: ["invite"], queryFn: api.invite.get });
 
 	return (
-		<AsyncState query={invite} loading={invite.isPending}>
+		<AsyncState query={invite}>
 			{invite.data && (
 				<AcceptInviteCard
 					workspace={invite.data.workspace}
@@ -186,7 +167,6 @@ export function InvitePage() {
 					email={invite.data.email}
 					onAccept={async () => {
 						await api.invite.accept();
-						notifications.show({ color: "success", message: `You joined ${invite.data.workspace.name}.` });
 						navigate(`${base}/sign-in`);
 					}}
 					onDecline={async () => {
@@ -206,4 +186,30 @@ export function SessionExpiredPage() {
 	if (!account.data) return <Navigate to={`${base}/sign-in`} replace />;
 
 	return <SessionExpiredCard email={account.data} signInHref={`${base}/sign-in`} />;
+}
+
+export function WorkspacesPage() {
+	const navigate = useNavigate();
+	const queryClient = useQueryClient();
+	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
+	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
+
+	return (
+		<AsyncState query={workspaces}>
+			<WorkspacePicker
+				workspaces={workspaces.data ?? []}
+				email={session.data?.email}
+				onPick={async (id) => {
+					await api.workspaces.switch(id);
+					await queryClient.invalidateQueries();
+					navigate(base);
+				}}
+				onSignOut={async () => {
+					await api.auth.signOut();
+					queryClient.removeQueries();
+					navigate(`${base}/sign-in`);
+				}}
+			/>
+		</AsyncState>
+	);
 }

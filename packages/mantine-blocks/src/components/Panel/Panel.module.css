@@ -79,3 +79,7 @@
 	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
 	background-color: var(--mantine-color-body);
 }
+
+.body[data-edge-to-edge] :global(.mantine-datatable-with-border) {
+	border: 0;
+}

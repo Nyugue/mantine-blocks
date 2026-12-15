@@ -69,7 +69,7 @@ const pageSizes = [smallestPage, 25, 50, 100];
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export function DataTable<RecordType extends RaRecord = any>({
 	children,
-	bulkActionButtons = <BulkDeleteButton />,
+	bulkActionButtons,
 	...props
 }: DataTableProps<RecordType>) {
 	const {
@@ -81,7 +81,8 @@ export function DataTable<RecordType extends RaRecord = any>({
 		setPerPage,
 		sort,
 		setSort,
-		isPending,
+		isFetching,
+		hasNextPage,
 		resource,
 		filterValues,
 		refetch,
@@ -120,15 +121,17 @@ export function DataTable<RecordType extends RaRecord = any>({
 
 	const records = data ?? [];
 	const pageSelected = records.length > 0 && records.every(({ id }) => selectedIds.includes(id));
+	const partial = total === undefined && hasNextPage;
+	const known = total ?? (page - 1) * perPage + records.length + (partial ? 1 : 0);
 
 	return (
 		<>
 			<RecordTable<RecordType>
 				records={records}
-				fetching={isPending}
+				fetching={isFetching}
 				columns={columns}
-				{...((total ?? 0) > smallestPage && {
-					totalRecords: total ?? 0,
+				{...(known > smallestPage && {
+					totalRecords: known,
 					page,
 					onPageChange: setPage,
 					recordsPerPage: perPage,
@@ -136,7 +139,11 @@ export function DataTable<RecordType extends RaRecord = any>({
 					recordsPerPageOptions: pageSizes,
 					recordsPerPageLabel: translate("ra.navigation.page_rows_per_page"),
 					paginationText: ({ from, to, totalRecords }: { from: number; to: number; totalRecords: number }) =>
-						translate("ra.navigation.page_range_info", { offsetBegin: from, offsetEnd: to, total: totalRecords }),
+						translate(partial ? "ra.navigation.partial_page_range_info" : "ra.navigation.page_range_info", {
+							offsetBegin: from,
+							offsetEnd: to,
+							total: totalRecords,
+						}),
 				})}
 				sortStatus={{ columnAccessor: sort.field, direction: sort.order === "DESC" ? "desc" : "asc" }}
 				onSortStatusChange={({ columnAccessor, direction }) =>
@@ -169,7 +176,7 @@ export function DataTable<RecordType extends RaRecord = any>({
 					selectAllLabel={() => translate("ra.action.select_all_button")}
 					clearLabel={translate("ra.action.unselect")}
 				>
-					{bulkActionButtons}
+					{bulkActionButtons === undefined ? <BulkDeleteButton /> : bulkActionButtons}
 				</SelectionBar>
 			)}
 		</>

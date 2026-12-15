@@ -1,25 +1,27 @@
 import { Skeleton, Stack } from "@mantine/core";
-import { type PageAction, PageHeader } from "mantine-blocks";
+import { type FieldDefinition, FieldValue, type PageAction, PageHeader } from "mantine-blocks";
 import {
 	type RaRecord,
 	ShowBase,
 	type ShowBaseProps,
 	useCreatePath,
+	useFieldValue,
 	useGetRecordRepresentation,
 	useGetResourceLabel,
 	useResourceDefinition,
 	useShowContext,
 } from "ra-core";
-import type { ReactNode } from "react";
-import { useEditAction } from "./pageActions";
+import { type ReactNode, use } from "react";
+import { DefinitionsContext } from "./defineResource";
+import { useRecordActions } from "./pageActions";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface ShowProps<RecordType extends RaRecord = any> extends Omit<ShowBaseProps<RecordType>, "render"> {
 	/** @default the record's `recordRepresentation` */
 	title?: ReactNode;
-	/** Beside the title, with the record in context, such as a `StatusBadge` */
+	/** Beside the title, with the record in context, such as a `StatusBadge` @default the definition's `status` field */
 	status?: ReactNode;
-	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action @default a link to its edit page */
+	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action @default Delete, Edit and the definition's `actions`, or Edit alone without a definition */
 	actions?: PageAction[] | ((record: RecordType) => PageAction[]);
 }
 
@@ -51,11 +53,13 @@ export function ShowView<RecordType extends RaRecord>({
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const { hasList } = useResourceDefinition({ resource });
-	const editAction = useEditAction();
+	const definition = use(DefinitionsContext).find(({ name }) => name === resource);
+	const recordActions = useRecordActions(definition, "show");
 
 	if (!record) return <PageSkeleton />;
 
 	const heading = title ?? getRecordRepresentation(record);
+	const statusField = definition?.fields.find(({ name }) => name === definition.status);
 
 	return (
 		<Stack>
@@ -69,12 +73,18 @@ export function ShowView<RecordType extends RaRecord>({
 							]
 						: undefined
 				}
-				status={status}
-				actions={actions === undefined ? editAction(record) : typeof actions === "function" ? actions(record) : actions}
+				status={status === undefined && statusField ? <RecordValue field={statusField} /> : status}
+				actions={
+					actions === undefined ? recordActions(record) : typeof actions === "function" ? actions(record) : actions
+				}
 			/>
 			{children}
 		</Stack>
 	);
+}
+
+function RecordValue({ field }: { field: FieldDefinition }) {
+	return <FieldValue {...field} value={useFieldValue({ source: field.name })} />;
 }
 
 export function PageSkeleton() {

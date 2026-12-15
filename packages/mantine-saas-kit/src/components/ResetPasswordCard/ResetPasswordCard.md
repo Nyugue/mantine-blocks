@@ -27,6 +27,7 @@ import { ResetPasswordCard } from "mantine-saas-kit";
 | `signInHref`          | `string`                        |                                             | Shows a link back to sign in, through the provider's `linkComponent`                                         |
 | `signInLabel`         | `string`                        | `"Back to sign in"`                         |                                                                                                              |
 | `submitLabel`         | `string`                        | `"Save the password"`                       |                                                                                                              |
+| `successMessage`      | `React.ReactNode`               | `"Your password is changed."`               | Toast once the password is saved                                                                             |
 | `title`               | `React.ReactNode`               | `"Choose a new password"`                   |                                                                                                              |
 | `weakPasswordMessage` | `React.ReactNode`               | `"Choose a password that meets every rule"` | Shown when the password misses a rule                                                                        |
 

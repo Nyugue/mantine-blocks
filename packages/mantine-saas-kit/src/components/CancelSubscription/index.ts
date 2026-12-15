@@ -1,5 +1,6 @@
 export type {
 	CancellationDetails,
+	CancellationOffer,
 	CancellationReason,
 	CancelSubscriptionFactory,
 	CancelSubscriptionProps,

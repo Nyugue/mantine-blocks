@@ -1,12 +1,15 @@
 import { type Factory, factory, Text, Tooltip, useProps, VisuallyHidden } from "@mantine/core";
 import { IconBan, IconRefresh } from "@tabler/icons-react";
 import {
+	type ActionAccess,
+	accessTo,
 	type DateLike,
 	emptyValue,
 	formatElapsed,
 	formatNumber,
 	RecordTable,
 	RelativeTime,
+	type RowAction,
 	StatusBadge,
 	tabularStyle,
 	useFormatSettings,
@@ -36,6 +39,8 @@ export type RunsTableProps = TableBlockProps<Run> & {
 	onRetry?: (run: Run) => unknown;
 	/** Adds a cancel button, which asks first, to runs whose status is in `cancelStatuses`. It may be async. */
 	onCancel?: (run: Run) => unknown;
+	/** Whether the user may retry and cancel runs, for all of them or each action and run */
+	access?: ActionAccess | ((action: "retry" | "cancel", run: Run) => ActionAccess);
 	/** @default ["failed"] */
 	retryStatuses?: string[];
 	/** @default ["queued", "running"] */
@@ -104,6 +109,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 		runs,
 		onRetry,
 		onCancel,
+		access,
 		retryStatuses,
 		cancelStatuses,
 		runningStatuses,
@@ -123,6 +129,12 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 
 	const [{ locale }] = useFormatSettings();
 	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
+
+	const allow = (action: "retry" | "cancel", run: Run, entry: RowAction) => {
+		const { allowed, disabledReason } = accessTo(access, action, run);
+
+		return allowed && { ...entry, disabledReason };
+	};
 
 	return (
 		<RecordTable<Run>
@@ -206,19 +218,21 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 			]}
 			rowActions={(run) => [
 				onRetry &&
-					retryStatuses.includes(run.status) && {
+					retryStatuses.includes(run.status) &&
+					allow("retry", run, {
 						label: retryLabel(run.name),
 						icon: <IconRefresh size="1em" aria-hidden />,
 						run: () => onRetry(run),
-					},
+					}),
 				onCancel &&
-					cancelStatuses.includes(run.status) && {
+					cancelStatuses.includes(run.status) &&
+					allow("cancel", run, {
 						label: cancelLabel(run.name),
 						icon: <IconBan size="1em" aria-hidden />,
 						tone: "danger",
 						confirm: cancelConsequence,
 						run: () => onCancel(run),
-					},
+					}),
 			]}
 		/>
 	);

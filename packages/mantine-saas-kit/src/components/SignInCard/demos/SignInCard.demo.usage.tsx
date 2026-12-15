@@ -31,6 +31,7 @@ function Demo() {
 			mx="auto"
 			description="The password is demo."
 			methods={["password", "link"]}
+			resendCooldown={10}
 			forgotPasswordHref="#forgot-password"
 			signUpHref="#sign-up"
 			providers={providers}
@@ -41,9 +42,10 @@ function Demo() {
 			onSubmit={async ({ method, email, password }) => {
 				await wait();
 
-				if (method === "password" && password !== "demo") throw new Error("Wrong email or password");
+				if (method === "link") return;
+				if (password !== "demo") throw new Error("Wrong email or password");
 
-				setMessage(method === "link" ? `We sent a sign-in link to ${email}` : `Signed in as ${email}`);
+				setMessage(`Signed in as ${email}`);
 			}}
 		/>
 	);
@@ -82,6 +84,7 @@ function Demo() {
       mx="auto"
       description="The password is demo."
       methods={["password", "link"]}
+      resendCooldown={10}
       forgotPasswordHref="#forgot-password"
       signUpHref="#sign-up"
       providers={providers}
@@ -92,9 +95,10 @@ function Demo() {
       onSubmit={async ({ method, email, password }) => {
         await wait();
 
-        if (method === "password" && password !== "demo") throw new Error("Wrong email or password");
+        if (method === "link") return;
+        if (password !== "demo") throw new Error("Wrong email or password");
 
-        setMessage(method === "link" ? \`We sent a sign-in link to \${email}\` : \`Signed in as \${email}\`);
+        setMessage(\`Signed in as \${email}\`);
       }}
     />
   );

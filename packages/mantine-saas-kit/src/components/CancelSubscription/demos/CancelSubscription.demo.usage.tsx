@@ -1,4 +1,4 @@
-import { Button, Paper, Stack, Text } from "@mantine/core";
+import { Button } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { CancelSubscription } from "../CancelSubscription";
 
@@ -25,18 +25,14 @@ function Demo() {
 			reasons={reasons}
 			endsAt={endsAt}
 			onCancel={cancel}
-			offer={({ reason, close }) =>
-				reason === "price" ? (
-					<Paper withBorder p="md">
-						<Stack gap="xs">
-							<Text fw={500}>Stay for 30% less</Text>
-							<Text size="sm" c="dimmed">
-								Keep your plan at 30% off for the next three months.
-							</Text>
-							<Button onClick={close}>Take the offer</Button>
-						</Stack>
-					</Paper>
-				) : null
+			offer={({ reason }) =>
+				reason === "price"
+					? {
+							description: "Stay, and keep your plan at 30% off for the next three months.",
+							acceptLabel: "Take 30% off",
+							onAccept: () => new Promise((resolve) => setTimeout(resolve, 800)),
+						}
+					: null
 			}
 		>
 			<Button variant="default" color="danger">
@@ -47,7 +43,7 @@ function Demo() {
 }
 
 const code = `
-import { Button, Paper, Stack, Text } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { CancelSubscription } from "mantine-saas-kit";
 
 const reasons = [
@@ -69,18 +65,14 @@ function Demo({ endsAt }: { endsAt: Date }) {
       reasons={reasons}
       endsAt={endsAt}
       onCancel={cancel}
-      offer={({ reason, close }) =>
-        reason === "price" ? (
-          <Paper withBorder p="md">
-            <Stack gap="xs">
-              <Text fw={500}>Stay for 30% less</Text>
-              <Text size="sm" c="dimmed">
-                Keep your plan at 30% off for the next three months.
-              </Text>
-              <Button onClick={close}>Take the offer</Button>
-            </Stack>
-          </Paper>
-        ) : null
+      offer={({ reason }) =>
+        reason === "price"
+          ? {
+              description: "Stay, and keep your plan at 30% off for the next three months.",
+              acceptLabel: "Take 30% off",
+              onAccept: () => new Promise((resolve) => setTimeout(resolve, 800)),
+            }
+          : null
       }
     >
       <Button variant="default" color="danger">

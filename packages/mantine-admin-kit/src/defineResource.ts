@@ -70,7 +70,7 @@ export interface ResourceDefinition<Row = any> {
 	name: string;
 	/** What its pages show, in order */
 	fields: FieldDefinition[];
-	/** What names a record: a field, such as `"reference"`, or a function of the record */
+	/** What names a record: a field, such as `"reference"`, or a function of the record @default the first of its fields named `name`, `title`, `label` or `reference` */
 	title?: FieldPath<Row> | ((record: Row) => string);
 	/** How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id */
 	idPattern?: string | RegExp;

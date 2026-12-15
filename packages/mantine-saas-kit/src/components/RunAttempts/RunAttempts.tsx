@@ -40,8 +40,8 @@ export interface RunAttemptsProps
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status in words */
 	statusLabels?: Record<string, string>;
-	/** @default (number, formattedNumber) => `Attempt ${formattedNumber}` */
-	attemptLabel?: (number: number, formattedNumber: string) => string;
+	/** Each attempt's title @default (number, formattedNumber) => `Attempt ${formattedNumber}` */
+	attemptTitle?: (number: number, formattedNumber: string) => string;
 	/** Draws an attempt under its label and status, in place of the time, the bar and the error */
 	renderAttempt?: (attempt: RunAttempt) => ReactNode;
 }
@@ -55,7 +55,7 @@ const defaultProps = {
 	statusNamespace: "run",
 	bulletSize: 14,
 	lineWidth: 2,
-	attemptLabel: (_number: number, formattedNumber: string) => `Attempt ${formattedNumber}`,
+	attemptTitle: (_number: number, formattedNumber: string) => `Attempt ${formattedNumber}`,
 } satisfies Partial<RunAttemptsProps>;
 
 const noLabels: Record<string, string> = {};
@@ -67,7 +67,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 		attempts,
 		statusNamespace,
 		statusLabels = noLabels,
-		attemptLabel,
+		attemptTitle,
 		renderAttempt,
 		...others
 	} = useProps("RunAttempts", defaultProps, _props);
@@ -86,7 +86,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 					title={
 						<Group gap="xs">
 							<Text size="sm" fw={500}>
-								{attemptLabel(attempt.number, formatNumber(attempt.number, { locale }))}
+								{attemptTitle(attempt.number, formatNumber(attempt.number, { locale }))}
 							</Text>
 							<StatusBadge namespace={statusNamespace} value={attempt.status}>
 								{statusLabels[attempt.status]}

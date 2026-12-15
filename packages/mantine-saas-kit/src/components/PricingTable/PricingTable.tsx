@@ -41,7 +41,7 @@ export interface PricingPlan {
 	/** Its button's text @default `selectLabel(name)` */
 	actionLabel?: string;
 	/** Disables its button and shows why under it */
-	disabledReason?: string;
+	disabledReason?: ReactNode;
 }
 
 export type PricingTableStylesNames =
@@ -65,13 +65,15 @@ export interface PricingTableProps
 	/** Billing intervals to switch between, such as monthly and yearly, shown over the plans */
 	intervals?: { value: string; label: string }[];
 	interval?: string;
-	/** @default the first interval */
+	/** @default `currentInterval`, or the first interval */
 	defaultInterval?: string;
 	onIntervalChange?: (interval: string) => void;
 	/** The plan the customer is on, which says so in place of its button */
 	currentPlan?: string;
-	/** Runs when a plan's button is clicked, pending while it does. Without it, the plans have no button. */
-	onSelect?: (plan: PricingPlan) => unknown;
+	/** The interval the customer pays by: `currentPlan` says so only while this interval shows */
+	currentInterval?: string;
+	/** Runs with the plan and the interval shown when a plan's button is clicked, pending while it does. Without it, the plans have no button. */
+	onSelect?: (plan: PricingPlan, interval: string | undefined) => unknown;
 	/** Draws a plan's card above its button, in place of the name, the price and the features */
 	renderPlan?: (plan: PricingPlan, state: { current: boolean; interval: string | undefined }) => ReactNode;
 	/** @default (name) => `Choose ${name}` */
@@ -121,6 +123,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		defaultInterval,
 		onIntervalChange,
 		currentPlan,
+		currentInterval,
 		onSelect,
 		renderPlan,
 		selectLabel,
@@ -154,7 +157,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 
 	const [shownInterval, setShownInterval] = useUncontrolled({
 		value: interval,
-		defaultValue: defaultInterval ?? intervals?.[0]?.value,
+		defaultValue: defaultInterval ?? currentInterval ?? intervals?.[0]?.value,
 		onChange: onIntervalChange,
 	});
 
@@ -175,7 +178,8 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 
 			<SimpleGrid cols={cols ?? columnsFor(Math.min(plans.length, 4))} {...getStyles("root")} {...others}>
 				{plans.map((plan) => {
-					const current = plan.id === currentPlan;
+					const current =
+						plan.id === currentPlan && (currentInterval === undefined || currentInterval === shownInterval);
 					const period = at(plan.period, shownInterval);
 
 					return (
@@ -252,9 +256,9 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 									<Button
 										fullWidth
 										variant={plan.featured ? "filled" : "default"}
-										disabled={plan.disabledReason !== undefined || (pending && selectedId !== plan.id)}
+										disabled={Boolean(plan.disabledReason) || (pending && selectedId !== plan.id)}
 										loading={pending && selectedId === plan.id}
-										onClick={() => run(() => onSelect(plan), plan.id)}
+										onClick={() => run(() => onSelect(plan, shownInterval), plan.id)}
 									>
 										{plan.actionLabel ?? selectLabel(plan.name)}
 									</Button>

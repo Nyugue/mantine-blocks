@@ -44,12 +44,14 @@ export interface SessionsListProps extends BoxProps, StylesApiProps<SessionsList
 	onRevoke?: (session: Session) => unknown;
 	/** Adds a confirmed action that signs out every session but the current one, which may be async */
 	onRevokeOthers?: () => unknown;
+	/** Frames the list @default true */
+	withBorder?: boolean;
 	/** Instead of the last activity, on the current session @default "This device" */
 	currentLabel?: string;
-	/** @default "Sign out" */
-	revokeLabel?: string;
-	/** Names a session's sign-out button to screen readers @default (session) => `Sign out of ${session.device}` */
-	revokeSessionLabel?: (session: Session) => string;
+	/** A session's sign-out button @default "Sign out" */
+	signOutLabel?: string;
+	/** Names a session's sign-out button to screen readers @default (device) => `Sign out of ${device}` */
+	revokeSessionLabel?: (device: string) => string;
 	/** The button and the confirmation's title @default "Sign out of all other devices" */
 	revokeOthersLabel?: string;
 	/** @default "Every other device has to sign in again." */
@@ -65,9 +67,10 @@ export type SessionsListFactory = Factory<{
 }>;
 
 const defaultProps = {
+	withBorder: true,
 	currentLabel: "This device",
-	revokeLabel: "Sign out",
-	revokeSessionLabel: (session: Session) => `Sign out of ${session.device}`,
+	signOutLabel: "Sign out",
+	revokeSessionLabel: (device: string) => `Sign out of ${device}`,
 	revokeOthersLabel: "Sign out of all other devices",
 	revokeOthersConsequence: "Every other device has to sign in again.",
 	errorMessage: "That didn't work. Try again.",
@@ -82,8 +85,8 @@ interface SessionRowProps {
 	divided: boolean;
 	onRevoke: SessionsListProps["onRevoke"];
 	currentLabel: string;
-	revokeLabel: string;
-	revokeSessionLabel: (session: Session) => string;
+	signOutLabel: string;
+	revokeSessionLabel: (device: string) => string;
 	errorMessage: ReactNode;
 	getStyles: GetStylesApi<SessionsListFactory>;
 }
@@ -93,7 +96,7 @@ function SessionRow({
 	divided,
 	onRevoke,
 	currentLabel,
-	revokeLabel,
+	signOutLabel,
 	revokeSessionLabel,
 	errorMessage,
 	getStyles,
@@ -132,11 +135,11 @@ function SessionRow({
 					<Button
 						size="xs"
 						variant="default"
-						aria-label={revokeSessionLabel(session)}
+						aria-label={revokeSessionLabel(session.device)}
 						loading={revocation.pending}
 						onClick={() => revocation.run(() => onRevoke(session))}
 					>
-						{revokeLabel}
+						{signOutLabel}
 					</Button>
 				) : undefined}
 			</ListRow>
@@ -158,8 +161,9 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 		sessions,
 		onRevoke,
 		onRevokeOthers,
+		withBorder,
 		currentLabel,
-		revokeLabel,
+		signOutLabel,
 		revokeSessionLabel,
 		revokeOthersLabel,
 		revokeOthersConsequence,
@@ -192,7 +196,7 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
-				<Paper withBorder role="list" {...getStyles("list")}>
+				<Paper withBorder={withBorder} role="list" {...getStyles("list")}>
 					{sessions.map((session, index) => (
 						<SessionRow
 							key={session.id}
@@ -200,7 +204,7 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 							divided={index > 0}
 							onRevoke={onRevoke}
 							currentLabel={currentLabel}
-							revokeLabel={revokeLabel}
+							signOutLabel={signOutLabel}
 							revokeSessionLabel={revokeSessionLabel}
 							errorMessage={errorMessage}
 							getStyles={getStyles}

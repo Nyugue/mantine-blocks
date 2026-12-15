@@ -25,7 +25,7 @@ import {
 	withTrigger,
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
-import type { Role } from "../../shared/members";
+import type { Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
 
 export type InviteMembersStylesNames = "body" | "seats" | "actions" | "error";
 
@@ -36,10 +36,12 @@ export interface InviteMembersProps extends DialogStateProps, StylesApiProps<Inv
 	closeLabel?: string;
 	roles: Role[];
 	defaultRole: string;
-	/** Addresses already in the workspace or invited, which can't be invited again */
-	existingEmails?: string[];
-	/** Says how many seats the invites leave, and refuses more than the plan has */
-	seats?: { used: number; limit: number };
+	/** The workspace's members, as `MembersTable` takes them: their emails can't be invited again, and each takes a seat */
+	members: WorkspaceMember[];
+	/** Pending invites, as `MembersTable` takes them: their emails can't be invited again, and each takes a seat */
+	invites?: WorkspaceInvite[];
+	/** The seats the plan has: says how many the invites leave, and refuses more. Without it, seats are unlimited. */
+	seatLimit?: number | null;
 	/** Disables the trigger and shows why */
 	disabledReason?: ReactNode;
 	/** Sends the invites. It may be async: the dialog stays open and pending, and shows the error if it throws. */
@@ -98,7 +100,7 @@ const defaultProps = {
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<InviteMembersProps>;
 
-const noEmails: string[] = [];
+const noInvites: WorkspaceInvite[] = [];
 
 const addresses = (values: string[]) => [
 	...new Set(
@@ -121,8 +123,9 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 		children,
 		roles,
 		defaultRole,
-		existingEmails = noEmails,
-		seats,
+		members,
+		invites = noInvites,
+		seatLimit,
 		onSubmit,
 		disabledReason,
 		title,
@@ -167,11 +170,15 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 	const [role, setRole] = useState(defaultRole);
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
-	const existing = new Set(existingEmails.map((email) => email.toLowerCase()));
+	const existing = new Set(
+		[...members.flatMap((member) => member.user.email ?? []), ...invites.map((invite) => invite.email)].map((email) =>
+			email.toLowerCase(),
+		),
+	);
 	const invalid = emails.filter((email) => !isEmail(email));
 	const taken = emails.filter((email) => isEmail(email) && existing.has(email));
 	const valid = emails.filter((email) => isEmail(email) && !existing.has(email));
-	const left = seats === undefined ? undefined : seats.limit - seats.used - valid.length;
+	const left = seatLimit == null ? undefined : seatLimit - members.length - invites.length - valid.length;
 
 	const reset = () => {
 		setEmails([]);
@@ -248,11 +255,11 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 								readOnly={pending}
 							/>
 
-							{seats && left !== undefined && (
+							{seatLimit != null && left !== undefined && (
 								<Text size="sm" c={left < 0 ? "danger" : "dimmed"} {...getStyles("seats")}>
 									{left < 0
 										? overSeatsLabel(-left, format(-left))
-										: seatsLeftLabel(left, seats.limit, format(left), format(seats.limit))}
+										: seatsLeftLabel(left, seatLimit, format(left), format(seatLimit))}
 								</Text>
 							)}
 

@@ -78,7 +78,14 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 				{ accessor: "number", title: numberLabel, type: "text" },
 				{ accessor: "issuedAt", title: dateLabel, type: "date", visibleFrom: "xs" },
 				{ accessor: "amount", title: amountLabel, type: "money", currency: (invoice) => invoice.currency },
-				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace },
+				{
+					accessor: "status",
+					title: statusLabel,
+					type: "enum",
+					options: statusOptions,
+					statusNamespace,
+					visibleFrom: "xs",
+				},
 			]}
 			rowActions={(invoice) => [
 				onDownload

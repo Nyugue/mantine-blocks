@@ -4,6 +4,7 @@ import {
 	Button,
 	Divider,
 	type ElementProps,
+	extractStyleProps,
 	type Factory,
 	factory,
 	type StylesApiProps,
@@ -17,6 +18,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
 import type { PasswordRule } from "../../shared/passwordRules";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
+import { CheckEmailCard, type CheckEmailCardProps } from "../CheckEmailCard/CheckEmailCard";
 import { NewPasswordInput } from "../NewPasswordInput/NewPasswordInput";
 
 export interface SignUpValues {
@@ -26,7 +28,16 @@ export interface SignUpValues {
 	password: string;
 }
 
-export type SignUpCardStylesNames = "root" | "inner" | "header" | "title" | "description" | "terms" | "error";
+export type SignUpCardStylesNames =
+	| "root"
+	| "inner"
+	| "icon"
+	| "header"
+	| "title"
+	| "description"
+	| "terms"
+	| "error"
+	| "resent";
 
 export interface SignUpCardProps
 	extends BoxProps,
@@ -38,6 +49,12 @@ export interface SignUpCardProps
 	passwordRules?: PasswordRule[];
 	/** Asks for a name @default true */
 	withName?: boolean;
+	/** Once `onSubmit` resolves, asks to check the email, such as to confirm the address before signing in */
+	withCheckEmail?: boolean;
+	/** Sends the email again, with `withCheckEmail`. It may be async: the button stays pending and the card shows the error if it throws. Without it, there's no resend button. */
+	onResend?: (email: string) => unknown;
+	/** Seconds before the email can be sent again, once sent @default 30 */
+	resendCooldown?: number;
 	/** The email the field starts with, such as the one an invitation went to */
 	defaultEmail?: string;
 	/** Services to sign up with, such as Google or a company's single sign-on, each a button above the fields */
@@ -75,6 +92,16 @@ export interface SignUpCardProps
 	providerLabel?: (label: string) => string;
 	/** Between the providers and the fields @default "or" */
 	orLabel?: string;
+	/** Title once the email is sent, with `withCheckEmail` @default "Check your email" */
+	sentTitle?: ReactNode;
+	/** Description once the email is sent @default (email) => `We sent an email to ${email}. Open the link in it to confirm your address.` */
+	sentDescription?: (email: string) => ReactNode;
+	/** @default "Resend the email" */
+	resendLabel?: string;
+	/** The resend button during the cooldown @default (seconds, formattedSeconds) => `Resend in ${formattedSeconds}s` */
+	resendCountdownLabel?: (seconds: number, formattedSeconds: string) => string;
+	/** Shown once the email went again @default "We sent the email again." */
+	resentMessage?: ReactNode;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -90,6 +117,7 @@ const noRules: PasswordRule[] = [];
 const defaultProps = {
 	passwordRules: noRules,
 	withName: true,
+	resendCooldown: 30,
 	title: "Create your account",
 	nameLabel: "Name",
 	missingNameMessage: "Enter your name",
@@ -102,8 +130,15 @@ const defaultProps = {
 	signInLabel: "I already have an account",
 	providerLabel: (label: string) => `Continue with ${label}`,
 	orLabel: "or",
+	sentTitle: "Check your email",
+	sentDescription: (email: string) => `We sent an email to ${email}. Open the link in it to confirm your address.`,
+	resendLabel: "Resend the email",
+	resendCountdownLabel: (_seconds: number, formattedSeconds: string) => `Resend in ${formattedSeconds}s`,
+	resentMessage: "We sent the email again.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SignUpCardProps>;
+
+const focus = (node: HTMLElement | null) => node?.focus();
 
 type Problem = "name" | "email" | "password";
 
@@ -115,6 +150,9 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 		onSubmit,
 		passwordRules,
 		withName,
+		withCheckEmail,
+		onResend,
+		resendCooldown,
 		defaultEmail,
 		providers,
 		onProvider,
@@ -134,6 +172,11 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 		signInLabel,
 		providerLabel,
 		orLabel,
+		sentTitle,
+		sentDescription,
+		resendLabel,
+		resendCountdownLabel,
+		resentMessage,
 		errorMessage,
 		classNames,
 		className,
@@ -168,11 +211,40 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [password, setPassword] = useState("");
 	const [problems, setProblems] = useState<Problem[]>([]);
+	const [sentTo, setSentTo] = useState<string | null>(null);
 	const nameInput = useRef<HTMLInputElement>(null);
 	const emailInput = useRef<HTMLInputElement>(null);
 	const passwordInput = useRef<HTMLInputElement>(null);
 
 	const failure = action.failure ?? error;
+
+	if (sentTo !== null) {
+		const { styleProps } = extractStyleProps(others);
+
+		return (
+			<CheckEmailCard
+				__staticSelector="SignUpCard"
+				ref={focus}
+				tabIndex={-1}
+				email={sentTo}
+				onResend={onResend && (() => onResend(sentTo))}
+				resendCooldown={resendCooldown}
+				title={sentTitle}
+				description={sentDescription}
+				resendLabel={resendLabel}
+				resendCountdownLabel={resendCountdownLabel}
+				resentMessage={resentMessage}
+				errorMessage={errorMessage}
+				className={className}
+				style={style}
+				classNames={classNames as CheckEmailCardProps["classNames"]}
+				styles={styles as CheckEmailCardProps["styles"]}
+				unstyled={unstyled}
+				attributes={attributes as CheckEmailCardProps["attributes"]}
+				{...styleProps}
+			/>
+		);
+	}
 
 	const submit = () => {
 		if (!onSubmit) return;
@@ -189,7 +261,11 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 			return;
 		}
 
-		action.run(() => onSubmit({ name: withName ? name.trim() : undefined, email: email.trim(), password }));
+		const values = { name: withName ? name.trim() : undefined, email: email.trim(), password };
+		action.run(async () => {
+			await onSubmit(values);
+			if (withCheckEmail) setSentTo(values.email);
+		});
 	};
 
 	return (

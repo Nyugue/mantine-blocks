@@ -44,6 +44,15 @@ export interface CancellationDetails {
 	comment: string;
 }
 
+export interface CancellationOffer {
+	/** What the customer gets if they stay, such as a discount or a pause */
+	description: ReactNode;
+	/** The button that takes the offer */
+	acceptLabel: string;
+	/** Takes the offer. It may be async: the dialog stays open and pending, shows the error if it throws, and closes once it's done. */
+	onAccept: () => unknown;
+}
+
 export interface CancelSubscriptionProps extends DialogStateProps, StylesApiProps<CancelSubscriptionFactory> {
 	/** The trigger, usually a button, which opens the dialog on click */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
@@ -51,8 +60,8 @@ export interface CancelSubscriptionProps extends DialogStateProps, StylesApiProp
 	reasons: CancellationReason[];
 	/** Asks for a comment under the reasons @default true */
 	withComment?: boolean;
-	/** A step between the reason and the confirmation, such as a discount or a pause, from the reason given. `close` closes the dialog, such as once the offer is taken. `null` skips the step. */
-	offer?: (details: CancellationDetails & { close: () => void }) => ReactNode;
+	/** A step between the reason and the confirmation, such as a discount or a pause, from the reason given. `null` skips the step. */
+	offer?: (details: CancellationDetails) => CancellationOffer | null;
 	/** When access ends, which the confirmation says */
 	endsAt?: DateLike;
 	/** Cancels the subscription. It may be async: the dialog stays open and pending, and shows the error if it throws. */
@@ -77,7 +86,7 @@ export interface CancelSubscriptionProps extends DialogStateProps, StylesApiProp
 	confirmLabel?: string;
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
-	/** Shown when `onCancel` throws something other than an Error @default "That didn't work. Try again." */
+	/** Shown when `onCancel` or the offer's `onAccept` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
 
@@ -167,12 +176,11 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 	};
 
 	const details = { reason: reason ?? "", comment: comment.trim() };
-	const offered = reason !== null && offer ? offer({ ...details, close: () => setOpened(false) }) : null;
-	const hasOffer = offered != null;
+	const offered = reason !== null && offer ? offer(details) : null;
 
-	const confirm = () =>
+	const closeAfter = (action: () => unknown) =>
 		run(async () => {
-			await onCancel(details);
+			await action();
 			setOpened(false);
 		});
 
@@ -214,7 +222,11 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 								</>
 							)}
 
-							{step === "offer" && <div {...getStyles("offer")}>{offered}</div>}
+							{step === "offer" && offered && (
+								<Text size="sm" {...getStyles("offer")}>
+									{offered.description}
+								</Text>
+							)}
 
 							{step === "confirm" && (
 								<Text size="sm" {...getStyles("consequence")}>
@@ -245,19 +257,31 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 									disabled={pending}
 									onClick={() => {
 										clearFailure();
-										setStep(step === "confirm" && hasOffer ? "offer" : "reason");
+										setStep(step === "confirm" && offered ? "offer" : "reason");
 									}}
 								>
 									{backLabel}
 								</Button>
 							)}
 							{step === "confirm" ? (
-								<Button color="danger" loading={pending} onClick={confirm}>
+								<Button color="danger" loading={pending} onClick={() => closeAfter(() => onCancel(details))}>
 									{confirmLabel}
 								</Button>
 							) : (
-								<Button variant="default" onClick={() => setStep(step === "reason" && hasOffer ? "offer" : "confirm")}>
+								<Button
+									variant="default"
+									disabled={pending}
+									onClick={() => {
+										clearFailure();
+										setStep(step === "reason" && offered ? "offer" : "confirm");
+									}}
+								>
 									{continueLabel}
+								</Button>
+							)}
+							{step === "offer" && offered && (
+								<Button loading={pending} onClick={() => closeAfter(offered.onAccept)}>
+									{offered.acceptLabel}
 								</Button>
 							)}
 						</Group>

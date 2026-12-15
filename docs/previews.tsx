@@ -119,8 +119,10 @@ import {
 	AcceptInviteCard,
 	ApiKeysTable,
 	ApiScopesPicker,
+	AppearanceSettings,
 	BillingOverview,
 	CancelSubscription,
+	ChangePlan,
 	CheckEmailCard,
 	CodeSnippetTabs,
 	ConnectedAccounts,
@@ -130,6 +132,7 @@ import {
 	ForgotPasswordCard,
 	InviteMembers,
 	InvoicesTable,
+	IpAllowlist,
 	MembersTable,
 	MfaChallengeCard,
 	MfaSetup,
@@ -145,6 +148,8 @@ import {
 	passwordRules,
 	ReauthModal,
 	RecoveryCodes,
+	RegionalSettings,
+	RemoveMember,
 	ResetPasswordCard,
 	RoleEditor,
 	RunAttempts,
@@ -152,7 +157,9 @@ import {
 	SeatsInput,
 	SessionExpiredCard,
 	SessionsList,
+	ShareDialog,
 	SignInCard,
+	SignInSplit,
 	SignUpCard,
 	SsoSetup,
 	TrialEndingBanner,
@@ -160,6 +167,7 @@ import {
 	UsageMeter,
 	WebhookDeliveries,
 	WebhooksTable,
+	WorkspacePicker,
 	WorkspaceSwitcher,
 } from "mantine-saas-kit";
 import type { ReactNode } from "react";
@@ -998,6 +1006,20 @@ const componentPreviews: Record<string, ReactNode> = {
 			mx="auto"
 		/>
 	),
+	ChangePlan: (
+		<ChangePlan
+			plans={[{ id: "pro", name: "Pro", price: 4900, features: ["10 members"] }]}
+			preview={(plan) => ({
+				from: { name: "Starter", price: { amount: 0, interval: "month" } },
+				to: { name: plan.name, price: { amount: 4900, interval: "month" } },
+				lines: [],
+				dueToday: 4900,
+			})}
+			onConfirm={noop}
+		>
+			<Button variant="default">Change plan</Button>
+		</ChangePlan>
+	),
 	TrialEndingBanner: (
 		<Zoom factor={0.6}>
 			<Stack gap="sm" w={520}>
@@ -1035,22 +1057,16 @@ const componentPreviews: Record<string, ReactNode> = {
 		/>
 	),
 	RoleEditor: (
-		<Zoom factor={0.5}>
-			<RoleEditor
-				maw={520}
-				permissions={[
-					{ value: "invoices.send", group: "Invoices", label: "Send invoices" },
-					{ value: "invoices.refund", group: "Invoices", label: "Refund payments" },
-					{ value: "members.invite", group: "Members", label: "Invite people" },
-				]}
-				defaultValue={{
-					name: "Billing manager",
-					description: "Sends invoices and refunds payments",
-					permissions: ["invoices.send", "invoices.refund"],
-				}}
-				onSave={noop}
-			/>
-		</Zoom>
+		<RoleEditor
+			mode="create"
+			permissions={[
+				{ value: "invoices.send", group: "Invoices", label: "Send invoices" },
+				{ value: "members.invite", group: "Members", label: "Invite people" },
+			]}
+			onSave={noop}
+		>
+			<Button leftSection={<IconPlus size="1em" />}>New role</Button>
+		</RoleEditor>
 	),
 	NotificationPreferences: (
 		<Zoom factor={0.55}>
@@ -1089,6 +1105,76 @@ const componentPreviews: Record<string, ReactNode> = {
 			<SessionExpiredCard maw={380} mx="auto" email="ada@acme.com" signInHref="#" />
 		</Zoom>
 	),
+	IpAllowlist: (
+		<Zoom factor={0.5}>
+			<IpAllowlist
+				w={620}
+				entries={[
+					{ value: "203.0.113.0/24", label: "Paris office" },
+					{ value: "198.51.100.7", label: "VPN" },
+				]}
+				currentIp="203.0.113.42"
+				enforced
+				onEnforcedChange={noop}
+			/>
+		</Zoom>
+	),
+	RegionalSettings: (
+		<Zoom factor={0.55}>
+			<RegionalSettings w={480} locales={[{ value: "en-GB", label: "English (UK)" }]} onChange={noop} />
+		</Zoom>
+	),
+	AppearanceSettings: (
+		<Zoom factor={0.55}>
+			<AppearanceSettings w={480} value={{ colorScheme: "light", density: "default" }} onChange={noop} />
+		</Zoom>
+	),
+	WorkspacePicker: (
+		<Zoom factor={0.45}>
+			<WorkspacePicker
+				maw={380}
+				mx="auto"
+				workspaces={[
+					{ id: "acme", name: "Acme", description: "Pro" },
+					{ id: "globex", name: "Globex", description: "Business" },
+				]}
+				onPick={noop}
+			/>
+		</Zoom>
+	),
+	SignInSplit: (
+		<Zoom factor={0.3}>
+			<SignInSplit
+				mih={560}
+				w={1000}
+				aside={
+					<Text size="xl" fw={500}>
+						“Every team reads the same dashboards now.”
+					</Text>
+				}
+			>
+				<SignInCard onSubmit={noop} />
+			</SignInSplit>
+		</Zoom>
+	),
+	RemoveMember: (
+		<RemoveMember member={{ id: 2, user: { name: "Chen Wei" }, role: "member", status: "active" }} onRemove={noop}>
+			<Button color="danger" variant="light">
+				Remove member
+			</Button>
+		</RemoveMember>
+	),
+	ShareDialog: (
+		<ShareDialog
+			people={[{ id: "usr_1", user: ada, level: "owner" }]}
+			levels={[
+				{ value: "owner", label: "Owner", disabledReason: "The owner always has access" },
+				{ value: "view", label: "Can view" },
+			]}
+		>
+			<Button variant="default">Share</Button>
+		</ShareDialog>
+	),
 	DomainVerification: (
 		<Zoom factor={0.55}>
 			<DomainVerification
@@ -1120,11 +1206,12 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	MfaSetup: (
 		<MfaSetup
-			maw={520}
 			uri="otpauth://totp/Acme:ada@acme.com?secret=JBSWY3DPEHPK3PXP&issuer=Acme"
 			secret="JBSWY3DPEHPK3PXP"
 			onVerify={noop}
-		/>
+		>
+			<Button>Set up two-factor authentication</Button>
+		</MfaSetup>
 	),
 	RecoveryCodes: (
 		<RecoveryCodes
@@ -1417,7 +1504,7 @@ const saasKitPreviews: Record<string, ReactNode> = {
 		</Zoom>
 	),
 	InviteMembers: (
-		<InviteMembers roles={[{ value: "member", label: "Member" }]} defaultRole="member" onSubmit={noop}>
+		<InviteMembers roles={[{ value: "member", label: "Member" }]} defaultRole="member" members={[]} onSubmit={noop}>
 			<Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
 		</InviteMembers>
 	),

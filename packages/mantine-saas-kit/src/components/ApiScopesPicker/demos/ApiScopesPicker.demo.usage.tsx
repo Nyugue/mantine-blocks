@@ -8,6 +8,7 @@ const scopes: ApiScope[] = [
 	{ value: "comments", group: "Work", label: "Comments" },
 	{ value: "members", group: "Workspace", label: "Members", readOnly: true },
 	{ value: "webhooks", group: "Workspace", label: "Webhooks" },
+	{ value: "billing", group: "Workspace", label: "Billing", disabledReason: "Only the owner's keys can reach billing" },
 ];
 
 function Demo() {
@@ -25,6 +26,7 @@ const scopes: ApiScope[] = [
   { value: "comments", group: "Work", label: "Comments" },
   { value: "members", group: "Workspace", label: "Members", readOnly: true },
   { value: "webhooks", group: "Workspace", label: "Webhooks" },
+  { value: "billing", group: "Workspace", label: "Billing", disabledReason: "Only the owner's keys can reach billing" },
 ];
 
 function Demo() {

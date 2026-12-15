@@ -30,6 +30,7 @@ import { ConnectedAccounts } from "mantine-saas-kit";
 | `onConnect`             | `(provider: string) => unknown`          |                                                                     | Adds a button that links an account to each provider without one, and gets its `value`. It may be async, such as while it redirects: the button stays pending and the row shows the error if it throws. |
 | `onDisconnect`          | `(account: ConnectedAccount) => unknown` |                                                                     | Adds a button that unlinks each account, which asks first and may be async                                                                                                                              |
 | `providers`             | `SignInProvider[]`                       | required                                                            | The services an account can link, a row each, as `SignInCard` takes them                                                                                                                                |
+| `withBorder`            | `boolean`                                | `true`                                                              | Frames the list                                                                                                                                                                                         |
 
 <!-- props:end -->
 

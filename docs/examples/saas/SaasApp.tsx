@@ -1,14 +1,13 @@
-import { Anchor, Box, Center, Group, Loader, Stack, Text } from "@mantine/core";
+import { Anchor, Center, Loader, Stack, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppFrame, BlocksProvider, SystemBanner, UserMenu } from "mantine-blocks";
-import { PaymentFailedBanner, saasStatuses, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
+import { AppFrame, BlocksProvider, SystemBanner, UserChip, UserMenu } from "mantine-blocks";
+import { PaymentFailedBanner, SignInSplit, saasStatuses, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
 import { api } from "./api";
 import {
-	CheckEmailPage,
 	ForgotPasswordPage,
 	InvitePage,
 	ResetPasswordPage,
@@ -16,6 +15,7 @@ import {
 	SignInPage,
 	SignUpPage,
 	TwoFactorPage,
+	WorkspacesPage,
 } from "./auth";
 import { base } from "./base";
 import { JobsPage, OverviewPage, SettingsPages } from "./pages";
@@ -57,28 +57,33 @@ const authPages = [
 
 function AuthLayout() {
 	return (
-		<Center component="main" mih="100dvh" p="md">
-			<Stack w="100%" maw={560} gap="lg" align="center">
-				<Text fw={700} size="lg" ta="center">
+		<SignInSplit
+			logo={
+				<Text fw={700} size="lg">
 					Northwind Analytics
 				</Text>
-				<Box w="100%" maw={400}>
-					<Outlet />
-				</Box>
-				<Group justify="center" gap="xs">
-					{authPages.map((page) => (
-						<Anchor
-							key={page.to}
-							size="xs"
-							c="dimmed"
-							renderRoot={(props) => <Link {...props} to={`${base}/${page.to}`} />}
-						>
-							{page.label}
-						</Anchor>
-					))}
-				</Group>
-			</Stack>
-		</Center>
+			}
+			aside={
+				<Stack gap="lg">
+					<Text size="xl" fw={500}>
+						“We stopped arguing about numbers. Every team reads the same dashboards now.”
+					</Text>
+					<UserChip user={{ name: "Grace Lindqvist" }}>Head of data, Kestrel Labs</UserChip>
+				</Stack>
+			}
+			footer={authPages.map((page) => (
+				<Anchor
+					key={page.to}
+					size="xs"
+					c="dimmed"
+					renderRoot={(props) => <Link {...props} to={`${base}/${page.to}`} />}
+				>
+					{page.label}
+				</Anchor>
+			))}
+		>
+			<Outlet />
+		</SignInSplit>
 	);
 }
 
@@ -193,12 +198,12 @@ export default function SaasApp() {
 					<Route element={<AuthLayout />}>
 						<Route path="sign-in" element={<SignInPage />} />
 						<Route path="sign-up" element={<SignUpPage />} />
-						<Route path="check-email" element={<CheckEmailPage />} />
 						<Route path="forgot-password" element={<ForgotPasswordPage />} />
 						<Route path="reset-password" element={<ResetPasswordPage />} />
 						<Route path="two-factor" element={<TwoFactorPage />} />
 						<Route path="session-expired" element={<SessionExpiredPage />} />
 						<Route path="invite" element={<InvitePage />} />
+						<Route path="workspaces" element={<WorkspacesPage />} />
 					</Route>
 					<Route path="*" element={<AppLayout />} />
 				</Routes>

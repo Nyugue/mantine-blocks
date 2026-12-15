@@ -187,33 +187,41 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 
 	const button = (
 		<RowDownload action={action} onStart={clearFailure} onError={(error) => run(() => Promise.reject(error))}>
-			{(download, downloading) => (
-				<ActionIcon
-					variant="subtle"
-					color={failure ? "danger" : "neutral"}
-					style={hover ? { "--ai-hover": hover.hover, "--ai-hover-color": hover.color } : undefined}
-					aria-label={label}
-					loading={pending || downloading}
-					renderRoot={linkRoot(Link, action)}
-					onClick={() => {
-						if (download) download();
-						else if (asks(action)) setConfirming(true);
-						else if (act) run(() => act({}));
-					}}
-				>
-					{icon}
-				</ActionIcon>
-			)}
+			{(download, downloading) => {
+				const target = (
+					<ActionIcon
+						variant="subtle"
+						color={failure ? "danger" : "neutral"}
+						style={hover ? { "--ai-hover": hover.hover, "--ai-hover-color": hover.color } : undefined}
+						aria-label={label}
+						loading={pending || downloading}
+						renderRoot={linkRoot(Link, action)}
+						onClick={() => {
+							if (download) download();
+							else if (asks(action)) setConfirming(true);
+							else if (act) run(() => act({}));
+						}}
+					>
+						{icon}
+					</ActionIcon>
+				);
+
+				return disabledReason ? (
+					<PermissionGate disabledReason={disabledReason}>{target}</PermissionGate>
+				) : (
+					<Tooltip label={failure ?? label} color={failure ? "danger" : undefined}>
+						{target}
+					</Tooltip>
+				);
+			}}
 		</RowDownload>
 	);
 
-	if (disabledReason) return <PermissionGate disabledReason={disabledReason}>{button}</PermissionGate>;
+	if (disabledReason) return button;
 
 	return (
 		<>
-			<Tooltip label={failure ?? label} color={failure ? "danger" : undefined}>
-				{button}
-			</Tooltip>
+			{button}
 			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
 			{asks(action) && (
 				<ConfirmAction

@@ -1,12 +1,11 @@
 import {
 	Alert,
 	Box,
-	type BoxProps,
 	Button,
-	type ElementProps,
 	type Factory,
 	factory,
 	Group,
+	Modal,
 	PinInput,
 	QRCode,
 	Stack,
@@ -15,20 +14,41 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { CopyField, formatNumber, useAsyncAction, useFormatSettings } from "mantine-blocks";
-import { type ReactNode, useState } from "react";
+import {
+	CopyField,
+	type DialogStateProps,
+	formatNumber,
+	notifications,
+	useAsyncAction,
+	useDialogState,
+	useFormatSettings,
+	withTrigger,
+} from "mantine-blocks";
+import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
 
-export type MfaSetupStylesNames = "root" | "step" | "stepTitle" | "stepDescription" | "qrCode" | "pin" | "error";
+export type MfaSetupStylesNames =
+	| "body"
+	| "step"
+	| "stepTitle"
+	| "stepDescription"
+	| "qrCode"
+	| "pin"
+	| "error"
+	| "actions";
 
-export interface MfaSetupProps extends BoxProps, StylesApiProps<MfaSetupFactory>, ElementProps<"form", "onSubmit"> {
+export interface MfaSetupProps extends DialogStateProps, StylesApiProps<MfaSetupFactory> {
+	/** The trigger, usually a button, which opens the dialog on click */
+	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** The `otpauth://` address the authenticator app scans */
 	uri: string;
 	/** The key in the address, for apps that can't scan */
 	secret: string;
-	/** Turns two-factor authentication on with the code the app shows. It may be async; if it throws, the code is cleared and the error shown. */
+	/** Turns two-factor authentication on with the code the app shows. It may be async: the dialog stays open and pending, and if it throws, the code is cleared and the error shown. */
 	onVerify: (code: string) => unknown;
 	/** @default 6 */
 	codeLength?: number;
+	/** @default "Set up two-factor authentication" */
+	title?: ReactNode;
 	/** @default "Scan the QR code" */
 	scanTitle?: ReactNode;
 	/** @default "Open your authenticator app, such as 1Password or Google Authenticator, and scan this code." */
@@ -45,20 +65,24 @@ export interface MfaSetupProps extends BoxProps, StylesApiProps<MfaSetupFactory>
 	codeLabel?: string;
 	/** @default "Verify" */
 	verifyLabel?: string;
-	/** Shown once the code is accepted @default "Two-factor authentication is on." */
-	verifiedMessage?: ReactNode;
+	/** @default "Cancel" */
+	cancelLabel?: string;
+	/** Accessible name of the close button @default "Close" */
+	closeLabel?: string;
+	/** A toast once the code is accepted, none when empty @default "Two-factor authentication is on." */
+	successMessage?: ReactNode;
 	/** Shown when `onVerify` throws something other than an Error @default "That code didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
 
 export type MfaSetupFactory = Factory<{
 	props: MfaSetupProps;
-	ref: HTMLFormElement;
 	stylesNames: MfaSetupStylesNames;
 }>;
 
 const defaultProps = {
 	codeLength: 6,
+	title: "Set up two-factor authentication",
 	scanTitle: "Scan the QR code",
 	scanDescription: "Open your authenticator app, such as 1Password or Google Authenticator, and scan this code.",
 	qrCodeLabel: "QR code for your authenticator app",
@@ -68,19 +92,25 @@ const defaultProps = {
 		`Type the ${formattedLength}-digit code the app shows.`,
 	codeLabel: "Code",
 	verifyLabel: "Verify",
-	verifiedMessage: "Two-factor authentication is on.",
+	cancelLabel: "Cancel",
+	closeLabel: "Close",
+	successMessage: "Two-factor authentication is on.",
 	errorMessage: "That code didn't work. Try again.",
 } satisfies Partial<MfaSetupProps>;
+
+const focusFirstDigit = (index: number) => (index === 0 ? { "data-autofocus": true } : {});
 
 export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 	"use memo";
 
 	const props = useProps("MfaSetup", defaultProps, _props);
 	const {
+		children,
 		uri,
 		secret,
 		onVerify,
 		codeLength,
+		title,
 		scanTitle,
 		scanDescription,
 		qrCodeLabel,
@@ -89,24 +119,24 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		verifyDescription,
 		codeLabel,
 		verifyLabel,
-		verifiedMessage,
+		cancelLabel,
+		closeLabel,
+		successMessage,
 		errorMessage,
+		opened: openedProp,
+		onOpen,
+		onClose,
 		classNames,
-		className,
-		style,
 		styles,
 		unstyled,
 		vars,
 		attributes,
-		...others
 	} = props;
 
 	const getStyles = useStyles<MfaSetupFactory>({
 		name: "MfaSetup",
 		classes: {},
 		props,
-		className,
-		style,
 		classNames,
 		styles,
 		unstyled,
@@ -114,14 +144,25 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		vars,
 	});
 
-	const verification = useAsyncAction(errorMessage);
+	const formId = useId();
+	const [opened, setOpened] = useDialogState({ opened: openedProp, onOpen, onClose });
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 	const [{ locale }] = useFormatSettings();
 	const [code, setCode] = useState("");
 	const [attempt, setAttempt] = useState(0);
-	const [verified, setVerified] = useState(false);
+
+	const reset = () => {
+		setCode("");
+		setAttempt(0);
+		clearFailure();
+	};
+
+	const close = () => {
+		if (!pending) setOpened(false);
+	};
 
 	const verify = (value: string) =>
-		verification.run(async () => {
+		run(async () => {
 			try {
 				await onVerify(value);
 			} catch (error) {
@@ -130,83 +171,96 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 				throw error;
 			}
 
-			setVerified(true);
+			setOpened(false);
+			if (successMessage) notifications.show({ color: "success", message: successMessage });
 		});
 
 	return (
-		<Box
-			component="form"
-			noValidate
-			onSubmit={(event) => {
-				event.preventDefault();
-				if (code.replace(/\s/g, "").length === codeLength) verify(code);
-			}}
-			{...getStyles("root")}
-			{...others}
-		>
-			<Stack gap="xl">
-				<Group align="flex-start" gap="lg" wrap="wrap" {...getStyles("step")}>
-					<Box bg="white" p="xs" bdrs="md" {...getStyles("qrCode")}>
-						<QRCode value={uri} margin={2} aria-label={qrCodeLabel} />
-					</Box>
-					<Stack gap="sm" flex="1 1 16rem">
-						<div>
-							<Text fw={500} {...getStyles("stepTitle")}>
-								{scanTitle}
-							</Text>
-							<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
-								{scanDescription}
-							</Text>
-						</div>
-						<CopyField label={secretLabel} value={secret} />
-					</Stack>
-				</Group>
+		<>
+			{withTrigger(children, () => setOpened(true))}
+			<Modal.Root opened={opened} onClose={close} onExitTransitionEnd={reset} size="lg">
+				<Modal.Overlay />
+				<Modal.Content>
+					<Modal.Header>
+						<Modal.Title>{title}</Modal.Title>
+						<Modal.CloseButton aria-label={closeLabel} />
+					</Modal.Header>
+					<Modal.Body>
+						<form
+							id={formId}
+							noValidate
+							onSubmit={(event) => {
+								event.preventDefault();
+								if (code.replace(/\s/g, "").length === codeLength) verify(code);
+							}}
+						>
+							<Stack gap="xl" {...getStyles("body")}>
+								<Group align="flex-start" gap="lg" wrap="wrap" {...getStyles("step")}>
+									<Box bg="white" p="xs" bdrs="md" {...getStyles("qrCode")}>
+										<QRCode value={uri} margin={2} aria-label={qrCodeLabel} />
+									</Box>
+									<Stack gap="sm" flex="1 1 16rem">
+										<div>
+											<Text fw={500} {...getStyles("stepTitle")}>
+												{scanTitle}
+											</Text>
+											<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
+												{scanDescription}
+											</Text>
+										</div>
+										<CopyField label={secretLabel} value={secret} />
+									</Stack>
+								</Group>
 
-				<Stack gap="sm" {...getStyles("step")}>
-					<div>
-						<Text fw={500} {...getStyles("stepTitle")}>
-							{verifyTitle}
-						</Text>
-						<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
-							{verifyDescription(codeLength, formatNumber(codeLength, { locale }))}
-						</Text>
-					</div>
+								<Stack gap="sm" {...getStyles("step")}>
+									<div>
+										<Text fw={500} {...getStyles("stepTitle")}>
+											{verifyTitle}
+										</Text>
+										<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
+											{verifyDescription(codeLength, formatNumber(codeLength, { locale }))}
+										</Text>
+									</div>
 
-					{verification.failure && (
-						<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
-							{verification.failure}
-						</Alert>
-					)}
+									{failure && (
+										<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
+											{failure}
+										</Alert>
+									)}
 
-					{verified ? (
-						<Alert color="success" variant="light" role="status">
-							{verifiedMessage}
-						</Alert>
-					) : (
-						<Group gap="md" wrap="wrap">
-							<PinInput
-								key={attempt}
-								autoFocus={attempt > 0}
-								length={codeLength}
-								value={code}
-								onChange={setCode}
-								onComplete={verify}
-								type="number"
-								oneTimeCode
-								ariaLabel={codeLabel}
-								placeholder=""
-								error={Boolean(verification.failure)}
-								disabled={verification.pending}
-								{...getStyles("pin")}
-							/>
-							<Button type="submit" loading={verification.pending}>
+									<PinInput
+										key={attempt}
+										autoFocus={attempt > 0}
+										getInputProps={focusFirstDigit}
+										length={codeLength}
+										value={code}
+										onChange={setCode}
+										onComplete={verify}
+										type="number"
+										oneTimeCode
+										ariaLabel={codeLabel}
+										placeholder=""
+										error={Boolean(failure)}
+										disabled={pending}
+										{...getStyles("pin")}
+									/>
+								</Stack>
+							</Stack>
+						</form>
+					</Modal.Body>
+					<Modal.Footer>
+						<Group justify="flex-end" gap="sm" flex={1} {...getStyles("actions")}>
+							<Button variant="default" disabled={pending} onClick={close}>
+								{cancelLabel}
+							</Button>
+							<Button type="submit" form={formId} loading={pending}>
 								{verifyLabel}
 							</Button>
 						</Group>
-					)}
-				</Stack>
-			</Stack>
-		</Box>
+					</Modal.Footer>
+				</Modal.Content>
+			</Modal.Root>
+		</>
 	);
 });
 

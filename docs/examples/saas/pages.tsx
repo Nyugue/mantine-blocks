@@ -1,10 +1,12 @@
-import { Button, Group, Modal, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Button, Group, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
 	IconBell,
 	IconCode,
 	IconCreditCard,
 	IconKey,
+	IconNetwork,
 	IconPlus,
+	IconShare,
 	IconShieldLock,
 	IconUser,
 	IconUserShield,
@@ -15,8 +17,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AsyncState, ConfirmAction, PageHeader, Panel, SettingsLayout, useAsyncAction } from "mantine-blocks";
 import {
 	ApiKeysTable,
+	AppearanceSettings,
 	BillingOverview,
 	CancelSubscription,
+	ChangePlan,
 	CodeSnippetTabs,
 	ConnectedAccounts,
 	CreateApiKey,
@@ -24,22 +28,24 @@ import {
 	DomainVerification,
 	InviteMembers,
 	InvoicesTable,
+	IpAllowlist,
 	MembersTable,
 	MfaSetup,
 	NotificationPreferences,
 	PasskeysList,
 	PermissionMatrix,
-	PlanChangeSummary,
+	type PlanChangePreview,
 	type PricingPlan,
-	PricingTable,
 	ProfileSection,
 	ReauthModal,
 	RecoveryCodes,
+	RegionalSettings,
 	RoleEditor,
 	RunAttempts,
 	RunsTable,
 	SeatsInput,
 	SessionsList,
+	ShareDialog,
 	SsoSetup,
 	UpgradeGate,
 	UsageMeter,
@@ -81,7 +87,7 @@ function Usage({ plan, seats }: { plan: string; seats: number }) {
 	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 
 	return (
-		<AsyncState query={usage} loading={usage.isPending}>
+		<AsyncState query={usage}>
 			{usage.data && (
 				<SimpleGrid cols={{ base: 1, sm: 2 }}>
 					<UsageMeter label="Seats" used={usage.data.seats} limit={seats} />
@@ -98,9 +104,18 @@ function Usage({ plan, seats }: { plan: string; seats: number }) {
 	);
 }
 
+const shareLevels = [
+	{ value: "owner", label: "Owner", disabledReason: "The owner always has access" },
+	{ value: "view", label: "Can view" },
+	{ value: "edit", label: "Can edit" },
+];
+
 export function OverviewPage() {
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const runs = useQuery({ queryKey: ["runs"], queryFn: api.jobs.runs });
+	const access = useQuery({ queryKey: ["report-access"], queryFn: api.reports.access });
+	const members = useQuery({ queryKey: ["members"], queryFn: api.members.list });
+	const refetch = useRefetch();
 
 	return (
 		<Stack p="lg" gap="lg">
@@ -108,15 +123,40 @@ export function OverviewPage() {
 				title="Overview"
 				description="How the workspace is used this month"
 				actions={[{ id: "invite", label: "Invite members", href: `${base}/settings/members` }]}
-			/>
+			>
+				<ShareDialog
+					title="Share the overview"
+					people={access.data?.people ?? []}
+					levels={shareLevels}
+					candidates={members.data}
+					onInvite={async ({ users, level }) => {
+						await api.reports.share(users, level);
+						await refetch("report-access");
+					}}
+					onLevelChange={async (person, level) => {
+						await api.reports.setLevel(person.id, level);
+						await refetch("report-access");
+					}}
+					generalAccess={access.data?.generalAccess}
+					onGeneralAccessChange={async (value) => {
+						await api.reports.setGeneralAccess(value);
+						await refetch("report-access");
+					}}
+					link="https://app.northwind.dev/overview"
+				>
+					<Button variant="default" leftSection={<IconShare size={16} />}>
+						Share
+					</Button>
+				</ShareDialog>
+			</PageHeader>
 			{subscription.data && (
 				<Panel title="Usage">
 					<Usage plan={subscription.data.plan} seats={subscription.data.seats} />
 				</Panel>
 			)}
 			<Panel title="Latest jobs" bodyPadding={0}>
-				<AsyncState query={runs} loading={runs.isPending}>
-					<RunsTable runs={runs.data?.slice(0, 3) ?? []} withTableBorder={false} />
+				<AsyncState query={runs}>
+					<RunsTable runs={runs.data?.slice(0, 3) ?? []} />
 				</AsyncState>
 			</Panel>
 		</Stack>
@@ -130,7 +170,7 @@ export function JobsPage() {
 	return (
 		<Stack p="lg" gap="lg">
 			<PageHeader title="Jobs" description="Reports and exports, as they run" />
-			<AsyncState query={runs} loading={runs.isPending}>
+			<AsyncState query={runs}>
 				<RunsTable
 					runs={runs.data ?? []}
 					renderDetails={(run) => <Attempts runId={run.id} />}
@@ -152,12 +192,7 @@ function Attempts({ runId }: { runId: string | number }) {
 	const attempts = useQuery({ queryKey: ["attempts", runId], queryFn: () => api.jobs.attempts(runId) });
 
 	return (
-		<AsyncState
-			query={attempts}
-			loading={attempts.isPending}
-			empty={attempts.data?.length === 0}
-			emptyTitle="Waiting for its first try"
-		>
+		<AsyncState query={attempts} empty={attempts.data?.length === 0} emptyTitle="Waiting for its first try">
 			<RunAttempts attempts={attempts.data ?? []} />
 		</AsyncState>
 	);
@@ -177,16 +212,9 @@ function MembersPage() {
 				<InviteMembers
 					roles={roles.data ?? []}
 					defaultRole="member"
-					existingEmails={[
-						...(members.data ?? []).flatMap((member) => member.user.email ?? []),
-						...(invites.data ?? []).map((invite) => invite.email),
-					]}
-					seats={
-						subscription.data && {
-							used: (members.data?.length ?? 0) + (invites.data?.length ?? 0),
-							limit: subscription.data.seats,
-						}
-					}
+					members={members.data ?? []}
+					invites={invites.data}
+					seatLimit={subscription.data?.seats}
 					onSubmit={async (invite) => {
 						await api.members.invite(invite);
 						await refetch("invites");
@@ -195,7 +223,7 @@ function MembersPage() {
 					<Button leftSection={<IconPlus size={16} />}>Invite members</Button>
 				</InviteMembers>
 			</PageHeader>
-			<AsyncState query={members} loading={members.isPending}>
+			<AsyncState query={members}>
 				<MembersTable
 					members={members.data ?? []}
 					invites={invites.data}
@@ -224,54 +252,31 @@ function MembersPage() {
 	);
 }
 
-function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangeProps) {
-	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
-	const [interval, setInterval] = useState(currentInterval);
-	const [chosen, setChosen] = useState<PricingPlan | null>(null);
-	const refetch = useRefetch();
-
-	if (!chosen) {
-		return (
-			<PricingTable
-				plans={plans.map((plan) => ({ ...plan, disabledReason: tooSmall(plan.id, usage.data) }))}
-				currentPlan={interval === currentInterval ? current : undefined}
-				intervals={intervals}
-				interval={interval}
-				onIntervalChange={setInterval}
-				onSelect={setChosen}
-			/>
-		);
-	}
-
-	const from = priceOf(current, currentInterval);
+function previewChange(
+	current: { plan: string; interval: string; renewsAt: Date },
+	chosen: PricingPlan,
+	interval = current.interval,
+): PlanChangePreview {
+	const from = priceOf(current.plan, current.interval);
 	const to = priceOf(chosen.id, interval);
 	const credit = -Math.round((from * 12) / 30);
 	const charge = Math.round((to * 12) / 30);
 	const kept = Math.max(0, -(credit + charge));
 
-	return (
-		<PlanChangeSummary
-			from={{
-				name: plans.find((plan) => plan.id === current)?.name ?? current,
-				price: { amount: from, interval: currentInterval },
-			}}
-			to={{ name: chosen.name, price: { amount: to, interval } }}
-			lines={[
-				{ label: "Unused time on your current plan", amount: credit },
-				{ label: `${chosen.name} for the rest of this period`, amount: charge },
-				...(kept > 0 ? [{ label: "Kept as credit for your next invoices", amount: kept }] : []),
-			]}
-			dueToday={Math.max(0, credit + charge)}
-			currency="EUR"
-			nextRenewal={{ amount: to, renewsAt }}
-			onConfirm={async () => {
-				await api.billing.changePlan(chosen.id, interval);
-				await refetch("subscription");
-				onDone();
-			}}
-			onBack={() => setChosen(null)}
-		/>
-	);
+	return {
+		from: {
+			name: plans.find((plan) => plan.id === current.plan)?.name ?? current.plan,
+			price: { amount: from, interval: current.interval },
+		},
+		to: { name: chosen.name, price: { amount: to, interval } },
+		lines: [
+			{ label: "Unused time on your current plan", amount: credit },
+			{ label: `${chosen.name} for the rest of this period`, amount: charge },
+			...(kept > 0 ? [{ label: "Kept as credit for your next invoices", amount: kept }] : []),
+		],
+		dueToday: Math.max(0, credit + charge),
+		nextRenewal: { amount: to, renewsAt: current.renewsAt },
+	};
 }
 
 function tooSmall(plan: string, usage: { seats: number; events: number } | undefined) {
@@ -283,17 +288,11 @@ function tooSmall(plan: string, usage: { seats: number; events: number } | undef
 	return undefined;
 }
 
-interface PlanChangeProps {
-	current: string;
-	currentInterval: string;
-	renewsAt: Date;
-	onDone: () => void;
-}
-
 function BillingPage() {
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const paymentMethod = useQuery({ queryKey: ["payment-method"], queryFn: api.billing.paymentMethod });
 	const invoices = useQuery({ queryKey: ["invoices"], queryFn: api.billing.invoices });
+	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 	const [changing, setChanging] = useState(false);
 	const refetch = useRefetch();
 	const current = subscription.data;
@@ -302,22 +301,17 @@ function BillingPage() {
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Billing" description="Your plan, payment method and invoices" />
-			<AsyncState query={subscription} loading={subscription.isPending}>
-				{subscription.data && plan && (
+			<AsyncState query={subscription}>
+				{current && plan && (
 					<BillingOverview
 						plan={plan.name}
-						status={subscription.data.status}
+						status={current.status}
 						statusLabels={subscriptionStatuses}
-						price={{
-							amount: priceOf(plan.id, subscription.data.interval),
-							interval: subscription.data.interval,
-						}}
-						renewsAt={subscription.data.renewsAt}
+						price={{ amount: priceOf(plan.id, current.interval), interval: current.interval }}
+						renewsAt={current.renewsAt}
 						nextInvoice={{
-							amount:
-								priceOf(plan.id, subscription.data.interval) +
-								subscription.data.seats * seatPriceOf(plan.id, subscription.data.interval),
-							dueAt: subscription.data.renewsAt,
+							amount: priceOf(plan.id, current.interval) + current.seats * seatPriceOf(plan.id, current.interval),
+							dueAt: current.renewsAt,
 						}}
 						paymentMethod={paymentMethod.data}
 						onChangePlan={() => setChanging(true)}
@@ -326,7 +320,7 @@ function BillingPage() {
 							await refetch("payment-method");
 						}}
 					>
-						<Usage plan={plan.id} seats={subscription.data.seats} />
+						<Usage plan={plan.id} seats={current.seats} />
 					</BillingOverview>
 				)}
 			</AsyncState>
@@ -338,21 +332,26 @@ function BillingPage() {
 					defaultSeats={subscription.data.seats}
 				/>
 			)}
-			<Modal opened={changing} onClose={() => setChanging(false)} title="Change plan" size="xl">
-				{subscription.data && (
-					<PlanChange
-						current={subscription.data.plan}
-						currentInterval={subscription.data.interval}
-						renewsAt={subscription.data.renewsAt}
-						onDone={() => setChanging(false)}
-					/>
-				)}
-			</Modal>
+			{current && (
+				<ChangePlan
+					opened={changing}
+					onClose={() => setChanging(false)}
+					plans={plans.map((plan) => ({ ...plan, disabledReason: tooSmall(plan.id, usage.data) }))}
+					intervals={intervals}
+					currentPlan={current.plan}
+					currentInterval={current.interval}
+					currency="EUR"
+					preview={(chosen, interval) => previewChange(current, chosen, interval)}
+					onConfirm={async (chosen, interval) => {
+						await api.billing.changePlan(chosen.id, interval ?? current.interval);
+						await refetch("subscription");
+					}}
+				/>
+			)}
 			<Panel title="Invoices" bodyPadding={0}>
-				<AsyncState query={invoices} loading={invoices.isPending}>
+				<AsyncState query={invoices}>
 					<InvoicesTable
 						invoices={invoices.data ?? []}
-						withTableBorder={false}
 						statusLabels={invoiceStatuses}
 						onDownload={api.billing.invoiceFile}
 					/>
@@ -363,8 +362,17 @@ function BillingPage() {
 					<CancelSubscription
 						reasons={cancellationReasons}
 						endsAt={current.renewsAt}
-						offer={({ reason, close }) =>
-							reason === "price" && current.interval === "month" ? <YearlyOffer plan={plan.id} onDone={close} /> : null
+						offer={({ reason }) =>
+							reason === "price" && current.interval === "month"
+								? {
+										description: "Paying yearly costs 20% less, for the same plan.",
+										acceptLabel: "Switch to yearly billing",
+										onAccept: async () => {
+											await api.billing.changePlan(plan.id, "year");
+											await refetch("subscription");
+										},
+									}
+								: null
 						}
 						onCancel={async (details) => {
 							await api.billing.cancel(details);
@@ -420,40 +428,10 @@ function Seats({ plan, interval, defaultSeats }: { plan: string; interval: strin
 	);
 }
 
-function YearlyOffer({ plan, onDone }: { plan: string; onDone: () => void }) {
-	const { pending, failure, run } = useAsyncAction("That didn't work. Try again.");
-	const refetch = useRefetch();
-
-	return (
-		<Stack gap="sm" align="flex-start">
-			<Text size="sm">Paying yearly costs 20% less, for the same plan.</Text>
-			<Button
-				loading={pending}
-				onClick={() =>
-					run(async () => {
-						await api.billing.changePlan(plan, "year");
-						await refetch("subscription");
-						onDone();
-					})
-				}
-			>
-				Switch to yearly billing
-			</Button>
-			{failure && (
-				<Text size="sm" c="danger">
-					{failure}
-				</Text>
-			)}
-		</Stack>
-	);
-}
-
 function RolesPage() {
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const grants = useQuery({ queryKey: ["grants"], queryFn: api.roles.grants });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
-	const [creating, setCreating] = useState(false);
-	const queryClient = useQueryClient();
 	const refetch = useRefetch();
 	const allowed = subscription.data?.plan === "business";
 
@@ -461,12 +439,20 @@ function RolesPage() {
 		<Stack gap="lg">
 			<PageHeader title="Roles" description="What each role can do in the workspace">
 				{allowed && (
-					<Button leftSection={<IconPlus size={16} />} onClick={() => setCreating(true)}>
-						New role
-					</Button>
+					<RoleEditor
+						mode="create"
+						permissions={permissions}
+						existingNames={roles.data?.map((role) => role.label)}
+						onSave={async (role) => {
+							await api.roles.create(role);
+							await refetch("roles", "grants");
+						}}
+					>
+						<Button leftSection={<IconPlus size={16} />}>New role</Button>
+					</RoleEditor>
 				)}
 			</PageHeader>
-			<AsyncState query={grants} loading={grants.isPending || roles.isPending || subscription.isPending}>
+			<AsyncState query={grants} loading={roles.isPending || subscription.isPending}>
 				<UpgradeGate allowed={allowed} plan="Business" upgradeHref={`${base}/settings/billing`} withPreview>
 					{roles.data && grants.data && (
 						<PermissionMatrix
@@ -475,26 +461,14 @@ function RolesPage() {
 							)}
 							permissions={permissions}
 							value={grants.data}
-							onChange={(value) => {
-								queryClient.setQueryData(["grants"], value);
-								void api.roles.setGrants(value);
+							onChange={async (value) => {
+								await api.roles.setGrants(value);
+								await refetch("grants");
 							}}
 						/>
 					)}
 				</UpgradeGate>
 			</AsyncState>
-			<Modal opened={creating} onClose={() => setCreating(false)} title="New role" size="lg">
-				<RoleEditor
-					permissions={permissions}
-					existingNames={roles.data?.map((role) => role.label)}
-					onSave={async (role) => {
-						await api.roles.create(role);
-						await refetch("roles", "grants");
-						setCreating(false);
-					}}
-					onCancel={() => setCreating(false)}
-				/>
-			</Modal>
 		</Stack>
 	);
 }
@@ -513,7 +487,7 @@ function SsoPage() {
 				description="Your company's domains, and signing in through your identity provider"
 			/>
 			<Panel title="Domains">
-				<AsyncState query={domains} loading={domains.isPending}>
+				<AsyncState query={domains}>
 					<DomainVerification
 						domains={domains.data ?? []}
 						onAdd={async (domain) => {
@@ -532,7 +506,7 @@ function SsoPage() {
 				</AsyncState>
 			</Panel>
 			<Panel title="Identity provider">
-				<AsyncState query={sso} loading={sso.isPending || subscription.isPending}>
+				<AsyncState query={sso} loading={subscription.isPending}>
 					<UpgradeGate
 						allowed={subscription.data?.plan === "business"}
 						plan="Business"
@@ -560,6 +534,47 @@ function SsoPage() {
 	);
 }
 
+function NetworkPage() {
+	const allowlist = useQuery({ queryKey: ["allowlist"], queryFn: api.network.allowlist });
+	const refetch = useRefetch();
+
+	return (
+		<Stack gap="lg">
+			<PageHeader title="Network" description="Where sign-ins and API calls may come from" />
+			<Panel title="IP allowlist">
+				<AsyncState query={allowlist}>
+					{allowlist.data && (
+						<IpAllowlist
+							withBorder={false}
+							entries={allowlist.data.entries}
+							currentIp={allowlist.data.currentIp}
+							enforced={allowlist.data.enforced}
+							onAdd={async (entry) => {
+								await api.network.add(entry);
+								await refetch("allowlist");
+							}}
+							onRemove={async (entry) => {
+								await api.network.remove(entry.value);
+								await refetch("allowlist");
+							}}
+							onEnforcedChange={async (enforced) => {
+								await api.network.setEnforced(enforced);
+								await refetch("allowlist");
+							}}
+						/>
+					)}
+				</AsyncState>
+			</Panel>
+		</Stack>
+	);
+}
+
+const locales = [
+	{ value: "en-GB", label: "English (UK)" },
+	{ value: "en-US", label: "English (US)" },
+	{ value: "fr-FR", label: "Français" },
+];
+
 function ProfilePage() {
 	const profile = useQuery({ queryKey: ["profile"], queryFn: api.account.profile });
 	const refetch = useRefetch();
@@ -567,7 +582,7 @@ function ProfilePage() {
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Profile" description="How the people in your workspaces see you" />
-			<AsyncState query={profile} loading={profile.isPending}>
+			<AsyncState query={profile}>
 				{profile.data && (
 					<ProfileSection
 						defaultValues={{ name: profile.data.name, email: profile.data.email }}
@@ -584,52 +599,37 @@ function ProfilePage() {
 					/>
 				)}
 			</AsyncState>
+			<Panel title="Language and region">
+				<RegionalSettings locales={locales} onChange={api.account.savePreferences} />
+			</Panel>
+			<Panel title="Appearance">
+				<AppearanceSettings onChange={api.account.savePreferences} />
+			</Panel>
 		</Stack>
 	);
 }
 
 function NotificationsPage() {
 	const preferences = useQuery({ queryKey: ["notifications"], queryFn: api.account.notifications });
-	const queryClient = useQueryClient();
+	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Notifications" description="What Northwind tells you about, and where" />
-			<AsyncState query={preferences} loading={preferences.isPending}>
+			<AsyncState query={preferences}>
 				{preferences.data && (
 					<NotificationPreferences
 						channels={notificationChannels}
 						types={notificationTypes}
 						value={preferences.data}
-						onChange={(value) => {
-							queryClient.setQueryData(["notifications"], value);
-							void api.account.setNotifications(value);
+						onChange={async (value) => {
+							await api.account.setNotifications(value);
+							await refetch("notifications");
 						}}
 					/>
 				)}
 			</AsyncState>
 		</Stack>
-	);
-}
-
-function TwoFactorSetup({ onDone }: { onDone: () => void }) {
-	const setup = useQuery({ queryKey: ["mfa-setup"], queryFn: api.security.setup });
-	const refetch = useRefetch();
-
-	return (
-		<AsyncState query={setup} loading={setup.isPending}>
-			{setup.data && (
-				<MfaSetup
-					uri={setup.data.uri}
-					secret={setup.data.secret}
-					onVerify={async (code) => {
-						await api.security.enable(code);
-						await refetch("mfa", "recovery-codes");
-						onDone();
-					}}
-				/>
-			)}
-		</AsyncState>
 	);
 }
 
@@ -645,7 +645,11 @@ function SecurityPage() {
 	const sessions = useQuery({ queryKey: ["sessions"], queryFn: api.security.sessions });
 	const passkeys = useQuery({ queryKey: ["passkeys"], queryFn: api.security.passkeys });
 	const accounts = useQuery({ queryKey: ["linked-accounts"], queryFn: api.security.linkedAccounts });
-	const [settingUp, setSettingUp] = useState(false);
+	const setup = useQuery({
+		queryKey: ["mfa-setup"],
+		queryFn: api.security.setup,
+		enabled: mfa.data?.enabled === false,
+	});
 	const refetch = useRefetch();
 
 	return (
@@ -669,22 +673,33 @@ function SecurityPage() {
 							</Button>
 						</ConfirmAction>
 					) : (
-						<Button onClick={() => setSettingUp(true)}>Set up</Button>
+						setup.data && (
+							<MfaSetup
+								uri={setup.data.uri}
+								secret={setup.data.secret}
+								onVerify={async (code) => {
+									await api.security.enable(code);
+									await refetch("mfa", "recovery-codes");
+								}}
+							>
+								<Button>Set up</Button>
+							</MfaSetup>
+						)
 					)
 				}
 			>
-				<AsyncState query={mfa} loading={mfa.isPending}>
+				<AsyncState query={mfa}>
 					{mfa.data?.enabled ? (
 						<Stack gap="md" align="flex-start">
 							<Text size="sm" c="dimmed">
 								On. Signing in also asks for a code from your authenticator app.
 							</Text>
 							{showingCodes ? (
-								<AsyncState query={codes} loading={codes.isPending}>
+								<AsyncState query={codes}>
 									{codes.data && (
 										<RecoveryCodes
 											codes={codes.data}
-											fileName="northwind-recovery-codes.txt"
+											fileName="northwind-recovery-codes.data.txt"
 											onRegenerate={async () => {
 												await api.security.regenerate();
 												await refetch("recovery-codes");
@@ -710,12 +725,10 @@ function SecurityPage() {
 					)}
 				</AsyncState>
 			</Panel>
-			<Modal opened={settingUp} onClose={() => setSettingUp(false)} title="Set up two-factor authentication" size="lg">
-				<TwoFactorSetup onDone={() => setSettingUp(false)} />
-			</Modal>
 			<Panel title="Passkeys">
-				<AsyncState query={passkeys} loading={passkeys.isPending}>
+				<AsyncState query={passkeys}>
 					<PasskeysList
+						withBorder={false}
 						passkeys={passkeys.data ?? []}
 						onAdd={async () => {
 							await api.security.addPasskey();
@@ -733,8 +746,9 @@ function SecurityPage() {
 				</AsyncState>
 			</Panel>
 			<Panel title="Connected accounts">
-				<AsyncState query={accounts} loading={accounts.isPending}>
+				<AsyncState query={accounts}>
 					<ConnectedAccounts
+						withBorder={false}
 						providers={providers}
 						accounts={accounts.data ?? []}
 						onConnect={async (provider) => {
@@ -749,8 +763,9 @@ function SecurityPage() {
 				</AsyncState>
 			</Panel>
 			<Panel title="Signed-in devices">
-				<AsyncState query={sessions} loading={sessions.isPending}>
+				<AsyncState query={sessions}>
 					<SessionsList
+						withBorder={false}
 						sessions={sessions.data ?? []}
 						onRevoke={async (session) => {
 							await api.security.revoke(session.id);
@@ -817,7 +832,7 @@ function ApiKeysPage() {
 					<Button leftSection={<IconPlus size={16} />}>Create a key</Button>
 				</CreateApiKey>
 			</PageHeader>
-			<AsyncState query={keys} loading={keys.isPending}>
+			<AsyncState query={keys}>
 				<ApiKeysTable
 					keys={keys.data ?? []}
 					scopes={scopes}
@@ -853,7 +868,7 @@ function WebhooksPage() {
 					<Button leftSection={<IconPlus size={16} />}>Add an endpoint</Button>
 				</CreateWebhook>
 			</PageHeader>
-			<AsyncState query={webhooks} loading={webhooks.isPending}>
+			<AsyncState query={webhooks}>
 				<WebhooksTable
 					endpoints={webhooks.data ?? []}
 					onToggle={async (endpoint, enabled) => {
@@ -867,7 +882,7 @@ function WebhooksPage() {
 				/>
 			</AsyncState>
 			<Panel title="Recent deliveries">
-				<AsyncState query={deliveries} loading={deliveries.isPending}>
+				<AsyncState query={deliveries}>
 					<WebhookDeliveries
 						deliveries={deliveries.data ?? []}
 						withBorder={false}
@@ -889,6 +904,7 @@ const settingsSections = [
 			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers size={18} /> },
 			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield size={18} /> },
 			{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey size={18} /> },
+			{ label: "Network", href: `${base}/settings/network`, icon: <IconNetwork size={18} /> },
 			{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard size={18} /> },
 		],
 	},
@@ -918,6 +934,7 @@ export function SettingsPages() {
 				<Route path="members" element={<MembersPage />} />
 				<Route path="roles" element={<RolesPage />} />
 				<Route path="sso" element={<SsoPage />} />
+				<Route path="network" element={<NetworkPage />} />
 				<Route path="billing" element={<BillingPage />} />
 				<Route path="profile" element={<ProfilePage />} />
 				<Route path="security" element={<SecurityPage />} />

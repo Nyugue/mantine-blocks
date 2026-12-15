@@ -56,6 +56,12 @@ export interface ForgotPasswordCardProps
 	sentTitle?: ReactNode;
 	/** Description once the link is sent @default (email) => `If an account uses ${email}, we sent it a link to choose a new password.` */
 	sentDescription?: (email: string) => ReactNode;
+	/** The resend button, once the link is sent @default "Resend the email" */
+	resendLabel?: string;
+	/** The resend button during the cooldown @default (seconds, formattedSeconds) => `Resend in ${formattedSeconds}s` */
+	resendCountdownLabel?: (seconds: number, formattedSeconds: string) => string;
+	/** Shown once the link went again @default "We sent the email again." */
+	resentMessage?: ReactNode;
 	/** Shown when `onSubmit` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -100,6 +106,9 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 		signInLabel,
 		sentTitle,
 		sentDescription,
+		resendLabel,
+		resendCountdownLabel,
+		resentMessage,
 		errorMessage,
 		classNames,
 		className,
@@ -146,6 +155,9 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 				signInLabel={signInLabel}
 				title={sentTitle}
 				description={sentDescription}
+				resendLabel={resendLabel}
+				resendCountdownLabel={resendCountdownLabel}
+				resentMessage={resentMessage}
 				errorMessage={errorMessage}
 				className={className}
 				style={style}

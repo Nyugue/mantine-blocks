@@ -1,4 +1,5 @@
 import {
+	Box,
 	Button,
 	Code,
 	type Factory,
@@ -9,10 +10,14 @@ import {
 	Stack,
 	Switch,
 	Text,
+	Tooltip,
 	useProps,
+	VisuallyHidden,
 } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import {
+	type ActionAccess,
+	accessTo,
 	type DateLike,
 	formatNumber,
 	RecordTable,
@@ -23,7 +28,7 @@ import {
 	useAsyncAction,
 	useFormatSettings,
 } from "mantine-blocks";
-import { type ReactNode, useOptimistic } from "react";
+import { type ReactNode, useId, useOptimistic } from "react";
 import type { TableBlockProps } from "../../shared/tableProps";
 
 export interface WebhookEndpoint {
@@ -45,6 +50,8 @@ export type WebhooksTableProps = Omit<TableBlockProps<WebhookEndpoint>, "onToggl
 	onToggle?: (endpoint: WebhookEndpoint, enabled: boolean) => unknown;
 	/** Adds a button to remove an endpoint, which asks first and may be async */
 	onRemove?: (endpoint: WebhookEndpoint) => unknown;
+	/** Whether the user may toggle and remove endpoints, for all of them or each action and endpoint */
+	access?: ActionAccess | ((action: "toggle" | "remove", endpoint: WebhookEndpoint) => ActionAccess);
 	/** Colours of `lastStatus` come from `BlocksProvider`'s `statuses` under this name @default "delivery" */
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status in words */
@@ -67,6 +74,8 @@ export type WebhooksTableProps = Omit<TableBlockProps<WebhookEndpoint>, "onToggl
 	enabledLabel?: string;
 	/** For an endpoint that is off, when there is no switch @default "Disabled" */
 	disabledLabel?: string;
+	/** Accessible name of an endpoint's switch, with its name or URL @default (name) => `Enabled: ${name}` */
+	toggleLabel?: (name: string) => string;
 	/** Names the button and its confirmation, with the endpoint's name or URL @default (name) => `Remove ${name}` */
 	removeLabel?: (name: string) => string;
 	/** @default "It stops receiving events straight away." */
@@ -89,6 +98,7 @@ const defaultProps = {
 	neverLabel: "Never",
 	enabledLabel: "Enabled",
 	disabledLabel: "Disabled",
+	toggleLabel: (name: string) => `Enabled: ${name}`,
 	removeLabel: (name: string) => `Remove ${name}`,
 	removeConsequence: "It stops receiving events straight away.",
 	errorMessage: "That didn't work. Try again.",
@@ -101,6 +111,29 @@ interface EnabledCellProps {
 	label: string;
 	errorMessage: ReactNode;
 	onToggle: (endpoint: WebhookEndpoint, enabled: boolean) => unknown;
+}
+
+function LockedSwitch({ enabled, label, reason }: { enabled: boolean; label: string; reason: ReactNode }) {
+	const id = useId();
+
+	return (
+		<>
+			<Tooltip label={reason} withArrow events={{ hover: true, focus: true, touch: true }}>
+				<Box w="fit-content">
+					<Switch
+						aria-label={label}
+						aria-describedby={id}
+						aria-disabled
+						data-disabled
+						readOnly
+						checked={enabled}
+						onClick={(event) => event.stopPropagation()}
+					/>
+				</Box>
+			</Tooltip>
+			<VisuallyHidden id={id}>{reason}</VisuallyHidden>
+		</>
+	);
 }
 
 function EnabledCell({ endpoint, label, errorMessage, onToggle }: EnabledCellProps) {
@@ -133,6 +166,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 		endpoints,
 		onToggle,
 		onRemove,
+		access,
 		statusNamespace,
 		statusLabels = noLabels,
 		endpointLabel,
@@ -144,6 +178,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 		neverLabel,
 		enabledLabel,
 		disabledLabel,
+		toggleLabel,
 		removeLabel,
 		removeConsequence,
 		errorMessage,
@@ -176,6 +211,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 					accessor: "events",
 					title: eventsLabel,
 					width: "30%",
+					visibleFrom: "xs",
 					render: (endpoint) =>
 						endpoint.events.length === 0 ? (
 							<Text size="sm" c="dimmed">
@@ -215,6 +251,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 				{
 					accessor: "lastDeliveryAt",
 					title: lastDeliveryLabel,
+					visibleFrom: "xs",
 					hidden: !endpoints.some((endpoint) => endpoint.lastDeliveryAt != null),
 					render: (endpoint) =>
 						endpoint.lastDeliveryAt ? (
@@ -235,30 +272,40 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 				{
 					accessor: "enabled",
 					title: enabledLabel,
-					render: (endpoint) =>
-						onToggle ? (
-							<EnabledCell
-								endpoint={endpoint}
-								label={`${enabledLabel}: ${endpoint.name ?? endpoint.url}`}
-								errorMessage={errorMessage}
-								onToggle={onToggle}
-							/>
-						) : (
-							<Text size="sm" c={endpoint.enabled ? undefined : "dimmed"}>
-								{endpoint.enabled ? enabledLabel : disabledLabel}
-							</Text>
-						),
+					render: (endpoint) => {
+						const { allowed, disabledReason } = accessTo(access, "toggle", endpoint);
+
+						if (!onToggle || !allowed)
+							return (
+								<Text size="sm" c={endpoint.enabled ? undefined : "dimmed"}>
+									{endpoint.enabled ? enabledLabel : disabledLabel}
+								</Text>
+							);
+
+						const label = toggleLabel(endpoint.name ?? endpoint.url);
+
+						if (disabledReason)
+							return <LockedSwitch enabled={endpoint.enabled} label={label} reason={disabledReason} />;
+
+						return <EnabledCell endpoint={endpoint} label={label} errorMessage={errorMessage} onToggle={onToggle} />;
+					},
 				},
 			]}
-			rowActions={(endpoint) => [
-				onRemove && {
-					label: removeLabel(endpoint.name ?? endpoint.url),
-					icon: <IconTrash size="1em" aria-hidden />,
-					tone: "danger",
-					confirm: removeConsequence,
-					run: () => onRemove(endpoint),
-				},
-			]}
+			rowActions={(endpoint) => {
+				const { allowed, disabledReason } = accessTo(access, "remove", endpoint);
+
+				return [
+					onRemove &&
+						allowed && {
+							label: removeLabel(endpoint.name ?? endpoint.url),
+							icon: <IconTrash size="1em" aria-hidden />,
+							tone: "danger",
+							confirm: removeConsequence,
+							disabledReason,
+							run: () => onRemove(endpoint),
+						},
+				];
+			}}
 		/>
 	);
 });

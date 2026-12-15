@@ -32,6 +32,7 @@ import { PasskeysList } from "mantine-saas-kit";
 | `removeLabel`       | `(name: string) => string`                    | `` (name) => `Remove ${name}` ``                  | Names the button and its confirmation                                                                                                                             |
 | `renameLabel`       | `(name: string) => string`                    | `` (name) => `Rename ${name}` ``                  | Names the button and its dialog                                                                                                                                   |
 | `saveLabel`         | `string`                                      | `"Save"`                                          | The dialog's confirm button                                                                                                                                       |
+| `withBorder`        | `boolean`                                     | `true`                                            | Frames the list                                                                                                                                                   |
 
 <!-- props:end -->
 

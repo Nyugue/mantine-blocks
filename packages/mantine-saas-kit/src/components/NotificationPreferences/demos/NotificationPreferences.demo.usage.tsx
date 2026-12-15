@@ -1,4 +1,3 @@
-import { Alert, Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
 import {
@@ -38,36 +37,25 @@ function Demo() {
 		invoices: ["email"],
 		sign_in: ["email", "app"],
 	});
-	const [failure, setFailure] = useState<string | null>(null);
 
 	return (
-		<Stack maw={620}>
-			<NotificationPreferences
-				channels={channels}
-				types={types}
-				value={value}
-				onChange={async (next) => {
-					const previous = value;
-					setValue(next);
-					setFailure(null);
-					await wait();
-					if ((next.invoices ?? []).length === 0) {
-						setValue(previous);
-						setFailure("Invoices go to at least one channel while the account has a billing contact.");
-					}
-				}}
-			/>
-			{failure && (
-				<Alert color="danger" variant="light" role="alert">
-					{failure}
-				</Alert>
-			)}
-		</Stack>
+		<NotificationPreferences
+			maw={620}
+			channels={channels}
+			types={types}
+			value={value}
+			onChange={async (next) => {
+				await wait();
+				if ((next.invoices ?? []).length === 0) {
+					throw new Error("Invoices go to at least one channel while the account has a billing contact.");
+				}
+				setValue(next);
+			}}
+		/>
 	);
 }
 
 const code = `
-import { Alert, Stack } from "@mantine/core";
 import {
   type NotificationChannel,
   NotificationPreferences,
@@ -106,31 +94,21 @@ function Demo() {
     invoices: ["email"],
     sign_in: ["email", "app"],
   });
-  const [failure, setFailure] = useState<string | null>(null);
 
   return (
-    <Stack maw={620}>
-      <NotificationPreferences
-        channels={channels}
-        types={types}
-        value={value}
-        onChange={async (next) => {
-          const previous = value;
-          setValue(next);
-          setFailure(null);
-          await wait();
-          if ((next.invoices ?? []).length === 0) {
-            setValue(previous);
-            setFailure("Invoices go to at least one channel while the account has a billing contact.");
-          }
-        }}
-      />
-      {failure && (
-        <Alert color="danger" variant="light" role="alert">
-          {failure}
-        </Alert>
-      )}
-    </Stack>
+    <NotificationPreferences
+      maw={620}
+      channels={channels}
+      types={types}
+      value={value}
+      onChange={async (next) => {
+        await wait();
+        if ((next.invoices ?? []).length === 0) {
+          throw new Error("Invoices go to at least one channel while the account has a billing contact.");
+        }
+        setValue(next);
+      }}
+    />
   );
 }
 `;

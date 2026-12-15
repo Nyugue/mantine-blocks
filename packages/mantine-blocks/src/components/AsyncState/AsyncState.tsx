@@ -17,16 +17,16 @@ export type AsyncStateStylesNames = "skeleton" | "error" | "empty" | "actions" |
 export interface AsyncStateProps extends StylesApiProps<AsyncStateFactory> {
 	/** The content, once it has loaded */
 	children?: ReactNode;
-	/** Shows the skeleton in place of the content */
+	/** Shows the skeleton in place of the content, as well as while `query` is pending */
 	loading?: boolean;
 	/** Replaces the default skeleton */
 	skeleton?: ReactNode;
-	/** Shows the error with its message in place of the content */
+	/** Shows the error with its message in place of the content, instead of `query`'s */
 	error?: { message: string } | null;
-	/** Adds a retry button to the error */
+	/** Adds a retry button to the error, instead of `query`'s refetch */
 	onRetry?: () => void;
-	/** Shows this query's error, such as a TanStack Query result's, with a retry button that refetches it */
-	query?: { error: { message: string } | null; refetch: () => unknown };
+	/** Shows this query's state, such as a TanStack Query result's: the skeleton while it's pending, then its error with a retry button that refetches it */
+	query?: { isPending?: boolean; error: { message: string } | null; refetch: () => unknown };
 	/** Shows the empty state in place of the content */
 	empty?: boolean;
 	/** Turns the empty state into "nothing matches", with a button that calls it */
@@ -104,7 +104,7 @@ export const AsyncState = factory<AsyncStateFactory>((_props) => {
 	const error = ownError ?? query?.error;
 	const onRetry = ownRetry ?? (query && (() => void query.refetch()));
 
-	if (loading) {
+	if (loading || query?.isPending) {
 		return (
 			skeleton ?? (
 				<Stack gap="sm" aria-busy {...getStyles("skeleton")}>
@@ -128,7 +128,7 @@ export const AsyncState = factory<AsyncStateFactory>((_props) => {
 			>
 				{onRetry && (
 					<EmptyState.Actions {...getStyles("actions")}>
-						<Button variant="default" onClick={onRetry} {...getStyles("button")}>
+						<Button variant="default" onClick={() => onRetry()} {...getStyles("button")}>
 							{retryLabel}
 						</Button>
 					</EmptyState.Actions>
