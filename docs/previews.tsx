@@ -150,7 +150,6 @@ import {
 	ReauthModal,
 	RecoveryCodes,
 	RegionalSettings,
-	RemoveMember,
 	ResetPasswordCard,
 	RoleEditor,
 	RunAttempts,
@@ -171,8 +170,16 @@ import {
 	WorkspacePicker,
 	WorkspaceSwitcher,
 } from "mantine-saas-kit";
-import type { ReactNode } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { z } from "zod";
+import { usage as onboardingChecklistDemo } from "../packages/mantine-blocks/src/components/OnboardingChecklist/demos/OnboardingChecklist.demo.usage";
+import { usage as accessExplainerDemo } from "../packages/mantine-saas-kit/src/components/AccessExplainer/demos/AccessExplainer.demo.usage";
+import { usage as groupRoleMappingDemo } from "../packages/mantine-saas-kit/src/components/GroupRoleMapping/demos/GroupRoleMapping.demo.usage";
+import { usage as personalDataSectionDemo } from "../packages/mantine-saas-kit/src/components/PersonalDataSection/demos/PersonalDataSection.demo.usage";
+import { usage as refundFormDemo } from "../packages/mantine-saas-kit/src/components/RefundForm/demos/RefundForm.demo.usage";
+import { usage as refundModalDemo } from "../packages/mantine-saas-kit/src/components/RefundModal/demos/RefundModal.demo.usage";
+import { usage as shareSettingsDemo } from "../packages/mantine-saas-kit/src/components/ShareSettings/demos/ShareSettings.demo.usage";
+import { usage as workspaceSettingsDemo } from "../packages/mantine-saas-kit/src/components/WorkspaceSettings/demos/WorkspaceSettings.demo.usage";
 
 const people = [
 	{ id: "usr_1", name: "Ada Moreau" },
@@ -202,6 +209,8 @@ const fields: FieldDefinition[] = [
 ];
 
 const noSearch = async () => [];
+
+const demoOf = (demo: { component?: ComponentType }) => (demo.component ? <demo.component /> : null);
 
 const noop = () => {};
 
@@ -329,6 +338,7 @@ function ShortcutsPreview() {
 }
 
 const componentPreviews: Record<string, ReactNode> = {
+	OnboardingChecklist: <Zoom factor={0.6}>{demoOf(onboardingChecklistDemo)}</Zoom>,
 	CopyableText: <CopyableText value="cus_8f2KqL" />,
 	DiffView: (
 		<Zoom factor={0.8}>
@@ -972,9 +982,10 @@ const componentPreviews: Record<string, ReactNode> = {
 		<BillingOverview
 			plan="Pro"
 			status="active"
-			price={{ amount: 4900, currency: "EUR", interval: "month" }}
+			currency="EUR"
+			price={{ amount: 4900, interval: "month" }}
 			renewsAt="2027-01-14"
-			nextInvoice={{ amount: 14700, currency: "EUR", dueAt: "2027-01-14" }}
+			nextInvoice={{ amount: 14700, dueAt: "2027-01-14" }}
 			paymentMethod={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028 }}
 			onChangePlan={noop}
 			onUpdatePayment={noop}
@@ -992,8 +1003,8 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	PlanChangeSummary: (
 		<PlanChangeSummary
-			from={{ name: "Starter", price: { amount: 1900, currency: "EUR", interval: "month" } }}
-			to={{ name: "Pro", price: { amount: 4900, currency: "EUR", interval: "month" } }}
+			from={{ name: "Starter", price: { amount: 1900, interval: "month" } }}
+			to={{ name: "Pro", price: { amount: 4900, interval: "month" } }}
 			lines={[
 				{ label: "Unused time on Starter", amount: -1200 },
 				{ label: "Pro until Jan 14", amount: 4900 },
@@ -1153,13 +1164,6 @@ const componentPreviews: Record<string, ReactNode> = {
 				<SignInCard onSubmit={noop} />
 			</SignInSplit>
 		</Zoom>
-	),
-	RemoveMember: (
-		<RemoveMember member={{ id: 2, user: { name: "Chen Wei" }, role: "member", status: "active" }} onRemove={noop}>
-			<Button color="danger" variant="light">
-				Remove member
-			</Button>
-		</RemoveMember>
 	),
 	ShareDialog: (
 		<ShareDialog
@@ -1492,6 +1496,13 @@ const componentPreviews: Record<string, ReactNode> = {
 };
 
 const saasKitPreviews: Record<string, ReactNode> = {
+	GroupRoleMapping: <Zoom factor={0.6}>{demoOf(groupRoleMappingDemo)}</Zoom>,
+	AccessExplainer: <Zoom factor={0.6}>{demoOf(accessExplainerDemo)}</Zoom>,
+	ShareSettings: <Zoom factor={0.6}>{demoOf(shareSettingsDemo)}</Zoom>,
+	PersonalDataSection: <Zoom factor={0.6}>{demoOf(personalDataSectionDemo)}</Zoom>,
+	WorkspaceSettings: <Zoom factor={0.6}>{demoOf(workspaceSettingsDemo)}</Zoom>,
+	RefundForm: <Zoom factor={0.6}>{demoOf(refundFormDemo)}</Zoom>,
+	RefundModal: <Zoom factor={0.6}>{demoOf(refundModalDemo)}</Zoom>,
 	UsageMeter: (
 		<Zoom factor={0.8}>
 			<Stack gap="md" w={260}>

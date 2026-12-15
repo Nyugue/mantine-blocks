@@ -16,9 +16,10 @@ function Demo() {
     <BillingOverview
       plan="Pro"{{props}}
       statusLabels={statusLabels}
-      price={{ amount: 4900, currency: "EUR", interval: "month" }}
+      currency="EUR"
+      price={{ amount: 4900, interval: "month" }}
       renewsAt="2027-01-14"
-      nextInvoice={{ amount: 14700, currency: "EUR", dueAt: "2027-01-14" }}
+      nextInvoice={{ amount: 14700, dueAt: "2027-01-14" }}
       paymentMethod={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028, holder: "Ada Moreau" }}
       onChangePlan={() => setPricingOpened(true)}
       onUpdatePayment={() => api.openPaymentPortal()}
@@ -34,9 +35,10 @@ function Demo(props: Partial<BillingOverviewProps>) {
 		<BillingOverview
 			plan="Pro"
 			statusLabels={statusLabels}
-			price={{ amount: 4900, currency: "EUR", interval: "month" }}
+			currency="EUR"
+			price={{ amount: 4900, interval: "month" }}
 			renewsAt="2027-01-14"
-			nextInvoice={{ amount: 14700, currency: "EUR", dueAt: "2027-01-14" }}
+			nextInvoice={{ amount: 14700, dueAt: "2027-01-14" }}
 			paymentMethod={{ type: "card", brand: "visa", last4: "4242", expMonth: 8, expYear: 2028, holder: "Ada Moreau" }}
 			onChangePlan={wait}
 			onUpdatePayment={wait}

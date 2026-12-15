@@ -1,0 +1,21 @@
+.steps {
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.steps .step {
+	align-items: flex-start;
+}
+
+.icon {
+	display: flex;
+	color: var(--mantine-color-dimmed);
+}
+
+.step[data-done] .icon {
+	color: var(--mantine-color-success-filled);
+}

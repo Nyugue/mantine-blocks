@@ -1,6 +1,5 @@
 import { Button, Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { DataTable } from "mantine-datatable";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
 import { useFieldColumns } from "../../../hooks/useFieldColumns";
 import { useRecordSelection } from "../../../hooks/useRecordSelection";
@@ -9,6 +8,7 @@ import { type FilterState, useFilters } from "../../../shared/filterScope";
 import type { ViewControls } from "../../../shared/viewState";
 import { FilterBar } from "../../FilterBar/FilterBar";
 import { FilterScope } from "../../FilterScope/FilterScope";
+import { RecordTable } from "../../RecordTable/RecordTable";
 import { ExportDialog } from "../ExportDialog";
 
 const code = `
@@ -20,13 +20,13 @@ import {
   FilterScope,
   type FilterState,
   matchFilters,
+  RecordTable,
   useFieldColumns,
   useFilters,
   useRecordSelection,
   useViewState,
   type ViewControls,
 } from "mantine-blocks";
-import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
   { name: "title", label: "Title", type: "text", filterable: true },
@@ -84,7 +84,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
           </Button>
         </ExportDialog>
       </FilterBar>
-      <DataTable withTableBorder records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
+      <RecordTable records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
     </Stack>
   );
 }
@@ -156,7 +156,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 					</Button>
 				</ExportDialog>
 			</FilterBar>
-			<DataTable withTableBorder records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
+			<RecordTable records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
 		</Stack>
 	);
 }

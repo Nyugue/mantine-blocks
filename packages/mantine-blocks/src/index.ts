@@ -59,6 +59,7 @@ export * from "./components/MoneyInput/index.js";
 export * from "./components/MoneyText/index.js";
 export * from "./components/NumberFilter/index.js";
 export * from "./components/NumberText/index.js";
+export * from "./components/OnboardingChecklist/index.js";
 export * from "./components/PageHeader/index.js";
 export * from "./components/Panel/index.js";
 export * from "./components/PercentDelta/index.js";

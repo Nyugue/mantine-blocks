@@ -16,7 +16,13 @@ A `tel:` link.
 
 ## Filter
 
-`TextFilter`: contains, is, or is not.
+Filter with `TextFilter`: contains, is, or is not.
+
+```tsx
+import { TextFilter } from "mantine-blocks";
+```
+
+<!-- demo:TextFilter/usage -->
 
 ## Input
 

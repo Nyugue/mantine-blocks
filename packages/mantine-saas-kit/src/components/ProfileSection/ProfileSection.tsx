@@ -1,23 +1,21 @@
 import {
 	Alert,
-	Avatar,
 	Box,
 	type BoxProps,
 	Button,
 	type ElementProps,
 	type Factory,
-	FileButton,
 	factory,
 	Group,
 	Stack,
 	type StylesApiProps,
-	Text,
 	TextInput,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { isEmail, useAsyncAction } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
+import { PictureField } from "../../shared/PictureField";
 
 export interface ProfileValues {
 	name: string;
@@ -135,12 +133,8 @@ export const ProfileSection = factory<ProfileSectionFactory>((_props) => {
 
 	const nameInput = useRef<HTMLInputElement>(null);
 	const emailInput = useRef<HTMLInputElement>(null);
-	const resetPicker = useRef<() => void>(null);
 
 	const saving = useAsyncAction(errorMessage);
-	const picture = useAsyncAction<"upload" | "remove">(errorMessage);
-	const uploading = picture.pending && picture.key === "upload";
-	const removing = picture.pending && picture.key === "remove";
 
 	const values: ProfileValues = { name: name.trim(), email: email.trim() };
 	const changed = values.name !== saved.name || values.email !== saved.email;
@@ -186,55 +180,21 @@ export const ProfileSection = factory<ProfileSectionFactory>((_props) => {
 			{...others}
 		>
 			<Stack gap="lg">
-				<Group gap="md" wrap="nowrap" {...getStyles("picture")}>
-					<Avatar
-						src={avatar}
-						name={values.name}
-						alt={values.name}
-						color="initials"
-						size="xl"
-						{...getStyles("avatar")}
-					/>
-
-					{onAvatarChange && (
-						<Stack gap="xs" align="flex-start">
-							<Group gap="xs" {...getStyles("pictureActions")}>
-								<FileButton
-									accept="image/png,image/jpeg"
-									resetRef={resetPicker}
-									onChange={(file) => {
-										resetPicker.current?.();
-
-										if (file) {
-											picture.run(() => onAvatarChange(file), "upload");
-										}
-									}}
-								>
-									{(button) => (
-										<Button variant="default" loading={uploading} disabled={removing} {...button}>
-											{uploadLabel}
-										</Button>
-									)}
-								</FileButton>
-								{avatar && (
-									<Button
-										variant="default"
-										loading={removing}
-										disabled={uploading}
-										onClick={() => picture.run(() => onAvatarChange(null), "remove")}
-									>
-										{removeLabel}
-									</Button>
-								)}
-							</Group>
-							{picture.failure && (
-								<Text size="sm" c="danger" role="alert" {...getStyles("pictureError")}>
-									{picture.failure}
-								</Text>
-							)}
-						</Stack>
-					)}
-				</Group>
+				<PictureField
+					src={avatar}
+					name={values.name}
+					accept="image/png,image/jpeg"
+					onChange={onAvatarChange}
+					uploadLabel={uploadLabel}
+					removeLabel={removeLabel}
+					errorMessage={errorMessage}
+					parts={{
+						root: getStyles("picture"),
+						avatar: getStyles("avatar"),
+						actions: getStyles("pictureActions"),
+						error: getStyles("pictureError"),
+					}}
+				/>
 
 				<Stack gap="sm" {...getStyles("fields")}>
 					<TextInput

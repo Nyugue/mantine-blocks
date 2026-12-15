@@ -9,7 +9,8 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { use } from "react";
+import clsx from "clsx";
+import { use, useState } from "react";
 import {
 	ChecklistContext,
 	ChipDropdown,
@@ -114,6 +115,8 @@ export const EnumFilter = factory<EnumFilterFactory>((_props) => {
 		vars,
 	});
 
+	const [search, setSearch] = useState("");
+
 	const { condition, setCondition, operator, menu } = useOperatorMenu(field, {
 		operators,
 		operatorLabels,
@@ -150,7 +153,12 @@ export const EnumFilter = factory<EnumFilterFactory>((_props) => {
 				<MultiSelect
 					aria-label={label}
 					placeholder={value.length === 0 ? placeholder : undefined}
-					classNames={value.length === 0 && placeholder ? undefined : { inputField: classes.search }}
+					classNames={
+						value.length === 0 && placeholder
+							? undefined
+							: { inputField: clsx(classes.search, search && classes.typed) }
+					}
+					onSearchChange={setSearch}
 					data={textOptions(options)}
 					value={value.map(String)}
 					onChange={(next) => setValue(next.map((text) => optionValue(options, text)))}

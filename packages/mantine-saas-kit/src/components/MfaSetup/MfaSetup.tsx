@@ -65,6 +65,8 @@ export interface MfaSetupProps extends DialogStateProps, StylesApiProps<MfaSetup
 	codeLabel?: string;
 	/** Accessible name of each digit of the code @default `${codeLabel} ${position} of ${length}` */
 	digitLabel?: (position: number, length: number) => string;
+	/** Under the digits when the code is sent incomplete @default "Enter every digit of the code" */
+	incompleteCodeMessage?: ReactNode;
 	/** @default "Verify" */
 	verifyLabel?: string;
 	/** @default "Cancel" */
@@ -93,6 +95,7 @@ const defaultProps = {
 	verifyDescription: (_length: number, formattedLength: string) =>
 		`Type the ${formattedLength}-digit code the app shows.`,
 	codeLabel: "Code",
+	incompleteCodeMessage: "Enter every digit of the code",
 	verifyLabel: "Verify",
 	cancelLabel: "Cancel",
 	closeLabel: "Close",
@@ -119,6 +122,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 		verifyDescription,
 		codeLabel,
 		digitLabel,
+		incompleteCodeMessage,
 		verifyLabel,
 		cancelLabel,
 		closeLabel,
@@ -252,6 +256,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 							onComplete={verify}
 							ariaLabel={codeLabel}
 							digitLabel={digitLabel}
+							message={incomplete && incompleteCodeMessage}
 							error={incomplete || Boolean(failure)}
 							readOnly={pending}
 							{...getStyles("pin")}

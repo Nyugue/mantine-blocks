@@ -1,11 +1,11 @@
 import { Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { DataTable } from "mantine-datatable";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
 import { useFieldColumns } from "../../../hooks/useFieldColumns";
 import { useFilters } from "../../../shared/filterScope";
 import { useView } from "../../../shared/viewState";
 import { FilterBar } from "../../FilterBar/FilterBar";
+import { RecordTable } from "../../RecordTable/RecordTable";
 import { ViewScope } from "../ViewScope";
 
 const code = `
@@ -14,12 +14,12 @@ import {
   type FieldDefinition,
   FilterBar,
   matchFilters,
+  RecordTable,
   useFieldColumns,
   useFilters,
   useView,
   ViewScope,
 } from "mantine-blocks";
-import { DataTable } from "mantine-datatable";
 
 const fields: FieldDefinition[] = [
   { name: "title", label: "Title", type: "text", sortable: true, filterable: true },
@@ -66,7 +66,7 @@ function Tasks() {
   return (
     <Stack>
       <FilterBar />
-      <DataTable withTableBorder records={records} totalRecords={matching.length} {...dataTable} />
+      <RecordTable records={records} totalRecords={matching.length} {...dataTable} />
     </Stack>
   );
 }
@@ -125,7 +125,7 @@ function Tasks() {
 	return (
 		<Stack>
 			<FilterBar />
-			<DataTable withTableBorder records={records} totalRecords={matching.length} {...dataTable} />
+			<RecordTable records={records} totalRecords={matching.length} {...dataTable} />
 		</Stack>
 	);
 }

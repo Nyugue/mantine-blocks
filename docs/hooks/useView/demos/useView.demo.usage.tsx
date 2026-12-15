@@ -1,12 +1,26 @@
 import { Button, Group, Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { type FieldDefinition, FilterBar, matchFilters, useView, ViewScope, type ViewSort } from "mantine-blocks";
-import { DataTable } from "mantine-datatable";
+import {
+	type FieldDefinition,
+	FilterBar,
+	matchFilters,
+	RecordTable,
+	useView,
+	ViewScope,
+	type ViewSort,
+} from "mantine-blocks";
 
 const code = `
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { type FieldDefinition, FilterBar, matchFilters, useView, ViewScope, type ViewSort } from "mantine-blocks";
-import { DataTable } from "mantine-datatable";
+import {
+  type FieldDefinition,
+  FilterBar,
+  matchFilters,
+  RecordTable,
+  useView,
+  ViewScope,
+  type ViewSort,
+} from "mantine-blocks";
 
 interface Workspace {
   id: number;
@@ -63,9 +77,7 @@ function Workspaces() {
   return (
     <Stack>
       <FilterBar />
-      <DataTable
-        withTableBorder
-        borderRadius="md"
+      <RecordTable
         records={records}
         totalRecords={matching.length}
         columns={[
@@ -166,9 +178,7 @@ function Workspaces() {
 	return (
 		<Stack>
 			<FilterBar />
-			<DataTable
-				withTableBorder
-				borderRadius="md"
+			<RecordTable
 				records={records}
 				totalRecords={matching.length}
 				columns={[

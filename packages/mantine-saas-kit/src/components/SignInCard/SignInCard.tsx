@@ -65,6 +65,8 @@ export interface SignInCardProps
 	invalidEmailMessage?: ReactNode;
 	/** @default "Password" */
 	passwordLabel?: string;
+	/** @default "Enter your password" */
+	missingPasswordMessage?: ReactNode;
 	/** Button of the password method @default "Sign in" */
 	submitLabel?: string;
 	/** Button of the link method @default "Email me a sign-in link" */
@@ -110,6 +112,7 @@ const defaultProps = {
 	emailPlaceholder: "name@company.com",
 	invalidEmailMessage: "Enter an email address like name@company.com",
 	passwordLabel: "Password",
+	missingPasswordMessage: "Enter your password",
 	submitLabel: "Sign in",
 	sendLinkLabel: "Email me a sign-in link",
 	usePasswordLabel: "Use a password instead",
@@ -143,6 +146,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		emailPlaceholder,
 		invalidEmailMessage,
 		passwordLabel,
+		missingPasswordMessage,
 		submitLabel,
 		sendLinkLabel,
 		usePasswordLabel,
@@ -291,7 +295,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 							autoComplete="current-password"
 							value={password}
 							onChange={(event) => setPassword(event.currentTarget.value)}
-							error={problem === "password"}
+							error={problem === "password" && missingPasswordMessage}
 						/>
 					)}
 

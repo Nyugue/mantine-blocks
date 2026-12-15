@@ -45,8 +45,12 @@ export interface MfaChallengeCardProps
 	codeLabel?: string;
 	/** Accessible name of each digit of the code @default `${codeLabel} ${position} of ${length}` */
 	digitLabel?: (position: number, length: number) => string;
+	/** Under the digits when the code is sent incomplete @default "Enter every digit of the code" */
+	incompleteCodeMessage?: ReactNode;
 	/** @default "Recovery code" */
 	recoveryCodeLabel?: string;
+	/** @default "Enter a recovery code" */
+	missingRecoveryCodeMessage?: ReactNode;
 	/** @default "Verify" */
 	submitLabel?: string;
 	/** @default "Use a recovery code instead" */
@@ -72,6 +76,8 @@ const defaultProps = {
 	recoveryDescription: "Enter one of the recovery codes you saved when you turned on two-factor authentication.",
 	codeLabel: "Code",
 	recoveryCodeLabel: "Recovery code",
+	incompleteCodeMessage: "Enter every digit of the code",
+	missingRecoveryCodeMessage: "Enter a recovery code",
 	submitLabel: "Verify",
 	useRecoveryLabel: "Use a recovery code instead",
 	useAppLabel: "Use your authenticator app instead",
@@ -92,7 +98,9 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 		recoveryDescription,
 		codeLabel,
 		digitLabel,
+		incompleteCodeMessage,
 		recoveryCodeLabel,
+		missingRecoveryCodeMessage,
 		submitLabel,
 		useRecoveryLabel,
 		useAppLabel,
@@ -176,6 +184,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 					onComplete={(value) => submit({ method: "totp", code: value })}
 					ariaLabel={codeLabel}
 					digitLabel={digitLabel}
+					message={incomplete && incompleteCodeMessage}
 					styles={{ root: { justifyContent: "center" } }}
 					error={incomplete || Boolean(submission.failure)}
 					readOnly={submission.pending}
@@ -189,7 +198,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 					autoFocus
 					value={recoveryCode}
 					onChange={(event) => setRecoveryCode(event.currentTarget.value)}
-					error={incomplete}
+					error={incomplete && missingRecoveryCodeMessage}
 					styles={{ input: { fontFamily: "var(--mantine-font-family-monospace)" } }}
 				/>
 			)}

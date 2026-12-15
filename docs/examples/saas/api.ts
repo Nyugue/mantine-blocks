@@ -3,6 +3,8 @@ import type {
 	ApiScope,
 	ApiScopesValue,
 	GeneralAccess,
+	GroupMapping,
+	IdentityGroup,
 	Invoice,
 	IpAllowlistEntry,
 	NotificationChannel,
@@ -16,6 +18,7 @@ import type {
 	Run,
 	RunAttempt,
 	SharePerson,
+	ShareSettingsValue,
 	SsoConfig,
 	WebhookDelivery,
 	WebhookEndpoint,
@@ -40,6 +43,12 @@ export const workspaces: Workspace[] = [
 	{ id: "ws_northwind", name: "Northwind", description: "Owner" },
 	{ id: "ws_kestrel", name: "Kestrel Labs", description: "Owner" },
 	{ id: "ws_harbor", name: "Harbor Studio", description: "Admin" },
+];
+
+const identityGroups: IdentityGroup[] = [
+	{ value: "grp_it", label: "IT", description: "4 people" },
+	{ value: "grp_finance", label: "Finance", description: "9 people" },
+	{ value: "grp_everyone", label: "Everyone", description: "62 people" },
 ];
 
 export const permissions: PermissionMatrixPermission[] = [
@@ -260,6 +269,9 @@ const db = {
 		},
 	] satisfies WorkspaceDomain[] as WorkspaceDomain[],
 	sso: undefined as SsoConfig | undefined,
+	groupMappings: [{ group: "grp_it", role: "admin" }] as GroupMapping[],
+	sharing: { sharers: "members", publicLinks: true, defaultAccess: "workspace" } as ShareSettingsValue,
+	dismissedChecklist: false,
 	allowlist: {
 		entries: [
 			{ value: "203.0.113.0/24", label: "Paris office" },
@@ -546,6 +558,17 @@ export const api = {
 		},
 	},
 	access: {
+		groups: async () => copy(identityGroups),
+		groupMappings: async () => copy(db.groupMappings),
+		saveGroupMappings: async (mappings: GroupMapping[]) => {
+			await wait();
+			db.groupMappings = copy(mappings);
+		},
+		sharing: async () => copy(db.sharing),
+		saveSharing: async (sharing: ShareSettingsValue) => {
+			await wait();
+			db.sharing = copy(sharing);
+		},
 		domains: async () => copy(db.domains),
 		addDomain: async (domain: string) => {
 			await wait();
@@ -639,6 +662,18 @@ export const api = {
 	workspaces: {
 		list: async () => copy(workspaces),
 		current: async () => db.workspace,
+		rename: async (name: string) => {
+			await wait();
+			const workspace = workspaces.find((candidate) => candidate.id === db.workspace);
+
+			if (workspace) {
+				workspace.name = name;
+			}
+		},
+		checklistDismissed: async () => db.dismissedChecklist,
+		dismissChecklist: async () => {
+			db.dismissedChecklist = true;
+		},
 		switch: async (id: string) => {
 			await wait(700);
 			db.workspace = id;
@@ -745,6 +780,8 @@ export const api = {
 			db.notifications = copy(preferences);
 		},
 		savePreferences: () => wait(),
+		requestExport: () => wait(),
+		delete: () => wait(),
 	},
 	security: {
 		mfa: async () => ({ enabled: db.mfa.enabled }),

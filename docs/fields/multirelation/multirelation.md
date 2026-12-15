@@ -18,6 +18,12 @@ Each record's label, from its `options`.
 
 `RelationFilter`, as for a `relation`.
 
+```tsx
+import { RelationFilter } from "mantine-blocks";
+```
+
+<!-- demo:RelationFilter/usage -->
+
 ## Input
 
 `EntityMultiSelect`, searching its `options`.

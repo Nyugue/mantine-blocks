@@ -161,10 +161,7 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 			<Text fw={500}>{summary.name}</Text>
 			{summary.price && (
 				<Text size="sm" c="dimmed">
-					{priceLabel(
-						formatMoney(summary.price.amount, summary.price.currency ?? currency, settings.locale),
-						summary.price.interval,
-					)}
+					{priceLabel(formatMoney(summary.price.amount, currency, settings.locale), summary.price.interval)}
 				</Text>
 			)}
 		</Paper>

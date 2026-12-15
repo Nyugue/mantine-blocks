@@ -1,6 +1,7 @@
 import { Button, Group, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
 	IconBell,
+	IconBuilding,
 	IconCode,
 	IconCreditCard,
 	IconKey,
@@ -14,7 +15,15 @@ import {
 	IconWebhook,
 } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AsyncState, ConfirmAction, PageHeader, Panel, SettingsLayout, useAsyncAction } from "mantine-blocks";
+import {
+	AsyncState,
+	ConfirmAction,
+	OnboardingChecklist,
+	PageHeader,
+	Panel,
+	SettingsLayout,
+	useAsyncAction,
+} from "mantine-blocks";
 import {
 	ApiKeysTable,
 	AppearanceSettings,
@@ -26,6 +35,7 @@ import {
 	CreateApiKey,
 	CreateWebhook,
 	DomainVerification,
+	GroupRoleMapping,
 	InviteMembers,
 	InvoicesTable,
 	IpAllowlist,
@@ -34,6 +44,7 @@ import {
 	NotificationPreferences,
 	PasskeysList,
 	PermissionMatrix,
+	PersonalDataSection,
 	type PlanChangePreview,
 	type PricingPlan,
 	ProfileSection,
@@ -46,11 +57,13 @@ import {
 	SeatsInput,
 	SessionsList,
 	ShareDialog,
+	ShareSettings,
 	SsoSetup,
 	UpgradeGate,
 	UsageMeter,
 	WebhookDeliveries,
 	WebhooksTable,
+	WorkspaceSettings,
 } from "mantine-saas-kit";
 import { useState } from "react";
 import { Route, Routes, useLocation } from "react-router";
@@ -116,6 +129,11 @@ export function OverviewPage() {
 	const runs = useQuery({ queryKey: ["runs"], queryFn: api.jobs.runs });
 	const access = useQuery({ queryKey: ["report-access"], queryFn: api.reports.access });
 	const members = useQuery({ queryKey: ["members"], queryFn: api.members.list });
+	const invites = useQuery({ queryKey: ["invites"], queryFn: api.members.invites });
+	const domains = useQuery({ queryKey: ["domains"], queryFn: api.access.domains });
+	const keys = useQuery({ queryKey: ["api-keys"], queryFn: api.developers.apiKeys });
+	const sso = useQuery({ queryKey: ["sso"], queryFn: api.access.sso });
+	const dismissed = useQuery({ queryKey: ["checklist"], queryFn: api.workspaces.checklistDismissed });
 	const refetch = useRefetch();
 
 	return (
@@ -150,6 +168,44 @@ export function OverviewPage() {
 					</Button>
 				</ShareDialog>
 			</PageHeader>
+			{dismissed.data === false && (
+				<OnboardingChecklist
+					title="Set up your workspace"
+					steps={[
+						{
+							id: "invite",
+							label: "Invite your team",
+							description: "Reports are better shared.",
+							done: (members.data?.length ?? 0) + (invites.data?.length ?? 0) > 1,
+							href: `${base}/settings/members`,
+						},
+						{
+							id: "domain",
+							label: "Verify your domain",
+							description: "So colleagues join on their own, and for single sign-on.",
+							done: domains.data?.some((domain) => domain.status === "verified"),
+							href: `${base}/settings/sso`,
+						},
+						{
+							id: "key",
+							label: "Create an API key",
+							done: (keys.data?.length ?? 0) > 0,
+							href: `${base}/settings/api-keys`,
+						},
+						{
+							id: "sso",
+							label: "Set up single sign-on",
+							description: "On the Business plan.",
+							done: sso.data != null,
+							href: `${base}/settings/sso`,
+						},
+					]}
+					onDismiss={async () => {
+						await api.workspaces.dismissChecklist();
+						await refetch("checklist");
+					}}
+				/>
+			)}
 			<Panel title="Usage">
 				<Usage />
 			</Panel>
@@ -483,9 +539,50 @@ function RolesPage() {
 	);
 }
 
+function GeneralPage() {
+	const current = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
+	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
+	const sharing = useQuery({ queryKey: ["sharing"], queryFn: api.access.sharing });
+	const refetch = useRefetch();
+	const workspace = workspaces.data?.find((candidate) => candidate.id === current.data);
+
+	return (
+		<Stack gap="lg">
+			<PageHeader title="General" description="The workspace's name, and how its records are shared" />
+			<AsyncState query={workspaces} loading={current.isPending}>
+				{workspace && (
+					<WorkspaceSettings
+						key={workspace.id}
+						defaultValues={workspace}
+						logo={workspace.image}
+						onSubmit={async ({ name }) => {
+							await api.workspaces.rename(name);
+							await refetch("workspaces");
+						}}
+					/>
+				)}
+			</AsyncState>
+			<Panel title="Sharing">
+				<AsyncState query={sharing}>
+					<ShareSettings
+						value={sharing.data}
+						onChange={async (value) => {
+							await api.access.saveSharing(value);
+							await refetch("sharing");
+						}}
+					/>
+				</AsyncState>
+			</Panel>
+		</Stack>
+	);
+}
+
 function SsoPage() {
 	const domains = useQuery({ queryKey: ["domains"], queryFn: api.access.domains });
 	const sso = useQuery({ queryKey: ["sso"], queryFn: api.access.sso });
+	const groups = useQuery({ queryKey: ["groups"], queryFn: api.access.groups });
+	const mappings = useQuery({ queryKey: ["group-mappings"], queryFn: api.access.groupMappings });
+	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const refetch = useRefetch();
 	const verified = domains.data?.filter((entry) => entry.status === "verified").map((entry) => entry.domain) ?? [];
@@ -540,6 +637,21 @@ function SsoPage() {
 					</UpgradeGate>
 				</AsyncState>
 			</Panel>
+			{subscription.data?.plan === "business" && (
+				<Panel title="Groups" description="The role each of your identity provider's groups gives its people">
+					<AsyncState query={mappings} loading={groups.isPending || roles.isPending}>
+						<GroupRoleMapping
+							groups={groups.data ?? []}
+							roles={roles.data ?? []}
+							value={mappings.data}
+							onChange={async (value) => {
+								await api.access.saveGroupMappings(value);
+								await refetch("group-mappings");
+							}}
+						/>
+					</AsyncState>
+				</Panel>
+			)}
 		</Stack>
 	);
 }
@@ -615,6 +727,15 @@ function ProfilePage() {
 			<Panel title="Appearance">
 				<AppearanceSettings onChange={api.account.savePreferences} />
 			</Panel>
+			{profile.data && (
+				<Panel title="Your data">
+					<PersonalDataSection
+						email={profile.data.email}
+						onExport={api.account.requestExport}
+						onDelete={api.account.delete}
+					/>
+				</Panel>
+			)}
 		</Stack>
 	);
 }
@@ -916,6 +1037,7 @@ const settingsSections = [
 	{
 		label: "Workspace",
 		items: [
+			{ label: "General", href: `${base}/settings/general`, icon: <IconBuilding size={18} /> },
 			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers size={18} /> },
 			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield size={18} /> },
 			{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey size={18} /> },
@@ -946,6 +1068,7 @@ export function SettingsPages() {
 	return (
 		<SettingsLayout sections={settingsSections} currentPath={pathname} backHref={`${base}/settings`} p="lg">
 			<Routes>
+				<Route path="general" element={<GeneralPage />} />
 				<Route path="members" element={<MembersPage />} />
 				<Route path="roles" element={<RolesPage />} />
 				<Route path="sso" element={<SsoPage />} />

@@ -1,7 +1,6 @@
 import { Stack } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { IconArrowRight, IconTrash } from "@tabler/icons-react";
-import { DataTable } from "mantine-datatable";
 import { useState } from "react";
 import { type FieldDefinition, matchFilters } from "../../../core/filters";
 import { useFieldColumns } from "../../../hooks/useFieldColumns";
@@ -11,6 +10,7 @@ import { type FilterState, useFilters } from "../../../shared/filterScope";
 import type { ViewControls } from "../../../shared/viewState";
 import { FilterBar } from "../../FilterBar/FilterBar";
 import { FilterScope } from "../../FilterScope/FilterScope";
+import { RecordTable } from "../../RecordTable/RecordTable";
 import { SelectionBar } from "../SelectionBar";
 
 const code = `
@@ -22,6 +22,7 @@ import {
   FilterScope,
   type FilterState,
   matchFilters,
+  RecordTable,
   SelectionBar,
   useFieldColumns,
   useFilters,
@@ -29,7 +30,6 @@ import {
   useViewState,
   type ViewControls,
 } from "mantine-blocks";
-import { DataTable } from "mantine-datatable";
 import { useState } from "react";
 
 const statuses = [
@@ -81,7 +81,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
   return (
     <Stack>
       <FilterBar />
-      <DataTable withTableBorder records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
+      <RecordTable records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
       <SelectionBar
         selection={selection}
         aria-label="Selected tasks"
@@ -173,7 +173,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 	return (
 		<Stack>
 			<FilterBar />
-			<DataTable withTableBorder records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
+			<RecordTable records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />
 			<SelectionBar
 				selection={selection}
 				aria-label="Selected tasks"

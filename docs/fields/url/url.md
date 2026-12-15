@@ -16,7 +16,13 @@ A link that opens in a new tab. Anything other than an `http` or `https` address
 
 ## Filter
 
-`TextFilter`: contains, is, or is not.
+Filter with `TextFilter`: contains, is, or is not.
+
+```tsx
+import { TextFilter } from "mantine-blocks";
+```
+
+<!-- demo:TextFilter/usage -->
 
 ## Input
 

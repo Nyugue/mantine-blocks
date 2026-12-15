@@ -27,8 +27,6 @@ import {
 export interface BillingPrice {
 	/** In the currency's smallest unit, such as cents */
 	amount: number;
-	/** ISO 4217 code @default the provider's currency */
-	currency?: string;
 	/** Such as "month" or "year", which `priceLabel` puts in words */
 	interval?: string;
 }
@@ -53,11 +51,13 @@ export interface BillingOverviewProps extends BoxProps, StylesApiProps<BillingOv
 	/** Shown in the status badge, by status @default the status in words */
 	statusLabels?: Record<string, string>;
 	price?: BillingPrice;
+	/** ISO 4217 code of the amounts @default the provider's currency */
+	currency?: string;
 	/** When the plan renews */
 	renewsAt?: DateLike;
 	/** When the plan ends, such as after it was cancelled, in place of `renewsAt` */
 	endsAt?: DateLike;
-	nextInvoice?: { amount: number; currency?: string; dueAt: DateLike };
+	nextInvoice?: { amount: number; dueAt: DateLike };
 	/** The method the plan is paid with, `null` when there's none on file */
 	paymentMethod?: PaymentMethod | null;
 	/** Shows a button to change plan, which may be async: it stays pending and shows the error if it throws */
@@ -114,6 +114,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 		statusNamespace,
 		statusLabels,
 		price,
+		currency,
 		renewsAt,
 		endsAt,
 		nextInvoice,
@@ -156,8 +157,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 	const [settings] = useFormatSettings();
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 	const date = (value: DateLike) => formatDate(value, "date", settings.locale, settings.timeZone, settings);
-	const money = (amount: number, currency?: string) =>
-		formatMoney(amount, currency ?? settings.currency, settings.locale);
+	const money = (amount: number) => formatMoney(amount, currency ?? settings.currency, settings.locale);
 
 	const term = () => {
 		if (endsAt != null) {
@@ -171,7 +171,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 		return undefined;
 	};
 
-	const summary = [price && priceLabel(money(price.amount, price.currency), price.interval), term()].filter(Boolean);
+	const summary = [price && priceLabel(money(price.amount), price.interval), term()].filter(Boolean);
 
 	return (
 		<Paper withBorder p="lg" {...getStyles("root")} {...others}>
@@ -209,7 +209,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 
 			{nextInvoice && (
 				<SimpleGrid cols={{ base: 1, xs: 2 }} mt="lg" {...getStyles("figures")}>
-					<Stat size="sm" label={nextInvoiceLabel} value={money(nextInvoice.amount, nextInvoice.currency)} />
+					<Stat size="sm" label={nextInvoiceLabel} value={money(nextInvoice.amount)} />
 					<Stat size="sm" label={dueLabel} value={date(nextInvoice.dueAt)} />
 				</SimpleGrid>
 			)}

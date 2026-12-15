@@ -57,10 +57,14 @@ export interface ReauthModalProps extends DialogStateProps, StylesApiProps<Reaut
 	providersDescription?: ReactNode;
 	/** @default "Password" */
 	passwordLabel?: string;
+	/** @default "Enter your password" */
+	missingPasswordMessage?: ReactNode;
 	/** Read before each digit's position, such as "Code 1 of 6" @default "Code" */
 	codeLabel?: string;
 	/** Accessible name of each digit of the code @default `${codeLabel} ${position} of ${length}` */
 	digitLabel?: (position: number, length: number) => string;
+	/** Under the digits when the code is sent incomplete @default "Enter every digit of the code" */
+	incompleteCodeMessage?: ReactNode;
 	/** Switches to the password method @default "Use your password instead" */
 	usePasswordLabel?: string;
 	/** Switches to the code method @default "Use your authenticator app instead" */
@@ -92,6 +96,8 @@ const defaultProps = {
 	codeDescription: "Enter the code from your authenticator app.",
 	providersDescription: "Sign in again to continue.",
 	passwordLabel: "Password",
+	missingPasswordMessage: "Enter your password",
+	incompleteCodeMessage: "Enter every digit of the code",
 	codeLabel: "Code",
 	usePasswordLabel: "Use your password instead",
 	useCodeLabel: "Use your authenticator app instead",
@@ -121,8 +127,10 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 		codeDescription,
 		providersDescription,
 		passwordLabel,
+		missingPasswordMessage,
 		codeLabel,
 		digitLabel,
+		incompleteCodeMessage,
 		usePasswordLabel,
 		useCodeLabel,
 		providerLabel,
@@ -273,7 +281,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 								autoComplete="current-password"
 								value={password}
 								onChange={(event) => setPassword(event.currentTarget.value)}
-								error={incomplete}
+								error={incomplete && missingPasswordMessage}
 								readOnly={pending}
 							/>
 						</>
@@ -288,6 +296,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 							onComplete={(value) => submit({ method: "code", code: value })}
 							ariaLabel={codeLabel}
 							digitLabel={digitLabel}
+							message={incomplete && incompleteCodeMessage}
 							error={incomplete || Boolean(failure)}
 							readOnly={pending}
 						/>

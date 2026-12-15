@@ -7,6 +7,7 @@ import {
 	type InputBaseProps,
 	Popover,
 	type PopoverProps,
+	Text,
 	useProps,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
@@ -73,7 +74,9 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 					{...others}
 					aria-label={ariaLabel && (text || placeholder) ? `${ariaLabel}: ${text || placeholder}` : ariaLabel}
 				>
-					{text || <Input.Placeholder>{placeholder}</Input.Placeholder>}
+					<Text span inherit truncate display="block">
+						{text || <Input.Placeholder>{placeholder}</Input.Placeholder>}
+					</Text>
 				</InputBase>
 			</Popover.Target>
 

@@ -1,5 +1,5 @@
-import { PinInput, type PinInputProps } from "@mantine/core";
-import { useState } from "react";
+import { Input, PinInput, type PinInputProps } from "@mantine/core";
+import { type ReactNode, useState } from "react";
 
 export const focusFirstDigit = (index: number) => (index === 0 ? { "data-autofocus": true } : {});
 
@@ -27,24 +27,36 @@ export function useOneTimeCode(length: number) {
 interface OneTimeCodeInputProps extends Omit<PinInputProps, "length" | "value" | "onChange"> {
 	code: ReturnType<typeof useOneTimeCode>;
 	digitLabel?: (position: number, length: number) => string;
+	/** Under the digits while the code is refused */
+	message?: ReactNode;
 }
 
-export function OneTimeCodeInput({ code, autoFocus, digitLabel, getInputProps, ...others }: OneTimeCodeInputProps) {
+export function OneTimeCodeInput({
+	code,
+	autoFocus,
+	digitLabel,
+	message,
+	getInputProps,
+	...others
+}: OneTimeCodeInputProps) {
 	return (
-		<PinInput
-			key={code.attempt}
-			autoFocus={autoFocus || code.attempt > 0}
-			length={code.length}
-			value={code.value}
-			onChange={code.setValue}
-			type="number"
-			oneTimeCode
-			placeholder=""
-			getInputProps={(index) => ({
-				...(digitLabel && { "aria-label": digitLabel(index + 1, code.length) }),
-				...getInputProps?.(index),
-			})}
-			{...others}
-		/>
+		<>
+			<PinInput
+				key={code.attempt}
+				autoFocus={autoFocus || code.attempt > 0}
+				length={code.length}
+				value={code.value}
+				onChange={code.setValue}
+				type="number"
+				oneTimeCode
+				placeholder=""
+				getInputProps={(index) => ({
+					...(digitLabel && { "aria-label": digitLabel(index + 1, code.length) }),
+					...getInputProps?.(index),
+				})}
+				{...others}
+			/>
+			{message && <Input.Error role="alert">{message}</Input.Error>}
+		</>
 	);
 }

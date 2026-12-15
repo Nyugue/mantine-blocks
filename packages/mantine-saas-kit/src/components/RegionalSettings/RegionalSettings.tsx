@@ -74,19 +74,19 @@ const hourCycleOf = (locale: string | undefined): "h12" | "h23" =>
 	new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hour12 ? "h12" : "h23";
 
 // `undefined` for a tag Intl refuses, such as "en_US"
-function languageOf(locale: string) {
+function intlLocale(locale: string | undefined) {
 	try {
-		return new Intl.Locale(locale).language;
+		return locale === undefined ? undefined : new Intl.Locale(locale);
 	} catch {
 		return undefined;
 	}
 }
 
 function closestLocale(locales: { value: string }[], locale: string) {
-	const language = languageOf(locale);
+	const language = intlLocale(locale)?.language;
 	const match =
 		locales.find((option) => option.value === locale) ??
-		locales.find((option) => language !== undefined && languageOf(option.value) === language);
+		locales.find((option) => language !== undefined && intlLocale(option.value)?.language === language);
 
 	return match ? match.value : null;
 }
@@ -144,7 +144,8 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 	});
 
 	// The browser's own locale is unknown to a server, so nothing is picked until the page hydrates
-	const locale = shown.locale ?? (now === null ? undefined : runtimeLocale);
+	const saved = intlLocale(shown.locale)?.toString();
+	const locale = saved ?? (now === null ? undefined : runtimeLocale);
 
 	const pending = (field: keyof RegionalSettingsValue) =>
 		saving.pending && saving.key === field ? <Loader size="xs" /> : undefined;
@@ -181,7 +182,7 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 					label={dateFormatLabel}
 					data={dateFormats.map((format) => ({
 						value: format,
-						label: formatDate(now, "date", shown.locale, shown.timeZone, { dateFormat: format }),
+						label: formatDate(now, "date", saved, shown.timeZone, { dateFormat: format }),
 					}))}
 					value={shown.dateFormat ?? "medium"}
 					allowDeselect={false}

@@ -13,8 +13,8 @@ function Demo() {
 			<Button onClick={open}>Switch to Pro</Button>
 			<Modal opened={opened} onClose={close} title="Switch to Pro">
 				<PlanChangeSummary
-					from={{ name: "Starter", price: { amount: 1900, currency: "EUR", interval: "month" } }}
-					to={{ name: "Pro", price: { amount: 4900, currency: "EUR", interval: "month" } }}
+					from={{ name: "Starter", price: { amount: 1900, interval: "month" } }}
+					to={{ name: "Pro", price: { amount: 4900, interval: "month" } }}
 					lines={[
 						{ label: "Unused time on Starter", amount: -1200 },
 						{ label: "Pro until Jan 14", amount: 4900 },
@@ -46,8 +46,8 @@ function Demo() {
       <Button onClick={open}>Switch to Pro</Button>
       <Modal opened={opened} onClose={close} title="Switch to Pro">
         <PlanChangeSummary
-          from={{ name: "Starter", price: { amount: 1900, currency: "EUR", interval: "month" } }}
-          to={{ name: "Pro", price: { amount: 4900, currency: "EUR", interval: "month" } }}
+          from={{ name: "Starter", price: { amount: 1900, interval: "month" } }}
+          to={{ name: "Pro", price: { amount: 4900, interval: "month" } }}
           lines={[
             { label: "Unused time on Starter", amount: -1200 },
             { label: "Pro until Jan 14", amount: 4900 },
