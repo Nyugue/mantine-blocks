@@ -52,3 +52,4 @@ import { BillingOverview } from "mantine-saas-kit";
 | `action`        | The button to change plan              |
 | `figures`       | The next invoice's amount and due date |
 | `paymentMethod` | The payment method                     |
+| `error`         | The error message                      |

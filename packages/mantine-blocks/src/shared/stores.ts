@@ -1,6 +1,6 @@
 import { type NotificationsStore, notificationsStore } from "@mantine/notifications";
-import { createStore, type MantineStore, useStore } from "@mantine/store";
-import { createContext, use, useCallback, useEffect, useState } from "react";
+import { createStore, type MantineStore } from "@mantine/store";
+import { createContext, use, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import type { createActionStore } from "./actions";
 import type { createShortcutStore } from "./shortcuts";
 
@@ -25,6 +25,7 @@ export const createPreferencesStore = (initial: Preferences = {}): PreferencesSt
 
 const storageKey = "mantine-blocks:preferences";
 const localPreferences = createPreferencesStore();
+const nothingStored: Preferences = {};
 let hydrated = false;
 
 const read = (text: string | null): Preferences => {
@@ -54,7 +55,11 @@ export const PreferencesContext = createContext<PreferencesStore>(localPreferenc
 export function usePreference<Value>(key: string | undefined, defaultValue: Value, ownStore?: PreferencesStore) {
 	const fromContext = use(PreferencesContext);
 	const store = ownStore ?? fromContext;
-	const stored = useStore(store);
+	const stored = useSyncExternalStore(
+		store.subscribe,
+		() => store.getState(),
+		() => (store === localPreferences ? nothingStored : store.getState()),
+	);
 	const [unkeyed, setUnkeyed] = useState(defaultValue);
 
 	useEffect(() => {

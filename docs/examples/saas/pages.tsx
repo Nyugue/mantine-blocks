@@ -3,6 +3,7 @@ import {
 	IconBell,
 	IconCode,
 	IconCreditCard,
+	IconKey,
 	IconPlus,
 	IconShieldLock,
 	IconUser,
@@ -20,6 +21,7 @@ import {
 	ConnectedAccounts,
 	CreateApiKey,
 	CreateWebhook,
+	DomainVerification,
 	InviteMembers,
 	InvoicesTable,
 	MembersTable,
@@ -31,12 +33,14 @@ import {
 	type PricingPlan,
 	PricingTable,
 	ProfileSection,
+	ReauthModal,
 	RecoveryCodes,
 	RoleEditor,
 	RunAttempts,
 	RunsTable,
 	SeatsInput,
 	SessionsList,
+	SsoSetup,
 	UpgradeGate,
 	UsageMeter,
 	WebhookDeliveries,
@@ -164,6 +168,7 @@ function MembersPage() {
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const members = useQuery({ queryKey: ["members"], queryFn: api.members.list });
 	const invites = useQuery({ queryKey: ["invites"], queryFn: api.members.invites });
+	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
 	const refetch = useRefetch();
 
 	return (
@@ -195,7 +200,7 @@ function MembersPage() {
 					members={members.data ?? []}
 					invites={invites.data}
 					roles={roles.data ?? []}
-					currentUserId="usr_1"
+					currentUserId={session.data?.id}
 					onRoleChange={async (member, role) => {
 						await api.members.changeRole(member.id, role);
 						await refetch("members");
@@ -248,9 +253,9 @@ function PlanChange({ current, currentInterval, renewsAt, onDone }: PlanChangePr
 		<PlanChangeSummary
 			from={{
 				name: plans.find((plan) => plan.id === current)?.name ?? current,
-				price: { amount: from, currency: "EUR", interval: currentInterval },
+				price: { amount: from, interval: currentInterval },
 			}}
-			to={{ name: chosen.name, price: { amount: to, currency: "EUR", interval } }}
+			to={{ name: chosen.name, price: { amount: to, interval } }}
 			lines={[
 				{ label: "Unused time on your current plan", amount: credit },
 				{ label: `${chosen.name} for the rest of this period`, amount: charge },
@@ -305,7 +310,6 @@ function BillingPage() {
 						statusLabels={subscriptionStatuses}
 						price={{
 							amount: priceOf(plan.id, subscription.data.interval),
-							currency: "EUR",
 							interval: subscription.data.interval,
 						}}
 						renewsAt={subscription.data.renewsAt}
@@ -313,7 +317,6 @@ function BillingPage() {
 							amount:
 								priceOf(plan.id, subscription.data.interval) +
 								subscription.data.seats * seatPriceOf(plan.id, subscription.data.interval),
-							currency: "EUR",
 							dueAt: subscription.data.renewsAt,
 						}}
 						paymentMethod={paymentMethod.data}
@@ -496,6 +499,67 @@ function RolesPage() {
 	);
 }
 
+function SsoPage() {
+	const domains = useQuery({ queryKey: ["domains"], queryFn: api.access.domains });
+	const sso = useQuery({ queryKey: ["sso"], queryFn: api.access.sso });
+	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
+	const refetch = useRefetch();
+	const verified = domains.data?.filter((entry) => entry.status === "verified").map((entry) => entry.domain) ?? [];
+
+	return (
+		<Stack gap="lg">
+			<PageHeader
+				title="Single sign-on"
+				description="Your company's domains, and signing in through your identity provider"
+			/>
+			<Panel title="Domains">
+				<AsyncState query={domains} loading={domains.isPending}>
+					<DomainVerification
+						domains={domains.data ?? []}
+						onAdd={async (domain) => {
+							await api.access.addDomain(domain);
+							await refetch("domains");
+						}}
+						onVerify={async (domain) => {
+							await api.access.verifyDomain(domain.domain);
+							await refetch("domains");
+						}}
+						onRemove={async (domain) => {
+							await api.access.removeDomain(domain.domain);
+							await refetch("domains");
+						}}
+					/>
+				</AsyncState>
+			</Panel>
+			<Panel title="Identity provider">
+				<AsyncState query={sso} loading={sso.isPending || subscription.isPending}>
+					<UpgradeGate
+						allowed={subscription.data?.plan === "business"}
+						plan="Business"
+						upgradeHref={`${base}/settings/billing`}
+						withPreview
+					>
+						<SsoSetup
+							serviceProvider={{
+								entityId: "https://app.northwind.dev/sso/ws_42",
+								acsUrl: "https://app.northwind.dev/sso/ws_42/acs",
+								redirectUri: "https://app.northwind.dev/sso/ws_42/callback",
+							}}
+							defaultValues={sso.data ?? undefined}
+							domains={verified}
+							onSubmit={async (config) => {
+								await api.access.saveSso(config);
+								await refetch("sso");
+							}}
+							onTest={() => api.access.testSso()}
+						/>
+					</UpgradeGate>
+				</AsyncState>
+			</Panel>
+		</Stack>
+	);
+}
+
 function ProfilePage() {
 	const profile = useQuery({ queryKey: ["profile"], queryFn: api.account.profile });
 	const refetch = useRefetch();
@@ -570,6 +634,7 @@ function TwoFactorSetup({ onDone }: { onDone: () => void }) {
 }
 
 function SecurityPage() {
+	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
 	const mfa = useQuery({ queryKey: ["mfa"], queryFn: api.security.mfa });
 	const [showingCodes, setShowingCodes] = useState(false);
 	const codes = useQuery({
@@ -628,9 +693,14 @@ function SecurityPage() {
 									)}
 								</AsyncState>
 							) : (
-								<Button variant="default" onClick={() => setShowingCodes(true)}>
-									Show recovery codes
-								</Button>
+								<ReauthModal
+									email={session.data?.email}
+									methods={["password", "code"]}
+									onSubmit={(values) => api.auth.reauth(values)}
+									onConfirmed={() => setShowingCodes(true)}
+								>
+									<Button variant="default">Show recovery codes</Button>
+								</ReauthModal>
 							)}
 						</Stack>
 					) : (
@@ -818,6 +888,7 @@ const settingsSections = [
 		items: [
 			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers size={18} /> },
 			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield size={18} /> },
+			{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey size={18} /> },
 			{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard size={18} /> },
 		],
 	},
@@ -846,6 +917,7 @@ export function SettingsPages() {
 			<Routes>
 				<Route path="members" element={<MembersPage />} />
 				<Route path="roles" element={<RolesPage />} />
+				<Route path="sso" element={<SsoPage />} />
 				<Route path="billing" element={<BillingPage />} />
 				<Route path="profile" element={<ProfilePage />} />
 				<Route path="security" element={<SecurityPage />} />

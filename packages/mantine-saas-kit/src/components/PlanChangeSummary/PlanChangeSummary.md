@@ -49,3 +49,4 @@ import { PlanChangeSummary } from "mantine-saas-kit";
 | `total`   | The amount due today                        |
 | `renewal` | What the new plan costs at its next renewal |
 | `footer`  | The buttons                                 |
+| `error`   | The error message                           |

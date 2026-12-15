@@ -76,7 +76,7 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 			{...(others as object)}
 			columns={[
 				{ accessor: "number", title: numberLabel, type: "text" },
-				{ accessor: "issuedAt", title: dateLabel, type: "date", visibleFrom: "sm" },
+				{ accessor: "issuedAt", title: dateLabel, type: "date", visibleFrom: "xs" },
 				{ accessor: "amount", title: amountLabel, type: "money", currency: (invoice) => invoice.currency },
 				{ accessor: "status", title: statusLabel, type: "enum", options: statusOptions, statusNamespace },
 			]}

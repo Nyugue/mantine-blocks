@@ -26,7 +26,7 @@ export interface SignUpValues {
 	password: string;
 }
 
-export type SignUpCardStylesNames = "root" | "inner" | "header" | "title" | "description" | "terms";
+export type SignUpCardStylesNames = "root" | "inner" | "header" | "title" | "description" | "terms" | "error";
 
 export interface SignUpCardProps
 	extends BoxProps,

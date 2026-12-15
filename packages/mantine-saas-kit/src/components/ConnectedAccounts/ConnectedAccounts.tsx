@@ -12,7 +12,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { ConfirmAction, type DateLike, ListRow, RelativeTime, useAsyncAction } from "mantine-blocks";
+import { ConfirmAction, type DateLike, formatDate, ListRow, useAsyncAction, useFormatSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
 import type { SignInProvider } from "../../shared/signInProviders";
 
@@ -42,8 +42,8 @@ export interface ConnectedAccountsProps
 	onDisconnect?: (account: ConnectedAccount) => unknown;
 	/** In place of the account, for a provider without one @default "Not connected" */
 	notConnectedLabel?: string;
-	/** After the account's name @default (date) => <>Connected {date}</> */
-	connectedLabel?: (date: ReactNode) => ReactNode;
+	/** After the account's name @default (date) => `Connected ${date}` */
+	connectedLabel?: (date: string) => string;
 	/** @default "Connect" */
 	connectLabel?: string;
 	/** Names a provider's connect button to screen readers @default (provider) => `Connect ${provider}` */
@@ -66,7 +66,7 @@ export type ConnectedAccountsFactory = Factory<{
 
 const defaultProps = {
 	notConnectedLabel: "Not connected",
-	connectedLabel: (date: ReactNode) => <>Connected {date}</>,
+	connectedLabel: (date: string) => `Connected ${date}`,
 	connectLabel: "Connect",
 	connectProviderLabel: (provider: string) => `Connect ${provider}`,
 	disconnectLabel: "Disconnect",
@@ -79,6 +79,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 	"use memo";
 
 	const props = useProps("ConnectedAccounts", defaultProps, _props);
+	const [settings] = useFormatSettings();
 	const {
 		providers,
 		accounts,
@@ -136,16 +137,17 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 							<ListRow
 								label={provider.label}
 								description={
-									!account ? (
-										notConnectedLabel
-									) : account.name || account.connectedAt !== undefined ? (
-										<>
-											{account.name}
-											{account.name && account.connectedAt !== undefined && " · "}
-											{account.connectedAt !== undefined &&
-												connectedLabel(<RelativeTime value={account.connectedAt} inherit />)}
-										</>
-									) : undefined
+									account
+										? [
+												account.name,
+												account.connectedAt !== undefined &&
+													connectedLabel(
+														formatDate(account.connectedAt, "date", settings.locale, settings.timeZone, settings),
+													),
+											]
+												.filter(Boolean)
+												.join(" · ") || undefined
+										: notConnectedLabel
 								}
 								leftSection={
 									provider.icon && (

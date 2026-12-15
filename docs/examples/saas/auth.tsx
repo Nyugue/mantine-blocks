@@ -9,11 +9,12 @@ import {
 	MfaChallengeCard,
 	passwordRules,
 	ResetPasswordCard,
+	SessionExpiredCard,
 	SignInCard,
 	SignUpCard,
 } from "mantine-saas-kit";
 import type { ReactNode } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { api } from "./api";
 import { base } from "./base";
 
@@ -60,7 +61,7 @@ export function SignInPage() {
 				}}
 				onSubmit={async (values) => {
 					if (values.method === "link") {
-						await api.auth.sendReset(values.email);
+						await api.auth.sendLink(values.email);
 						navigate(`${base}/check-email`, { state: { email: values.email } });
 						return;
 					}
@@ -129,7 +130,7 @@ export function CheckEmailPage() {
 		<CheckEmailCard
 			email={email}
 			description={(address) => `We sent a link to ${address}. Open it on this device to carry on.`}
-			onResend={() => api.auth.sendReset(email)}
+			onResend={() => api.auth.sendLink(email)}
 			signInHref={`${base}/sign-in`}
 		/>
 	);
@@ -196,4 +197,13 @@ export function InvitePage() {
 			)}
 		</AsyncState>
 	);
+}
+
+export function SessionExpiredPage() {
+	const account = useQuery({ queryKey: ["last-account"], queryFn: api.auth.lastAccount });
+
+	if (account.isPending) return null;
+	if (!account.data) return <Navigate to={`${base}/sign-in`} replace />;
+
+	return <SessionExpiredCard email={account.data} signInHref={`${base}/sign-in`} />;
 }

@@ -2,7 +2,7 @@ import { Alert, Paper, type PaperProps, Stack, Text, Title } from "@mantine/core
 import type { CSSProperties, ReactNode } from "react";
 
 interface AuthCardProps extends PaperProps {
-	getStyles: (selector: "root" | "inner" | "header" | "title" | "description") => {
+	getStyles: (selector: "root" | "inner" | "header" | "title" | "description" | "error") => {
 		className: string;
 		style: CSSProperties;
 	};
@@ -40,7 +40,7 @@ export function AuthCard({ getStyles, title, description, failure, onSubmit, chi
 				</div>
 
 				{failure && (
-					<Alert color="danger" variant="light" role="alert">
+					<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
 						{failure}
 					</Alert>
 				)}

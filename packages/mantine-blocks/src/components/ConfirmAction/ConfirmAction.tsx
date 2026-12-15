@@ -18,7 +18,7 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
-import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { type AriaAttributes, cloneElement, type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import type { FieldDefinition } from "../../core/filters";
 import { type Trigger, useAsyncAction, withTrigger } from "../../shared/asyncAction";
 import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
@@ -29,7 +29,10 @@ import { PermissionGate } from "../PermissionGate/PermissionGate";
 
 export type ConfirmActionStylesNames = "title" | "body" | "description" | "error" | "actions";
 
-export interface ConfirmActionProps extends DialogStateProps, StylesApiProps<ConfirmActionFactory> {
+export interface ConfirmActionProps
+	extends DialogStateProps,
+		StylesApiProps<ConfirmActionFactory>,
+		Pick<AriaAttributes, "aria-label" | "aria-labelledby" | "aria-describedby"> {
 	/** The trigger, usually a button, which opens the confirmation on click. A function gets `open` and returns the trigger, for a button inside a wrapper such as a `Tooltip`. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }> | ((open: () => void) => ReactElement<object>);
 	/** Title and confirm button, such as "Delete issues" */
@@ -264,6 +267,9 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 		disabledReason,
 		fields = noFields,
 		errorMessage,
+		"aria-label": ariaLabel,
+		"aria-labelledby": ariaLabelledby,
+		"aria-describedby": ariaDescribedby,
 		classNames,
 		styles,
 		unstyled,
@@ -288,9 +294,15 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const open = () => setOpened(true);
-	const trigger = (typeof children === "function" ? children(open) : withTrigger(children, open)) as
-		| Trigger
+	const own = (typeof children === "function" ? children(open) : withTrigger(children, open)) as
+		| ReactElement<AriaAttributes>
 		| undefined;
+	const named = Boolean(own?.props["aria-label"] || own?.props["aria-labelledby"]);
+	const trigger = (own &&
+		cloneElement(own, {
+			...(!named && { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby }),
+			"aria-describedby": [own.props["aria-describedby"], ariaDescribedby].filter(Boolean).join(" ") || undefined,
+		})) as Trigger | undefined;
 
 	if (disabledReason)
 		return trigger ? <PermissionGate disabledReason={disabledReason}>{trigger}</PermissionGate> : null;

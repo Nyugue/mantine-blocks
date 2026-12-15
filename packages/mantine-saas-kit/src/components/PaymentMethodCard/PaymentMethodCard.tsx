@@ -15,8 +15,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconBuildingBank, IconCreditCard } from "@tabler/icons-react";
-import { humanize, useAsyncAction, useFormatSettings } from "mantine-blocks";
-import { type ReactNode, useEffect, useState } from "react";
+import { humanize, useAsyncAction, useFormatSettings, useNow } from "mantine-blocks";
+import type { ReactNode } from "react";
 
 export type PaymentMethod =
 	| {
@@ -30,7 +30,15 @@ export type PaymentMethod =
 	  }
 	| { type: "sepa_debit"; last4: string; bank?: string };
 
-export type PaymentMethodCardStylesNames = "root" | "icon" | "body" | "label" | "details" | "expiry" | "action";
+export type PaymentMethodCardStylesNames =
+	| "root"
+	| "icon"
+	| "body"
+	| "label"
+	| "details"
+	| "expiry"
+	| "action"
+	| "error";
 
 export interface PaymentMethodCardProps
 	extends BoxProps,
@@ -137,11 +145,8 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 
 	const [{ locale }] = useFormatSettings();
 	const { pending, failure, run } = useAsyncAction(errorMessage);
-	const [thisMonth, setThisMonth] = useState<number | null>(null);
-
-	useEffect(() => {
-		setThisMonth(monthOf(new Date()));
-	}, []);
+	const now = useNow();
+	const thisMonth = now === null ? null : monthOf(new Date(now));
 
 	const card = method?.type === "card" ? method : undefined;
 	const expiry = card ? new Date(card.expYear, card.expMonth - 1, 1) : undefined;
@@ -210,7 +215,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 			</Group>
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert" mt="xs">
+				<Text size="sm" c="danger" role="alert" mt="xs" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}

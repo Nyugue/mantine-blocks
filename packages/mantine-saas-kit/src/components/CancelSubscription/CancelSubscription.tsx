@@ -25,7 +25,14 @@ import {
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 
-export type CancelSubscriptionStylesNames = "body" | "reasons" | "comment" | "offer" | "consequence" | "actions";
+export type CancelSubscriptionStylesNames =
+	| "body"
+	| "reasons"
+	| "comment"
+	| "offer"
+	| "consequence"
+	| "actions"
+	| "error";
 
 export interface CancellationReason {
 	value: string;
@@ -220,7 +227,7 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 							)}
 
 							{failure && (
-								<Alert color="danger" variant="light">
+								<Alert color="danger" variant="light" {...getStyles("error")}>
 									{failure}
 								</Alert>
 							)}

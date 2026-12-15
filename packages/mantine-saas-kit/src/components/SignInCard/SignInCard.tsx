@@ -28,7 +28,7 @@ export interface SignInValues {
 	password?: string;
 }
 
-export type SignInCardStylesNames = "root" | "inner" | "header" | "title" | "description";
+export type SignInCardStylesNames = "root" | "inner" | "header" | "title" | "description" | "error";
 
 export interface SignInCardProps
 	extends BoxProps,

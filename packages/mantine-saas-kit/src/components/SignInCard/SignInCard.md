@@ -53,3 +53,4 @@ import { SignInCard } from "mantine-saas-kit";
 | `header`      | The title and the description                       |
 | `title`       | The heading                                         |
 | `description` | The text under the heading                          |
+| `error`       | The error message                                   |

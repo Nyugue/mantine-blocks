@@ -18,7 +18,16 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconKey, IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
-import { ConfirmAction, type DateLike, ListRow, RelativeTime, useAsyncAction } from "mantine-blocks";
+import {
+	ConfirmAction,
+	type DateLike,
+	formatDate,
+	formatRelative,
+	ListRow,
+	useAsyncAction,
+	useFormatSettings,
+	useNow,
+} from "mantine-blocks";
 import type { ReactNode } from "react";
 
 export interface Passkey {
@@ -43,10 +52,10 @@ export interface PasskeysListProps extends BoxProps, StylesApiProps<PasskeysList
 	addLabel?: string;
 	/** Shown while there's no passkey @default "No passkeys yet" */
 	emptyLabel?: ReactNode;
-	/** @default (date) => <>Added {date}</> */
-	createdLabel?: (date: ReactNode) => ReactNode;
-	/** @default (date) => <>Last used {date}</> */
-	lastUsedLabel?: (date: ReactNode) => ReactNode;
+	/** The date it was added, formatted @default (date) => `Added ${date}` */
+	createdLabel?: (date: string) => string;
+	/** How long ago it was last used, or its date before the page loads @default (date) => `Last used ${date}` */
+	lastUsedLabel?: (date: string) => string;
 	/** Names the button and its dialog @default (name) => `Rename ${name}` */
 	renameLabel?: (name: string) => string;
 	/** Label of the dialog's field @default "Name" */
@@ -70,8 +79,8 @@ export type PasskeysListFactory = Factory<{
 const defaultProps = {
 	addLabel: "Add a passkey",
 	emptyLabel: "No passkeys yet",
-	createdLabel: (date: ReactNode) => <>Added {date}</>,
-	lastUsedLabel: (date: ReactNode) => <>Last used {date}</>,
+	createdLabel: (date: string) => `Added ${date}`,
+	lastUsedLabel: (date: string) => `Last used ${date}`,
 	renameLabel: (name: string) => `Rename ${name}`,
 	nameLabel: "Name",
 	saveLabel: "Save",
@@ -84,6 +93,8 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 	"use memo";
 
 	const props = useProps("PasskeysList", defaultProps, _props);
+	const [settings] = useFormatSettings();
+	const now = useNow(60_000);
 	const {
 		passkeys,
 		onAdd,
@@ -108,6 +119,15 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
+
+	const date = (value: DateLike) => formatDate(value, "date", settings.locale, settings.timeZone, settings);
+	const ago = (value: DateLike) => (now === null ? date(value) : formatRelative(value, now, settings.locale));
+	const describe = (passkey: Passkey) => {
+		const parts: string[] = [];
+		if (passkey.createdAt !== undefined) parts.push(createdLabel(date(passkey.createdAt)));
+		if (passkey.lastUsedAt !== undefined) parts.push(lastUsedLabel(ago(passkey.lastUsedAt)));
+		return parts.length > 0 ? parts.join(" · ") : undefined;
+	};
 
 	const getStyles = useStyles<PasskeysListFactory>({
 		name: "PasskeysList",
@@ -158,17 +178,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 							>
 								<ListRow
 									label={passkey.name}
-									description={
-										(passkey.createdAt !== undefined || passkey.lastUsedAt !== undefined) && (
-											<>
-												{passkey.createdAt !== undefined &&
-													createdLabel(<RelativeTime value={passkey.createdAt} inherit />)}
-												{passkey.createdAt !== undefined && passkey.lastUsedAt !== undefined && " · "}
-												{passkey.lastUsedAt !== undefined &&
-													lastUsedLabel(<RelativeTime value={passkey.lastUsedAt} inherit />)}
-											</>
-										)
-									}
+									description={describe(passkey)}
 									leftSection={
 										<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
 											<IconKey size="1.25em" aria-hidden />

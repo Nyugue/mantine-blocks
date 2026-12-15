@@ -16,7 +16,15 @@ import { type ReactNode, useRef, useState } from "react";
 import { AuthCard } from "../../shared/AuthCard";
 import { CheckEmailCard, type CheckEmailCardProps } from "../CheckEmailCard/CheckEmailCard";
 
-export type ForgotPasswordCardStylesNames = "root" | "inner" | "header" | "title" | "description";
+export type ForgotPasswordCardStylesNames =
+	| "root"
+	| "inner"
+	| "icon"
+	| "header"
+	| "title"
+	| "description"
+	| "error"
+	| "resent";
 
 export interface ForgotPasswordCardProps
 	extends BoxProps,
@@ -128,6 +136,7 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 
 		return (
 			<CheckEmailCard
+				__staticSelector="ForgotPasswordCard"
 				ref={focus}
 				tabIndex={-1}
 				email={sentTo}

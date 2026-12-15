@@ -6,12 +6,13 @@ import { PaymentFailedBanner, saasStatuses, TrialEndingBanner, WorkspaceSwitcher
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
-import { api, workspaces } from "./api";
+import { api } from "./api";
 import {
 	CheckEmailPage,
 	ForgotPasswordPage,
 	InvitePage,
 	ResetPasswordPage,
+	SessionExpiredPage,
 	SignInPage,
 	SignUpPage,
 	TwoFactorPage,
@@ -110,6 +111,7 @@ function AppLayout() {
 	const queryClient = useQueryClient();
 	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
 	const workspace = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
+	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 
 	if (session.isPending) {
@@ -120,7 +122,7 @@ function AppLayout() {
 		);
 	}
 
-	if (!session.data) return <Navigate to={`${base}/sign-in`} replace />;
+	if (!session.data) return <Navigate to={`${base}/session-expired`} replace />;
 
 	return (
 		<AppFrame
@@ -130,7 +132,7 @@ function AppLayout() {
 			currentPath={pathname}
 			switcher={
 				<WorkspaceSwitcher
-					workspaces={workspaces}
+					workspaces={workspaces.data ?? []}
 					value={workspace.data ?? null}
 					onChange={async (id) => {
 						await api.workspaces.switch(id);
@@ -143,9 +145,7 @@ function AppLayout() {
 					<SystemBanner kind="environment">
 						A made-up analytics product built with the SaaS kit, on data that resets when you reload.
 					</SystemBanner>
-					{subscription.data?.trialEndsAt && (
-						<TrialEndingBanner endsAt={subscription.data.trialEndsAt} choosePlanHref={`${base}/settings/billing`} />
-					)}
+					<TrialEndingBanner endsAt={subscription.data?.trialEndsAt} choosePlanHref={`${base}/settings/billing`} />
 					{subscription.data?.failedPayment && (
 						<PaymentFailedBanner
 							amount={subscription.data.failedPayment.amount}
@@ -197,6 +197,7 @@ export default function SaasApp() {
 						<Route path="forgot-password" element={<ForgotPasswordPage />} />
 						<Route path="reset-password" element={<ResetPasswordPage />} />
 						<Route path="two-factor" element={<TwoFactorPage />} />
+						<Route path="session-expired" element={<SessionExpiredPage />} />
 						<Route path="invite" element={<InvitePage />} />
 					</Route>
 					<Route path="*" element={<AppLayout />} />

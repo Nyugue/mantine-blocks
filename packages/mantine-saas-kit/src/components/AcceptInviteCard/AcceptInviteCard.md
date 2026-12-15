@@ -49,3 +49,5 @@ import { AcceptInviteCard } from "mantine-saas-kit";
 | `description` | The text under the heading                           |
 | `details`     | Who invited, the role and the address                |
 | `actions`     | The accept and decline buttons                       |
+| `error`       | The error message                                    |
+| `expired`     | The notice that the invite expired                   |

@@ -46,3 +46,6 @@ Once the link is sent, the card renders a `CheckEmailCard`, which takes the same
 | `header`      | The title and the description                      |
 | `title`       | The heading                                        |
 | `description` | The text under the heading                         |
+| `error`       | The error message                                  |
+| `icon`        | The envelope, once the link is sent                |
+| `resent`      | The message once the email is sent again           |

@@ -15,7 +15,7 @@ import { AuthCard } from "../../shared/AuthCard";
 import type { PasswordRule } from "../../shared/passwordRules";
 import { NewPasswordInput } from "../NewPasswordInput/NewPasswordInput";
 
-export type ResetPasswordCardStylesNames = "root" | "inner" | "header" | "title" | "description";
+export type ResetPasswordCardStylesNames = "root" | "inner" | "header" | "title" | "description" | "error";
 
 export interface ResetPasswordCardProps
 	extends BoxProps,

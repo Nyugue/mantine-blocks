@@ -7,4 +7,5 @@ export const saasStatuses = {
 	subscription: { trialing: "info", active: "success", past_due: "warning", unpaid: "danger", canceled: "neutral" },
 	delivery: { succeeded: "success", failed: "danger", pending: "info" },
 	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger", canceled: "neutral" },
+	domain: { pending: "warning", verified: "success", failed: "danger" },
 } satisfies Statuses;

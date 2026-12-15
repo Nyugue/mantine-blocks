@@ -7,7 +7,6 @@ import {
 	Group,
 	genericFactory,
 	type MantineBreakpoint,
-	type MantineTheme,
 	Menu,
 	Skeleton,
 	Text,
@@ -18,6 +17,7 @@ import {
 	VisuallyHidden,
 } from "@mantine/core";
 import { IconDots } from "@tabler/icons-react";
+import clsx from "clsx";
 import { DataTable, type DataTableColumn, type DataTableProps, getRecordId } from "mantine-datatable";
 import { type ReactNode, type Ref, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
@@ -35,6 +35,7 @@ import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 import { RecordDrawer } from "../RecordDrawer/RecordDrawer";
+import classes from "./RecordTable.module.css";
 
 export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	/** Shows each value as this field type does, such as "money" or "date". `render` replaces it. */
@@ -49,7 +50,7 @@ export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	statusNamespace?: string;
 	/** Links each cell, through the provider's `linkComponent`. `undefined` leaves that record's cell plain. */
 	href?: (record: Row) => string | undefined;
-	/** Hides the column under this breakpoint, as Mantine's `visibleFrom` does */
+	/** Hides the column while the table is narrower than this breakpoint */
 	visibleFrom?: MantineBreakpoint;
 };
 
@@ -407,10 +408,16 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		visibleFrom,
 		...rest
 	}: RecordTableColumn<Row>) => {
+		const hide = visibleFrom && classes[visibleFrom];
+		const { cellsClassName } = rest;
 		const column = {
 			...rest,
-			...(visibleFrom && {
-				visibleMediaQuery: (theme: MantineTheme) => `(min-width: ${theme.breakpoints[visibleFrom]})`,
+			...(hide && {
+				titleClassName: clsx(rest.titleClassName, hide),
+				cellsClassName:
+					typeof cellsClassName === "function"
+						? (record: Row, index: number) => clsx(cellsClassName(record, index), hide)
+						: clsx(cellsClassName, hide),
 			}),
 		};
 		const name = String(column.accessor);
@@ -509,6 +516,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		return (
 			<DataTable
 				{...(pick(others, placeholderProps) as object)}
+				className={clsx(classes.root, others.className)}
 				aria-busy
 				noRecordsText=""
 				idAccessor="row"
@@ -520,13 +528,14 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				})}
 				columns={[
 					...layout.effectiveColumns.map(
-						({ accessor, title, width, textAlign, hidden, visibleMediaQuery }, column) => ({
+						({ accessor, title, width, textAlign, hidden, titleClassName, cellsClassName }, column) => ({
 							accessor: String(accessor),
 							title,
 							width,
 							textAlign,
 							hidden,
-							visibleMediaQuery,
+							titleClassName,
+							cellsClassName: typeof cellsClassName === "string" ? cellsClassName : undefined,
 							render: ({ row }: { row: number }) => (
 								<Skeleton
 									height={12}
@@ -546,6 +555,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		<DataTable<Row>
 			pinLastColumn={withActions && wide}
 			{...(others as object)}
+			className={clsx(classes.root, others.className)}
 			onRowClick={onRowClick}
 			minHeight={minHeight}
 			noRecordsText={noRecordsText}

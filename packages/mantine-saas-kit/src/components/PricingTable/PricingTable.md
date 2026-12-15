@@ -47,3 +47,4 @@ import { PricingTable } from "mantine-saas-kit";
 | `price`       | The price and its period                |
 | `list`        | The features                            |
 | `footer`      | The button, or the current plan's label |
+| `error`       | The error message                       |

@@ -1,6 +1,6 @@
 # NewPasswordInput
 
-<!-- description: Password field with a checklist of rules under it, from passwordRules in core or your own -->
+<!-- description: Password field with a checklist of rules under it, from `passwordRules` or your own -->
 
 ```tsx
 import { NewPasswordInput, passwordRules } from "mantine-saas-kit";

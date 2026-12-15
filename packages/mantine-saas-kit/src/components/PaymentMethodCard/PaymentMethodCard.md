@@ -44,3 +44,4 @@ import { PaymentMethodCard } from "mantine-saas-kit";
 | `details` | The holder or bank, and the expiry           |
 | `expiry`  | The expiry, coloured when it's close or past |
 | `action`  | The button to update or add a payment method |
+| `error`   | The error message                            |

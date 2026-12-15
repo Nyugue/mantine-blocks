@@ -54,3 +54,4 @@ import { SignUpCard } from "mantine-saas-kit";
 | `title`       | The heading                                         |
 | `description` | The text under the heading                          |
 | `terms`       | The text under the button                           |
+| `error`       | The error message                                   |

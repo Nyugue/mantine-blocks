@@ -40,7 +40,8 @@ export type PlanChangeSummaryStylesNames =
 	| "line"
 	| "total"
 	| "renewal"
-	| "footer";
+	| "footer"
+	| "error";
 
 export interface PlanChangeSummaryProps
 	extends BoxProps,
@@ -209,7 +210,7 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 				</div>
 
 				{failure && (
-					<Alert color="danger" variant="light" role="alert">
+					<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
 						{failure}
 					</Alert>
 				)}

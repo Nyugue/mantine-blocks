@@ -126,6 +126,7 @@ import {
 	ConnectedAccounts,
 	CreateApiKey,
 	CreateWebhook,
+	DomainVerification,
 	ForgotPasswordCard,
 	InviteMembers,
 	InvoicesTable,
@@ -142,15 +143,18 @@ import {
 	PricingTable,
 	ProfileSection,
 	passwordRules,
+	ReauthModal,
 	RecoveryCodes,
 	ResetPasswordCard,
 	RoleEditor,
 	RunAttempts,
 	RunsTable,
 	SeatsInput,
+	SessionExpiredCard,
 	SessionsList,
 	SignInCard,
 	SignUpCard,
+	SsoSetup,
 	TrialEndingBanner,
 	UpgradeGate,
 	UsageMeter,
@@ -1073,6 +1077,45 @@ const componentPreviews: Record<string, ReactNode> = {
 	MfaChallengeCard: (
 		<Zoom factor={0.4}>
 			<MfaChallengeCard maw={380} mx="auto" signInHref="#" onSubmit={noop} />
+		</Zoom>
+	),
+	ReauthModal: (
+		<ReauthModal email="ada@acme.com" onSubmit={noop}>
+			<Button variant="default">Show recovery codes</Button>
+		</ReauthModal>
+	),
+	SessionExpiredCard: (
+		<Zoom factor={0.4}>
+			<SessionExpiredCard maw={380} mx="auto" email="ada@acme.com" signInHref="#" />
+		</Zoom>
+	),
+	DomainVerification: (
+		<Zoom factor={0.55}>
+			<DomainVerification
+				w={620}
+				domains={[
+					{ domain: "acme.com", status: "verified", verifiedAt: "2026-02-01T10:00:00Z" },
+					{
+						domain: "acme.io",
+						status: "pending",
+						record: { type: "TXT", name: "_acme-challenge.acme.io", value: "acme-verify=8f2c1d" },
+					},
+				]}
+				onAdd={noop}
+				onVerify={noop}
+				onRemove={noop}
+			/>
+		</Zoom>
+	),
+	SsoSetup: (
+		<Zoom factor={0.45}>
+			<SsoSetup
+				w={620}
+				serviceProvider={{ entityId: "https://app.acme.com/sso/ws_42", acsUrl: "https://app.acme.com/sso/ws_42/acs" }}
+				defaultValues={{ protocol: "saml", metadataUrl: "https://login.acme.com/saml/metadata", enforced: false }}
+				domains={["acme.com"]}
+				onSubmit={noop}
+			/>
 		</Zoom>
 	),
 	MfaSetup: (

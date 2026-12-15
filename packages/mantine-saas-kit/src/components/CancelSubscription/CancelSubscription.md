@@ -51,3 +51,4 @@ import { CancelSubscription } from "mantine-saas-kit";
 | `offer`       | The offer step              |
 | `consequence` | What cancelling does        |
 | `actions`     | The buttons at the bottom   |
+| `error`       | The error message           |

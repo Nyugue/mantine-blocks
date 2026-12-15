@@ -311,7 +311,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					accessor: "mfa",
 					title: mfaLabel,
 					hidden: !withMfa,
-					visibleFrom: "sm",
+					visibleFrom: "xs",
 					render: (member) =>
 						member.invite || member.mfa === undefined ? (
 							emptyValue
@@ -329,7 +329,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					title: lastActiveLabel,
 					sortable,
 					hidden: !withLastActive,
-					visibleFrom: "xl",
+					visibleFrom: "md",
 					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
 				},
 			]}

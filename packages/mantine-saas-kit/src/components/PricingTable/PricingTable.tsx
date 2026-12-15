@@ -52,7 +52,8 @@ export type PricingTableStylesNames =
 	| "description"
 	| "price"
 	| "list"
-	| "footer";
+	| "footer"
+	| "error";
 
 export interface PricingTableProps
 	extends Omit<SimpleGridProps, "children" | "onSelect" | "classNames" | "styles" | "vars" | "unstyled" | "attributes">,
@@ -270,7 +271,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 			</SimpleGrid>
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert">
+				<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}

@@ -32,7 +32,9 @@ export type AcceptInviteCardStylesNames =
 	| "title"
 	| "description"
 	| "details"
-	| "actions";
+	| "actions"
+	| "error"
+	| "expired";
 
 export interface AcceptInviteCardProps
 	extends BoxProps,
@@ -189,13 +191,13 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 				)}
 
 				{failure && (
-					<Alert color="danger" variant="light" role="alert">
+					<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
 						{failure}
 					</Alert>
 				)}
 
 				{expired ? (
-					<Alert color="warning" variant="light">
+					<Alert color="warning" variant="light" {...getStyles("expired")}>
 						{expiredMessage}
 					</Alert>
 				) : (

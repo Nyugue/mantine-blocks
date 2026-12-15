@@ -20,7 +20,15 @@ import { IconMail } from "@tabler/icons-react";
 import { formatNumber, useAsyncAction, useBlocksSettings, useFormatSettings } from "mantine-blocks";
 import { type ReactNode, useId, useState } from "react";
 
-export type CheckEmailCardStylesNames = "root" | "inner" | "icon" | "header" | "title" | "description";
+export type CheckEmailCardStylesNames =
+	| "root"
+	| "inner"
+	| "icon"
+	| "header"
+	| "title"
+	| "description"
+	| "error"
+	| "resent";
 
 export interface CheckEmailCardProps
 	extends BoxProps,
@@ -48,6 +56,7 @@ export interface CheckEmailCardProps
 	signInLabel?: string;
 	/** Shown when `onResend` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	__staticSelector?: string;
 }
 
 export type CheckEmailCardFactory = Factory<{
@@ -83,6 +92,7 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 		resentMessage,
 		signInLabel,
 		errorMessage,
+		__staticSelector,
 		classNames,
 		className,
 		style,
@@ -94,7 +104,7 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 	} = props;
 
 	const getStyles = useStyles<CheckEmailCardFactory>({
-		name: "CheckEmailCard",
+		name: ["CheckEmailCard", __staticSelector],
 		classes: {},
 		props,
 		className,
@@ -148,13 +158,13 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 				</div>
 
 				{resend.failure && (
-					<Alert color="danger" variant="light" role="alert">
+					<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
 						{resend.failure}
 					</Alert>
 				)}
 
 				{resent && !resend.pending && (
-					<Alert color="success" variant="light" role="status">
+					<Alert color="success" variant="light" role="status" {...getStyles("resent")}>
 						{resentMessage}
 					</Alert>
 				)}

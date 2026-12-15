@@ -13,10 +13,12 @@ import type {
 	RoleDraft,
 	Run,
 	RunAttempt,
+	SsoConfig,
 	WebhookDelivery,
 	WebhookEndpoint,
 	WebhookEventType,
 	Workspace,
+	WorkspaceDomain,
 	WorkspaceInvite,
 	WorkspaceMember,
 } from "mantine-saas-kit";
@@ -180,8 +182,10 @@ const db = {
 			mfa: false,
 			lastActiveAt: new Date(now - 40 * day),
 		},
-	] as WorkspaceMember[],
-	invites: [{ id: "inv_1", email: "emma@northwind.dev", role: "member" }] as WorkspaceInvite[],
+	] satisfies WorkspaceMember[] as WorkspaceMember[],
+	invites: [
+		{ id: "inv_1", email: "emma@northwind.dev", role: "member" },
+	] satisfies WorkspaceInvite[] as WorkspaceInvite[],
 	workspace: "ws_northwind",
 	subscriptions: {
 		ws_northwind: { plan: "pro", interval: "month", status: "active", renewsAt: new Date(now + 12 * day), seats: 6 },
@@ -207,7 +211,7 @@ const db = {
 		{ value: "admin", label: "Admin" },
 		{ value: "member", label: "Member" },
 		{ value: "viewer", label: "Viewer" },
-	] as Role[],
+	] satisfies Role[] as Role[],
 	grants: {
 		owner: permissions.map((permission) => permission.value),
 		admin: ["reports.run", "reports.export", "members.invite", "members.manage", "developers.keys"],
@@ -243,6 +247,15 @@ const db = {
 	events: 812_400,
 	mfa: { enabled: true, recoveryCodes: codes() },
 	avatar: null as string | null,
+	domains: [
+		{ domain: "northwind.dev", status: "verified", verifiedAt: new Date(now - 300 * day) },
+		{
+			domain: "northwind.io",
+			status: "pending",
+			record: { type: "TXT", name: "_northwind-challenge.northwind.io", value: "nw-verify=8f2c1d" },
+		},
+	] satisfies WorkspaceDomain[] as WorkspaceDomain[],
+	sso: undefined as SsoConfig | undefined,
 	passkeys: [
 		{ id: "pk_1", name: "MacBook Touch ID", createdAt: new Date(now - 120 * day), lastUsedAt: new Date(now - 2 * day) },
 		{ id: "pk_2", name: "YubiKey 5C", createdAt: new Date(now - 300 * day), lastUsedAt: new Date(now - 41 * day) },
@@ -299,7 +312,7 @@ const db = {
 			createdAt: new Date(now - 30 * day),
 			lastUsedAt: null,
 		},
-	] as ApiKey[],
+	] satisfies ApiKey[] as ApiKey[],
 	webhooks: [
 		{
 			id: "wh_1",
@@ -318,7 +331,7 @@ const db = {
 			lastDeliveryAt: new Date(now - 2 * day),
 			lastStatus: "failed",
 		},
-	] as WebhookEndpoint[],
+	] satisfies WebhookEndpoint[] as WebhookEndpoint[],
 	deliveries: [
 		{
 			id: "dlv_3",
@@ -327,7 +340,7 @@ const db = {
 			responseStatus: 200,
 			duration: 182,
 			attempt: 1,
-			at: new Date(now - 20 * 60_000),
+			sentAt: new Date(now - 20 * 60_000),
 			request: { type: "report.ready", report: { id: "rep_81", name: "Weekly signups" } },
 			response: { ok: true },
 		},
@@ -349,11 +362,11 @@ const db = {
 			responseStatus: 200,
 			duration: 240,
 			attempt: 1,
-			at: new Date(now - 7 * day),
+			sentAt: new Date(now - 7 * day),
 			request: { type: "report.ready", report: { id: "rep_80", name: "Weekly signups" } },
 			response: { ok: true },
 		},
-	] as WebhookDelivery[],
+	] satisfies WebhookDelivery[] as WebhookDelivery[],
 	runs: [
 		{ id: "run_5", name: "Weekly signups report", status: "running", attempt: 1, startedAt: new Date(now - 90_000) },
 		{
@@ -375,7 +388,7 @@ const db = {
 			duration: 38_500,
 		},
 		{ id: "run_2", name: "Usage rollup", status: "queued", attempt: 1 },
-	] as Run[],
+	] satisfies Run[] as Run[],
 	attempts: {
 		run_5: [{ number: 1, status: "running", startedAt: new Date(now - 90_000) }],
 		run_4: [
@@ -416,6 +429,12 @@ function codes() {
 }
 
 let signedIn = false;
+const accountKey = "northwind:account";
+
+const enterSession = () => {
+	signedIn = true;
+	sessionStorage.setItem(accountKey, user.email);
+};
 
 const currentSubscription = () => {
 	const subscription = db.subscriptions[db.workspace];
@@ -434,23 +453,31 @@ export const api = {
 		verify: async (code: string) => {
 			await wait();
 			if (code === "000000") fail("That code didn't work. Check the app and try again.");
-			signedIn = true;
+			enterSession();
 		},
 		signInWith: async (provider: string) => {
 			await wait(700);
 			if (provider === "github") fail("GitHub didn't let you in. Try again, or use your email.");
-			signedIn = true;
+			enterSession();
 		},
 		completeSignIn: async () => {
-			signedIn = true;
+			enterSession();
 		},
 		signOut: async () => {
 			signedIn = false;
+			sessionStorage.removeItem(accountKey);
+		},
+		lastAccount: async () => sessionStorage.getItem(accountKey),
+		reauth: async ({ password, code }: { password?: string; code?: string }) => {
+			await wait();
+			if (password === "wrong") fail("That password isn't right.");
+			if (code === "000000") fail("That code didn't work. Check the app and try again.");
 		},
 		signUp: async ({ email }: { email: string }) => {
 			await wait();
 			if (email === "taken@example.com") fail("An account already uses this email.");
 		},
+		sendLink: async (_email: string) => wait(),
 		sendReset: async (_email: string) => wait(),
 		resetPassword: async (_password: string) => wait(),
 	},
@@ -478,7 +505,43 @@ export const api = {
 			db.invites = db.invites.filter((invite) => invite.email !== "emma@northwind.dev");
 		},
 	},
+	access: {
+		domains: async () => copy(db.domains),
+		addDomain: async (domain: string) => {
+			await wait();
+			if (db.domains.some((entry) => entry.domain === domain)) fail(`${domain} is already on the list.`);
+			db.domains.push({
+				domain,
+				status: "pending",
+				record: { type: "TXT", name: `_northwind-challenge.${domain}`, value: `nw-verify=${nextId++}a7e3` },
+			});
+		},
+		verifyDomain: async (domain: string) => {
+			await wait(900);
+			if (domain === "northwind.io") fail("We couldn't find the record yet. It can take a few hours to show up.");
+			db.domains = db.domains.map((entry) =>
+				entry.domain === domain ? { domain, status: "verified", verifiedAt: new Date() } : entry,
+			);
+		},
+		removeDomain: async (domain: string) => {
+			await wait();
+			db.domains = db.domains.filter((entry) => entry.domain !== domain);
+		},
+		sso: async () => copy(db.sso) ?? null,
+		saveSso: async (config: SsoConfig) => {
+			await wait();
+			if (config.protocol === "oidc" && !config.clientSecret && db.sso?.protocol !== "oidc")
+				fail("Enter the client secret from your identity provider.");
+			db.sso = config;
+		},
+		testSso: async () => {
+			await wait(1200);
+			if (db.sso?.protocol === "saml" && db.sso.metadataUrl?.includes("example"))
+				fail("Your identity provider didn't answer.");
+		},
+	},
 	workspaces: {
+		list: async () => copy(workspaces),
 		current: async () => db.workspace,
 		switch: async (id: string) => {
 			await wait(700);
@@ -528,7 +591,7 @@ export const api = {
 		subscription: async () => copy(currentSubscription()),
 		paymentMethod: async () => copy(db.paymentMethod),
 		invoices: async () => copy(db.invoices),
-		usage: async () => ({ seats: db.members.length, events: db.events }),
+		usage: async () => ({ seats: db.members.length + db.invites.length, events: db.events }),
 		changePlan: async (plan: string, interval: string) => {
 			await wait(900);
 			const { trialEndsAt: _, ...current } = currentSubscription();

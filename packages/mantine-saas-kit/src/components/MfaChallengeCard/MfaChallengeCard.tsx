@@ -23,7 +23,7 @@ export interface MfaChallengeCardValues {
 	code: string;
 }
 
-export type MfaChallengeCardStylesNames = "root" | "inner" | "header" | "title" | "description";
+export type MfaChallengeCardStylesNames = "root" | "inner" | "header" | "title" | "description" | "error";
 
 export interface MfaChallengeCardProps
 	extends BoxProps,

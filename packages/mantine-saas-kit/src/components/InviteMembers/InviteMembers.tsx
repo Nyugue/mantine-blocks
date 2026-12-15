@@ -27,7 +27,7 @@ import {
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import type { Role } from "../../shared/members";
 
-export type InviteMembersStylesNames = "body" | "seats" | "actions";
+export type InviteMembersStylesNames = "body" | "seats" | "actions" | "error";
 
 export interface InviteMembersProps extends DialogStateProps, StylesApiProps<InviteMembersFactory> {
 	/** The trigger, usually a button, which opens the dialog on click */
@@ -58,9 +58,9 @@ export interface InviteMembersProps extends DialogStateProps, StylesApiProps<Inv
 	invalidEmailsLabel?: (emails: string[]) => string;
 	/** @default (emails) => `${emails.join(", ")} ${emails.length === 1 ? "is" : "are"} already in the workspace or invited.` */
 	existingEmailsLabel?: (emails: string[]) => string;
-	/** @default (left, total, formattedLeft, formattedTotal) => `You'll have ${formattedLeft} of ${formattedLimit} seats left.` */
+	/** @default (left, limit, formattedLeft, formattedLimit) => `You'll have ${formattedLeft} of ${formattedLimit} seats left.` */
 	seatsLeftLabel?: (left: number, limit: number, formattedLeft: string, formattedLimit: string) => string;
-	/** Shown when the invites exceed the seats left, with how many too many @default "That's 2 seats more than your plan has. Remove some addresses or add seats." */
+	/** Shown when the invites exceed the seats left, with how many too many @default (count, formatted) => count === 1 ? "That's 1 seat more than your plan has. Remove some addresses or add seats." : `That's ${formatted} seats more than your plan has. Remove some addresses or add seats.` */
 	overSeatsLabel?: (count: number, formatted: string) => string;
 	/** @default (count, formatted) => count === 0 ? "Send invites" : count === 1 ? "Send 1 invite" : `Send ${formatted} invites` */
 	submitLabel?: (count: number, formatted: string) => string;
@@ -88,7 +88,9 @@ const defaultProps = {
 	seatsLeftLabel: (_: number, __: number, formattedLeft: string, formattedLimit: string) =>
 		`You'll have ${formattedLeft} of ${formattedLimit} seats left.`,
 	overSeatsLabel: (count: number, formatted: string) =>
-		`That's ${count === 1 ? "1 seat" : `${formatted} seats`} more than your plan has. Remove some addresses or add seats.`,
+		count === 1
+			? "That's 1 seat more than your plan has. Remove some addresses or add seats."
+			: `That's ${formatted} seats more than your plan has. Remove some addresses or add seats.`,
 	submitLabel: (count: number, formatted: string) =>
 		count === 0 ? "Send invites" : count === 1 ? "Send 1 invite" : `Send ${formatted} invites`,
 	cancelLabel: "Cancel",
@@ -255,7 +257,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 							)}
 
 							{failure && (
-								<Alert color="danger" variant="light">
+								<Alert color="danger" variant="light" {...getStyles("error")}>
 									{failure}
 								</Alert>
 							)}

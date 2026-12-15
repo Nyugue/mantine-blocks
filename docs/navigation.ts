@@ -73,11 +73,13 @@ export const saasKitNavigation = [
 			"CheckEmailCard",
 			"ResetPasswordCard",
 			"MfaChallengeCard",
+			"ReauthModal",
+			"SessionExpiredCard",
 			"NewPasswordInput",
 		],
 	},
 	{ label: "Workspaces", components: ["WorkspaceSwitcher", "InviteMembers", "AcceptInviteCard", "MembersTable"] },
-	{ label: "Access", components: ["PermissionMatrix", "RoleEditor"] },
+	{ label: "Access", components: ["PermissionMatrix", "RoleEditor", "DomainVerification", "SsoSetup"] },
 	{
 		label: "Billing",
 		components: [

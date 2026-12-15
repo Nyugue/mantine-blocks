@@ -42,3 +42,5 @@ import { CheckEmailCard } from "mantine-saas-kit";
 | `header`      | The title and the description                     |
 | `title`       | The heading                                       |
 | `description` | The text under the heading                        |
+| `error`       | The error message                                 |
+| `resent`      | The message once the email is sent again          |

@@ -29,7 +29,15 @@ export interface BillingPrice {
 	interval?: string;
 }
 
-export type BillingOverviewStylesNames = "root" | "header" | "title" | "price" | "action" | "figures" | "paymentMethod";
+export type BillingOverviewStylesNames =
+	| "root"
+	| "header"
+	| "title"
+	| "price"
+	| "action"
+	| "figures"
+	| "paymentMethod"
+	| "error";
 
 export interface BillingOverviewProps extends BoxProps, StylesApiProps<BillingOverviewFactory>, ElementProps<"div"> {
 	/** The plan's name */
@@ -176,7 +184,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 			</Group>
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert" mt="xs">
+				<Text size="sm" c="danger" role="alert" mt="xs" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}

@@ -67,8 +67,8 @@ export type WebhooksTableProps = Omit<TableBlockProps<WebhookEndpoint>, "onToggl
 	enabledLabel?: string;
 	/** For an endpoint that is off, when there is no switch @default "Disabled" */
 	disabledLabel?: string;
-	/** Names the button and its confirmation @default (url) => `Remove ${url}` */
-	removeLabel?: (url: string) => string;
+	/** Names the button and its confirmation, with the endpoint's name or URL @default (name) => `Remove ${name}` */
+	removeLabel?: (name: string) => string;
 	/** @default "It stops receiving events straight away." */
 	removeConsequence?: ReactNode;
 };
@@ -89,7 +89,7 @@ const defaultProps = {
 	neverLabel: "Never",
 	enabledLabel: "Enabled",
 	disabledLabel: "Disabled",
-	removeLabel: (url: string) => `Remove ${url}`,
+	removeLabel: (name: string) => `Remove ${name}`,
 	removeConsequence: "It stops receiving events straight away.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<WebhooksTableProps>;
