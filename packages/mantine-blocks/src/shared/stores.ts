@@ -10,9 +10,19 @@ export type PreferencesStore = MantineStore<Preferences>;
 export type ActionStore = ReturnType<typeof createActionStore>;
 export type ShortcutStore = ReturnType<typeof createShortcutStore>;
 
+/** A page the user starred with `FavoriteToggle`, which a sidebar lists */
+export interface Favorite {
+	label: string;
+	href: string;
+}
+
+export type FavoritesStore = MantineStore<Favorite[]>;
+
 export interface BlocksStores {
 	/** What blocks remember for a user. Without it, they keep it in the browser's local storage. */
 	preferences: PreferencesStore;
+	/** The pages the user starred with `FavoriteToggle`. Without it, they're kept in the browser's local storage. */
+	favorites: FavoritesStore;
 	/** The actions the command palette lists, which `useActions` registers */
 	actions: ActionStore;
 	/** The shortcuts the shortcuts dialog lists */
@@ -23,34 +33,80 @@ export interface BlocksStores {
 
 export const createPreferencesStore = (initial: Preferences = {}): PreferencesStore => createStore(initial);
 
-const storageKey = "mantine-blocks:preferences";
-const localPreferences = createPreferencesStore();
-let hydrated = false;
+export const createFavoritesStore = (initial: Favorite[] = []): FavoritesStore => createStore(initial);
 
-const read = (text: string | null): Preferences => {
+const parse = (text: string | null): unknown => {
 	try {
-		const stored: unknown = JSON.parse(text ?? "{}");
-
-		return typeof stored === "object" && stored !== null && !Array.isArray(stored) ? (stored as Preferences) : {};
+		return JSON.parse(text ?? "null");
 	} catch {
-		return {};
+		return null;
 	}
 };
 
-function hydrateLocalPreferences() {
-	if (hydrated) {
-		return;
-	}
+const readPreferences = (text: string | null): Preferences => {
+	const stored = parse(text);
 
-	hydrated = true;
-	localPreferences.setState((current) => ({ ...read(localStorage.getItem(storageKey)), ...current }));
-	localPreferences.subscribe((state) => localStorage.setItem(storageKey, JSON.stringify(state)));
-	window.addEventListener("storage", (event) => {
-		if (event.key === storageKey) {
-			localPreferences.setState(read(event.newValue));
+	return typeof stored === "object" && stored !== null && !Array.isArray(stored) ? (stored as Preferences) : {};
+};
+
+const isFavorite = (value: unknown): value is Favorite =>
+	typeof value === "object" &&
+	value !== null &&
+	typeof (value as Favorite).label === "string" &&
+	typeof (value as Favorite).href === "string";
+
+const readFavorites = (text: string | null): Favorite[] => {
+	const stored = parse(text);
+
+	return Array.isArray(stored) ? stored.filter(isFavorite) : [];
+};
+
+/** Keeps a store in the browser's local storage, in step across tabs, from the first call of what it returns */
+function persisted<State>(
+	storageKey: string,
+	store: MantineStore<State>,
+	read: (text: string | null) => State,
+	merge: (stored: State, current: State) => State,
+) {
+	let hydrated = false;
+
+	return () => {
+		if (hydrated) {
+			return;
 		}
-	});
+
+		hydrated = true;
+		store.setState((current) => merge(read(localStorage.getItem(storageKey)), current));
+		store.subscribe((state) => localStorage.setItem(storageKey, JSON.stringify(state)));
+		window.addEventListener("storage", (event) => {
+			if (event.key === storageKey) {
+				store.setState(read(event.newValue));
+			}
+		});
+	};
 }
+
+const localPreferences = createPreferencesStore();
+const hydrateLocalPreferences = persisted(
+	"mantine-blocks:preferences",
+	localPreferences,
+	readPreferences,
+	(stored, current) => ({
+		...stored,
+		...current,
+	}),
+);
+
+const localFavorites = createFavoritesStore();
+const hydrateLocalFavorites = persisted(
+	"mantine-blocks:favorites",
+	localFavorites,
+	readFavorites,
+	(stored, current) => [
+		...stored,
+		...current.filter((favorite) => !stored.some((other) => other.href === favorite.href)),
+	],
+);
 
 export const PreferencesContext = createContext<PreferencesStore>(localPreferences);
 
@@ -136,3 +192,34 @@ export function useSettingsPreference<Value extends object>(
 }
 
 export const NotificationsStoreContext = createContext<NotificationsStore>(notificationsStore);
+
+export const FavoritesContext = createContext<FavoritesStore>(localFavorites);
+
+const noFavorites: Favorite[] = [];
+
+/** The pages the user starred, from the provider's `favorites` store, and a function that stars or unstars one by its `href` */
+export function useFavorites() {
+	const store = use(FavoritesContext);
+
+	const toggle = useCallback(
+		(favorite: Favorite) =>
+			store.setState((current) =>
+				current.some((other) => other.href === favorite.href)
+					? current.filter((other) => other.href !== favorite.href)
+					: [...current, favorite],
+			),
+		[store],
+	);
+
+	const favorites = useSyncExternalStore(store.subscribe, store.getState, () =>
+		store === localFavorites ? noFavorites : store.getState(),
+	);
+
+	useEffect(() => {
+		if (store === localFavorites) {
+			hydrateLocalFavorites();
+		}
+	}, [store]);
+
+	return [favorites, toggle] as const;
+}

@@ -1,12 +1,14 @@
 import {
-	Badge,
+	ActionIcon,
 	Box,
 	type BoxProps,
 	Center,
+	Collapse,
 	Divider,
 	type ElementProps,
 	type Factory,
 	factory,
+	type GetStylesApi,
 	Group,
 	Indicator,
 	Menu,
@@ -14,15 +16,24 @@ import {
 	type StylesApiProps,
 	Text,
 	Tooltip,
+	UnstyledButton,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconCheck } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconDots } from "@tabler/icons-react";
 import { type CSSProperties, type MouseEvent, type ReactNode, useId } from "react";
-import { formatNumber } from "../../core/format";
-import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
+import { Count } from "../../shared/Count";
+import { usePreference } from "../../shared/stores";
+import { useBlocksSettings } from "../../theme/BlocksProvider";
 import type { Shortcut } from "../ShortcutHint/ShortcutHint";
 import classes from "./SidebarNav.module.css";
+
+export interface SidebarNavAction {
+	label: string;
+	icon?: ReactNode;
+	/** May be async */
+	run: () => unknown;
+}
 
 export interface SidebarNavItem {
 	label: string;
@@ -41,18 +52,22 @@ export interface SidebarNavItem {
 	keywords?: string[];
 	/** The keys the app binds to this page, pressed in turn, such as `["g", "c"]`, which `CommandPalette` shows */
 	shortcut?: Shortcut[];
+	/** A link's menu, from its "…" button or a right-click, such as "Remove from favorites" */
+	actions?: SidebarNavAction[];
 }
 
 export interface SidebarNavSection {
 	/** Shown above the items, and names them for screen readers */
 	label?: string;
 	items: SidebarNavItem[];
+	/** Lets the user fold the section by its label, which the preferences remember. A folded section still shows the current page. */
+	collapsible?: boolean;
 }
 
 export type SidebarNavStylesNames = "root" | "section" | "sectionLabel" | "link";
 
 export interface SidebarNavProps extends BoxProps, StylesApiProps<SidebarNavFactory>, ElementProps<"nav"> {
-	/** Each `{ label, items }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut }`. `matchPath` keeps an item current on every page under it, `badge` shows a count, and `items` makes it a group, which `defaultOpened` starts open. `CommandPalette` finds an item by its `keywords` and shows its `shortcut`, which your app binds. */
+	/** Each `{ label, items, collapsible }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut, actions }`. `matchPath` keeps an item current on every page under it, `badge` shows a count, `items` makes it a group, which `defaultOpened` starts open, and a link's `actions`, each `{ label, icon, run }`, open from its \"…\" button or a right-click. `CommandPalette` finds an item by its `keywords` and shows its `shortcut`, which your app binds. */
 	sections: SidebarNavSection[];
 	/** The current page's path, from your router. The item whose `matchPath` or `href` is its longest prefix is the current page. */
 	currentPath?: string;
@@ -62,6 +77,8 @@ export interface SidebarNavProps extends BoxProps, StylesApiProps<SidebarNavFact
 	collapsed?: boolean;
 	/** Accessible name of the navigation @default "Main navigation" */
 	label?: string;
+	/** Names a link's menu of `actions` @default (label) => `Actions for ${label}` */
+	actionsLabel?: (label: string) => string;
 }
 
 export type SidebarNavFactory = Factory<{
@@ -72,6 +89,7 @@ export type SidebarNavFactory = Factory<{
 
 const defaultProps = {
 	label: "Main navigation",
+	actionsLabel: (label) => `Actions for ${label}`,
 } satisfies Partial<SidebarNavProps>;
 
 const links = (items: SidebarNavItem[]): SidebarNavItem[] =>
@@ -99,20 +117,11 @@ interface NavItemProps {
 	current: SidebarNavItem | undefined;
 	collapsed: boolean;
 	onNavigate: SidebarNavProps["onNavigate"];
+	actionsLabel: (label: string) => string;
 	linkStyles: { className?: string; style?: CSSProperties };
 }
 
 const railClassNames = { root: classes.rail, section: classes.railSection, body: classes.hidden };
-
-function Count({ value }: { value: number }) {
-	const [{ locale }] = useFormatSettings();
-
-	return (
-		<Badge size="sm" variant="light" color="neutral">
-			{formatNumber(value, { locale, compact: true })}
-		</Badge>
-	);
-}
 
 function RailIcon({ item, dot }: { item: SidebarNavItem; dot: boolean }) {
 	return (
@@ -158,7 +167,7 @@ function RailGroup({ item, current, onNavigate, linkStyles }: NavItemProps) {
 }
 
 function NavItem(props: NavItemProps) {
-	const { item, current, collapsed, onNavigate, linkStyles } = props;
+	const { item, current, collapsed, onNavigate, actionsLabel, linkStyles } = props;
 	const { linkComponent: Link } = useBlocksSettings();
 
 	if (item.items && collapsed) {
@@ -184,6 +193,9 @@ function NavItem(props: NavItemProps) {
 
 	const active = item === current;
 	const count = item.badge !== undefined && <Count value={item.badge} />;
+	const actions = item.actions ?? [];
+
+	const trailing = actions.length > 0 ? <span className={classes.trailing}>{count}</span> : count;
 
 	const link = (
 		<NavLink
@@ -197,7 +209,7 @@ function NavItem(props: NavItemProps) {
 				)
 			}
 			leftSection={collapsed ? <RailIcon item={item} dot={Boolean(item.badge)} /> : item.icon}
-			rightSection={collapsed ? undefined : count}
+			rightSection={collapsed ? undefined : trailing}
 			classNames={collapsed ? railClassNames : undefined}
 			active={active}
 			aria-current={active ? "page" : undefined}
@@ -207,11 +219,7 @@ function NavItem(props: NavItemProps) {
 		/>
 	);
 
-	if (!collapsed) {
-		return link;
-	}
-
-	return (
+	const shown = collapsed ? (
 		<Tooltip
 			label={
 				<Group gap="xs" wrap="nowrap">
@@ -224,6 +232,139 @@ function NavItem(props: NavItemProps) {
 		>
 			{link}
 		</Tooltip>
+	) : (
+		link
+	);
+
+	if (actions.length === 0) {
+		return shown;
+	}
+
+	const menuItems = actions.map((action) => (
+		<Menu.Item key={action.label} leftSection={action.icon} onClick={() => action.run()}>
+			{action.label}
+		</Menu.Item>
+	));
+
+	return (
+		<Menu position="bottom-start">
+			<Menu.ContextMenu>
+				<div className={classes.item}>
+					{shown}
+					{!collapsed && (
+						<Menu position="bottom-end">
+							<Menu.Target>
+								<ActionIcon
+									variant="subtle"
+									color="neutral"
+									size="sm"
+									aria-label={actionsLabel(item.label)}
+									className={classes.more}
+								>
+									<IconDots size="1em" aria-hidden />
+								</ActionIcon>
+							</Menu.Target>
+							<Menu.Dropdown>{menuItems}</Menu.Dropdown>
+						</Menu>
+					)}
+				</div>
+			</Menu.ContextMenu>
+			<Menu.Dropdown>{menuItems}</Menu.Dropdown>
+		</Menu>
+	);
+}
+
+interface NavSectionProps {
+	section: SidebarNavSection;
+	labelId: string;
+	divided: boolean;
+	current: SidebarNavItem | undefined;
+	collapsed: boolean;
+	onNavigate: SidebarNavProps["onNavigate"];
+	actionsLabel: (label: string) => string;
+	getStyles: GetStylesApi<SidebarNavFactory>;
+}
+
+function NavSection({
+	section,
+	labelId,
+	divided,
+	current,
+	collapsed,
+	onNavigate,
+	actionsLabel,
+	getStyles,
+}: NavSectionProps) {
+	const foldable = section.collapsible === true && section.label !== undefined;
+
+	const [folded, setFolded] = usePreference(foldable ? `sidebar:${section.label}` : undefined, false);
+
+	const opened = collapsed || !folded;
+	const foldedCurrent =
+		!opened && current !== undefined && links(section.items).includes(current) ? current : undefined;
+
+	const item = (navItem: SidebarNavItem) => (
+		<NavItem
+			key={keyOf(navItem)}
+			item={navItem}
+			current={current}
+			collapsed={collapsed}
+			onNavigate={onNavigate}
+			actionsLabel={actionsLabel}
+			linkStyles={getStyles("link")}
+		/>
+	);
+
+	const label = () => {
+		if (!section.label) {
+			return null;
+		}
+
+		if (foldable && !collapsed) {
+			return (
+				<UnstyledButton
+					id={labelId}
+					aria-expanded={opened}
+					onClick={() => setFolded(!folded)}
+					mod={{ collapsible: true }}
+					{...getStyles("sectionLabel")}
+				>
+					{section.label}
+					<IconChevronDown size="1em" aria-hidden className={classes.chevron} data-folded={folded || undefined} />
+				</UnstyledButton>
+			);
+		}
+
+		return (
+			<Text
+				id={labelId}
+				size="xs"
+				fw={600}
+				c="dimmed"
+				{...getStyles("sectionLabel", { className: collapsed ? classes.hidden : undefined })}
+			>
+				{section.label}
+			</Text>
+		);
+	};
+
+	return (
+		<Box
+			role={section.label ? "group" : undefined}
+			aria-labelledby={section.label ? labelId : undefined}
+			{...getStyles("section")}
+		>
+			{divided && <Divider mb="xs" />}
+			{label()}
+			{foldable ? (
+				<>
+					{foldedCurrent && item(foldedCurrent)}
+					<Collapse expanded={opened}>{section.items.map(item)}</Collapse>
+				</>
+			) : (
+				section.items.map(item)
+			)}
+		</Box>
 	);
 }
 
@@ -237,6 +378,7 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 		onNavigate,
 		collapsed = false,
 		label,
+		actionsLabel,
 		classNames,
 		className,
 		style,
@@ -266,41 +408,19 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 
 	return (
 		<Box component="nav" aria-label={label} {...getStyles("root")} {...others}>
-			{sections.map((section, index) => {
-				const labelId = `${id}-${index}`;
-
-				return (
-					<Box
-						key={section.label ?? section.items.map(keyOf).join()}
-						role={section.label ? "group" : undefined}
-						aria-labelledby={section.label ? labelId : undefined}
-						{...getStyles("section")}
-					>
-						{collapsed && index > 0 && <Divider mb="xs" />}
-						{section.label && (
-							<Text
-								id={labelId}
-								size="xs"
-								fw={600}
-								c="dimmed"
-								{...getStyles("sectionLabel", { className: collapsed ? classes.hidden : undefined })}
-							>
-								{section.label}
-							</Text>
-						)}
-						{section.items.map((item) => (
-							<NavItem
-								key={keyOf(item)}
-								item={item}
-								current={current}
-								collapsed={collapsed}
-								onNavigate={onNavigate}
-								linkStyles={getStyles("link")}
-							/>
-						))}
-					</Box>
-				);
-			})}
+			{sections.map((section, index) => (
+				<NavSection
+					key={section.label ?? section.items.map(keyOf).join()}
+					section={section}
+					labelId={`${id}-${index}`}
+					divided={collapsed && index > 0}
+					current={current}
+					collapsed={collapsed}
+					onNavigate={onNavigate}
+					actionsLabel={actionsLabel}
+					getStyles={getStyles}
+				/>
+			))}
 		</Box>
 	);
 });

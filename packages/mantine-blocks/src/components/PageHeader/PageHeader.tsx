@@ -16,6 +16,7 @@ import {
 	Text,
 	Title,
 	type TitleOrder,
+	UnstyledButton,
 	useProps,
 	useStyles,
 } from "@mantine/core";
@@ -31,16 +32,20 @@ import {
 	type LinkAction,
 	type RunAction,
 } from "../../shared/actions";
+import { Count } from "../../shared/Count";
 import { linkRoot } from "../../shared/linkRoot";
+import { type Undoable, useUndoable } from "../../shared/undo";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate, type PermissionGateProps } from "../PermissionGate/PermissionGate";
+import { currentItem } from "../SidebarNav/SidebarNav";
 import classes from "./PageHeader.module.css";
 
 export type PageAction =
 	| (Omit<RunAction, "run"> &
-			ActionForm & {
+			ActionForm &
+			Undoable & {
 				tone?: Tone;
 				/** Asks first, with this consequence, from the button, the command palette or the shortcut */
 				confirm?: ReactNode;
@@ -53,7 +58,25 @@ export interface PageBreadcrumb {
 	href?: string;
 }
 
-export type PageHeaderStylesNames = "root" | "breadcrumbs" | "row" | "heading" | "title" | "actions" | "description";
+/** A link to a section of the page */
+export interface PageTab {
+	label: string;
+	/** Through the provider's `linkComponent` */
+	href: string;
+	/** A count shown after the label, such as open issues */
+	badge?: number;
+}
+
+export type PageHeaderStylesNames =
+	| "root"
+	| "breadcrumbs"
+	| "row"
+	| "heading"
+	| "title"
+	| "actions"
+	| "description"
+	| "tabs"
+	| "tab";
 
 export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFactory>, ElementProps<"div", "title"> {
 	title: ReactNode;
@@ -67,12 +90,20 @@ export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFact
 	actions?: PageAction[];
 	/** Before the main action, such as the trigger of `ExportDialog` */
 	children?: ReactNode;
+	/** Under the title, links to the sections of the page, such as a record's overview and activity, each `{ label, href, badge }` */
+	tabs?: PageTab[];
+	/** The current path, whose tab is marked current, as in `SidebarNav` */
+	currentPath?: string;
 	/** @default 2 */
 	order?: TitleOrder;
 	/** @default "Breadcrumbs" */
 	breadcrumbsLabel?: string;
 	/** Accessible name of the menu of actions that don't fit @default "More actions" */
 	moreLabel?: string;
+	/** Accessible name of the tabs @default "Sections" */
+	tabsLabel?: string;
+	/** The button of the notification that offers to undo an action with `undo` @default "Undo" */
+	undoLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -87,6 +118,8 @@ const defaultProps = {
 	order: 2,
 	breadcrumbsLabel: "Breadcrumbs",
 	moreLabel: "More actions",
+	tabsLabel: "Sections",
+	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<PageHeaderProps>;
 
@@ -101,11 +134,15 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		breadcrumbs,
 		status,
 		description,
-		actions = noActions,
+		actions: pageActions = noActions,
 		children,
+		tabs,
+		currentPath,
 		order,
 		breadcrumbsLabel,
 		moreLabel,
+		tabsLabel,
+		undoLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -139,6 +176,10 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const { linkComponent: Link } = useBlocksSettings();
 	const store = use(ActionStoreContext);
 	const registry = useRegisteredActions();
+	const undoable = useUndoable({ undoLabel, errorMessage });
+
+	const actions = pageActions.map(undoable);
+	const currentTab = tabs && currentItem([{ items: tabs }], currentPath);
 
 	const attempt = async ({ run }: PageAction) => {
 		setFailure(null);
@@ -295,6 +336,22 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 					</Text>
 				)}
 			</div>
+
+			{tabs && tabs.length > 0 && (
+				<Box component="nav" aria-label={tabsLabel} {...getStyles("tabs")}>
+					{tabs.map((tab) => (
+						<UnstyledButton
+							key={tab.href}
+							renderRoot={linkRoot(Link, tab)}
+							aria-current={tab === currentTab ? "page" : undefined}
+							{...getStyles("tab")}
+						>
+							{tab.label}
+							{tab.badge !== undefined && <Count value={tab.badge} />}
+						</UnstyledButton>
+					))}
+				</Box>
+			)}
 
 			{failure && (
 				<Text size="sm" c="danger" role="alert">

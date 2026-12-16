@@ -12,11 +12,13 @@ import {
 	useStyles,
 	VisuallyHidden,
 } from "@mantine/core";
-import type { ReactNode } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { formatNumber } from "../../core/format";
+import { useActions } from "../../hooks/useActions";
 import type { RecordSelection } from "../../hooks/useRecordSelection";
 import { type ActionForm, asks, confirmProps } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
+import { type Undoable, useUndoable } from "../../shared/undo";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
@@ -25,7 +27,7 @@ import { PermissionGate } from "../PermissionGate/PermissionGate";
 export type SelectionBarStylesNames = "root" | "label" | "divider" | "action" | "closeButton";
 
 /** A button of the bar, which runs `run` on the selection */
-export interface BulkAction extends ActionForm {
+export interface BulkAction extends ActionForm, Undoable {
 	/** The button's text, and the confirmation's title and button */
 	label: string;
 	icon?: ReactNode;
@@ -48,7 +50,7 @@ export interface SelectionBarProps
 		StylesApiProps<SelectionBarFactory> {
 	/** From `useRecordSelection` */
 	selection: Pick<RecordSelection, "count" | "total" | "canSelectAll" | "selectAll" | "clear">;
-	/** A button each, `{ label, icon, tone, run, confirm, title, fields, schema, defaultValues, disabledReason, loading }`. `run` may be async: the button, or the confirmation, stays pending until it settles. `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. */
+	/** A button each, `{ label, icon, tone, run, confirm, title, fields, schema, defaultValues, undo, doneMessage, disabledReason, loading }`. `run` may be async: the button, or the confirmation, stays pending until it settles. `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. `undo` runs at once and offers to undo instead. While records are selected, the command palette lists them under the count. */
 	actions?: (BulkAction | false | null | undefined)[];
 	/** More bulk actions, after `actions` */
 	children?: ReactNode;
@@ -58,6 +60,8 @@ export interface SelectionBarProps
 	selectAllLabel?: (total: number, formatted: string) => string;
 	/** Accessible name of the close button, which clears the selection @default "Clear selection" */
 	clearLabel?: string;
+	/** The button of the notification that offers to undo an action with `undo` @default "Undo" */
+	undoLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -75,20 +79,32 @@ const defaultProps = {
 	countLabel: (_: number, formatted: string) => `${formatted} selected`,
 	selectAllLabel: (_: number, formatted: string) => `Select all ${formatted}`,
 	clearLabel: "Clear selection",
+	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SelectionBarProps>;
 
 interface BulkButtonProps {
 	action: BulkAction;
+	/** Lists it in the command palette, under this */
+	group?: string;
 	errorMessage: ReactNode;
 	getStyles: GetStylesApi<SelectionBarFactory>;
 }
 
-function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
+function BulkButton({ action, group, errorMessage, getStyles }: BulkButtonProps) {
 	"use memo";
 
+	const [confirming, setConfirming] = useState(false);
+
+	const id = useId();
+
 	const { pending, failure, run } = useAsyncAction(errorMessage);
+
 	const { label, icon, tone, disabledReason, title, loading, run: act } = action;
+
+	const trigger = () => (asks(action) ? setConfirming(true) : run(() => act({})));
+
+	useActions(group === undefined ? [] : [{ id, label, icon, group, disabledReason, run: trigger }]);
 
 	const button = (onClick?: () => void) => (
 		<Button
@@ -108,6 +124,9 @@ function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
 		return (
 			<ConfirmAction
 				{...confirmProps(action)}
+				opened={confirming}
+				onOpen={() => setConfirming(true)}
+				onClose={() => setConfirming(false)}
 				title={title}
 				disabledReason={disabledReason}
 				errorMessage={errorMessage}
@@ -124,7 +143,7 @@ function BulkButton({ action, errorMessage, getStyles }: BulkButtonProps) {
 	return (
 		<>
 			<Tooltip label={failure} color="danger" disabled={!failure}>
-				{button(() => run(() => act({})))}
+				{button(trigger)}
 			</Tooltip>
 			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
 		</>
@@ -144,6 +163,7 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 		countLabel,
 		selectAllLabel,
 		clearLabel,
+		undoLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -169,6 +189,7 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 	});
 
 	const [{ locale }] = useFormatSettings();
+	const undoable = useUndoable({ undoLabel, errorMessage });
 	const format = (value: number) => formatNumber(value, { locale });
 	const total = selection.total ?? 0;
 	const label = countLabel(selection.count, format(selection.count));
@@ -192,9 +213,18 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 				</Button>
 			)}
 			<ActionBar.Divider {...getStyles("divider")} />
-			{actions?.filter(isAction).map((action) => (
-				<BulkButton key={action.label} action={action} errorMessage={errorMessage} getStyles={getStyles} />
-			))}
+			{actions
+				?.filter(isAction)
+				.map(undoable)
+				.map((action) => (
+					<BulkButton
+						key={action.label}
+						action={action}
+						group={selection.count > 0 ? label : undefined}
+						errorMessage={errorMessage}
+						getStyles={getStyles}
+					/>
+				))}
 			{children}
 			<ActionBar.CloseButton aria-label={clearLabel} {...getStyles("closeButton")} />
 		</ActionBar>

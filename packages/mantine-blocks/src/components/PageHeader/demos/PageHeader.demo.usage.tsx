@@ -44,6 +44,12 @@ function Demo() {
 				},
 				{ id: "send-statement", label: "Send statement", icon: <IconSend size="1em" />, run: () => wait(1000) },
 			]}
+			tabs={[
+				{ label: "Overview", href: "#acme" },
+				{ label: "Invoices", href: "#acme/invoices", badge: 12 },
+				{ label: "Activity", href: "#acme/activity" },
+			]}
+			currentPath="#acme"
 		/>
 	);
 }
@@ -91,6 +97,12 @@ function Demo() {
         },
         { id: "send-statement", label: "Send statement", icon: <IconSend size="1em" />, run: () => wait(1000) },
       ]}
+      tabs={[
+        { label: "Overview", href: "/customers/acme" },
+        { label: "Invoices", href: "/customers/acme/invoices", badge: 12 },
+        { label: "Activity", href: "/customers/acme/activity" },
+      ]}
+      currentPath={location.pathname}
     />
   );
 }

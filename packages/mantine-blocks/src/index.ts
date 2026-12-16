@@ -39,6 +39,7 @@ export * from "./components/EntityMultiSelect/index.js";
 export * from "./components/EntitySelect/index.js";
 export * from "./components/EnumFilter/index.js";
 export * from "./components/ExportDialog/index.js";
+export * from "./components/FavoriteToggle/index.js";
 export * from "./components/FieldInput/index.js";
 export * from "./components/FieldValue/index.js";
 export * from "./components/FileList/index.js";

@@ -1,5 +1,5 @@
 import { Anchor, Center, Image, Loader, Text } from "@mantine/core";
-import { IconBriefcase, IconChartBar, IconSettings } from "@tabler/icons-react";
+import { IconBriefcase, IconChartBar, IconInbox, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppFrame, BlocksProvider, type Statuses, SystemBanner, UserMenu } from "mantine-blocks";
 import { PaymentFailedBanner, SignInSplit, saasStatuses, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
@@ -17,6 +17,7 @@ import {
 	WorkspacesPage,
 } from "./auth";
 import { base } from "./base";
+import { InboxPage } from "./inbox";
 import { JobsPage, OverviewPage, SettingsPages } from "./pages";
 
 export function meta() {
@@ -83,16 +84,6 @@ function AuthLayout({ withPicture = false }: { withPicture?: boolean }) {
 	);
 }
 
-const sections = [
-	{
-		label: "Analytics",
-		items: [
-			{ label: "Overview", href: base, icon: <IconChartBar size={18} /> },
-			{ label: "Jobs", href: `${base}/jobs`, icon: <IconBriefcase size={18} /> },
-		],
-	},
-];
-
 const bottomSections = [
 	{
 		items: [
@@ -114,6 +105,7 @@ function AppLayout() {
 	const workspace = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
 	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
+	const unread = useQuery({ queryKey: ["inbox", "unread"], queryFn: api.inbox.unreadCount });
 
 	if (session.isPending) {
 		return (
@@ -130,7 +122,20 @@ function AppLayout() {
 	return (
 		<AppFrame
 			title="Northwind Analytics"
-			sections={sections}
+			sections={[
+				{
+					items: [
+						{ label: "Overview", href: base, icon: <IconChartBar size={18} /> },
+						{
+							label: "Inbox",
+							href: `${base}/inbox`,
+							icon: <IconInbox size={18} />,
+							badge: unread.data || undefined,
+						},
+						{ label: "Jobs", href: `${base}/jobs`, icon: <IconBriefcase size={18} /> },
+					],
+				},
+			]}
 			bottomSections={bottomSections}
 			currentPath={pathname}
 			switcher={
@@ -175,6 +180,7 @@ function AppLayout() {
 		>
 			<Routes>
 				<Route index element={<OverviewPage />} />
+				<Route path="inbox" element={<InboxPage />} />
 				<Route path="jobs" element={<JobsPage />} />
 				<Route path="settings/*" element={<SettingsPages />} />
 			</Routes>

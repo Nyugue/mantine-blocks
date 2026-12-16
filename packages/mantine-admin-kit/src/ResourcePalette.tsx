@@ -10,8 +10,8 @@ import {
 	useResourceDefinitions,
 	useTranslate,
 } from "ra-core";
-import { createElement, use } from "react";
-import { DefinitionsContext } from "./defineResource";
+import { use } from "react";
+import { DefinitionsContext, useResourceIcon } from "./defineResource";
 import { recordName } from "./record";
 
 export type ResourcePaletteProps = Omit<CommandPaletteProps, "search">;
@@ -27,6 +27,7 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 	const dataProvider = useDataProvider();
 	const resources = useResourceDefinitions();
 	const definitions = use(DefinitionsContext);
+	const iconOf = useResourceIcon();
 	const createPath = useCreatePath();
 	const getResourceLabel = useGetResourceLabel();
 	const translate = useTranslate();
@@ -62,8 +63,7 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 		id: `${resource.name}:${record.id}`,
 		name: recordName(resource, record),
 		description: getResourceLabel(resource.name, 1),
-		icon:
-			definitions.find(({ name }) => name === resource.name)?.icon ?? (resource.icon && createElement(resource.icon)),
+		icon: iconOf(resource.name),
 		href: createPath({ resource: resource.name, id: record.id, type: resource.page }),
 	});
 

@@ -11,6 +11,7 @@ import {
 } from "@tabler/icons-react";
 import type { Category, Customer, Order, Product, Review } from "data-generator-retail";
 import { defineResource } from "mantine-admin-kit";
+import { ProductCreate, ProductEdit } from "./ProductForms";
 
 const settled = (order: Order) => (order.status === "ordered" ? undefined : `It's already ${order.status}`);
 
@@ -74,10 +75,8 @@ export const products = defineResource<Product>({
 		{ name: "description", type: "longtext" },
 	],
 	columns: ["reference", "category_id", "width", "height", "price", "stock", "sales"],
-	form: [
-		{ title: "Details", fields: ["reference", "category_id", "description", "width", "height", "price", "stock"] },
-		{ title: "Images", description: "Where the shop loads the poster from", fields: ["image", "thumbnail"] },
-	],
+	edit: ProductEdit,
+	create: ProductCreate,
 	actions: {
 		restock: {
 			label: "Restock",

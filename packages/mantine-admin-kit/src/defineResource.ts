@@ -1,6 +1,6 @@
 import type { FieldDefinition, FieldPath, Tone } from "mantine-blocks";
-import { type DataProvider, useResourceContext } from "ra-core";
-import { type ComponentType, createContext, type ReactNode, use } from "react";
+import { type DataProvider, useResourceContext, useResourceDefinitions } from "ra-core";
+import { type ComponentType, createContext, createElement, type ReactNode, use } from "react";
 
 // biome-ignore lint/suspicious/noExplicitAny: the values of any fields
 type Values = Record<string, any>;
@@ -107,6 +107,17 @@ export const DefinitionsContext = createContext<ResourceDefinition[]>([]);
 
 export function useDefinitionOf(resource: string | undefined) {
 	return use(DefinitionsContext).find(({ name }) => name === resource);
+}
+
+export function useResourceIcon() {
+	const definitions = use(DefinitionsContext);
+	const resources = useResourceDefinitions();
+
+	return (name: string): ReactNode => {
+		const icon = resources[name]?.icon;
+
+		return definitions.find((definition) => definition.name === name)?.icon ?? (icon && createElement(icon));
+	};
 }
 
 export function useDefinition(component: string) {

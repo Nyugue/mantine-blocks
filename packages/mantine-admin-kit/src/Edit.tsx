@@ -12,7 +12,9 @@ import {
 	useTranslate,
 } from "ra-core";
 import type { ReactNode } from "react";
+import { PageFavorite } from "./favorites";
 import { useRecordActions } from "./pageActions";
+import { useRecordPage } from "./recent";
 import { PageSkeleton } from "./Show";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -56,6 +58,7 @@ function EditView<RecordType extends RaRecord>({
 	const createPath = useCreatePath();
 	const { hasList, hasShow } = useResourceDefinition({ resource });
 	const recordActions = useRecordActions("edit", actions);
+	const page = useRecordPage(resource, record);
 
 	if (!record) {
 		return <PageSkeleton />;
@@ -72,6 +75,7 @@ function EditView<RecordType extends RaRecord>({
 			<PageHeader
 				title={heading}
 				breadcrumbs={trail.length > 0 ? [...trail, { label: translate("ra.action.edit") }] : undefined}
+				status={page && <PageFavorite {...page} />}
 				actions={recordActions}
 			/>
 			{children}

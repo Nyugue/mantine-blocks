@@ -9,8 +9,67 @@
 	margin-bottom: calc(var(--mantine-spacing-xs) / 2);
 }
 
+.sectionLabel[data-collapsible] {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--mantine-spacing-xs) / 2);
+	color: var(--mantine-color-dimmed);
+	font-size: var(--mantine-font-size-xs);
+	font-weight: 600;
+	border-radius: var(--mantine-radius-default);
+
+	@mixin hover {
+		color: var(--mantine-color-text);
+	}
+}
+
+.chevron {
+	transition: transform 150ms ease;
+
+	&[data-folded] {
+		transform: rotate(-90deg);
+	}
+}
+
 .link {
 	border-radius: var(--mantine-radius-default);
+}
+
+.item {
+	position: relative;
+
+	&[data-expanded] .link {
+		background-color: var(--mantine-color-hover);
+	}
+}
+
+.trailing {
+	display: inline-flex;
+	justify-content: flex-end;
+	min-width: var(--ai-size-sm);
+}
+
+.more {
+	position: absolute;
+	inset-inline-end: var(--mantine-spacing-sm);
+	top: 50%;
+	translate: 0 -50%;
+	opacity: 0;
+}
+
+.item:where(:hover, :focus-within) .more,
+.more[data-expanded] {
+	opacity: 1;
+}
+
+.item:where(:hover, :focus-within, :has(.more[data-expanded])) .trailing {
+	visibility: hidden;
+}
+
+@media (hover: none) {
+	.more {
+		display: none;
+	}
 }
 
 .rail {

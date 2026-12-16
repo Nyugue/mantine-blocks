@@ -51,6 +51,8 @@ export interface ActionForm {
 	schema?: Parameters<typeof schemaResolver>[0];
 	/** The values the fields start from */
 	defaultValues?: Record<string, unknown>;
+	/** Offers to start again with empty fields once `run` succeeds, for adding several in a row */
+	withCreateMore?: boolean;
 }
 
 export const asks = (action: { confirm?: ReactNode; fields?: FieldDefinition[] }) =>
@@ -60,13 +62,14 @@ export const confirmProps = (
 	action: Partial<ActionForm> & { label: string; tone?: Tone; confirm?: ReactNode },
 ): Pick<
 	ConfirmActionProps,
-	"label" | "consequence" | "fields" | "schema" | "defaultValues" | "tone" | "onConfirm"
+	"label" | "consequence" | "fields" | "schema" | "defaultValues" | "withCreateMore" | "tone" | "onConfirm"
 > => ({
 	label: action.label,
 	consequence: action.confirm,
 	fields: action.fields,
 	schema: action.schema,
 	defaultValues: action.defaultValues,
+	withCreateMore: action.withCreateMore,
 	tone: action.tone,
 	onConfirm: async ({ values }) => {
 		await action.run?.(values);

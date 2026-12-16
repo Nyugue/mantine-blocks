@@ -25,6 +25,15 @@ function Demo() {
       >
         <Button color="danger">Delete</Button>
       </ConfirmAction>
+
+      <ConfirmAction
+        label="Add task"
+        fields={[{ name: "title", label: "Title", type: "text", required: true }]}
+        withCreateMore
+        onConfirm={wait}
+      >
+        <Button>Add task</Button>
+      </ConfirmAction>
     </Group>
   );
 }
@@ -48,6 +57,15 @@ function Demo() {
 				onConfirm={wait}
 			>
 				<Button color="danger">Delete</Button>
+			</ConfirmAction>
+
+			<ConfirmAction
+				label="Add task"
+				fields={[{ name: "title", label: "Title", type: "text", required: true }]}
+				withCreateMore
+				onConfirm={wait}
+			>
+				<Button>Add task</Button>
 			</ConfirmAction>
 		</Group>
 	);

@@ -19,7 +19,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { Spotlight, spotlight } from "@mantine/spotlight";
 import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
-import { BlocksProvider, ShortcutHint, SidebarNav, type Statuses } from "mantine-blocks";
+import { BlocksProvider, createFavoritesStore, ShortcutHint, SidebarNav, type Statuses } from "mantine-blocks";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps } from "react";
 import { flushSync } from "react-dom";
@@ -223,6 +223,8 @@ function Frame() {
 	);
 }
 
+const demoStores = { favorites: createFavoritesStore() };
+
 export default function Shell() {
 	return (
 		<BlocksProvider
@@ -231,6 +233,7 @@ export default function Shell() {
 			statuses={statuses}
 			defaultFormats={defaultFormats}
 			linkComponent={RouterLink}
+			stores={demoStores}
 		>
 			<NuqsAdapter>
 				<Frame />

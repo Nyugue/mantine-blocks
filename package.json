@@ -21,6 +21,7 @@
 		"@babel/core": "^7.29.13",
 		"@babel/eslint-parser": "^8.1.5",
 		"@biomejs/biome": "2.6.9",
+		"@faker-js/faker": "10.6.0",
 		"@mantine/charts": "catalog:",
 		"@mantine/code-highlight": "catalog:",
 		"@mantine/core": "catalog:",

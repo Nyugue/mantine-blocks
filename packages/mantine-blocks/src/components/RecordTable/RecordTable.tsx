@@ -9,6 +9,7 @@ import {
 	type MantineBreakpoint,
 	Menu,
 	Skeleton,
+	Table,
 	Text,
 	Tooltip,
 	useMantineTheme,
@@ -16,13 +17,15 @@ import {
 	useProps,
 	VisuallyHidden,
 } from "@mantine/core";
-import { IconDots } from "@tabler/icons-react";
+import { IconChevronDown, IconDots } from "@tabler/icons-react";
 import clsx from "clsx";
 import { DataTable, type DataTableColumn, type DataTableProps, getRecordId } from "mantine-datatable";
-import { type ReactNode, type Ref, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactNode, type Ref, useId, useRef, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
+import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
-import { type ActionForm, asks, confirmProps } from "../../shared/actions";
+import { useActions } from "../../hooks/useActions";
+import { type Action, type ActionForm, asks, confirmProps } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { useColumnLayout } from "../../shared/columnLayout";
 import { displayColumn } from "../../shared/fieldColumn";
@@ -31,7 +34,8 @@ import { useFilters } from "../../shared/filterScope";
 import { linkRoot } from "../../shared/linkRoot";
 import { useMediaMatch } from "../../shared/mediaQuery";
 import type { RecordId } from "../../shared/record";
-import { useBlocksSettings } from "../../theme/BlocksProvider";
+import { type Undoable, useUndoable } from "../../shared/undo";
+import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
@@ -68,14 +72,15 @@ interface RowActionBase {
 /** A row's button, which runs `run`, opens `href` as a link or saves `download` as a file */
 export type RowAction = RowActionBase &
 	(
-		| (ActionForm & {
-				/** Asks first, with this consequence, then runs */
-				confirm?: ReactNode;
-				href?: never;
-				target?: never;
-				download?: never;
-				fileName?: never;
-		  })
+		| (ActionForm &
+				Undoable & {
+					/** Asks first, with this consequence, then runs */
+					confirm?: ReactNode;
+					href?: never;
+					target?: never;
+					download?: never;
+					fileName?: never;
+				})
 		| {
 				/** Opens it through the provider's `linkComponent` */
 				href: string;
@@ -107,7 +112,7 @@ export type RowAction = RowActionBase &
 export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns" | "groups"> & {
 	/** mantine-datatable's columns. A `type` such as "money" or "date" shows values as that field type does, with `options`, `resource`, `currency` and `statusNamespace` as on a field, unless `render` replaces it. `href` links each cell. */
 	columns: RecordTableColumn<Row>[];
-	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, href, target, download, fileName, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. `download` saves a file, or what a function fetches. Their column shows while a row has one, and stays in view when the table scrolls sideways. */
+	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, undo, doneMessage, href, target, download, fileName, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. `undo` runs at once and offers to undo instead. `download` saves a file, or what a function fetches. Their column shows while a row has one, and stays in view when the table scrolls sideways. Right-clicking a row opens them as a menu, and the command palette lists those of the row last focused. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
 	/** How many actions a row shows as buttons. When a row on the page has more, every row shows one menu of all its actions. @default 3 */
 	inlineRowActions?: number;
@@ -115,6 +120,8 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	actionsLabel?: string;
 	/** Accessible name of the button that opens a row's menu @default "More actions" */
 	moreActionsLabel?: string;
+	/** The button of the notification that offers to undo an action with `undo` @default "Undo" */
+	undoLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 	/** Shown in place of `noRecordsText` while the `FilterScope` around it has filters @default "Nothing matches these filters" */
@@ -129,6 +136,8 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	cardBreakpoint?: MantineBreakpoint | false;
 	/** A card's content, in place of its columns */
 	renderCard?: (record: Row) => ReactNode;
+	/** Groups the page's records by this column's values, under a header with their count that folds them: an enum's in the order of its `options`, others in the order they come */
+	groupBy?: string;
 };
 
 export type RecordTableFactory = Factory<{
@@ -145,6 +154,7 @@ const defaultProps = {
 	cardBreakpoint: "sm",
 	actionsLabel: "Actions",
 	moreActionsLabel: "More actions",
+	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
 	noMatchText: "Nothing matches these filters",
 } satisfies Partial<RecordTableProps>;
@@ -182,19 +192,32 @@ const placeholderProps = [
 const pick = (props: object, names: readonly string[]) =>
 	Object.fromEntries(Object.entries(props).filter(([name]) => names.includes(name)));
 
-function RowActionButton({ action, errorMessage }: { action: RowAction; errorMessage: ReactNode }) {
-	const [confirming, setConfirming] = useState(false);
+interface RowActionButtonProps {
+	action: RowAction;
+	pending: boolean;
+	failure: ReactNode;
+	onTrigger: () => void;
+	onDownloadStart: () => void;
+	onDownloadError: (error: unknown) => void;
+}
 
+function RowActionButton({
+	action,
+	pending,
+	failure,
+	onTrigger,
+	onDownloadStart,
+	onDownloadError,
+}: RowActionButtonProps) {
 	const { linkComponent: Link } = useBlocksSettings();
 	const theme = useMantineTheme();
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
-	const { label, icon, tone, run: act, disabledReason } = action;
+	const { label, icon, tone, disabledReason } = action;
 
 	const hover = tone && !failure ? theme.variantColorResolver({ color: tone, variant: "subtle", theme }) : undefined;
 
 	const button = (
-		<RowDownload action={action} onStart={clearFailure} onError={(error) => run(() => Promise.reject(error))}>
+		<RowDownload action={action} onStart={onDownloadStart} onError={onDownloadError}>
 			{(download, downloading) => {
 				const target = (
 					<ActionIcon
@@ -204,15 +227,7 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 						aria-label={label}
 						loading={pending || downloading}
 						renderRoot={linkRoot(Link, action)}
-						onClick={() => {
-							if (download) {
-								download();
-							} else if (asks(action)) {
-								setConfirming(true);
-							} else if (act) {
-								run(() => act({}));
-							}
-						}}
+						onClick={download ?? onTrigger}
 					>
 						{icon}
 					</ActionIcon>
@@ -237,14 +252,6 @@ function RowActionButton({ action, errorMessage }: { action: RowAction; errorMes
 		<>
 			{button}
 			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
-			{asks(action) && (
-				<ConfirmAction
-					{...confirmProps(action)}
-					opened={confirming}
-					onClose={() => setConfirming(false)}
-					errorMessage={errorMessage}
-				/>
-			)}
 		</>
 	);
 }
@@ -282,18 +289,53 @@ function RowDownload({ action, onStart, onSettle, onError, children }: RowDownlo
 	);
 }
 
-interface RowActionsMenuProps {
+interface RowMenuItemsProps {
 	actions: RowAction[];
-	label: string;
-	errorMessage: ReactNode;
+	onTrigger: (action: RowAction) => void;
+	onDownloadStart: () => void;
+	onDownloadSettle?: () => void;
+	onDownloadError: (action: RowAction, error: unknown) => void;
 }
 
-function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
-	const [confirming, setConfirming] = useState<{ action: RowAction; opened: boolean }>();
-	const [downloads, setDownloads] = useState(0);
-
+function RowMenuItems({ actions, onTrigger, onDownloadStart, onDownloadSettle, onDownloadError }: RowMenuItemsProps) {
 	const { linkComponent: Link } = useBlocksSettings();
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
+
+	return actions.map((action) => (
+		<RowDownload
+			key={action.label}
+			action={action}
+			onStart={onDownloadStart}
+			onSettle={onDownloadSettle}
+			onError={(error) => onDownloadError(action, error)}
+		>
+			{(download) => (
+				<Menu.Item
+					leftSection={action.icon}
+					color={action.tone}
+					disabled={Boolean(action.disabledReason)}
+					renderRoot={linkRoot(Link, action)}
+					onClick={() => (download ? download() : onTrigger(action))}
+				>
+					{action.label}
+					{action.disabledReason && (
+						<Text size="xs" c="dimmed">
+							{action.disabledReason}
+						</Text>
+					)}
+				</Menu.Item>
+			)}
+		</RowDownload>
+	));
+}
+
+interface RowActionsMenuProps extends Omit<RowMenuItemsProps, "onDownloadSettle"> {
+	label: string;
+	pending: boolean;
+	failure: ReactNode;
+}
+
+function RowActionsMenu({ label, pending, failure, onDownloadStart, ...items }: RowActionsMenuProps) {
+	const [downloads, setDownloads] = useState(0);
 
 	return (
 		<>
@@ -311,59 +353,43 @@ function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 					</Tooltip>
 				</Menu.Target>
 				<Menu.Dropdown>
-					{actions.map((action) => (
-						<RowDownload
-							key={action.label}
-							action={action}
-							onStart={() => {
-								clearFailure();
-								setDownloads((count) => count + 1);
-							}}
-							onSettle={() => setDownloads((count) => count - 1)}
-							onError={(error) => run(() => Promise.reject(error))}
-						>
-							{(download) => (
-								<Menu.Item
-									leftSection={action.icon}
-									color={action.tone}
-									disabled={Boolean(action.disabledReason)}
-									renderRoot={linkRoot(Link, action)}
-									onClick={() => {
-										const { run: act } = action;
-
-										if (download) {
-											download();
-										} else if (asks(action)) {
-											setConfirming({ action, opened: true });
-										} else if (act) {
-											run(() => act({}));
-										}
-									}}
-								>
-									{action.label}
-									{action.disabledReason && (
-										<Text size="xs" c="dimmed">
-											{action.disabledReason}
-										</Text>
-									)}
-								</Menu.Item>
-							)}
-						</RowDownload>
-					))}
+					<RowMenuItems
+						{...items}
+						onDownloadStart={() => {
+							onDownloadStart();
+							setDownloads((count) => count + 1);
+						}}
+						onDownloadSettle={() => setDownloads((count) => count - 1)}
+					/>
 				</Menu.Dropdown>
 			</Menu>
 			{failure && <VisuallyHidden role="alert">{failure}</VisuallyHidden>}
-			{confirming && (
-				<ConfirmAction
-					key={confirming.action.label}
-					opened={confirming.opened}
-					{...confirmProps(confirming.action)}
-					onClose={() => setConfirming({ ...confirming, opened: false })}
-					errorMessage={errorMessage}
-				/>
-			)}
 		</>
 	);
+}
+
+// The rows a key moves the focus by
+const steps: Record<string, number> = {
+	ArrowDown: 1,
+	j: 1,
+	J: 1,
+	ArrowUp: -1,
+	k: -1,
+	K: -1,
+	Home: Number.NEGATIVE_INFINITY,
+	End: Number.POSITIVE_INFINITY,
+};
+
+const rowFrom = (row: HTMLElement, step: number) => {
+	const rows = [...(row.parentElement?.querySelectorAll<HTMLElement>(":scope > [data-row-index]") ?? [])];
+
+	return rows[Math.min(Math.max(rows.indexOf(row) + step, 0), rows.length - 1)];
+};
+
+function inGroups<Row>(records: Row[], groupOf: (record: Row) => string, options: FieldDefinition["options"] = []) {
+	const order = [...new Set([...options.map(({ value }) => String(value)), ...records.map(groupOf)])];
+
+	return records.toSorted((first, second) => order.indexOf(groupOf(first)) - order.indexOf(groupOf(second)));
 }
 
 const isAction = (action: RowAction | false | null | undefined): action is RowAction => Boolean(action);
@@ -377,12 +403,14 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		inlineRowActions,
 		actionsLabel,
 		moreActionsLabel,
+		undoLabel,
 		errorMessage,
 		storageKey,
 		renderDetails,
 		detailsTitle,
 		cardBreakpoint,
 		renderCard,
+		groupBy,
 		minHeight: ownMinHeight,
 		noRecordsText: ownNoRecordsText,
 		noMatchText,
@@ -390,13 +418,23 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	} = useProps("RecordTable", defaultProps, _props);
 
 	const [details, setDetails] = useState<{ id: RecordId; opened: boolean } | null>(null);
+	const [highlighted, setHighlighted] = useState<RecordId | null>(null);
+	const [confirming, setConfirming] = useState<{ key: string; action: RowAction; opened: boolean } | null>(null);
+	const [context, setContext] = useState<{ id: RecordId; x: number; y: number } | null>(null);
+	const [collapsed, setCollapsed] = useState<string[]>([]);
+
+	const contextRow = useRef<HTMLElement | null>(null);
+	const tableId = useId();
 
 	const fieldType = useFieldTypes();
 	const { linkComponent: Link } = useBlocksSettings();
+	const [{ locale }] = useFormatSettings();
 	const { search, where } = useFilters();
 	const wide = useMatches({ base: false, sm: true });
 	const theme = useMantineTheme();
 	const cards = useMediaMatch(cardBreakpoint ? `(width < ${theme.breakpoints[cardBreakpoint]})` : "not all");
+	const undoable = useUndoable({ undoLabel, errorMessage });
+	const { pending, failure, key: runKey, run, clearFailure } = useAsyncAction<string>(errorMessage);
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
 	const records = others.records ?? [];
@@ -404,10 +442,36 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const idOf = (record: Row) => getRecordId(record, others.idAccessor ?? "id") as RecordId;
 
-	const actions = new Map(records.map((record) => [record, rowActions?.(record).filter(isAction) ?? []]));
+	const groupColumn = columns.find(({ accessor }) => groupBy !== undefined && accessor === groupBy);
+	const groupOf = (record: Row) => String(readPath(record, String(groupBy)));
+	const rows = groupBy === undefined ? records : inGroups(records, groupOf, groupColumn?.options);
+	const hidden = (record: Row) => groupBy !== undefined && collapsed.includes(groupOf(record));
+	const shownRows = rows.filter((record) => !hidden(record));
+
+	const actions = new Map(rows.map((record) => [record, rowActions?.(record).filter(isAction).map(undoable) ?? []]));
 	const counts = [...actions.values()].map((list) => list.length);
 	const withActions = counts.some((count) => count > 0);
 	const folded = counts.some((count) => count > inlineRowActions);
+
+	const keyOf = (record: Row, action: RowAction) => `${idOf(record)}:${action.label}`;
+	const pendingOf = (record: Row, action: RowAction) => pending && runKey === keyOf(record, action);
+	const failureOf = (record: Row, action: RowAction) => (runKey === keyOf(record, action) ? failure : null);
+	const failDownload = (record: Row, action: RowAction, error: unknown) =>
+		run(() => Promise.reject(error), keyOf(record, action));
+
+	const trigger = (record: Row, action: RowAction) => {
+		const { run: act } = action;
+
+		if (asks(action)) {
+			clearFailure();
+
+			return setConfirming({ key: keyOf(record, action), action, opened: true });
+		}
+
+		if (act) {
+			run(() => act({}), keyOf(record, action));
+		}
+	};
 
 	const actionsColumn = {
 		accessor: "rowActions",
@@ -541,6 +605,174 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		return typeof value === "string" || typeof value === "number" ? value : undefined;
 	};
 
+	const highlightedRecord = shownRows.find((record) => idOf(record) === highlighted);
+	const focusable = highlightedRecord ?? shownRows[0];
+	const heading = highlightedRecord && titleOf(highlightedRecord);
+
+	useActions(
+		highlightedRecord
+			? (actions.get(highlightedRecord) ?? []).flatMap((action): Action[] => {
+					const { label, icon, disabledReason, href, target } = action;
+					const base = {
+						id: `${tableId}${label}`,
+						label,
+						icon,
+						disabledReason,
+						group: typeof heading === "string" || typeof heading === "number" ? String(heading) : undefined,
+					};
+
+					if (href !== undefined) {
+						return [{ ...base, href, target }];
+					}
+
+					return action.download === undefined ? [{ ...base, run: () => trigger(highlightedRecord, action) }] : [];
+				})
+			: [],
+	);
+
+	const { selectedRecords, onSelectedRecordsChange, isRecordSelectable } = others;
+	const selectedIds = new Set(selectedRecords?.map(idOf));
+
+	const select = (picked: Row[]) =>
+		onSelectedRecordsChange?.([
+			...(selectedRecords ?? []),
+			...new Set(
+				picked.filter(
+					(record) => !selectedIds.has(idOf(record)) && (isRecordSelectable?.(record, rows.indexOf(record)) ?? true),
+				),
+			),
+		]);
+
+	const toggle = (record: Row) =>
+		selectedIds.has(idOf(record))
+			? onSelectedRecordsChange?.(selectedRecords?.filter((other) => idOf(other) !== idOf(record)) ?? [])
+			: select([record]);
+
+	const keyDown = (event: KeyboardEvent<HTMLElement>, record: Row) => {
+		const row = event.currentTarget;
+		const step = steps[event.key];
+
+		if (event.target !== row || event.altKey || event.ctrlKey || event.metaKey) {
+			return;
+		}
+
+		if (step !== undefined) {
+			const next = rowFrom(row, step);
+
+			event.preventDefault();
+
+			if (event.shiftKey && next) {
+				select([record, rows[Number(next.dataset.rowIndex)] as Row]);
+			}
+
+			return next?.focus();
+		}
+
+		if (event.key === "Enter") {
+			event.preventDefault();
+
+			return renderDetails ? openDetails(idOf(record)) : row.querySelector<HTMLElement>("a[href]")?.click();
+		}
+
+		if ((event.key === "x" || event.key === " ") && onSelectedRecordsChange) {
+			event.preventDefault();
+			toggle(record);
+		}
+	};
+
+	const openContext = (event: MouseEvent<HTMLElement>, record: Row, index: number) => {
+		others.onRowContextMenu?.({ event, record, index });
+
+		const menu = (actions.get(record) ?? []).length > 0;
+		const own = (event.target as Element).closest("a[href], input, textarea");
+
+		if (event.defaultPrevented || !menu || own) {
+			return;
+		}
+
+		const box = event.currentTarget.getBoundingClientRect();
+		const keyboard = event.clientX === 0 && event.clientY === 0;
+
+		event.preventDefault();
+		contextRow.current = event.currentTarget;
+		setContext({ id: idOf(record), x: keyboard ? box.left : event.clientX, y: keyboard ? box.bottom : event.clientY });
+	};
+
+	const closeContext = () => {
+		setContext(null);
+		contextRow.current?.focus();
+	};
+
+	const rowAttributes = (record: Row, index: number) => ({
+		tabIndex: record === focusable ? 0 : -1,
+		"data-row-index": index,
+		onFocus: () => setHighlighted(idOf(record)),
+		onKeyDown: (event: KeyboardEvent<HTMLElement>) => keyDown(event, record),
+		...(withActions && { onContextMenu: (event: MouseEvent<HTMLElement>) => openContext(event, record, index) }),
+		...others.customRowAttributes?.(record, index),
+	});
+
+	const groupSizes = new Map<string, number>();
+
+	for (const record of rows) {
+		groupSizes.set(groupOf(record), (groupSizes.get(groupOf(record)) ?? 0) + 1);
+	}
+
+	const groupHeader = (record: Row, index: number) => {
+		const previous = rows[index - 1];
+		const group = groupOf(record);
+		const open = !collapsed.includes(group);
+		const label = `${tableId}-group-${index}`;
+
+		if (groupBy === undefined || (previous !== undefined && groupOf(previous) === group)) {
+			return null;
+		}
+
+		return (
+			<Group gap="xs" wrap="nowrap">
+				<ActionIcon
+					variant="subtle"
+					color="neutral"
+					size="sm"
+					aria-expanded={open}
+					aria-labelledby={`${label} ${label}-count`}
+					onClick={() => setCollapsed(open ? [...collapsed, group] : collapsed.filter((other) => other !== group))}
+				>
+					<IconChevronDown size="1em" aria-hidden style={open ? undefined : { transform: "rotate(-90deg)" }} />
+				</ActionIcon>
+				<Text span size="sm" fw={500} id={label}>
+					{groupColumn ? cellOf(shown(groupColumn), record, index) : group}
+				</Text>
+				<Text span size="sm" c="dimmed" id={`${label}-count`}>
+					{formatNumber(groupSizes.get(group) ?? 0, { locale })}
+				</Text>
+			</Group>
+		);
+	};
+
+	const span = layout.effectiveColumns.length + (rowActions ? 1 : 0) + (selectedRecords ? 1 : 0);
+
+	const groupedRow: DataTableProps<Row>["rowFactory"] = (row) => {
+		const header = groupHeader(row.record, row.index);
+		const own = others.rowFactory?.(row) ?? (
+			<>
+				<Table.Tr {...row.rowProps}>{row.children}</Table.Tr>
+				{row.expandedElement}
+			</>
+		);
+
+		return (
+			<>
+				{header && (
+					<Table.Tr className={classes.group}>
+						<Table.Td colSpan={span}>{header}</Table.Td>
+					</Table.Tr>
+				)}
+				{!hidden(row.record) && own}
+			</>
+		);
+	};
+
 	const onRowClick: DataTableProps<Row>["onRowClick"] = renderDetails
 		? (click) => {
 				others.onRowClick?.(click);
@@ -561,9 +793,27 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		return (
 			<Group gap={2} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
 				{folded ? (
-					<RowActionsMenu actions={own} label={moreActionsLabel} errorMessage={errorMessage} />
+					<RowActionsMenu
+						actions={own}
+						label={moreActionsLabel}
+						pending={own.some((action) => pendingOf(record, action))}
+						failure={own.map((action) => failureOf(record, action)).find(Boolean)}
+						onTrigger={(action) => trigger(record, action)}
+						onDownloadStart={clearFailure}
+						onDownloadError={(action, error) => failDownload(record, action, error)}
+					/>
 				) : (
-					own.map((action) => <RowActionButton key={action.label} action={action} errorMessage={errorMessage} />)
+					own.map((action) => (
+						<RowActionButton
+							key={action.label}
+							action={action}
+							pending={pendingOf(record, action)}
+							failure={failureOf(record, action)}
+							onTrigger={() => trigger(record, action)}
+							onDownloadStart={clearFailure}
+							onDownloadError={(error) => failDownload(record, action, error)}
+						/>
+					))
 				)}
 			</Group>
 		);
@@ -610,16 +860,20 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		);
 	}
 
+	const contextRecord = context && rows.find((record) => idOf(record) === context.id);
+
 	const table = cards ? (
 		<RecordCards<Row>
 			table={others as CardsTableProps<Row>}
 			columns={layout.effectiveColumns}
 			headingAccessor={String(columns[Math.max(identity, opener, 0)]?.accessor)}
-			records={records}
+			records={rows}
 			idOf={idOf}
 			cellOf={cellOf}
 			actionsOf={buttonsOf}
 			renderCard={renderCard}
+			groupHeader={groupBy === undefined ? undefined : groupHeader}
+			hidden={hidden}
 			noRecordsText={noRecordsText ?? "No records"}
 			onRowClick={onRowClick}
 		/>
@@ -627,7 +881,10 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		<DataTable<Row>
 			pinLastColumn={withActions && wide}
 			{...(others as object)}
-			className={clsx(responsive && classes.root, others.className)}
+			records={rows}
+			className={clsx(classes.table, responsive && classes.root, others.className)}
+			customRowAttributes={rowAttributes}
+			rowFactory={groupBy === undefined ? others.rowFactory : groupedRow}
 			onRowClick={onRowClick}
 			minHeight={minHeight}
 			noRecordsText={noRecordsText}
@@ -650,23 +907,45 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		/>
 	);
 
-	if (!renderDetails) {
-		return table;
-	}
-
 	return (
 		<>
 			{table}
-			<RecordDrawer
-				opened={Boolean(details?.opened && detailed)}
-				onClose={() => setDetails((current) => current && { ...current, opened: false })}
-				title={detailed && titleOf(detailed)}
-				recordIds={records.map(idOf)}
-				recordId={details?.id}
-				onRecordChange={openDetails}
-			>
-				{detailed && renderDetails(detailed)}
-			</RecordDrawer>
+			{context && contextRecord && (
+				<Menu opened onChange={(opened) => !opened && closeContext()} position="bottom-start" offset={2}>
+					<Menu.Target>
+						<div style={{ position: "fixed", left: context.x, top: context.y }} />
+					</Menu.Target>
+					<Menu.Dropdown>
+						<RowMenuItems
+							actions={actions.get(contextRecord) ?? []}
+							onTrigger={(action) => trigger(contextRecord, action)}
+							onDownloadStart={clearFailure}
+							onDownloadError={(action, error) => failDownload(contextRecord, action, error)}
+						/>
+					</Menu.Dropdown>
+				</Menu>
+			)}
+			{confirming && (
+				<ConfirmAction
+					key={confirming.key}
+					{...confirmProps(confirming.action)}
+					opened={confirming.opened}
+					onClose={() => setConfirming({ ...confirming, opened: false })}
+					errorMessage={errorMessage}
+				/>
+			)}
+			{renderDetails && (
+				<RecordDrawer
+					opened={Boolean(details?.opened && detailed)}
+					onClose={() => setDetails((current) => current && { ...current, opened: false })}
+					title={detailed && titleOf(detailed)}
+					recordIds={shownRows.map(idOf)}
+					recordId={details?.id}
+					onRecordChange={openDetails}
+				>
+					{detailed && renderDetails(detailed)}
+				</RecordDrawer>
+			)}
 		</>
 	);
 });

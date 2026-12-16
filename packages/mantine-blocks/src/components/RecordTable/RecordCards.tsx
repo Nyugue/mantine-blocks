@@ -1,6 +1,6 @@
 import { Box, Checkbox, Collapse, Group, LoadingOverlay, Pagination, Paper, Skeleton, Text } from "@mantine/core";
 import type { DataTableColumn } from "mantine-datatable";
-import { type MouseEvent, type ReactNode, useState } from "react";
+import { Fragment, type MouseEvent, type ReactNode, useState } from "react";
 import type { RecordId } from "../../shared/record";
 import classes from "./RecordTable.module.css";
 
@@ -35,6 +35,10 @@ interface RecordCardsProps<Row> {
 	cellOf: (column: DataTableColumn<Row>, record: Row, index: number) => ReactNode;
 	actionsOf: (record: Row) => ReactNode;
 	renderCard?: (record: Row) => ReactNode;
+	/** Heads a group before its first card */
+	groupHeader?: (record: Row, index: number) => ReactNode;
+	/** Leaves a card out, in a folded group */
+	hidden?: (record: Row) => boolean;
 	noRecordsText: ReactNode;
 	onRowClick?: (click: { record: Row; index: number; event: MouseEvent }) => void;
 }
@@ -53,6 +57,8 @@ export function RecordCards<Row>({
 	cellOf,
 	actionsOf,
 	renderCard,
+	groupHeader,
+	hidden,
 	noRecordsText,
 	onRowClick,
 }: RecordCardsProps<Row>) {
@@ -125,6 +131,7 @@ export function RecordCards<Row>({
 			<ul className={classes.cards}>
 				{records.map((record, index) => {
 					const id = idOf(record);
+					const header = groupHeader?.(record, index);
 					const expandable = rowExpansion && (rowExpansion.expandable?.({ record, index }) ?? true);
 					const controlled = rowExpansion?.expanded !== undefined;
 
@@ -141,58 +148,62 @@ export function RecordCards<Row>({
 					};
 
 					return (
-						<Paper
-							key={id}
-							component="li"
-							withBorder
-							p="sm"
-							className={classes.card}
-							mod={{ clickable: Boolean(onRowClick) || Boolean(expandable && !controlled) }}
-							onClick={click}
-						>
-							<Group gap="sm" wrap="nowrap">
-								{onSelectedRecordsChange && (
-									<Checkbox
-										aria-label="Select record"
-										checked={selected.has(id)}
-										disabled={isRecordSelectable ? !isRecordSelectable(record, index) : false}
-										onChange={(event) =>
-											onSelectedRecordsChange(
-												event.currentTarget.checked
-													? [...selectedRecords, record]
-													: selectedRecords.filter((other) => idOf(other) !== id),
-											)
-										}
-										{...selectionCheckboxProps}
-										{...getRecordSelectionCheckboxProps?.(record, index)}
-									/>
-								)}
-								<div className={classes.cardHeading}>
-									{renderCard ? renderCard(record) : heading && cellOf(heading, record, index)}
-								</div>
-								{controls.map((column) => (
-									<div key={String(column.accessor)}>{cellOf(column, record, index)}</div>
-								))}
-								{actionsOf(record)}
-							</Group>
-
-							{!renderCard && fields.length > 0 && (
-								<dl className={classes.cardFields}>
-									{fields.map((column) => (
-										<div key={String(column.accessor)} className={classes.cardField}>
-											<dt>{column.title}</dt>
-											<dd>{cellOf(column, record, index)}</dd>
+						<Fragment key={id}>
+							{header && <li className={classes.cardGroup}>{header}</li>}
+							{!hidden?.(record) && (
+								<Paper
+									component="li"
+									withBorder
+									p="sm"
+									className={classes.card}
+									mod={{ clickable: Boolean(onRowClick) || Boolean(expandable && !controlled) }}
+									onClick={click}
+								>
+									<Group gap="sm" wrap="nowrap">
+										{onSelectedRecordsChange && (
+											<Checkbox
+												aria-label="Select record"
+												checked={selected.has(id)}
+												disabled={isRecordSelectable ? !isRecordSelectable(record, index) : false}
+												onChange={(event) =>
+													onSelectedRecordsChange(
+														event.currentTarget.checked
+															? [...selectedRecords, record]
+															: selectedRecords.filter((other) => idOf(other) !== id),
+													)
+												}
+												{...selectionCheckboxProps}
+												{...getRecordSelectionCheckboxProps?.(record, index)}
+											/>
+										)}
+										<div className={classes.cardHeading}>
+											{renderCard ? renderCard(record) : heading && cellOf(heading, record, index)}
 										</div>
-									))}
-								</dl>
-							)}
+										{controls.map((column) => (
+											<div key={String(column.accessor)}>{cellOf(column, record, index)}</div>
+										))}
+										{actionsOf(record)}
+									</Group>
 
-							{expandable && (
-								<Collapse expanded={expanded.includes(id)}>
-									{rowExpansion.content({ record, index, collapse: () => toggle(id) })}
-								</Collapse>
+									{!renderCard && fields.length > 0 && (
+										<dl className={classes.cardFields}>
+											{fields.map((column) => (
+												<div key={String(column.accessor)} className={classes.cardField}>
+													<dt>{column.title}</dt>
+													<dd>{cellOf(column, record, index)}</dd>
+												</div>
+											))}
+										</dl>
+									)}
+
+									{expandable && (
+										<Collapse expanded={expanded.includes(id)}>
+											{rowExpansion.content({ record, index, collapse: () => toggle(id) })}
+										</Collapse>
+									)}
+								</Paper>
 							)}
-						</Paper>
+						</Fragment>
 					);
 				})}
 			</ul>

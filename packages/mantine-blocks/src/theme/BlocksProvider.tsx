@@ -25,6 +25,7 @@ import { usePrintScheme } from "../shared/printScheme";
 import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
 import {
 	type BlocksStores,
+	FavoritesContext,
 	NotificationsStoreContext,
 	PreferencesContext,
 	useSettingsPreference,
@@ -91,7 +92,7 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	defaultTheme?: ThemeOptions<H>;
 	/** The format settings until `useFormatSettings` changes them, which the preferences then remember */
 	defaultFormats?: Partial<FormatSettings>;
-	/** Stores of your own in place of the blocks', to fill or read them outside React: `preferences` to keep them on your backend, `actions`, `shortcuts` and `notifications` */
+	/** Stores of your own in place of the blocks', to fill or read them outside React: `preferences` and `favorites` to keep them on your backend, `actions`, `shortcuts` and `notifications` */
 	stores?: Partial<BlocksStores>;
 	/** Passed to `createTheme` as Mantine overrides */
 	override?: MantineThemeOverride;
@@ -128,6 +129,8 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 
 	const fromContext = useContext(PreferencesContext);
 	const preferences = stores?.preferences ?? fromContext;
+	const outerFavorites = useContext(FavoritesContext);
+	const favorites = stores?.favorites ?? outerFavorites;
 	const outerNotifications = useContext(NotificationsStoreContext);
 	const notifications = stores?.notifications ?? outerNotifications;
 
@@ -168,10 +171,14 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 							<QueryClientProvider client={outerClient ?? ownClient}>
 								<NestedContext value>
 									<PreferencesContext value={preferences}>
-										<NotificationsStoreContext value={notifications}>
-											{nested && notifications === outerNotifications ? null : <Notifications store={notifications} />}
-											{children}
-										</NotificationsStoreContext>
+										<FavoritesContext value={favorites}>
+											<NotificationsStoreContext value={notifications}>
+												{nested && notifications === outerNotifications ? null : (
+													<Notifications store={notifications} />
+												)}
+												{children}
+											</NotificationsStoreContext>
+										</FavoritesContext>
 									</PreferencesContext>
 								</NestedContext>
 							</QueryClientProvider>

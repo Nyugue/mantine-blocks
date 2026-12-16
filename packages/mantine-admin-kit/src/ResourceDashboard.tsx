@@ -17,11 +17,13 @@ import {
 	type RaRecord,
 	useCreatePath,
 	useDataProvider,
+	useLocation,
 	useResourceDefinitions,
 	useTranslate,
 } from "ra-core";
 import { type ReactNode, use } from "react";
 import { DefinitionsContext, definedField } from "./defineResource";
+import { PageFavorite } from "./favorites";
 import { dayAfter, type FilterValues } from "./filterValues";
 import { valueAt } from "./record";
 
@@ -108,6 +110,7 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 	const dataProvider = useDataProvider();
 	const createPath = useCreatePath();
 	const translate = useTranslate();
+	const { pathname } = useLocation();
 	const [{ currency, locale, timeZone }] = useFormatSettings();
 	const [value, setValue] = usePreference<FilterState>(storageKey, props.defaultValue ?? lastThirtyDays);
 
@@ -185,9 +188,15 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 		};
 	};
 
+	const dashboardLabel = translate("ra.page.dashboard");
+	const heading = title ?? dashboardLabel;
+
 	return (
 		<Stack>
-			<PageHeader title={title ?? translate("ra.page.dashboard")} />
+			<PageHeader
+				title={heading}
+				status={<PageFavorite label={typeof heading === "string" ? heading : dashboardLabel} href={pathname} />}
+			/>
 			<Dashboard
 				__staticSelector="ResourceDashboard"
 				fields={[

@@ -10,6 +10,7 @@ import {
 	colorsTuple,
 	DEFAULT_THEME,
 	Drawer,
+	defaultVariantColorsResolver,
 	type MantineRadius,
 	type MantineThemeOverride,
 	Modal,
@@ -19,6 +20,7 @@ import {
 	rem,
 	Table,
 	Typography,
+	type VariantColorsResolver,
 	virtualColor,
 } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
@@ -213,6 +215,16 @@ function bothSchemes(color: SchemeColor, darkReference: string) {
 	return typeof color === "string" ? { light: color, dark: withLightnessOf(color, darkReference) } : color;
 }
 
+const variantColorResolver: VariantColorsResolver = (input) => {
+	const colors = defaultVariantColorsResolver(input);
+
+	if (input.variant !== "transparent") {
+		return colors;
+	}
+
+	return { ...colors, hoverColor: `color-mix(in srgb, ${colors.color} 75%, var(--mantine-color-bright))` };
+};
+
 export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 	{
 		hues = MANTINE_HUES as unknown as H,
@@ -238,6 +250,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 			primaryShade: filledShade,
 			...(cornerRadius !== undefined && { defaultRadius: cornerRadius }),
 			luminanceThreshold: 0.3,
+			variantColorResolver,
 			colors: {
 				...Object.fromEntries(Object.entries(hues).map(([name, hue]) => [name, palette(hue)])),
 				primary: palette(hues[primaryColor]),

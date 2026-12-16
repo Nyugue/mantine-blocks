@@ -6,6 +6,7 @@ import type {
 	GeneralAccess,
 	GroupMapping,
 	IdentityGroup,
+	InboxNotification,
 	Invoice,
 	IpAllowlistEntry,
 	NotificationChannel,
@@ -26,6 +27,7 @@ import type {
 	WorkspaceInvite,
 	WorkspaceMember,
 } from "mantine-saas-kit";
+import { base } from "./base";
 
 export type SharingSettings = {
 	sharers: "members" | "admins";
@@ -398,6 +400,124 @@ const db = {
 			response: { ok: true },
 		},
 	] satisfies WebhookDelivery[] as WebhookDelivery[],
+	inbox: [
+		{
+			id: "ntf_14",
+			actor: { name: "Bruno Silva" },
+			title: "Bruno Silva shared the Overview with you",
+			body: "Can you check the numbers before Monday's review?",
+			createdAt: new Date(now - 12 * 60_000),
+			href: base,
+		},
+		{
+			id: "ntf_13",
+			actor: { name: "Chloé Martin" },
+			title: "Chloé Martin mentioned you on the Overview",
+			body: "The drop in March is the pricing change, right?",
+			createdAt: new Date(now - 2 * 3_600_000),
+			href: base,
+		},
+		{
+			id: "ntf_12",
+			actor: { name: "Nightly export", type: "system" },
+			title: "The nightly export failed",
+			body: "The storage bucket refused the upload, three times",
+			createdAt: new Date(now - 6 * 3_600_000),
+			href: `${base}/jobs`,
+		},
+		{
+			id: "ntf_11",
+			actor: { name: "Northwind Analytics", type: "system" },
+			title: "A new device signed in to your account",
+			body: "Edge on Windows, in Brussels, Belgium",
+			createdAt: new Date(now - 20 * 3_600_000),
+			href: `${base}/settings/security`,
+		},
+		{
+			id: "ntf_10",
+			actor: { name: "Emma Laurent" },
+			title: "Emma Laurent accepted your invite",
+			createdAt: new Date(now - day - 3 * 3_600_000),
+			read: true,
+			href: `${base}/settings/members`,
+		},
+		{
+			id: "ntf_9",
+			actor: { name: "Slack alerts", type: "system" },
+			title: "Slack alerts stopped answering",
+			body: "Three deliveries in a row came back with a 500",
+			createdAt: new Date(now - 2 * day),
+			read: true,
+			href: `${base}/settings/webhooks`,
+		},
+		{
+			id: "ntf_8",
+			actor: { name: "Bruno Silva" },
+			title: "Bruno Silva made Dev Patel a viewer",
+			createdAt: new Date(now - 3 * day),
+			read: true,
+			href: `${base}/settings/members`,
+		},
+		{
+			id: "ntf_7",
+			actor: { name: "Weekly signups", type: "system" },
+			title: "Weekly signups is ready",
+			body: "1,284 signups, up 9% on the week before",
+			createdAt: new Date(now - 4 * day),
+			read: true,
+			href: base,
+		},
+		{
+			id: "ntf_6",
+			actor: { name: "Finance export", type: "api_key" },
+			title: "The Finance export key wasn't used for 30 days",
+			body: "Revoke it if nothing needs it any more.",
+			createdAt: new Date(now - 5 * day),
+			read: true,
+			href: `${base}/settings/api-keys`,
+		},
+		{
+			id: "ntf_5",
+			actor: { name: "Chloé Martin" },
+			title: "Chloé Martin commented on Usage",
+			body: "Events will pass the limit around the 24th at this rate.",
+			createdAt: new Date(now - 8 * day),
+			read: true,
+			href: base,
+		},
+		{
+			id: "ntf_4",
+			actor: { name: "Bruno Silva" },
+			title: "Bruno Silva suspended Dev Patel",
+			createdAt: new Date(now - 12 * day),
+			read: true,
+			href: `${base}/settings/members`,
+		},
+		{
+			id: "ntf_3",
+			actor: { name: "Northwind Analytics", type: "system" },
+			title: "Invoice INV-2026-0048 was paid",
+			createdAt: new Date(now - 18 * day),
+			read: true,
+			href: `${base}/settings/billing`,
+		},
+		{
+			id: "ntf_2",
+			actor: { name: "Northwind Analytics", type: "system" },
+			title: "The workspace moved to the Pro plan",
+			createdAt: new Date(now - 25 * day),
+			read: true,
+			href: `${base}/settings/billing`,
+		},
+		{
+			id: "ntf_1",
+			actor: { name: "Bruno Silva" },
+			title: "Bruno Silva joined Northwind",
+			createdAt: new Date(now - 40 * day),
+			read: true,
+			href: `${base}/settings/members`,
+		},
+	] satisfies InboxNotification[] as InboxNotification[],
 	runs: [
 		{ id: "run_5", name: "Weekly signups report", status: "running", attempt: 1, startedAt: new Date(now - 90_000) },
 		{
@@ -897,6 +1017,34 @@ export const api = {
 				sentAt: new Date(),
 				response: { ok: true },
 			});
+		},
+	},
+	inbox: {
+		list: async (page: number) => {
+			await wait(300);
+
+			return {
+				notifications: copy(db.inbox.slice(page * 8, (page + 1) * 8)),
+				next: (page + 1) * 8 < db.inbox.length ? page + 1 : null,
+			};
+		},
+		unreadCount: async () => db.inbox.filter((notification) => !notification.read).length,
+		setRead: async (id: string | number, read: boolean) => {
+			await wait();
+			db.inbox = db.inbox.map((notification) => (notification.id === id ? { ...notification, read } : notification));
+		},
+		archive: async (id: string | number) => {
+			await wait();
+
+			if (id === "ntf_12") {
+				fail("A failed job stays in the inbox until it's retried.");
+			}
+
+			db.inbox = db.inbox.filter((notification) => notification.id !== id);
+		},
+		readAll: async () => {
+			await wait();
+			db.inbox = db.inbox.map((notification) => ({ ...notification, read: true }));
 		},
 	},
 	jobs: {

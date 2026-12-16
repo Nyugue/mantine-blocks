@@ -4,16 +4,15 @@ import {
 	type RaRecord,
 	ShowBase,
 	type ShowBaseProps,
-	useCreatePath,
 	useFieldValue,
 	useGetRecordRepresentation,
-	useGetResourceLabel,
-	useResourceDefinition,
 	useShowContext,
 } from "ra-core";
 import type { ReactNode } from "react";
 import { useDefinitionOf } from "./defineResource";
+import { PageFavorite } from "./favorites";
 import { useRecordActions } from "./pageActions";
+import { useRecordPage } from "./recent";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface ShowProps<RecordType extends RaRecord = any> extends Omit<ShowBaseProps<RecordType>, "render"> {
@@ -50,11 +49,9 @@ export function ShowView<RecordType extends RaRecord>({
 }: Pick<ShowProps<RecordType>, "title" | "status" | "actions" | "children">) {
 	const { record, resource } = useShowContext<RecordType>();
 	const getRecordRepresentation = useGetRecordRepresentation(resource);
-	const getResourceLabel = useGetResourceLabel();
-	const createPath = useCreatePath();
-	const { hasList } = useResourceDefinition({ resource });
 	const definition = useDefinitionOf(resource);
 	const recordActions = useRecordActions("show", actions);
+	const page = useRecordPage(resource, record);
 
 	if (!record) {
 		return <PageSkeleton />;
@@ -67,15 +64,12 @@ export function ShowView<RecordType extends RaRecord>({
 		<Stack>
 			<PageHeader
 				title={heading}
-				breadcrumbs={
-					hasList
-						? [
-								{ label: getResourceLabel(resource, 2), href: createPath({ resource, type: "list" }) },
-								{ label: heading },
-							]
-						: undefined
+				status={
+					<>
+						{status === undefined && statusField ? <RecordValue field={statusField} /> : status}
+						{page && <PageFavorite {...page} />}
+					</>
 				}
-				status={status === undefined && statusField ? <RecordValue field={statusField} /> : status}
 				actions={recordActions}
 			/>
 			{children}

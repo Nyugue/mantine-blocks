@@ -1,0 +1,38 @@
+import type { ComponentType, ReactNode } from "react";
+import { createContext } from "react";
+import type { InboxProvider } from "./inbox";
+import { ResourceDashboard, type ResourceDashboardProps } from "./ResourceDashboard";
+
+export type DashboardDefinition = ResourceDashboardProps & {
+	name: string;
+	/** In the sidebar, and the page's title unless `title` says otherwise */
+	label: string;
+	icon?: ReactNode;
+	component?: ComponentType;
+};
+
+export interface PageDefinition {
+	path: string;
+	label: string;
+	icon?: ReactNode;
+	component: ComponentType;
+}
+
+export interface AdminPages {
+	home: boolean;
+	inboxProvider?: InboxProvider;
+	dashboards: DashboardDefinition[];
+	pages: PageDefinition[];
+}
+
+export const AdminPagesContext = createContext<AdminPages>({ home: false, dashboards: [], pages: [] });
+
+export function DashboardPage({ definition }: { definition: DashboardDefinition }) {
+	const { name, label, icon: _, component: Component, ...props } = definition;
+
+	if (Component) {
+		return <Component />;
+	}
+
+	return <ResourceDashboard title={label} storageKey={`mantine-admin-kit.dashboard.${name}`} {...props} />;
+}

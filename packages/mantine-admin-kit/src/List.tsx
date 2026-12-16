@@ -1,8 +1,17 @@
 import { type Factory, genericFactory, Stack, useProps } from "@mantine/core";
 import { type PageAction, PageHeader } from "mantine-blocks";
-import { ListBase, type ListBaseProps, type RaRecord, useListContext, useResourceContext } from "ra-core";
+import {
+	ListBase,
+	type ListBaseProps,
+	type RaRecord,
+	useCreatePath,
+	useGetResourceLabel,
+	useListContext,
+	useResourceContext,
+} from "ra-core";
 import type { ReactNode } from "react";
 import { useDefinitionOf } from "./defineResource";
+import { PageFavorite } from "./favorites";
 import { useCreateAction } from "./pageActions";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -45,12 +54,18 @@ export const List = genericFactory<ListFactory>((_props) => {
 List.displayName = "mantine-admin-kit/List";
 
 function ListView({ title, actions, children }: Pick<ListProps, "title" | "actions" | "children">) {
-	const { defaultTitle } = useListContext();
+	const { defaultTitle, resource } = useListContext();
+	const getResourceLabel = useGetResourceLabel();
+	const createPath = useCreatePath();
 	const createAction = useCreateAction();
 
 	return (
 		<Stack>
-			<PageHeader title={title ?? defaultTitle} actions={actions ?? createAction} />
+			<PageHeader
+				title={title ?? defaultTitle}
+				status={<PageFavorite label={getResourceLabel(resource, 2)} href={createPath({ resource, type: "list" })} />}
+				actions={actions ?? createAction}
+			/>
 			{children}
 		</Stack>
 	);

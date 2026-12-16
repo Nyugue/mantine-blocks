@@ -19,6 +19,7 @@ export * from "./components/MembersTable/index.js";
 export * from "./components/MfaChallengeCard/index.js";
 export * from "./components/MfaSetup/index.js";
 export * from "./components/NewPasswordInput/index.js";
+export * from "./components/NotificationInbox/index.js";
 export * from "./components/NotificationPreferences/index.js";
 export * from "./components/PasskeysList/index.js";
 export * from "./components/PaymentFailedBanner/index.js";

@@ -1,4 +1,5 @@
 export type {
+	SidebarNavAction,
 	SidebarNavFactory,
 	SidebarNavItem,
 	SidebarNavProps,

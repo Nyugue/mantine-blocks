@@ -11,6 +11,7 @@ import {
 	type PopoverProps,
 	Stack,
 	type StylesApiProps,
+	Switch,
 	Text,
 	Textarea,
 	TextInput,
@@ -53,6 +54,10 @@ export interface ConfirmActionProps
 	schema?: Parameters<typeof schemaResolver>[0];
 	/** The values the fields start from */
 	defaultValues?: Record<string, unknown>;
+	/** With `fields`, offers to start again with empty fields once `onConfirm` succeeds, for adding several in a row */
+	withCreateMore?: boolean;
+	/** @default "Create more" */
+	createMoreLabel?: string;
 	/** Colour of the confirm button */
 	tone?: Tone;
 	/** @default "modal" */
@@ -98,6 +103,7 @@ const defaultProps = {
 	reasonLabel: "Reason",
 	phraseLabel: (phrase: string) => `Type "${phrase}" to confirm`,
 	errorMessage: "That didn't work. Try again.",
+	createMoreLabel: "Create more",
 	...fieldErrorDefaults,
 } satisfies Partial<ConfirmActionProps>;
 
@@ -106,7 +112,15 @@ const noFields: FieldDefinition[] = [];
 type ContentProps = Required<
 	Pick<
 		ConfirmActionProps,
-		"label" | "fields" | "onConfirm" | "cancelLabel" | "reasonLabel" | "phraseLabel" | "requiredError" | "invalidError"
+		| "label"
+		| "fields"
+		| "onConfirm"
+		| "cancelLabel"
+		| "reasonLabel"
+		| "phraseLabel"
+		| "requiredError"
+		| "invalidError"
+		| "createMoreLabel"
 	>
 > &
 	Pick<
@@ -118,6 +132,7 @@ type ContentProps = Required<
 		| "reason"
 		| "schema"
 		| "defaultValues"
+		| "withCreateMore"
 		| "tone"
 		| "errorTitle"
 	> &
@@ -136,6 +151,7 @@ function ConfirmContent({
 	fields,
 	schema,
 	defaultValues,
+	withCreateMore,
 	tone,
 	onConfirm,
 	cancelLabel,
@@ -144,6 +160,7 @@ function ConfirmContent({
 	phraseLabel,
 	requiredError,
 	invalidError,
+	createMoreLabel,
 	errorTitle,
 	pending,
 	failure,
@@ -154,6 +171,7 @@ function ConfirmContent({
 }: ContentProps) {
 	const [typed, setTyped] = useState("");
 	const [reasonText, setReasonText] = useState("");
+	const [more, setMore] = useState(false);
 
 	const fieldType = useFieldTypes();
 
@@ -183,7 +201,6 @@ function ConfirmContent({
 
 			try {
 				await onConfirm(confirmed);
-				close();
 			} catch (error) {
 				const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };
 
@@ -193,8 +210,22 @@ function ConfirmContent({
 
 				throw error;
 			}
+
+			if (!more) {
+				return close();
+			}
+
+			const [first] = fields;
+
+			form.reset();
+
+			if (first) {
+				form.getInputNode(first.name)?.focus();
+			}
 		}),
 	);
+
+	const creatingMore = withCreateMore && fields.length > 0;
 
 	return (
 		<form noValidate onSubmit={confirm}>
@@ -244,6 +275,14 @@ function ConfirmContent({
 					</Alert>
 				)}
 				<Group justify="flex-end" gap="sm" {...getStyles("actions")}>
+					{creatingMore && (
+						<Switch
+							label={createMoreLabel}
+							checked={more}
+							onChange={(event) => setMore(event.currentTarget.checked)}
+							me="auto"
+						/>
+					)}
 					<Button variant="default" size={compact ? "xs" : undefined} onClick={close} disabled={pending}>
 						{cancelLabel}
 					</Button>

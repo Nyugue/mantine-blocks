@@ -1,10 +1,12 @@
+import { faker } from "@faker-js/faker";
 import { Anchor, Center, Loader } from "@mantine/core";
 import generateData from "data-generator-retail";
 import { Admin, Layout, Login } from "mantine-admin-kit";
 import { BlocksProvider, SystemBanner } from "mantine-blocks";
 import fakeRestDataProvider from "ra-data-fakerest";
 import { authProvider } from "./authProvider";
-import { Dashboard } from "./Dashboard";
+import { dashboards } from "./dashboards";
+import { inboxOf } from "./inbox";
 import { categories, customers, orders, products, reviews } from "./resources";
 
 export function meta() {
@@ -27,7 +29,11 @@ export function HydrateFallback() {
 	);
 }
 
-const dataProvider = fakeRestDataProvider(generateData());
+faker.seed(1);
+
+const data = generateData();
+const dataProvider = fakeRestDataProvider(data);
+const inboxProvider = inboxOf(data);
 
 const resources = [orders, products, categories, customers, reviews];
 
@@ -48,7 +54,9 @@ export default function EcommerceApp() {
 			requireAuth
 			loginPage={<Login description="Any email and password sign you in." defaultEmail="jane@example.com" />}
 			resources={resources}
-			dashboard={Dashboard}
+			withHome
+			inboxProvider={inboxProvider}
+			dashboards={dashboards}
 			layout={
 				<Layout
 					banner={
@@ -57,7 +65,7 @@ export default function EcommerceApp() {
 							<Anchor inherit href="https://github.com/marmelab/react-admin/tree/master/examples/demo">
 								react-admin's e-commerce demo
 							</Anchor>
-							, on data made up for each visit.
+							, on made-up data that resets when you reload.
 						</SystemBanner>
 					}
 				/>

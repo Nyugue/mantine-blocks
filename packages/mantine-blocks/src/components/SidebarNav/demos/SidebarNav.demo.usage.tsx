@@ -26,6 +26,7 @@ const sections: SidebarNavSection[] = [
   },
   {
     label: "Insights",
+    collapsible: true,
     items: [
       {
         label: "Reports",
@@ -76,6 +77,7 @@ const sections: SidebarNavSection[] = [
 	},
 	{
 		label: "Insights",
+		collapsible: true,
 		items: [
 			{
 				label: "Reports",

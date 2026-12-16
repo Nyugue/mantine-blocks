@@ -5,12 +5,15 @@ import {
 	type CoreAdminContextProps,
 	type CoreAdminProps,
 	CoreAdminUI,
+	type CoreAdminUIProps,
 	type CoreLayoutProps,
+	CustomRoutes,
 	type LayoutComponent,
 	LinkBase,
 	type LinkBaseProps,
 	localStorageStore,
 	Resource,
+	useRouterProvider,
 } from "ra-core";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import englishMessages from "ra-language-english";
@@ -20,9 +23,12 @@ import { DefinitionsContext, type ResourceDefinition } from "./defineResource";
 import { CreatePage, EditPage } from "./FormPages";
 import { fieldTypes, withoutEmpty } from "./fieldTypes";
 import { resolvingDateRanges } from "./filterValues";
+import { Home } from "./Home";
+import { InboxPage, type InboxProvider } from "./inbox";
 import { Layout, type LayoutProps } from "./Layout";
 import { List } from "./List";
 import { Login } from "./Login";
+import { AdminPagesContext, type DashboardDefinition, DashboardPage, type PageDefinition } from "./pages";
 import { ResourceDetailPage } from "./ResourceDetailPage";
 import { ResourceFilterBar } from "./ResourceFilterBar";
 import { ResourceTable } from "./ResourceTable";
@@ -40,6 +46,14 @@ export type AdminProps = Omit<CoreAdminProps, "layout"> &
 		resources?: ResourceDefinition[];
 		/** The frame around the pages: a component, as ra-core takes it, or an element such as `<Layout banner={…} />` @default Layout */
 		layout?: LayoutComponent | ReactElement<LayoutProps>;
+		/** Puts the kit's Home at the root, first in the sidebar: the records opened last and a card per resource. A `dashboard` takes the root instead. */
+		withHome?: boolean;
+		/** Gives the app an Inbox page, second in the sidebar with the unread count, which reads and changes the notifications through it */
+		inboxProvider?: InboxProvider;
+		/** Dashboards at `/dashboards/<name>`, in a Dashboards section of the sidebar: each `{ name, label, icon }` with `ResourceDashboard`'s props, such as `metrics`, or a `component` of your own */
+		dashboards?: DashboardDefinition[];
+		/** Pages of your own, each `{ path, label, icon, component }`, with their route and their entry at the top of the sidebar */
+		pages?: PageDefinition[];
 	};
 
 const defaultLayout = <Layout />;
@@ -52,6 +66,10 @@ function ElementLayout({ children }: CoreLayoutProps) {
 /** A whole admin panel, from your resources and ra-core's providers */
 export function Admin({
 	resources = [],
+	withHome = false,
+	inboxProvider,
+	dashboards = noDashboards,
+	pages = noPages,
 	children,
 	accessDenied,
 	authCallbackPage,
@@ -78,6 +96,10 @@ export function Admin({
 	...blocksProps
 }: AdminProps) {
 	const notifications = stores?.notifications ?? notificationsStore;
+	const adminPages = useMemo(
+		() => ({ home: withHome && !dashboard, inboxProvider, dashboards, pages }),
+		[withHome, dashboard, inboxProvider, dashboards, pages],
+	);
 	const ownTypes =
 		ownFieldTypes &&
 		Object.fromEntries(Object.entries(ownFieldTypes).map(([name, type]) => [name, withoutEmpty(type)]));
@@ -101,40 +123,77 @@ export function Admin({
 			>
 				<AdminNotifications store={notifications} />
 				<DefinitionsContext value={resources}>
-					<LayoutElementContext value={isValidElement(layout) ? layout : defaultLayout}>
-						<CoreAdminUI
-							accessDenied={accessDenied}
-							authCallbackPage={authCallbackPage}
-							authenticationError={authenticationError}
-							catchAll={catchAll}
-							dashboard={dashboard}
-							disableTelemetry={disableTelemetry}
-							error={error}
-							layout={isValidElement(layout) ? ElementLayout : layout}
-							loading={loading}
-							loginPage={loginPage}
-							ready={ready}
-							requireAuth={requireAuth}
-							title={title}
-						>
-							{resources.map((definition) => (
-								<Resource
-									key={definition.name}
-									name={definition.name}
-									list={definition.list === false ? undefined : (definition.list ?? ListPage)}
-									show={definition.show === false ? undefined : (definition.show ?? ResourceDetailPage)}
-									edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
-									create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
-									recordRepresentation={titleOf(definition)}
-									options={{ label: definition.label }}
-								/>
-							))}
-							{children as ReactNode}
-						</CoreAdminUI>
-					</LayoutElementContext>
+					<AdminPagesContext value={adminPages}>
+						<LayoutElementContext value={isValidElement(layout) ? layout : defaultLayout}>
+							<AdminUI
+								accessDenied={accessDenied}
+								authCallbackPage={authCallbackPage}
+								authenticationError={authenticationError}
+								catchAll={catchAll}
+								dashboard={dashboard ?? (withHome ? Home : undefined)}
+								disableTelemetry={disableTelemetry}
+								error={error}
+								layout={isValidElement(layout) ? ElementLayout : layout}
+								loading={loading}
+								loginPage={loginPage}
+								ready={ready}
+								requireAuth={requireAuth}
+								title={title}
+								inboxProvider={inboxProvider}
+								dashboards={dashboards}
+								pages={pages}
+							>
+								{resources.map((definition) => (
+									<Resource
+										key={definition.name}
+										name={definition.name}
+										list={definition.list === false ? undefined : (definition.list ?? ListPage)}
+										show={definition.show === false ? undefined : (definition.show ?? ResourceDetailPage)}
+										edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
+										create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
+										recordRepresentation={titleOf(definition)}
+										options={{ label: definition.label }}
+									/>
+								))}
+								{children as ReactNode}
+							</AdminUI>
+						</LayoutElementContext>
+					</AdminPagesContext>
 				</DefinitionsContext>
 			</AdminContext>
 		</BlocksProvider>
+	);
+}
+
+const noDashboards: DashboardDefinition[] = [];
+const noPages: PageDefinition[] = [];
+
+function AdminUI({
+	inboxProvider,
+	dashboards,
+	pages,
+	children,
+	...props
+}: CoreAdminUIProps & Pick<AdminProps, "inboxProvider" | "dashboards" | "pages">) {
+	const { Route } = useRouterProvider();
+
+	return (
+		<CoreAdminUI {...props}>
+			{children as ReactNode}
+			<CustomRoutes>
+				{inboxProvider && <Route path="/inbox" element={<InboxPage provider={inboxProvider} />} />}
+				{dashboards?.map((definition) => (
+					<Route
+						key={definition.name}
+						path={`/dashboards/${definition.name}`}
+						element={<DashboardPage definition={definition} />}
+					/>
+				))}
+				{pages?.map(({ path, component: Page }) => (
+					<Route key={path} path={`/${path}/*`} element={<Page />} />
+				))}
+			</CustomRoutes>
+		</CoreAdminUI>
 	);
 }
 

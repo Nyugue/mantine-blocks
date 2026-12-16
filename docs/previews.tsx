@@ -62,6 +62,7 @@ import {
 	DurationInput,
 	EnumFilter,
 	ExportDialog,
+	FavoriteToggle,
 	type FieldDefinition,
 	FieldInput,
 	FieldValue,
@@ -141,6 +142,7 @@ import {
 	MfaChallengeCard,
 	MfaSetup,
 	NewPasswordInput,
+	NotificationInbox,
 	NotificationPreferences,
 	PasskeysList,
 	PaymentFailedBanner,
@@ -334,6 +336,7 @@ function ShortcutsPreview() {
 const componentPreviews: Record<string, ReactNode> = {
 	OnboardingChecklist: <Zoom factor={0.6}>{demoOf(onboardingChecklistDemo)}</Zoom>,
 	CopyableText: <CopyableText value="cus_8f2KqL" />,
+	FavoriteToggle: <FavoriteToggle label="Acme Logistics" href="/customers/acme" />,
 	DiffView: (
 		<Zoom factor={0.8}>
 			<DiffView
@@ -1074,6 +1077,38 @@ const componentPreviews: Record<string, ReactNode> = {
 		>
 			<Button leftSection={<IconPlus size="1em" />}>New role</Button>
 		</RoleEditor>
+	),
+	NotificationInbox: (
+		<Zoom factor={0.5}>
+			<NotificationInbox
+				w={560}
+				notifications={[
+					{
+						id: 1,
+						actor: { name: "Bruno Silva" },
+						title: "Bruno Silva shared Weekly signups",
+						body: "Can you check the numbers before Monday?",
+						createdAt: "2026-12-14T09:40:00Z",
+					},
+					{
+						id: 2,
+						actor: { name: "Nightly export", type: "system" },
+						title: "The nightly export failed",
+						createdAt: "2026-12-13T02:10:00Z",
+					},
+					{
+						id: 3,
+						actor: { name: "Chloé Martin" },
+						title: "Chloé Martin commented on Churn by plan",
+						createdAt: "2026-12-12T16:05:00Z",
+						read: true,
+					},
+				]}
+				onReadChange={noop}
+				onArchive={noop}
+				onMarkAllRead={noop}
+			/>
+		</Zoom>
 	),
 	NotificationPreferences: (
 		<Zoom factor={0.55}>

@@ -136,14 +136,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 	return (
 		<RecordTable<Run>
 			records={runs}
-			detailsTitle={(run) => (
-				<>
-					{run.name}{" "}
-					<Text span size="sm" c="dimmed" ff="monospace" fw={400}>
-						{run.id}
-					</Text>
-				</>
-			)}
+			detailsTitle={(run) => run.name}
 			{...(others as object)}
 			columns={[
 				{ accessor: "name", title: nameLabel, noWrap: false },

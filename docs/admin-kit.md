@@ -149,38 +149,41 @@ const dataProvider = withLifecycleCallbacks(simpleRestProvider("https://api.exam
 
 A date range stays relative in the address, such as `date_within: { last: 30, unit: "day" }`, so a shared link to the last 30 days still means the last 30 days a week later. `Admin` turns it into `date_gte` and `date_lt` days on each request, in the panel's time zone.
 
-## Dashboard
+## Home, inbox and dashboards
 
-`Admin`'s `dashboard` is the page at its root, first in the sidebar. `ResourceDashboard` builds one from metrics over your resources. A metric counts a resource's records through the data provider, or adds up one of their fields with `sum`, shown in that field's format, beside the resource's icon unless it has an `icon` of its own. `filter` picks the records, as the data provider takes filters, and `period` names the date field that the dashboard's period applies to, the last 30 days at first, kept in the preferences under `storageKey` (`mantine-admin-kit.dashboard` by default), or in the address under `urlKey`. A metric links to its resource's list on the same filters, `compare` adds the change from the period before, and a chart `type`, such as `"area"`, draws each day of the period. Children come under the metrics, such as a `ResourceTable` that loads a `resource`'s records itself, in its definition's `sort` and without checkboxes:
+`withHome` puts the kit's Home at the root, first in the sidebar: the records opened last, and a card per resource with its count. A `dashboard` of your own takes the root instead. `inboxProvider` adds an Inbox page, second in the sidebar with the unread count. It's an object over your API, or over a service such as Knock: `getNotifications({ cursor })` gives a page of notifications, newest first, with the `nextCursor`, `getUnreadCount()` the count, `setRead(notification, read)` marks one, and `archive` and `markAllRead`, when given, add those actions. `pages` adds pages of your own, each `{ path, label, icon, component }`, with its route and its entry at the top of the sidebar. A record's page, a list and a dashboard have a star that adds them to the sidebar's Favorites, kept in `BlocksProvider`'s `favorites` store, the browser's local storage unless you give one. The Favorites, Dashboards and Resources sections fold by their label.
+
+`dashboards` are pages at `/dashboards/<name>`, in the sidebar's Dashboards section: each a `name`, a `label`, an `icon` and `ResourceDashboard`'s props, or a `component` of your own. `ResourceDashboard` builds a dashboard from metrics over your resources. A metric counts a resource's records through the data provider, or adds up one of their fields with `sum`, shown in that field's format, beside the resource's icon unless it has an `icon` of its own. `filter` picks the records, as the data provider takes filters, and `period` names the date field that the dashboard's period applies to, the last 30 days at first, kept in the preferences under `storageKey` (`mantine-admin-kit.dashboard.<name>` for one of `dashboards`), or in the address under `urlKey`. A metric links to its resource's list on the same filters, `compare` adds the change from the period before, and a chart `type`, such as `"area"`, draws each day of the period. Children come under the metrics, such as a `ResourceTable` that loads a `resource`'s records itself, in its definition's `sort` and without checkboxes:
 
 ```tsx
-import { ResourceDashboard, ResourceTable } from "mantine-admin-kit";
+import { type DashboardDefinition, ResourceTable } from "mantine-admin-kit";
 import { Panel } from "mantine-blocks";
 
-function Dashboard() {
-	return (
-		<ResourceDashboard
-			metrics={[
-				{
-					label: "Revenue",
-					resource: "orders",
-					sum: "total",
-					period: "date",
-					filter: { status_neq: "cancelled" },
-					compare: true,
-				},
-				{ label: "Pending reviews", resource: "reviews", filter: { status: "pending" } },
-				{ label: "Revenue per day", type: "area", resource: "orders", sum: "total", period: "date" },
-			]}
-		>
+const dashboards: DashboardDefinition[] = [
+	{
+		name: "sales",
+		label: "Sales",
+		metrics: [
+			{
+				label: "Revenue",
+				resource: "orders",
+				sum: "total",
+				period: "date",
+				filter: { status_neq: "cancelled" },
+				compare: true,
+			},
+			{ label: "Pending reviews", resource: "reviews", filter: { status: "pending" } },
+			{ label: "Revenue per day", type: "area", resource: "orders", sum: "total", period: "date" },
+		],
+		children: (
 			<Panel title="Pending orders" bodyPadding={0}>
 				<ResourceTable resource="orders" filter={{ status: "ordered" }} omit={["status"]} />
 			</Panel>
-		</ResourceDashboard>
-	);
-}
+		),
+	},
+];
 
-<Admin dashboard={Dashboard} resources={resources} dataProvider={dataProvider} />;
+<Admin withHome dashboards={dashboards} resources={resources} dataProvider={dataProvider} />;
 ```
 
 A sum or a chart loads every record of its period, a page at a time. For large tables, mantine-blocks' [`Dashboard`](blocks/Dashboard) takes metrics with a `query` of your own, which can ask your API for the total.
@@ -197,7 +200,7 @@ With an `authProvider`, `Admin` signs people in at `/login` with an email and a 
 
 ## Pages of your own
 
-A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, with the built pages' defaults: `List` starts in the definition's `sort` with 25 rows a page, and `Edit` and `Create` go to the record page once saved. `DataTable`, `ReferenceField` and `SimpleForm` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition. `ResourceDetailPage` is the built record page, with `Show`'s props, and its children go between the record's fields and its related records:
+A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, with the built pages' defaults: `List` starts in the definition's `sort` with 25 rows a page, and `Edit` and `Create` go to the record page once saved. `DataTable`, `ReferenceField`, `SimpleForm`, `TabbedForm` and `TabbedShowLayout` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition. `ResourceDetailPage` is the built record page, with `Show`'s props, and its children go between the record's fields and its related records:
 
 ```tsx
 import { Panel } from "mantine-blocks";
