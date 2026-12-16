@@ -9,6 +9,12 @@
 }
 
 .nav {
+	position: sticky;
+	top: calc(
+		var(--app-shell-header-offset, 0rem) +
+		var(--app-frame-banner-offset, 0rem) +
+		var(--app-shell-padding, var(--mantine-spacing-md))
+	);
 	flex: 0 0 calc(13.75rem * var(--mantine-scale));
 }
 
@@ -32,6 +38,7 @@
 	}
 
 	.nav {
+		position: static;
 		flex-basis: auto;
 	}
 

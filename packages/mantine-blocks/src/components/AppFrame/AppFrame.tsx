@@ -18,6 +18,7 @@ import {
 	useResolvedStylesApi,
 	useStyles,
 } from "@mantine/core";
+import { useElementSize } from "@mantine/hooks";
 import { IconSearch } from "@tabler/icons-react";
 import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef } from "react";
 import { type AppFrameOptions, useAppFrame } from "../../hooks/useAppFrame";
@@ -169,8 +170,10 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		expandLabel,
 		shortcutDescription,
 	});
+	const { ref: bannerRef, height: bannerHeight } = useElementSize();
 
 	const rail = frame.nav.collapsed;
+	const bannerOffset = banner ? bannerHeight : 0;
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new page starts at its top
 	useEffect(() => {
@@ -293,8 +296,12 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				)}
 			</AppShell.Navbar>
 
-			<AppShell.Main {...getStyles("main")}>
-				{banner && <div {...getStyles("banner")}>{banner}</div>}
+			<AppShell.Main {...getStyles("main", { style: { "--app-frame-banner-offset": `${bannerOffset}px` } })}>
+				{banner && (
+					<div ref={bannerRef} {...getStyles("banner")}>
+						{banner}
+					</div>
+				)}
 				<div ref={content} {...getStyles("content")}>
 					{children}
 				</div>

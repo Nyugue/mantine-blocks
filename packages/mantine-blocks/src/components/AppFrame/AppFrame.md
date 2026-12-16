@@ -61,3 +61,5 @@ import { AppFrame } from "mantine-blocks";
 | `content` | The page, which scrolls under the banner                      |
 
 It also takes `AppShell`'s other selectors, such as `resizeHandle`.
+
+Where the banner sticks over a page the window scrolls, `main` sets `--app-frame-banner-offset` to its height, and to 0 where the page scrolls under it in its own panel. A sticky part of a page adds it to `--app-shell-header-offset` to sit below the banner, as `SettingsLayout`'s nav does.

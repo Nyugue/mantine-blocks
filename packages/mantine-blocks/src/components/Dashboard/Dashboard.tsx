@@ -251,6 +251,8 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 		}
 	});
 
+	usePrintScheme();
+
 	// eslint-disable-next-line react-hooks/set-state-in-effect -- reads the clock after mount, so the page hydrates as rendered
 	useEffect(() => setUpdatedAt(Date.now()), []);
 	const printing = medium !== "screen";
@@ -260,14 +262,13 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 		host.className = classes.pages ?? "";
 		host.setAttribute("aria-hidden", "true");
 		document.body.append(host);
+
 		if (root.current) {
 			paginate(root.current, host);
 		}
 
 		return () => host.remove();
 	});
-
-	usePrintScheme();
 
 	// The browser's menu goes through the same pages as the shortcut, without the wait
 	useEffect(() => {

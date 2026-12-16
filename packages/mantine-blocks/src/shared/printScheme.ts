@@ -5,14 +5,18 @@ const attribute = "data-mantine-color-scheme";
 let screenScheme: string | null | undefined;
 
 function toLight() {
-	if (screenScheme !== undefined) return;
+	if (screenScheme !== undefined) {
+		return;
+	}
 
 	screenScheme = document.documentElement.getAttribute(attribute);
 	document.documentElement.setAttribute(attribute, "light");
 }
 
 function toScreen() {
-	if (screenScheme) document.documentElement.setAttribute(attribute, screenScheme);
+	if (screenScheme) {
+		document.documentElement.setAttribute(attribute, screenScheme);
+	}
 
 	screenScheme = undefined;
 }
