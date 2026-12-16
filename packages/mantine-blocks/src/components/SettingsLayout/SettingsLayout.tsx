@@ -85,7 +85,7 @@ export const SettingsLayout = factory<SettingsLayoutFactory>((_props) => {
 	return (
 		<Box data-selected={selected || undefined} {...getStyles("root")} {...others}>
 			<div {...getStyles("body")}>
-				<div {...getStyles("nav")}>
+				<div data-report-hidden {...getStyles("nav")}>
 					<SidebarNav sections={sections} currentPath={currentPath} onNavigate={onNavigate} label={backLabel} />
 				</div>
 

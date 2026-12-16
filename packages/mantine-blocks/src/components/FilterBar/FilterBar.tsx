@@ -143,7 +143,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 	);
 
 	return (
-		<Group gap="xs" {...getStyles("root")}>
+		<Group gap="xs" data-report-hidden {...getStyles("root")}>
 			<TextInput
 				ref={searchInput}
 				aria-label={searchPlaceholder}

@@ -1,0 +1,34 @@
+/* What only works on a screen stays off the page */
+:is(
+	[data-report-hidden],
+	.mantine-Button-root,
+	.mantine-ActionIcon-root,
+	.mantine-CloseButton-root,
+	.mantine-InputClearButton-root,
+	.mantine-ActionBar-root,
+	.mantine-Notifications-root,
+	.mantine-Pagination-root,
+	.mantine-datatable-pagination,
+	.mantine-datatable-header-selector-cell,
+	.mantine-datatable-row-selector-cell,
+	.mantine-datatable-footer-selector-placeholder-cell,
+	.mantine-datatable-header-cell-sortable-unsorted-icon,
+	.mantine-datatable-header-cell-filter-action-icon
+) {
+	@media print {
+		:root & {
+			display: none;
+		}
+	}
+
+	[data-printing] & {
+		display: none;
+	}
+}
+
+/* A clipped table loses the rows that fall on its next page */
+@media print {
+	:root :is(.mantine-datatable, .mantine-ScrollArea-root) {
+		overflow: visible;
+	}
+}

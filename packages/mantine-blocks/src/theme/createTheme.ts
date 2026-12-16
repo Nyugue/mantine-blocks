@@ -27,6 +27,7 @@ import { tabularStyle } from "../core/format";
 import appShellClasses from "./AppShell.module.css";
 import buttonClasses from "./Button.module.css";
 import { MANTINE_HUES } from "./palettes/mantine";
+import "./print.css";
 import typographyClasses from "./Typography.module.css";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";

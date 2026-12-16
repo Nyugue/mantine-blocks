@@ -21,6 +21,7 @@ import type { DateFormatOptions } from "../core/format";
 import { ActionStoreContext, createActionStore } from "../shared/actions";
 import type { ChartTypeDefinition } from "../shared/chartTypes";
 import type { FieldTypeDefinition } from "../shared/fieldTypes";
+import { usePrintScheme } from "../shared/printScheme";
 import { createShortcutStore, ShortcutStoreContext } from "../shared/shortcuts";
 import {
 	type BlocksStores,
@@ -118,6 +119,8 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	children,
 	...others
 }: BlocksProviderProps<H>) {
+	usePrintScheme();
+
 	const fromContext = useContext(PreferencesContext);
 	const preferences = stores?.preferences ?? fromContext;
 	const outerNotifications = useContext(NotificationsStoreContext);

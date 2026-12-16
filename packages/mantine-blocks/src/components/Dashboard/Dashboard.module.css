@@ -5,20 +5,7 @@
 	--report-margin: 12mm;
 }
 
-/* What only works on a screen stays off the page */
-:is(.pages, .root[data-printing])
-	:is(
-		[data-report-hidden],
-		:global(.mantine-Button-root),
-		:global(.mantine-ActionIcon-root),
-		:global(.mantine-CloseButton-root),
-		:global(.mantine-InputClearButton-root),
-		:global(.mantine-Input-section[data-position="right"]),
-		:global(.mantine-Pagination-root),
-		:global(.mantine-datatable-pagination),
-		:global(.mantine-datatable-header-cell-sortable-unsorted-icon),
-		:global(.mantine-datatable-header-cell-filter-action-icon)
-	) {
+:is(.pages, .root[data-printing]) :global(.mantine-Input-section[data-position="right"]) {
 	display: none;
 }
 

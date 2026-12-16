@@ -25,6 +25,7 @@ import { useAsyncAction } from "../../shared/asyncAction";
 import { type ChartOptions, useChartTypes } from "../../shared/chartTypes";
 import { FieldFilter } from "../../shared/fieldTypes";
 import { emptyState, type FilterState, sameState, useFilterScope, useFilters } from "../../shared/filterScope";
+import { usePrintScheme } from "../../shared/printScheme";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { FilterScope, type FilterScopeProps } from "../FilterScope/FilterScope";
 import { MetricCard, type MetricCardProps } from "../MetricCard/MetricCard";
@@ -247,19 +248,16 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 	const printing = medium !== "screen";
 	const layOut = useEffectEvent(() => {
 		const host = document.createElement("div");
-		const scheme = document.documentElement.getAttribute("data-mantine-color-scheme");
 
 		host.className = classes.pages ?? "";
 		host.setAttribute("aria-hidden", "true");
 		document.body.append(host);
-		document.documentElement.setAttribute("data-mantine-color-scheme", "light");
 		if (root.current) paginate(root.current, host);
 
-		return () => {
-			host.remove();
-			if (scheme) document.documentElement.setAttribute("data-mantine-color-scheme", scheme);
-		};
+		return () => host.remove();
 	});
+
+	usePrintScheme();
 
 	// The browser's menu goes through the same pages as the shortcut, without the wait
 	useEffect(() => {
