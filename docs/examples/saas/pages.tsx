@@ -17,10 +17,16 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	AsyncState,
+	CodeSnippetTabs,
 	ConfirmAction,
+	type FieldDefinition,
 	OnboardingChecklist,
 	PageHeader,
 	Panel,
+	PictureInput,
+	RunAttempts,
+	RunsTable,
+	SchemaForm,
 	SettingsLayout,
 	useAsyncAction,
 } from "mantine-blocks";
@@ -30,7 +36,6 @@ import {
 	BillingOverview,
 	CancelSubscription,
 	ChangePlan,
-	CodeSnippetTabs,
 	ConnectedAccounts,
 	CreateApiKey,
 	CreateWebhook,
@@ -47,23 +52,18 @@ import {
 	PersonalDataSection,
 	type PlanChangePreview,
 	type PricingPlan,
-	ProfileSection,
 	ReauthModal,
 	RecoveryCodes,
 	RegionalSettings,
 	RoleEditor,
-	RunAttempts,
-	RunsTable,
 	SeatsInput,
 	SessionsList,
 	ShareDialog,
-	ShareSettings,
 	SsoSetup,
 	UpgradeGate,
 	UsageMeter,
 	WebhookDeliveries,
 	WebhooksTable,
-	WorkspaceSettings,
 } from "mantine-saas-kit";
 import { useState } from "react";
 import { Route, Routes, useLocation } from "react-router";
@@ -77,6 +77,7 @@ import {
 	permissions,
 	plans,
 	priceOf,
+	type SharingSettings,
 	scopes,
 	seatPriceOf,
 } from "./api";
@@ -539,6 +540,39 @@ function RolesPage() {
 	);
 }
 
+const workspaceFields: FieldDefinition[] = [{ name: "name", label: "Name", type: "text", required: true }];
+
+const sharingFields: FieldDefinition[] = [
+	{
+		name: "sharers",
+		label: "Who can share",
+		type: "enum",
+		required: true,
+		options: [
+			{ value: "members", label: "Every member" },
+			{ value: "admins", label: "Admins only" },
+		],
+	},
+	{
+		name: "publicLinks",
+		label: "Public links",
+		type: "boolean",
+		description: "Anyone on the internet with the link can open a record shared this way.",
+	},
+	{
+		name: "defaultAccess",
+		label: "Access to new records",
+		type: "enum",
+		required: true,
+		description: "Who can open a new record until someone shares it further.",
+		options: [
+			{ value: "restricted", label: "Only the people it's shared with" },
+			{ value: "workspace", label: "Everyone in the workspace" },
+			{ value: "link", label: "Anyone with the link" },
+		],
+	},
+];
+
 function GeneralPage() {
 	const current = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
 	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
@@ -551,23 +585,26 @@ function GeneralPage() {
 			<PageHeader title="General" description="The workspace's name, and how its records are shared" />
 			<AsyncState query={workspaces} loading={current.isPending}>
 				{workspace && (
-					<WorkspaceSettings
-						key={workspace.id}
-						defaultValues={workspace}
-						logo={workspace.image}
-						onSubmit={async ({ name }) => {
-							await api.workspaces.rename(name);
-							await refetch("workspaces");
-						}}
-					/>
+					<Panel title="Workspace">
+						<SchemaForm
+							key={workspace.id}
+							fields={workspaceFields}
+							defaultValues={{ name: workspace.name }}
+							onSubmit={async ({ name }) => {
+								await api.workspaces.rename(String(name));
+								await refetch("workspaces");
+							}}
+						/>
+					</Panel>
 				)}
 			</AsyncState>
 			<Panel title="Sharing">
 				<AsyncState query={sharing}>
-					<ShareSettings
-						value={sharing.data}
-						onChange={async (value) => {
-							await api.access.saveSharing(value);
+					<SchemaForm
+						fields={sharingFields}
+						defaultValues={sharing.data}
+						onSubmit={async (values) => {
+							await api.access.saveSharing(values as unknown as SharingSettings);
 							await refetch("sharing");
 						}}
 					/>
@@ -697,6 +734,17 @@ const locales = [
 	{ value: "fr-FR", label: "Français" },
 ];
 
+const profileFields: FieldDefinition[] = [
+	{ name: "name", label: "Name", type: "text", required: true },
+	{
+		name: "email",
+		label: "Email",
+		type: "email",
+		required: true,
+		description: "Your @northwind.dev address, where we send sign-in links.",
+	},
+];
+
 function ProfilePage() {
 	const profile = useQuery({ queryKey: ["profile"], queryFn: api.account.profile });
 	const refetch = useRefetch();
@@ -706,19 +754,27 @@ function ProfilePage() {
 			<PageHeader title="Profile" description="How the people in your workspaces see you" />
 			<AsyncState query={profile}>
 				{profile.data && (
-					<ProfileSection
-						defaultValues={{ name: profile.data.name, email: profile.data.email }}
-						avatar={profile.data.avatar}
-						emailDescription="Your @northwind.dev address, where we send sign-in links."
-						onAvatarChange={async (file) => {
-							await api.account.setAvatar(file);
-							await refetch("profile");
-						}}
-						onSubmit={async (values) => {
-							await api.account.updateProfile(values);
-							await refetch("profile", "session");
-						}}
-					/>
+					<Panel title="Profile">
+						<Stack gap="lg">
+							<PictureInput
+								src={profile.data.avatar}
+								name={profile.data.name}
+								cropShape="circle"
+								onChange={async (file) => {
+									await api.account.setAvatar(file);
+									await refetch("profile");
+								}}
+							/>
+							<SchemaForm
+								fields={profileFields}
+								defaultValues={profile.data}
+								onSubmit={async ({ name, email }) => {
+									await api.account.updateProfile({ name: String(name), email: String(email) });
+									await refetch("profile", "session");
+								}}
+							/>
+						</Stack>
+					</Panel>
 				)}
 			</AsyncState>
 			<Panel title="Language and region">

@@ -46,6 +46,7 @@ import {
 	AutosaveStatus,
 	BooleanFilter,
 	BulkEditor,
+	CodeSnippetTabs,
 	ColumnsMenu,
 	CommandPalette,
 	CommentsThread,
@@ -83,10 +84,13 @@ import {
 	Panel,
 	PercentDelta,
 	PermissionGate,
+	PictureInput,
 	RecordDetails,
 	RecordDrawer,
 	RecordTable,
 	RelationFilter,
+	RunAttempts,
+	RunsTable,
 	SaveBar,
 	SavedViews,
 	SchemaForm,
@@ -125,7 +129,6 @@ import {
 	CancelSubscription,
 	ChangePlan,
 	CheckEmailCard,
-	CodeSnippetTabs,
 	ConnectedAccounts,
 	CreateApiKey,
 	CreateWebhook,
@@ -145,17 +148,13 @@ import {
 	PermissionMatrix,
 	PlanChangeSummary,
 	PricingTable,
-	ProfileSection,
 	passwordRules,
 	ReauthModal,
 	RecoveryCodes,
 	RegionalSettings,
 	ResetPasswordCard,
 	RoleEditor,
-	RunAttempts,
-	RunsTable,
 	SeatsInput,
-	SessionExpiredCard,
 	SessionsList,
 	ShareDialog,
 	SignInCard,
@@ -173,13 +172,8 @@ import {
 import type { ComponentType, ReactNode } from "react";
 import { z } from "zod";
 import { usage as onboardingChecklistDemo } from "../packages/mantine-blocks/src/components/OnboardingChecklist/demos/OnboardingChecklist.demo.usage";
-import { usage as accessExplainerDemo } from "../packages/mantine-saas-kit/src/components/AccessExplainer/demos/AccessExplainer.demo.usage";
 import { usage as groupRoleMappingDemo } from "../packages/mantine-saas-kit/src/components/GroupRoleMapping/demos/GroupRoleMapping.demo.usage";
 import { usage as personalDataSectionDemo } from "../packages/mantine-saas-kit/src/components/PersonalDataSection/demos/PersonalDataSection.demo.usage";
-import { usage as refundFormDemo } from "../packages/mantine-saas-kit/src/components/RefundForm/demos/RefundForm.demo.usage";
-import { usage as refundModalDemo } from "../packages/mantine-saas-kit/src/components/RefundModal/demos/RefundModal.demo.usage";
-import { usage as shareSettingsDemo } from "../packages/mantine-saas-kit/src/components/ShareSettings/demos/ShareSettings.demo.usage";
-import { usage as workspaceSettingsDemo } from "../packages/mantine-saas-kit/src/components/WorkspaceSettings/demos/WorkspaceSettings.demo.usage";
 
 const people = [
 	{ id: "usr_1", name: "Ada Moreau" },
@@ -377,6 +371,7 @@ const componentPreviews: Record<string, ReactNode> = {
 		/>
 	),
 	CopyField: <CopyField value="sk_live_51Hx8f2KqLmN0pQrStUv" w="100%" />,
+	PictureInput: <PictureInput name="Ada Moreau" cropShape="circle" size="lg" onChange={noop} />,
 	DevTools: <DevTools shortcut={null} panels={[{ label: "Background jobs", badge: 2, content: null }]} />,
 	PercentDelta: (
 		<Group gap="lg">
@@ -1112,11 +1107,6 @@ const componentPreviews: Record<string, ReactNode> = {
 			<Button variant="default">Show recovery codes</Button>
 		</ReauthModal>
 	),
-	SessionExpiredCard: (
-		<Zoom factor={0.4}>
-			<SessionExpiredCard maw={380} mx="auto" email="ada@acme.com" signInHref="#" />
-		</Zoom>
-	),
 	IpAllowlist: (
 		<Zoom factor={0.5}>
 			<IpAllowlist
@@ -1269,16 +1259,6 @@ const componentPreviews: Record<string, ReactNode> = {
 			onConnect={noop}
 			onDisconnect={noop}
 		/>
-	),
-	ProfileSection: (
-		<Zoom factor={0.6}>
-			<ProfileSection
-				w={520}
-				defaultValues={{ name: "Ada Moreau", email: "ada@northwind.dev" }}
-				onAvatarChange={noop}
-				onSubmit={noop}
-			/>
-		</Zoom>
 	),
 	UpgradeGate: (
 		<Zoom factor={0.6}>
@@ -1497,12 +1477,7 @@ const componentPreviews: Record<string, ReactNode> = {
 
 const saasKitPreviews: Record<string, ReactNode> = {
 	GroupRoleMapping: <Zoom factor={0.6}>{demoOf(groupRoleMappingDemo)}</Zoom>,
-	AccessExplainer: <Zoom factor={0.6}>{demoOf(accessExplainerDemo)}</Zoom>,
-	ShareSettings: <Zoom factor={0.6}>{demoOf(shareSettingsDemo)}</Zoom>,
 	PersonalDataSection: <Zoom factor={0.6}>{demoOf(personalDataSectionDemo)}</Zoom>,
-	WorkspaceSettings: <Zoom factor={0.6}>{demoOf(workspaceSettingsDemo)}</Zoom>,
-	RefundForm: <Zoom factor={0.6}>{demoOf(refundFormDemo)}</Zoom>,
-	RefundModal: <Zoom factor={0.6}>{demoOf(refundModalDemo)}</Zoom>,
 	UsageMeter: (
 		<Zoom factor={0.8}>
 			<Stack gap="md" w={260}>

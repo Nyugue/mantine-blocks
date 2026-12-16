@@ -8,13 +8,12 @@ import {
 	MfaChallengeCard,
 	passwordRules,
 	ResetPasswordCard,
-	SessionExpiredCard,
 	SignInCard,
 	SignUpCard,
 	WorkspacePicker,
 } from "mantine-saas-kit";
 import type { ReactNode } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { api } from "./api";
 import { base } from "./base";
 
@@ -183,20 +182,6 @@ export function InvitePage() {
 			)}
 		</AsyncState>
 	);
-}
-
-export function SessionExpiredPage() {
-	const account = useQuery({ queryKey: ["last-account"], queryFn: api.auth.lastAccount });
-
-	if (account.isPending) {
-		return null;
-	}
-
-	if (!account.data) {
-		return <Navigate to={`${base}/sign-in`} replace />;
-	}
-
-	return <SessionExpiredCard email={account.data} signInHref={`${base}/sign-in`} />;
 }
 
 export function WorkspacesPage() {

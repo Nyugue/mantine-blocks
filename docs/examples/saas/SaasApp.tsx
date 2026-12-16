@@ -1,7 +1,7 @@
 import { Anchor, Center, Image, Loader, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppFrame, BlocksProvider, SystemBanner, UserMenu } from "mantine-blocks";
+import { AppFrame, BlocksProvider, type Statuses, SystemBanner, UserMenu } from "mantine-blocks";
 import { PaymentFailedBanner, SignInSplit, saasStatuses, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import type { ComponentProps } from "react";
@@ -11,7 +11,6 @@ import {
 	ForgotPasswordPage,
 	InvitePage,
 	ResetPasswordPage,
-	SessionExpiredPage,
 	SignInPage,
 	SignUpPage,
 	TwoFactorPage,
@@ -125,7 +124,7 @@ function AppLayout() {
 	}
 
 	if (!session.data) {
-		return <Navigate to={`${base}/session-expired`} replace />;
+		return <Navigate to={`${base}/sign-in`} replace />;
 	}
 
 	return (
@@ -183,12 +182,17 @@ function AppLayout() {
 	);
 }
 
+const statuses: Statuses = {
+	...saasStatuses,
+	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger", canceled: "neutral" },
+};
+
 export default function SaasApp() {
 	return (
 		<BlocksProvider
 			defaultColorScheme="auto"
 			defaultTheme={{ primaryColor: "teal" }}
-			statuses={saasStatuses}
+			statuses={statuses}
 			defaultFormats={defaultFormats}
 			linkComponent={RouterLink}
 		>
@@ -202,9 +206,6 @@ export default function SaasApp() {
 						<Route path="two-factor" element={<TwoFactorPage />} />
 						<Route path="invite" element={<InvitePage />} />
 						<Route path="workspaces" element={<WorkspacesPage />} />
-					</Route>
-					<Route element={<AuthLayout />}>
-						<Route path="session-expired" element={<SessionExpiredPage />} />
 					</Route>
 					<Route path="*" element={<AppLayout />} />
 				</Routes>

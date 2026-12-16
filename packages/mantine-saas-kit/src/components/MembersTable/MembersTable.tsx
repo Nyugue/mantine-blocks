@@ -6,6 +6,7 @@ import {
 	emptyValue,
 	Locked,
 	RecordTable,
+	type RecordTableColumn,
 	RelativeTime,
 	type RowAction,
 	UserChip,
@@ -181,6 +182,8 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		removeLabel,
 		removeConsequence,
 		errorMessage,
+		extraColumns = [],
+		rowActions,
 		...others
 	} = useProps("MembersTable", defaultProps, _props);
 
@@ -200,13 +203,15 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 	const roleOf = (member: MemberRow) => roles.find((role) => role.value === member.role);
 	const own = (member: MemberRow) => !member.invite && currentUserId !== undefined && member.id === currentUserId;
 
-	const actionsOf = (member: MemberRow): (RowAction | false | undefined)[] => {
+	const actionsOf = (member: MemberRow): (RowAction | false | null | undefined)[] => {
+		const { invite } = member;
+		const extra = invite ? [] : (rowActions?.(member) ?? []);
+
 		if (own(member)) {
-			return [];
+			return extra;
 		}
 
 		const name = member.user.name;
-		const { invite } = member;
 
 		if (invite) {
 			return [
@@ -228,7 +233,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		}
 
 		if (roleOf(member)?.disabledReason) {
-			return [];
+			return extra;
 		}
 
 		return [
@@ -248,6 +253,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					confirm: removeConsequence(name),
 					run: () => onRemove(member),
 				}),
+			...extra,
 		];
 	};
 
@@ -354,6 +360,15 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					visibleFrom: "md",
 					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
 				},
+				...extraColumns.map(
+					({ render, ...column }) =>
+						({
+							...column,
+							...(render && {
+								render: (member: MemberRow, index: number) => (member.invite ? null : render(member, index)),
+							}),
+						}) as RecordTableColumn<MemberRow>,
+				),
 			]}
 		/>
 	);

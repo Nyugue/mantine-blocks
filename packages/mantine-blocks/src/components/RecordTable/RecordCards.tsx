@@ -1,0 +1,207 @@
+import { Box, Checkbox, Collapse, Group, LoadingOverlay, Pagination, Paper, Skeleton, Text } from "@mantine/core";
+import type { DataTableColumn } from "mantine-datatable";
+import { type MouseEvent, type ReactNode, useState } from "react";
+import type { RecordId } from "../../shared/record";
+import classes from "./RecordTable.module.css";
+
+// What the cards read of mantine-datatable's props
+export interface CardsTableProps<Row> {
+	fetching?: boolean;
+	page?: number;
+	onPageChange?: (page: number) => void;
+	totalRecords?: number;
+	recordsPerPage?: number;
+	selectedRecords?: Row[];
+	onSelectedRecordsChange?: (records: Row[]) => void;
+	isRecordSelectable?: (record: Row, index: number) => boolean;
+	selectionCheckboxProps?: object;
+	getRecordSelectionCheckboxProps?: (record: Row, index: number) => object;
+	rowExpansion?: {
+		expandable?: (row: { record: Row; index: number }) => boolean;
+		expanded?: { recordIds: unknown[]; onRecordIdsChange?: (ids: unknown[]) => void };
+		content: (row: { record: Row; index: number; collapse: () => void }) => ReactNode;
+	};
+	emptyState?: ReactNode;
+	className?: string;
+}
+
+interface RecordCardsProps<Row> {
+	table: CardsTableProps<Row>;
+	columns: DataTableColumn<Row>[];
+	/** The column that heads each card @default the first with a title in words */
+	headingAccessor?: string;
+	records: Row[];
+	idOf: (record: Row) => RecordId;
+	cellOf: (column: DataTableColumn<Row>, record: Row, index: number) => ReactNode;
+	actionsOf: (record: Row) => ReactNode;
+	renderCard?: (record: Row) => ReactNode;
+	noRecordsText: ReactNode;
+	onRowClick?: (click: { record: Row; index: number; event: MouseEvent }) => void;
+}
+
+const placeholders = [0, 1, 2];
+
+export const interactive =
+	"a, button, input, select, textarea, label, [role='button'], [role='combobox'], [role='switch']";
+
+export function RecordCards<Row>({
+	table,
+	columns,
+	headingAccessor,
+	records,
+	idOf,
+	cellOf,
+	actionsOf,
+	renderCard,
+	noRecordsText,
+	onRowClick,
+}: RecordCardsProps<Row>) {
+	const [opened, setOpened] = useState<unknown[]>([]);
+
+	const {
+		fetching,
+		page,
+		onPageChange,
+		totalRecords,
+		recordsPerPage,
+		selectedRecords = [],
+		onSelectedRecordsChange,
+		isRecordSelectable,
+		selectionCheckboxProps,
+		getRecordSelectionCheckboxProps,
+		rowExpansion,
+		emptyState,
+		className,
+	} = table;
+
+	const shown = columns.filter((column) => !column.hidden);
+	// A column without a title in words holds a control, which sits beside the card's actions
+	const titled = shown.filter((column) => typeof column.title === "string");
+	const heading = titled.find((column) => column.accessor === headingAccessor) ?? titled[0];
+	const fields = titled.filter((column) => column !== heading);
+	const controls = shown.filter((column) => typeof column.title !== "string");
+	const pages = totalRecords && recordsPerPage ? Math.ceil(totalRecords / recordsPerPage) : 0;
+	const selected = new Set(selectedRecords.map(idOf));
+	const expanded = rowExpansion?.expanded?.recordIds ?? opened;
+
+	const toggle = (id: unknown) => {
+		const next = expanded.includes(id) ? expanded.filter((other) => other !== id) : [...expanded, id];
+
+		setOpened(next);
+		rowExpansion?.expanded?.onRecordIdsChange?.(next);
+	};
+
+	if (fetching && records.length === 0) {
+		return (
+			<Box className={className} aria-busy>
+				<div className={classes.cards}>
+					{placeholders.map((row) => (
+						<Paper key={row} withBorder p="sm">
+							<Skeleton height={12} radius="xl" width={`${55 - row * 10}%`} />
+							<Skeleton height={10} radius="xl" width={`${70 + row * 8}%`} mt="sm" />
+							<Skeleton height={10} radius="xl" width="45%" mt="xs" />
+						</Paper>
+					))}
+				</div>
+			</Box>
+		);
+	}
+
+	if (records.length === 0) {
+		return (
+			<Paper withBorder className={className} mih={200} display="flex" style={{ alignItems: "center" }}>
+				{emptyState ?? (
+					<Text c="dimmed" size="sm" ta="center" flex={1}>
+						{noRecordsText}
+					</Text>
+				)}
+			</Paper>
+		);
+	}
+
+	return (
+		<Box className={className} pos="relative">
+			<LoadingOverlay visible={Boolean(fetching)} />
+			<ul className={classes.cards}>
+				{records.map((record, index) => {
+					const id = idOf(record);
+					const expandable = rowExpansion && (rowExpansion.expandable?.({ record, index }) ?? true);
+					const controlled = rowExpansion?.expanded !== undefined;
+
+					const click = (event: MouseEvent) => {
+						if ((event.target as Element).closest(interactive)) {
+							return;
+						}
+
+						onRowClick?.({ record, index, event });
+
+						if (expandable && !controlled) {
+							toggle(id);
+						}
+					};
+
+					return (
+						<Paper
+							key={id}
+							component="li"
+							withBorder
+							p="sm"
+							className={classes.card}
+							mod={{ clickable: Boolean(onRowClick) || Boolean(expandable && !controlled) }}
+							onClick={click}
+						>
+							<Group gap="sm" wrap="nowrap">
+								{onSelectedRecordsChange && (
+									<Checkbox
+										aria-label="Select record"
+										checked={selected.has(id)}
+										disabled={isRecordSelectable ? !isRecordSelectable(record, index) : false}
+										onChange={(event) =>
+											onSelectedRecordsChange(
+												event.currentTarget.checked
+													? [...selectedRecords, record]
+													: selectedRecords.filter((other) => idOf(other) !== id),
+											)
+										}
+										{...selectionCheckboxProps}
+										{...getRecordSelectionCheckboxProps?.(record, index)}
+									/>
+								)}
+								<div className={classes.cardHeading}>
+									{renderCard ? renderCard(record) : heading && cellOf(heading, record, index)}
+								</div>
+								{controls.map((column) => (
+									<div key={String(column.accessor)}>{cellOf(column, record, index)}</div>
+								))}
+								{actionsOf(record)}
+							</Group>
+
+							{!renderCard && fields.length > 0 && (
+								<dl className={classes.cardFields}>
+									{fields.map((column) => (
+										<div key={String(column.accessor)} className={classes.cardField}>
+											<dt>{column.title}</dt>
+											<dd>{cellOf(column, record, index)}</dd>
+										</div>
+									))}
+								</dl>
+							)}
+
+							{expandable && (
+								<Collapse expanded={expanded.includes(id)}>
+									{rowExpansion.content({ record, index, collapse: () => toggle(id) })}
+								</Collapse>
+							)}
+						</Paper>
+					);
+				})}
+			</ul>
+
+			{pages > 1 && page !== undefined && (
+				<Group justify="center" mt="md">
+					<Pagination total={pages} value={page} onChange={onPageChange} size="sm" />
+				</Group>
+			)}
+		</Box>
+	);
+}

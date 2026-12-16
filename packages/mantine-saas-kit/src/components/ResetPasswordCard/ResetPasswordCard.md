@@ -18,6 +18,7 @@ import { ResetPasswordCard } from "mantine-saas-kit";
 
 | Prop                  | Type                            | Default                                     | Description                                                                                                  |
 | --------------------- | ------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `children`            | `React.ReactNode`               |                                             | Shown after the password field and before the button                                                         |
 | `description`         | `React.ReactNode`               |                                             |                                                                                                              |
 | `email`               | `string`                        |                                             | The account's email, which password managers save with the new password                                      |
 | `errorMessage`        | `React.ReactNode`               | `"That didn't work. Try again."`            | Shown when `onSubmit` throws something other than an Error                                                   |

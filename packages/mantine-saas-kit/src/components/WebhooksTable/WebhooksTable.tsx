@@ -184,6 +184,8 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 		removeLabel,
 		removeConsequence,
 		errorMessage,
+		extraColumns = [],
+		rowActions,
 		...others
 	} = useProps("WebhooksTable", defaultProps, _props);
 
@@ -294,6 +296,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 						return <EnabledCell endpoint={endpoint} label={label} errorMessage={errorMessage} onToggle={onToggle} />;
 					},
 				},
+				...extraColumns,
 			]}
 			rowActions={(endpoint) => [
 				onRemove &&
@@ -304,6 +307,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 						confirm: removeConsequence,
 						run: () => onRemove(endpoint),
 					}),
+				...(rowActions?.(endpoint) ?? []),
 			]}
 		/>
 	);

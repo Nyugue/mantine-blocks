@@ -29,6 +29,8 @@ export interface MfaChallengeCardProps
 	extends BoxProps,
 		StylesApiProps<MfaChallengeCardFactory>,
 		ElementProps<"form", "onSubmit" | "title"> {
+	/** Shown after the code and before the button, such as a "trust this device" checkbox, whose state the app holds */
+	children?: ReactNode;
 	/** Checks the code from the authenticator app, or a recovery code. It may be async: the card stays pending and shows the error if it throws. */
 	onSubmit: (values: MfaChallengeCardValues) => unknown;
 	/** Shows a link back to sign in, through the provider's `linkComponent` */
@@ -113,6 +115,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 		unstyled,
 		vars,
 		attributes,
+		children,
 		...others
 	} = props;
 
@@ -202,6 +205,8 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 					styles={{ input: { fontFamily: "var(--mantine-font-family-monospace)" } }}
 				/>
 			)}
+
+			{children}
 
 			<Button type="submit" fullWidth loading={submission.pending}>
 				{submitLabel}

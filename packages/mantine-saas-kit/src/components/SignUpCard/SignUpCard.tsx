@@ -43,6 +43,8 @@ export interface SignUpCardProps
 	extends BoxProps,
 		StylesApiProps<SignUpCardFactory>,
 		ElementProps<"form", "onSubmit" | "title"> {
+	/** Shown after the card's own fields and before its button, such as the app's own fields or a terms checkbox, whose state the app holds. `onSubmit` may throw to refuse them. */
+	children?: ReactNode;
 	/** Creates the account. It may be async: the button stays pending and the card shows the error if it throws. Without it, the card shows only its `providers`. */
 	onSubmit?: (values: SignUpValues) => unknown;
 	/** Listed under the password, which must meet them all, such as `passwordRules.minLength(12)` */
@@ -182,6 +184,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 		unstyled,
 		vars,
 		attributes,
+		children,
 		...others
 	} = props;
 
@@ -323,6 +326,8 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 						onChange={(event) => setPassword(event.currentTarget.value)}
 						error={problems.includes("password") && weakPasswordMessage}
 					/>
+
+					{children}
 
 					<Button type="submit" fullWidth loading={submitting} disabled={redirecting}>
 						{submitLabel}

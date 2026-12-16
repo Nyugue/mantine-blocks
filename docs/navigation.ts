@@ -59,7 +59,7 @@ export const blockNavigation = [
 	{ label: "Dashboards", components: ["Dashboard", "MetricCard", "OnboardingChecklist"] },
 	{ label: "Records", components: ["ActivityTimeline", "CommentsThread", "RecordDetails", "RecordDrawer"] },
 	{ label: "Files", components: ["FileList", "FilePreview"] },
-	{ label: "Operations", components: ["AuditLog", "StepGraph", "WorkflowGraph"] },
+	{ label: "Operations", components: ["AuditLog", "RunsTable", "RunAttempts", "StepGraph", "WorkflowGraph"] },
 ];
 
 /** SaaS kit: the pages every SaaS app has */
@@ -75,14 +75,13 @@ export const saasKitNavigation = [
 			"ResetPasswordCard",
 			"MfaChallengeCard",
 			"ReauthModal",
-			"SessionExpiredCard",
 			"WorkspacePicker",
 			"NewPasswordInput",
 		],
 	},
 	{
 		label: "Workspaces",
-		components: ["WorkspaceSwitcher", "InviteMembers", "AcceptInviteCard", "MembersTable", "WorkspaceSettings"],
+		components: ["WorkspaceSwitcher", "InviteMembers", "AcceptInviteCard", "MembersTable"],
 	},
 	{
 		label: "Access",
@@ -90,8 +89,6 @@ export const saasKitNavigation = [
 			"PermissionMatrix",
 			"RoleEditor",
 			"ShareDialog",
-			"ShareSettings",
-			"AccessExplainer",
 			"DomainVerification",
 			"SsoSetup",
 			"GroupRoleMapping",
@@ -113,8 +110,6 @@ export const saasKitNavigation = [
 			"PaymentFailedBanner",
 			"CancelSubscription",
 			"UpgradeGate",
-			"RefundForm",
-			"RefundModal",
 		],
 	},
 	{
@@ -126,13 +121,11 @@ export const saasKitNavigation = [
 			"CreateWebhook",
 			"WebhooksTable",
 			"WebhookDeliveries",
-			"CodeSnippetTabs",
 		],
 	},
 	{
 		label: "Account",
 		components: [
-			"ProfileSection",
 			"RegionalSettings",
 			"AppearanceSettings",
 			"PersonalDataSection",
@@ -144,7 +137,6 @@ export const saasKitNavigation = [
 			"NotificationPreferences",
 		],
 	},
-	{ label: "Jobs", components: ["RunsTable", "RunAttempts"] },
 ];
 
 /** Primitives: what Mantine lacks, usable without a resource */
@@ -152,6 +144,7 @@ export const navigation = [
 	{
 		label: "Elements",
 		components: [
+			"CodeSnippetTabs",
 			"CopyableText",
 			"DiffView",
 			"FieldValue",
@@ -172,6 +165,7 @@ export const navigation = [
 			"FieldInput",
 			"FormSection",
 			"InlineEdit",
+			"PictureInput",
 			"SaveBar",
 			"SchemaForm",
 			"StepWizard",

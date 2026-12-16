@@ -1,3 +1,4 @@
+import type { Run, RunAttempt } from "mantine-blocks";
 import type {
 	ApiKey,
 	ApiScope,
@@ -15,10 +16,7 @@ import type {
 	PricingPlan,
 	Role,
 	RoleDraft,
-	Run,
-	RunAttempt,
 	SharePerson,
-	ShareSettingsValue,
 	SsoConfig,
 	WebhookDelivery,
 	WebhookEndpoint,
@@ -28,6 +26,12 @@ import type {
 	WorkspaceInvite,
 	WorkspaceMember,
 } from "mantine-saas-kit";
+
+export type SharingSettings = {
+	sharers: "members" | "admins";
+	publicLinks: boolean;
+	defaultAccess: GeneralAccess;
+};
 
 const wait = (ms = 500) => new Promise((resolve) => setTimeout(resolve, ms));
 const copy = <T>(value: T): T => structuredClone(value);
@@ -270,7 +274,7 @@ const db = {
 	] satisfies WorkspaceDomain[] as WorkspaceDomain[],
 	sso: undefined as SsoConfig | undefined,
 	groupMappings: [{ group: "grp_it", role: "admin" }] as GroupMapping[],
-	sharing: { sharers: "members", publicLinks: true, defaultAccess: "workspace" } as ShareSettingsValue,
+	sharing: { sharers: "members", publicLinks: true, defaultAccess: "workspace" } as SharingSettings,
 	dismissedChecklist: false,
 	allowlist: {
 		entries: [
@@ -565,7 +569,7 @@ export const api = {
 			db.groupMappings = copy(mappings);
 		},
 		sharing: async () => copy(db.sharing),
-		saveSharing: async (sharing: ShareSettingsValue) => {
+		saveSharing: async (sharing: SharingSettings) => {
 			await wait();
 			db.sharing = copy(sharing);
 		},

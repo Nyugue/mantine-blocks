@@ -25,7 +25,6 @@ Status badges take their tone from `BlocksProvider`'s `statuses`, under these na
 | `member`       | `MembersTable`                       |
 | `invoice`      | `InvoicesTable`                      |
 | `subscription` | `BillingOverview`                    |
-| `run`          | `RunsTable`, `RunAttempts`           |
 | `delivery`     | `WebhooksTable`, `WebhookDeliveries` |
 
 ```tsx

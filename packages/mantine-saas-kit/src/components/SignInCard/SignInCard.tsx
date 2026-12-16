@@ -36,6 +36,8 @@ export interface SignInCardProps
 	extends BoxProps,
 		StylesApiProps<SignInCardFactory>,
 		ElementProps<"form", "onSubmit" | "title"> {
+	/** Shown after the card's own fields and before its button, such as a captcha */
+	children?: ReactNode;
 	/** @default "Sign in" */
 	title?: ReactNode;
 	description?: ReactNode;
@@ -169,6 +171,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		unstyled,
 		vars,
 		attributes,
+		children,
 		...others
 	} = props;
 
@@ -298,6 +301,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 							error={problem === "password" && missingPasswordMessage}
 						/>
 					)}
+
+					{children}
 
 					<Button
 						type="submit"

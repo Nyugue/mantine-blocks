@@ -21,6 +21,8 @@ export interface ResetPasswordCardProps
 	extends BoxProps,
 		StylesApiProps<ResetPasswordCardFactory>,
 		ElementProps<"form", "onSubmit" | "title"> {
+	/** Shown after the password field and before the button */
+	children?: ReactNode;
 	/** Saves the new password. It may be async: the button stays pending and the card shows the error if it throws. */
 	onSubmit: (password: string) => unknown;
 	/** Listed under the password, which must meet them all, such as `passwordRules.minLength(12)` */
@@ -89,6 +91,7 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 		unstyled,
 		vars,
 		attributes,
+		children,
 		...others
 	} = props;
 
@@ -151,6 +154,8 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 				onChange={(event) => setPassword(event.currentTarget.value)}
 				error={weak && weakPasswordMessage}
 			/>
+
+			{children}
 
 			<Button type="submit" fullWidth loading={submission.pending}>
 				{submitLabel}

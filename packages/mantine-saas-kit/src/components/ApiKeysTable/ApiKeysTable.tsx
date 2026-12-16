@@ -69,6 +69,8 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 		writeLabel,
 		revokeLabel,
 		revokeConsequence,
+		extraColumns = [],
+		rowActions,
 		...others
 	} = useProps("ApiKeysTable", defaultProps, _props);
 
@@ -126,6 +128,7 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 							</Text>
 						),
 				},
+				...extraColumns,
 			]}
 			rowActions={(key) => [
 				onRevoke &&
@@ -136,6 +139,7 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 						confirm: revokeConsequence,
 						run: () => onRevoke(key),
 					}),
+				...(rowActions?.(key) ?? []),
 			]}
 		/>
 	);

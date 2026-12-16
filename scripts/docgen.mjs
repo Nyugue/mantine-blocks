@@ -234,6 +234,50 @@ if (hookPages.length > 0) {
 		);
 	}
 
+	// The props a block passes to a library's component, from that library's own JSDoc
+	const inheritedPages = globSync(`${blocks}/src/components/*/*.md`).flatMap((page) =>
+		[...readFileSync(page, "utf8").matchAll(/<!-- inherited:(\w+):([\w@/-]+):start -->/g)].map((match) => ({
+			page,
+			name: match[1],
+			library: match[2],
+		})),
+	);
+
+	for (const { page, name, library } of inheritedPages) {
+		const symbol = exported.get(name);
+		const at = symbol?.declarations?.[0];
+		if (!symbol || !at) {
+			stale.push(`${page}: no entry point exports a type named ${name}`);
+			continue;
+		}
+		const type = checker.getDeclaredTypeOfSymbol(symbol);
+		// A union's variants declare the props they exclude as `never`, so a prop's type is its first real one
+		const theirType = (property) =>
+			property.declarations
+				?.map((declaration) => declaration.type?.getText())
+				.find((text) => text && text !== "never") ?? typeText(checker.getTypeOfSymbolAtLocation(property, at), at);
+		const rows = checker
+			.getPropertiesOfType(type)
+			.filter((property) =>
+				property.declarations?.some((declaration) =>
+					declaration.getSourceFile().fileName.includes(`/node_modules/${library}/`),
+				),
+			)
+			.sort((first, second) => first.name.localeCompare(second.name))
+			.map((property) => [
+				code(property.name),
+				code(theirType(property)),
+				code(defaultTag(property)),
+				docs(property).replaceAll("```", "``"),
+			]);
+		writeBetween(
+			page,
+			`inherited:${name}:${library}`,
+			`${library}'s types`,
+			table(["Prop", "Type", "Default", "Description"], rows),
+		);
+	}
+
 	for (const { page, name, marker } of hookPages) {
 		const declaration = exported.get(name)?.declarations?.find(ts.isFunctionDeclaration);
 		if (!declaration) {

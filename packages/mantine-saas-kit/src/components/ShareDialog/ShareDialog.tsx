@@ -396,10 +396,10 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 			<Stack gap="lg" {...getStyles("body")}>
 				{onInvite && (
 					<div {...getStyles("invite")}>
-						<Group gap="xs" wrap="nowrap" align="flex-start">
+						<Group gap="xs" align="flex-start">
 							<MultiSelect<ShareCandidate["id"]>
 								data-autofocus
-								flex={1}
+								flex="100 1 14rem"
 								miw={0}
 								aria-label={addPeopleLabel}
 								placeholder={picked.length === 0 ? addPeopleLabel : undefined}
@@ -418,7 +418,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 								}}
 							/>
 							<Select
-								w="8rem"
+								flex="1 0 8rem"
 								aria-label={inviteLevelLabel}
 								data={grantable}
 								value={inviteLevel}

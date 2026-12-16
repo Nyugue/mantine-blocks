@@ -29,12 +29,14 @@ import { displayColumn } from "../../shared/fieldColumn";
 import { useFieldTypes } from "../../shared/fieldTypes";
 import { useFilters } from "../../shared/filterScope";
 import { linkRoot } from "../../shared/linkRoot";
+import { useMediaMatch } from "../../shared/mediaQuery";
 import type { RecordId } from "../../shared/record";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 import { RecordDrawer } from "../RecordDrawer/RecordDrawer";
+import { type CardsTableProps, interactive, RecordCards } from "./RecordCards";
 import classes from "./RecordTable.module.css";
 
 export type RecordTableColumn<Row> = DataTableColumn<Row> & {
@@ -123,6 +125,10 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	renderDetails?: (record: Row) => ReactNode;
 	/** Heads the drawer @default the first column's value */
 	detailsTitle?: (record: Row) => ReactNode;
+	/** Lists the records as cards while the screen is narrower than this breakpoint: the first column heads each card and the others follow as labelled values, with the table's selection, actions, details, expansion and pages. `false` keeps the table. @default "sm" */
+	cardBreakpoint?: MantineBreakpoint | false;
+	/** A card's content, in place of its columns */
+	renderCard?: (record: Row) => ReactNode;
 };
 
 export type RecordTableFactory = Factory<{
@@ -136,6 +142,7 @@ const defaultProps = {
 	withTableBorder: true,
 	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
+	cardBreakpoint: "sm",
 	actionsLabel: "Actions",
 	moreActionsLabel: "More actions",
 	errorMessage: "That didn't work. Try again.",
@@ -361,8 +368,6 @@ function RowActionsMenu({ actions, label, errorMessage }: RowActionsMenuProps) {
 
 const isAction = (action: RowAction | false | null | undefined): action is RowAction => Boolean(action);
 
-const interactive = "a, button, input, select, textarea, label, [role='button'], [role='combobox'], [role='switch']";
-
 export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: RecordTableProps<Row>) => {
 	"use memo";
 
@@ -376,6 +381,8 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		storageKey,
 		renderDetails,
 		detailsTitle,
+		cardBreakpoint,
+		renderCard,
 		minHeight: ownMinHeight,
 		noRecordsText: ownNoRecordsText,
 		noMatchText,
@@ -388,6 +395,8 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const { linkComponent: Link } = useBlocksSettings();
 	const { search, where } = useFilters();
 	const wide = useMatches({ base: false, sm: true });
+	const theme = useMantineTheme();
+	const cards = useMediaMatch(cardBreakpoint ? `(width < ${theme.breakpoints[cardBreakpoint]})` : "not all");
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
 	const records = others.records ?? [];
@@ -542,7 +551,25 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			}
 		: others.onRowClick;
 
-	if (others.fetching && records.length === 0) {
+	const buttonsOf = (record: Row) => {
+		const own = actions.get(record) ?? [];
+
+		if (own.length === 0) {
+			return null;
+		}
+
+		return (
+			<Group gap={2} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
+				{folded ? (
+					<RowActionsMenu actions={own} label={moreActionsLabel} errorMessage={errorMessage} />
+				) : (
+					own.map((action) => <RowActionButton key={action.label} action={action} errorMessage={errorMessage} />)
+				)}
+			</Group>
+		);
+	};
+
+	if (!cards && others.fetching && records.length === 0) {
 		return (
 			<DataTable
 				{...(pick(others, placeholderProps) as object)}
@@ -583,7 +610,20 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		);
 	}
 
-	const table = (
+	const table = cards ? (
+		<RecordCards<Row>
+			table={others as CardsTableProps<Row>}
+			columns={layout.effectiveColumns}
+			headingAccessor={String(columns[Math.max(identity, opener, 0)]?.accessor)}
+			records={records}
+			idOf={idOf}
+			cellOf={cellOf}
+			actionsOf={buttonsOf}
+			renderCard={renderCard}
+			noRecordsText={noRecordsText ?? "No records"}
+			onRowClick={onRowClick}
+		/>
+	) : (
 		<DataTable<Row>
 			pinLastColumn={withActions && wide}
 			{...(others as object)}
@@ -599,29 +639,10 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 								...actionsColumn,
 								textAlign: "right" as const,
 								hidden: !withActions,
-								render: (record: Row) => {
-									const own = actions.get(record) ?? [];
-
-									return (
-										<Group gap={2} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
-											{folded
-												? own.length > 0 && (
-														<RowActionsMenu actions={own} label={moreActionsLabel} errorMessage={errorMessage} />
-													)
-												: own.map((action) => (
-														<RowActionButton key={action.label} action={action} errorMessage={errorMessage} />
-													))}
-											{own.length === 0 && (
-												<ActionIcon
-													component="span"
-													variant="transparent"
-													aria-hidden
-													style={{ visibility: "hidden" }}
-												/>
-											)}
-										</Group>
-									);
-								},
+								render: (record: Row) =>
+									buttonsOf(record) ?? (
+										<ActionIcon component="span" variant="transparent" aria-hidden style={{ visibility: "hidden" }} />
+									),
 							},
 						]
 					: []),

@@ -65,6 +65,8 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 		amountLabel,
 		statusLabel,
 		downloadLabel,
+		extraColumns = [],
+		rowActions,
 		...others
 	} = useProps("InvoicesTable", defaultProps, _props);
 
@@ -86,6 +88,7 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 					statusNamespace,
 					visibleFrom: "xs",
 				},
+				...extraColumns,
 			]}
 			rowActions={(invoice) => [
 				onDownload
@@ -100,6 +103,7 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 							href: invoice.href,
 							target: "_blank",
 						},
+				...(rowActions?.(invoice) ?? []),
 			]}
 		/>
 	);

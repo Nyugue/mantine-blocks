@@ -72,6 +72,7 @@ const allStyles = {
 	"mantine-blocks": [
 		"@mantine/core/styles.layer.css",
 		"@mantine/charts/styles.layer.css",
+		"@mantine/code-highlight/styles.layer.css",
 		"@mantine/dates/styles.layer.css",
 		"@mantine/dropzone/styles.layer.css",
 		"@mantine/lightbox/styles.layer.css",
@@ -80,11 +81,7 @@ const allStyles = {
 		"mantine-datatable/styles.layer.css",
 		"./styles.layer.css",
 	],
-	"mantine-saas-kit": [
-		"mantine-blocks/all.layer.css",
-		"@mantine/code-highlight/styles.layer.css",
-		"./styles.layer.css",
-	],
+	"mantine-saas-kit": ["mantine-blocks/all.layer.css", "./styles.layer.css"],
 	"mantine-admin-kit": ["mantine-saas-kit/all.layer.css"],
 }[manifest.name];
 const imports = (paths) => paths.map((path) => `@import "${path}";\n`).join("");

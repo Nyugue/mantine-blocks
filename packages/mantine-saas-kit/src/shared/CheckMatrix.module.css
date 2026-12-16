@@ -18,3 +18,19 @@
 .table [data-pending] {
 	opacity: 0.5;
 }
+
+.row > td {
+	width: 1%;
+}
+
+@mixin smaller-than $mantine-breakpoint-xs {
+	.table:has(.row),
+	.table:has(.row) :where(tbody, tr, th, td) {
+		display: block;
+		width: auto;
+	}
+
+	.row > th {
+		padding-bottom: 0;
+	}
+}

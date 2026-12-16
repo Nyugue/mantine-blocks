@@ -30,6 +30,8 @@ export interface ForgotPasswordCardProps
 	extends BoxProps,
 		StylesApiProps<ForgotPasswordCardFactory>,
 		ElementProps<"form", "onSubmit" | "title"> {
+	/** Shown after the email field and before the button, such as a captcha */
+	children?: ReactNode;
 	/** Sends the reset link. It may be async: the button stays pending and the card shows the error if it throws. Once it resolves, the card asks to check the email. */
 	onSubmit: (email: string) => unknown;
 	/** The email the field starts with, such as the one typed on the sign-in page */
@@ -119,6 +121,7 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 		unstyled,
 		vars,
 		attributes,
+		children,
 		...others
 	} = props;
 
@@ -197,6 +200,8 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 				onChange={(event) => setEmail(event.currentTarget.value)}
 				error={invalidEmail && invalidEmailMessage}
 			/>
+
+			{children}
 
 			<Button type="submit" fullWidth loading={submission.pending}>
 				{submitLabel}

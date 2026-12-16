@@ -101,7 +101,7 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 							<Table.Th scope="row" fw="normal" {...getStyles("label")}>
 								{scope.disabledReason ? <Locked label={scope.label} reason={scope.disabledReason} /> : scope.label}
 							</Table.Th>
-							<Table.Td w="1%">
+							<Table.Td>
 								<SegmentedControl
 									fullWidth
 									aria-label={accessLabel(scope.label)}
