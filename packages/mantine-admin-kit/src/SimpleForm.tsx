@@ -5,7 +5,6 @@ import {
 	type FormProps,
 	LinkBase,
 	useCanBlock,
-	useCreatePath,
 	useFormIsDirty,
 	useRecordContext,
 	useResourceContext,
@@ -15,6 +14,7 @@ import {
 } from "ra-core";
 import type { ReactNode } from "react";
 import { useFormContext, useFormState } from "react-hook-form";
+import { useCreatePath } from "./routes";
 
 export interface SimpleFormProps extends Omit<FormProps, "children"> {
 	children?: ReactNode;

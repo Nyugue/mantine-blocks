@@ -5,11 +5,11 @@ import {
 	type CreateBaseProps,
 	type RaRecord,
 	useCreateContext,
-	useCreatePath,
 	useGetResourceLabel,
 	useResourceDefinition,
 } from "ra-core";
 import type { ReactNode } from "react";
+import { toRecord, useCreatePath } from "./routes";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface CreateProps<RecordType extends Omit<RaRecord, "id"> = any>
@@ -37,8 +37,10 @@ export function Create<RecordType extends Omit<RaRecord, "id"> = any>({
 }: CreateProps<RecordType>) {
 	const { hasShow, hasEdit } = useResourceDefinition(props);
 
+	const page = pageAfterSaving(hasShow, hasEdit);
+
 	return (
-		<CreateBase<RecordType> redirect={redirect ?? pageAfterSaving(hasShow, hasEdit)} {...props}>
+		<CreateBase<RecordType> redirect={redirect ?? (page === "list" ? "list" : toRecord(page))} {...props}>
 			<CreateView title={title}>{children}</CreateView>
 		</CreateBase>
 	);

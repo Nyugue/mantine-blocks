@@ -23,6 +23,7 @@ export const dashboards: DashboardDefinition[] = [
 	{
 		name: "growth",
 		label: "Growth",
+		group: "Catalog",
 		icon: <IconUserPlus size={18} />,
 		metrics: [
 			{ label: "New customers", resource: "customers", period: "first_seen", compare: true },

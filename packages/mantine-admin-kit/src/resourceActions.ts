@@ -18,10 +18,10 @@ export type ResourceCommand = Exclude<ResourceAction, { href: unknown }>;
 
 export const isCommand = (action: ResourceAction): action is ResourceCommand => action.href === undefined;
 
-function useActionFields(definition: ResourceDefinition) {
+export function useActionFields(definition: ResourceDefinition) {
 	const translateLabel = useTranslateLabel();
 
-	return (action: ResourceCommand): FieldDefinition[] | undefined =>
+	return (action: Pick<ResourceCommand, "fields">): FieldDefinition[] | undefined =>
 		action.fields?.map((field) => {
 			const asked = typeof field === "string" ? definedField(definition, field, "Admin") : field;
 

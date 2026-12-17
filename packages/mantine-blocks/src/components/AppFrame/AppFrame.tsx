@@ -5,7 +5,6 @@ import {
 	type AppShellStylesNames,
 	Box,
 	Burger,
-	Button,
 	type Factory,
 	factory,
 	Group,
@@ -56,9 +55,9 @@ export interface AppFrameProps
 	currentPath?: string;
 	/** Runs on a click on a sidebar link, after closing the sidebar on phones */
 	onNavigate?: SidebarNavProps["onNavigate"];
-	/** A `TenantSwitcher` under the title, which the frame shows as its avatar while the sidebar is collapsed */
+	/** A `TenantSwitcher` in place of the title, which the frame shows as its avatar while the sidebar is collapsed */
 	switcher?: ReactElement<{ collapsed?: boolean }>;
-	/** A `CommandPalette` without a trigger: the frame gives it a search button, and the sidebar's sections as places unless it has `navigation` of its own */
+	/** A `CommandPalette` without a trigger: the frame gives it a search icon beside the sidebar's toggle, and the sidebar's sections as places unless it has `navigation` of its own */
 	search?: ReactElement<{ children?: ReactNode; navigation?: SidebarNavSection[]; shortcut?: Shortcut | null }>;
 	/** A `UserMenu` at the bottom of the sidebar, which the frame shows with the user's name unless the sidebar is collapsed */
 	userMenu?: ReactElement<Pick<UserMenuProps, "position" | "withName">>;
@@ -192,24 +191,32 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 
 	const trigger = rail ? (
 		<Tooltip label={searchLabel} position="right">
-			<ActionIcon variant="default" size="lg" mx="auto" display="flex" aria-label={searchLabel}>
-				<IconSearch size="1.1em" aria-hidden />
+			<ActionIcon variant="subtle" color="neutral" c="dimmed" mx="auto" display="flex" aria-label={searchLabel}>
+				<IconSearch size="1rem" aria-hidden />
 			</ActionIcon>
 		</Tooltip>
 	) : (
-		<Button
-			variant="default"
-			fullWidth
-			justify="space-between"
-			fw={400}
-			rightSection={shortcut && <ShortcutHint keys={shortcut} />}
+		<Tooltip
+			label={
+				<Group gap="xs" wrap="nowrap">
+					{searchLabel}
+					{shortcut && <ShortcutHint keys={shortcut} />}
+				</Group>
+			}
 		>
-			<Group gap="xs" wrap="nowrap">
-				<IconSearch size="1em" aria-hidden />
-				{searchLabel}
-			</Group>
-		</Button>
+			<ActionIcon variant="subtle" color="neutral" c="dimmed" size="input-xs" aria-label={searchLabel}>
+				<IconSearch size="1rem" aria-hidden />
+			</ActionIcon>
+		</Tooltip>
 	);
+
+	const sidebarBurger = <Burger {...frame.burger} size="1rem" color="dimmed" />;
+	const searchTrigger =
+		search &&
+		cloneElement(search, {
+			navigation: search.props.navigation ?? [...sections, ...bottomSections],
+			children: trigger,
+		});
 
 	return (
 		<AppShell
@@ -237,20 +244,31 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 
 			<AppShell.Navbar p="sm" aria-label={sidebarLabel} {...getStyles("navbar")}>
 				<AppShell.Section {...getStyles("section")}>
-					<Group mb="sm" pl={rail ? 0 : "xs"} justify={rail ? "center" : "space-between"} wrap="nowrap">
-						{!rail && (
-							<Text component="div" fw={700} truncate {...getStyles("title")}>
-								{title}
-							</Text>
-						)}
-						<Burger {...frame.burger} />
-					</Group>
-					{switcher && <Box mb="sm">{cloneElement(switcher, { collapsed: rail })}</Box>}
-					{search &&
-						cloneElement(search, {
-							navigation: search.props.navigation ?? [...sections, ...bottomSections],
-							children: trigger,
-						})}
+					{rail ? (
+						<>
+							<Group mb="sm" justify="center" wrap="nowrap">
+								{sidebarBurger}
+							</Group>
+							{switcher && <Box mb="sm">{cloneElement(switcher, { collapsed: true })}</Box>}
+							{searchTrigger}
+						</>
+					) : (
+						<Group gap="xs" wrap="nowrap">
+							<Box flex={1} miw={0}>
+								{switcher ? (
+									cloneElement(switcher, { collapsed: false })
+								) : (
+									<Text component="div" fw={700} pl="xs" truncate {...getStyles("title")}>
+										{title}
+									</Text>
+								)}
+							</Box>
+							<Group gap={0} wrap="nowrap">
+								{searchTrigger}
+								{sidebarBurger}
+							</Group>
+						</Group>
+					)}
 				</AppShell.Section>
 
 				<AppShell.Section grow component={ScrollArea} my="md" {...getStyles("section")}>

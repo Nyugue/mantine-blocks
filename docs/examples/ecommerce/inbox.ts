@@ -28,7 +28,7 @@ export function inboxOf(data: Db): InboxProvider {
 			body: order.basket.length === 1 ? "1 poster" : `${order.basket.length} posters`,
 			createdAt: order.date,
 			read: index > 2,
-			href: `${base}/orders/${order.id}/show`,
+			href: `${base}/orders/${order.id}`,
 		})),
 		...latest(data.reviews.filter((review) => review.status === "pending")).map((review, index) => ({
 			id: `review-${review.id}`,
@@ -37,7 +37,7 @@ export function inboxOf(data: Db): InboxProvider {
 			body: review.comment,
 			createdAt: review.date,
 			read: index > 1,
-			href: `${base}/reviews/${review.id}/show`,
+			href: `${base}/reviews/${review.id}`,
 		})),
 	].toSorted((first, second) => second.createdAt.localeCompare(first.createdAt));
 

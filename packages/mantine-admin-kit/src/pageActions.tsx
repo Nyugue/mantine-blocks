@@ -5,15 +5,18 @@ import {
 	type RaRecord,
 	useAuthProvider,
 	useCanAccess,
-	useCreatePath,
+	useDataProvider,
 	useDeleteController,
+	useNotify,
 	useRecordContext,
+	useRefresh,
 	useResourceContext,
 	useResourceDefinition,
 	useTranslate,
 } from "ra-core";
 import { useDefinitionOf } from "./defineResource";
-import { isCommand, useActionForm } from "./resourceActions";
+import { isCommand, useActionFields, useActionForm } from "./resourceActions";
+import { useCreatePath } from "./routes";
 
 export function useCreateAction(): PageAction[] {
 	const resource = useResourceContext() as string;
@@ -34,6 +37,47 @@ export function useCreateAction(): PageAction[] {
 			href: createPath({ resource, type: "create" }),
 		},
 	];
+}
+
+export function useCollectionActions(): PageAction[] {
+	const resource = useResourceContext() as string;
+	const definition = useDefinitionOf(resource);
+	const actions = Object.entries(definition?.collectionActions ?? {});
+	const isAllowed = useAllowedActions(
+		resource,
+		actions.map(([name]) => name),
+		null,
+	);
+	const actionFields = useActionFields(definition ?? { name: resource, fields: [] });
+	const dataProvider = useDataProvider();
+	const notify = useNotify();
+	const refresh = useRefresh();
+
+	return actions
+		.filter(([name]) => isAllowed(name))
+		.map(([name, action]): PageAction => {
+			const { label, icon, tone } = action;
+			const shared = { id: `${resource}.${name}`, label, icon, tone };
+
+			if (action.href !== undefined) {
+				return { ...shared, href: action.href, target: action.target };
+			}
+
+			return {
+				...shared,
+				confirm: action.confirm,
+				fields: actionFields(action),
+				defaultValues: action.defaultValues,
+				run: async (values: Record<string, unknown> = {}) => {
+					await action.run({ dataProvider, values });
+					refresh();
+
+					if (action.successMessage) {
+						notify(action.successMessage, { type: "info" });
+					}
+				},
+			};
+		});
 }
 
 export function useEditAction(enabled: boolean) {

@@ -15,7 +15,6 @@ import {
 	useAuthProvider,
 	useBasename,
 	useCanAccessResources,
-	useCreatePath,
 	useDefaultTitle,
 	useGetIdentity,
 	useGetResourceLabel,
@@ -26,11 +25,12 @@ import {
 	useTranslate,
 } from "ra-core";
 import { use } from "react";
-import { useResourceIcon } from "./defineResource";
+import { DefinitionsContext, useResourceIcon } from "./defineResource";
 import { useFavoriteAction } from "./favorites";
 import { useUnreadCount } from "./inbox";
 import { AdminPagesContext } from "./pages";
 import { ResourcePalette } from "./ResourcePalette";
+import { useCreatePath } from "./routes";
 
 export type LayoutProps = Partial<CoreLayoutProps & Omit<AppFrameProps, "children">>;
 
@@ -44,6 +44,7 @@ export const Layout = factory<LayoutFactory>((_props) => {
 	const title = useDefaultTitle();
 	const resources = useResourceDefinitions();
 	const { home, inboxProvider, dashboards, pages } = use(AdminPagesContext);
+	const definitions = use(DefinitionsContext);
 	const { canAccess } = useCanAccessResources({ action: "list", resources: Object.keys(resources) });
 	const getResourceLabel = useGetResourceLabel();
 	const iconOf = useResourceIcon();
@@ -75,27 +76,42 @@ export const Layout = factory<LayoutFactory>((_props) => {
 	const top: SidebarNavItem[] = [
 		...(hasDashboard ? [{ ...root, href: basename || "/" }] : []),
 		...(inboxProvider ? [inbox] : []),
-		...pages.map(({ path, label, icon }) => ({ label: named(label), href: `${basename}/${path}`, icon })),
 	].map(starrable);
-	const dashboardItems = dashboards.map(({ name, label, icon }) =>
-		starrable({ label: named(label), href: `${basename}/dashboards/${name}`, icon }),
-	);
-	const items = Object.values(resources)
+	const dashboardEntries = dashboards.map(({ name, label, icon, group }) => ({
+		group,
+		item: starrable({ label: named(label), href: `${basename}/dashboards/${name}`, icon }),
+	}));
+	const resourceEntries = Object.values(resources)
 		.filter(({ name, hasList }) => hasList && canAccess?.[name])
-		.map(({ name }) =>
-			starrable({
+		.map(({ name }) => ({
+			group: definitions.find((definition) => definition.name === name)?.group,
+			item: starrable({
 				label: getResourceLabel(name, 2),
 				href: createPath({ resource: name, type: "list" }),
 				icon: iconOf(name),
 			}),
-		);
+		}));
+	const pageEntries = pages.map(({ path, label, icon, group }) => ({
+		group,
+		item: starrable({ label: named(label), href: `${basename}/${path}`, icon }),
+	}));
+	const entries = [...dashboardEntries, ...resourceEntries, ...pageEntries];
+	const groups = [...new Set(entries.flatMap(({ group }) => (group ? [group] : [])))];
+	const ungrouped = (from: typeof entries) => from.filter(({ group }) => !group).map(({ item }) => item);
 	const iconAt = (href: string) =>
-		[...dashboardItems, ...items].find((item) => href === item.href || href.startsWith(`${item.href}/`))?.icon;
-	const grouped = favorites.length > 0 || dashboardItems.length > 0 || top.length > (hasDashboard ? 1 : 0);
+		entries.find(({ item }) => href === item.href || href.startsWith(`${item.href}/`))?.item.icon;
+	const grouped =
+		favorites.length > 0 ||
+		dashboards.length > 0 ||
+		pages.length > 0 ||
+		groups.length > 0 ||
+		inboxProvider !== undefined;
+	const section = (label: string, items: SidebarNavItem[]): SidebarNavSection[] =>
+		items.length > 0 ? [{ label, collapsible: true, items }] : [];
 
 	const sectionsOf = (): SidebarNavSection[] => {
 		if (!grouped) {
-			return [{ items: [...top, ...items] }];
+			return [{ items: [...top, ...ungrouped(resourceEntries)] }];
 		}
 
 		return [
@@ -109,16 +125,18 @@ export const Layout = factory<LayoutFactory>((_props) => {
 						},
 					]
 				: []),
-			...(dashboardItems.length > 0
-				? [
-						{
-							label: translate("mantine-admin-kit.navigation.dashboards", { _: "Dashboards" }),
-							collapsible: true,
-							items: dashboardItems,
-						},
-					]
-				: []),
-			{ label: translate("mantine-admin-kit.navigation.resources", { _: "Resources" }), collapsible: true, items },
+			...section(
+				translate("mantine-admin-kit.navigation.dashboards", { _: "Dashboards" }),
+				ungrouped(dashboardEntries),
+			),
+			...section(translate("mantine-admin-kit.navigation.resources", { _: "Resources" }), ungrouped(resourceEntries)),
+			...section(translate("mantine-admin-kit.navigation.tools", { _: "Tools" }), ungrouped(pageEntries)),
+			...groups.flatMap((group) =>
+				section(
+					named(group),
+					entries.filter((entry) => entry.group === group).map(({ item }) => item),
+				),
+			),
 		];
 	};
 

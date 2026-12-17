@@ -12,7 +12,6 @@ import {
 	LinkBase,
 	type LinkBaseProps,
 	localStorageStore,
-	Resource,
 	useRouterProvider,
 } from "ra-core";
 import polyglotI18nProvider from "ra-i18n-polyglot";
@@ -33,6 +32,7 @@ import { ResourceDetailPage } from "./ResourceDetailPage";
 import { ResourceFilterBar } from "./ResourceFilterBar";
 import { ResourceTable } from "./ResourceTable";
 import { titleOf } from "./record";
+import { AdminResource } from "./routes";
 
 const defaultI18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{ locale: "en", name: "English" }], {
 	allowMissing: true,
@@ -50,9 +50,9 @@ export type AdminProps = Omit<CoreAdminProps, "layout"> &
 		withHome?: boolean;
 		/** Gives the app an Inbox page, second in the sidebar with the unread count, which reads and changes the notifications through it */
 		inboxProvider?: InboxProvider;
-		/** Dashboards at `/dashboards/<name>`, in a Dashboards section of the sidebar: each `{ name, label, icon }` with `ResourceDashboard`'s props, such as `metrics`, or a `component` of your own */
+		/** Dashboards at `/dashboards/<name>`, in the sidebar's Dashboards section or their `group`'s: each `{ name, label, icon, group }` with `ResourceDashboard`'s props, such as `metrics`, or a `component` of your own */
 		dashboards?: DashboardDefinition[];
-		/** Pages of your own, each `{ path, label, icon, component }`, with their route and their entry at the top of the sidebar */
+		/** Pages of your own, each `{ path, label, icon, group, component }`, with their route and their entry in the sidebar's Tools section or their `group`'s */
 		pages?: PageDefinition[];
 	};
 
@@ -144,7 +144,7 @@ export function Admin({
 								pages={pages}
 							>
 								{resources.map((definition) => (
-									<Resource
+									<AdminResource
 										key={definition.name}
 										name={definition.name}
 										list={definition.list === false ? undefined : (definition.list ?? ListPage)}

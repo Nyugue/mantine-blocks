@@ -4,7 +4,6 @@ import {
 	type ResourceDefinition as CoreResourceDefinition,
 	type RaRecord,
 	useCanAccessCallback,
-	useCreatePath,
 	useDataProvider,
 	useGetResourceLabel,
 	useResourceDefinitions,
@@ -13,8 +12,12 @@ import {
 import { use } from "react";
 import { DefinitionsContext, useResourceIcon } from "./defineResource";
 import { recordName } from "./record";
+import { useCreatePath } from "./routes";
 
-export type ResourcePaletteProps = Omit<CommandPaletteProps, "search">;
+export type ResourcePaletteProps = Omit<CommandPaletteProps, "search"> & {
+	/** Finds the records a search without spaces stands for as an id, each with its resource, such as through an endpoint that knows every id @default `getOne` on each resource whose `idPattern` the id matches */
+	resolveId?: (id: string) => Promise<{ resource: string; record: RaRecord }[]>;
+};
 
 const perResource = 5;
 
@@ -23,7 +26,7 @@ type Opened = CoreResourceDefinition & { page: "show" | "edit" };
 const matchesId = (idPattern: string | RegExp | undefined, id: string) =>
 	typeof idPattern === "string" ? id.startsWith(idPattern) : (idPattern?.test(id) ?? false);
 
-export function ResourcePalette(props: ResourcePaletteProps) {
+export function ResourcePalette({ resolveId, ...props }: ResourcePaletteProps) {
 	const dataProvider = useDataProvider();
 	const resources = useResourceDefinitions();
 	const definitions = use(DefinitionsContext);
@@ -67,22 +70,41 @@ export function ResourcePalette(props: ResourcePaletteProps) {
 		href: createPath({ resource: resource.name, id: record.id, type: resource.page }),
 	});
 
-	const search = async (query: string) => {
-		const id = query.trim();
-		const opened = (await Promise.all(Object.values(resources).map(opening))).flat();
-		const pasted = /\s/.test(id)
-			? []
-			: opened.filter(({ name }) =>
-					matchesId(definitions.find((definition) => definition.name === name)?.idPattern, id),
-				);
+	const pastedIn = async (id: string, opened: Opened[]) => {
+		if (/\s/.test(id)) {
+			return [];
+		}
 
-		const found = await Promise.all([
-			...pasted.map((resource) =>
+		if (resolveId) {
+			const resolved = await resolveId(id).catch(() => []);
+
+			return resolved.flatMap(({ resource, record }) => {
+				const at = opened.find(({ name }) => name === resource);
+
+				return at ? [option(at, record)] : [];
+			});
+		}
+
+		const matching = opened.filter(({ name }) =>
+			matchesId(definitions.find((definition) => definition.name === name)?.idPattern, id),
+		);
+		const records = await Promise.all(
+			matching.map((resource) =>
 				dataProvider.getOne(resource.name, { id }).then(
 					({ data }) => [option(resource, data)],
 					() => [],
 				),
 			),
+		);
+
+		return records.flat();
+	};
+
+	const search = async (query: string) => {
+		const opened = (await Promise.all(Object.values(resources).map(opening))).flat();
+
+		const found = await Promise.all([
+			pastedIn(query.trim(), opened),
 			...opened.map((resource) =>
 				dataProvider
 					.getList(resource.name, {

@@ -11,6 +11,7 @@ import {
 	useReferenceFieldContext,
 } from "ra-core";
 import type { MouseEvent } from "react";
+import { useRecordLink } from "./routes";
 
 export type ReferenceFieldProps = Omit<ReferenceFieldBaseProps, "children" | "render">;
 
@@ -38,6 +39,7 @@ export function ReferenceById({ reference, id }: { reference: string; id: Identi
 
 function RecordLink({ record, resource, link }: { record?: RaRecord; resource: string; link?: string | false }) {
 	const getRecordRepresentation = useGetRecordRepresentation(resource);
+	const recordLink = useRecordLink();
 
 	if (!record) {
 		return null;
@@ -48,7 +50,12 @@ function RecordLink({ record, resource, link }: { record?: RaRecord; resource: s
 	}
 
 	return (
-		<Anchor inherit component={LinkBase} to={link} onClick={(event: MouseEvent) => event.stopPropagation()}>
+		<Anchor
+			inherit
+			component={LinkBase}
+			to={recordLink(link, resource, record.id)}
+			onClick={(event: MouseEvent) => event.stopPropagation()}
+		>
 			{getRecordRepresentation(record)}
 		</Anchor>
 	);

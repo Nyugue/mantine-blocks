@@ -4,7 +4,6 @@ import {
 	ListBase,
 	type ListBaseProps,
 	type RaRecord,
-	useCreatePath,
 	useGetResourceLabel,
 	useListContext,
 	useResourceContext,
@@ -12,13 +11,14 @@ import {
 import type { ReactNode } from "react";
 import { useDefinitionOf } from "./defineResource";
 import { PageFavorite } from "./favorites";
-import { useCreateAction } from "./pageActions";
+import { useCollectionActions, useCreateAction } from "./pageActions";
+import { useCreatePath } from "./routes";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface ListProps<RecordType extends RaRecord = any> extends Omit<ListBaseProps<RecordType>, "render"> {
 	/** @default the resource's name, from the i18nProvider */
 	title?: ReactNode;
-	/** The header's buttons and links, the last one as the page's main action @default a link to its create page */
+	/** The header's buttons and links, the last one as the page's main action @default the definition's `collectionActions`, then a link to its create page */
 	actions?: PageAction[];
 	/** @default the definition's `sort` */
 	sort?: ListBaseProps<RecordType>["sort"];
@@ -58,13 +58,14 @@ function ListView({ title, actions, children }: Pick<ListProps, "title" | "actio
 	const getResourceLabel = useGetResourceLabel();
 	const createPath = useCreatePath();
 	const createAction = useCreateAction();
+	const collectionActions = useCollectionActions();
 
 	return (
 		<Stack>
 			<PageHeader
 				title={title ?? defaultTitle}
 				status={<PageFavorite label={getResourceLabel(resource, 2)} href={createPath({ resource, type: "list" })} />}
-				actions={actions ?? createAction}
+				actions={actions ?? [...collectionActions, ...createAction]}
 			/>
 			{children}
 		</Stack>

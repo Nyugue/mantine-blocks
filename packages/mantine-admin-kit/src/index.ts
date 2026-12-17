@@ -3,6 +3,7 @@ export { useBulkDeleteAction } from "./bulkActions";
 export { Create, type CreateProps } from "./Create";
 export { DataTable, DataTableCol, type DataTableColProps, type DataTableProps } from "./DataTable";
 export {
+	type CollectionAction,
 	defineResource,
 	type ResourceAction,
 	type ResourceDefinition,
@@ -25,6 +26,7 @@ export { ResourceInput, type ResourceInputProps } from "./ResourceInput";
 export { ResourcePalette, type ResourcePaletteProps } from "./ResourcePalette";
 export { ResourceTable, type ResourceTableProps } from "./ResourceTable";
 export type { RecentRecord } from "./recent";
+export { AdminResource, useCreatePath } from "./routes";
 export { Show, type ShowProps } from "./Show";
 export { SimpleForm, type SimpleFormProps } from "./SimpleForm";
 export { TabbedForm, type TabbedFormProps, TabbedFormTab, type TabbedFormTabProps } from "./TabbedForm";

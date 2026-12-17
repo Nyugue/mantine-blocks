@@ -15,7 +15,6 @@ import {
 import {
 	type DataProvider,
 	type RaRecord,
-	useCreatePath,
 	useDataProvider,
 	useLocation,
 	useResourceDefinitions,
@@ -26,6 +25,7 @@ import { DefinitionsContext, definedField } from "./defineResource";
 import { PageFavorite } from "./favorites";
 import { dayAfter, type FilterValues } from "./filterValues";
 import { valueAt } from "./record";
+import { useCreatePath } from "./routes";
 
 export interface ResourceMetric
 	extends Omit<DashboardMetric, "name" | "query" | "map" | "href" | "format" | "currency" | "dataKey" | "series"> {

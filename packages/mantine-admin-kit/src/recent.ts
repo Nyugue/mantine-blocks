@@ -1,12 +1,7 @@
 import { usePreference } from "mantine-blocks";
-import {
-	type RaRecord,
-	useCreatePath,
-	useGetRecordRepresentation,
-	useGetResourceLabel,
-	useResourceDefinition,
-} from "ra-core";
+import { type RaRecord, useGetRecordRepresentation, useGetResourceLabel, useResourceDefinition } from "ra-core";
 import { useEffect } from "react";
+import { useCreatePath } from "./routes";
 
 export interface RecentRecord {
 	resource: string;

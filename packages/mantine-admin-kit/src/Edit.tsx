@@ -4,7 +4,6 @@ import {
 	EditBase,
 	type EditBaseProps,
 	type RaRecord,
-	useCreatePath,
 	useEditContext,
 	useGetRecordRepresentation,
 	useGetResourceLabel,
@@ -15,6 +14,7 @@ import type { ReactNode } from "react";
 import { PageFavorite } from "./favorites";
 import { useRecordActions } from "./pageActions";
 import { useRecordPage } from "./recent";
+import { toRecord, useCreatePath } from "./routes";
 import { PageSkeleton } from "./Show";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -38,7 +38,7 @@ export function Edit<RecordType extends RaRecord = any>({
 	const { hasShow } = useResourceDefinition(props);
 
 	return (
-		<EditBase<RecordType> redirect={redirect ?? (hasShow ? "show" : "list")} {...props}>
+		<EditBase<RecordType> redirect={redirect ?? (hasShow ? toRecord("show") : "list")} {...props}>
 			<EditView<RecordType> title={title} actions={actions}>
 				{children}
 			</EditView>

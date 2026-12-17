@@ -14,8 +14,8 @@
 	align-items: center;
 	gap: calc(var(--mantine-spacing-xs) / 2);
 	color: var(--mantine-color-dimmed);
-	font-size: var(--mantine-font-size-xs);
-	font-weight: 600;
+	font-size: var(--mantine-font-size-sm);
+	font-weight: 500;
 	border-radius: var(--mantine-radius-default);
 
 	@mixin hover {
@@ -32,7 +32,23 @@
 }
 
 .link {
+	--nl-padding-y: calc(0.25rem * var(--mantine-scale));
+	--nl-section-gap: calc(0.5rem * var(--mantine-scale));
+	--nl-bg: var(--mantine-color-neutral-light);
+	--nl-hover: var(--mantine-color-neutral-light-hover);
+	--nl-color: var(--mantine-color-text);
+
 	border-radius: var(--mantine-radius-default);
+
+	/* A finger needs a taller row than a pointer */
+	@media (pointer: coarse) {
+		--nl-padding-y: var(--mantine-spacing-xs);
+	}
+
+	& [data-position="left"] svg {
+		width: calc(1rem * var(--mantine-scale));
+		height: calc(1rem * var(--mantine-scale));
+	}
 }
 
 .item {
@@ -73,6 +89,8 @@
 }
 
 .rail {
+	--nl-padding-y: var(--mantine-spacing-xs);
+
 	justify-content: center;
 	padding-inline: 0;
 }

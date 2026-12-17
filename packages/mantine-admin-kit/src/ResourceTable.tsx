@@ -1,9 +1,10 @@
-import { type FilterPayload, ListBase, type RaRecord, useCreatePath, useRedirect } from "ra-core";
+import { type FilterPayload, ListBase, type RaRecord, useRedirect } from "ra-core";
 import { useResourceBulkActions } from "./bulkActions";
 import { DataTable, type DataTableProps } from "./DataTable";
 import { definedField, type ResourceDefinition, useDefinition, useDefinitionOf } from "./defineResource";
 import { useRecordPage } from "./pageActions";
 import { titleOf } from "./record";
+import { useCreatePath } from "./routes";
 
 export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 	/** Fields of the definition it leaves out, such as the one that points at the page's record */

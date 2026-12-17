@@ -56,6 +56,35 @@ export type ResourceAction<Row = any> = ResourceActionBase<Row> &
 		  }
 	);
 
+// biome-ignore lint/suspicious/noExplicitAny: without a record type, an action stands for one on any record type
+export type CollectionAction<Row = any> = Omit<ResourceActionBase<Row>, "disabledReason"> &
+	(
+		| {
+				/** Asks first, with this consequence */
+				confirm?: ReactNode;
+				/** Asks for values first, each through its field type's input, in a modal with the label as its title and button. A name stands for the resource's field. */
+				fields?: (FieldDefinition | FieldPath<Row>)[];
+				defaultValues?: Values;
+				/** May be async, with ra-core's data provider and the values asked for. The list loads again once it settles. */
+				run: (context: { dataProvider: DataProvider; values: Values }) => unknown;
+				/** Shown once it's done */
+				successMessage?: string;
+				href?: never;
+				target?: never;
+		  }
+		| {
+				/** Opens it through the router */
+				href: string;
+				/** Such as "_blank", to open it in a new tab */
+				target?: string;
+				run?: never;
+				confirm?: never;
+				fields?: never;
+				defaultValues?: never;
+				successMessage?: never;
+		  }
+	);
+
 // biome-ignore lint/suspicious/noExplicitAny: without a record type, a section stands for one of any record type
 export interface ResourceFormSection<Row = any> {
 	/** Names the group, from the i18nProvider or as is */
@@ -81,6 +110,8 @@ export interface ResourceDefinition<Row = any> {
 	label?: string;
 	/** Beside its name in the sidebar, the command palette and its metrics, such as `<IconUsers size={18} />` */
 	icon?: ReactNode;
+	/** The sidebar section it shares with the dashboards and pages of the same group, such as "Billing" @default the Resources section */
+	group?: string;
 	/** The order its list starts in, such as `{ field: "date", order: "DESC" }` */
 	sort?: { field: FieldPath<Row>; order: "ASC" | "DESC" };
 	/** The fields its list shows as columns, in order @default every field */
@@ -89,6 +120,8 @@ export interface ResourceDefinition<Row = any> {
 	form?: FieldPath<Row>[] | ResourceFormSection<Row>[];
 	/** Its record page's commands and links, by name, the last one as the page's main button. The commands also show when records are selected in its list, each applying to those it's available for. */
 	actions?: Record<string, ResourceAction<Row>>;
+	/** Its list page's commands and links that act on the whole collection rather than on records, such as "Pause all", by name, before its create button */
+	collectionActions?: Record<string, CollectionAction<Row>>;
 	/** A list page of your own in place of the built one, or `false` for none */
 	list?: ComponentType | false;
 	/** A record page of your own in place of the built one, or `false` for none */

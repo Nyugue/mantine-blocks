@@ -1,16 +1,10 @@
 import { NavLink, SimpleGrid, Stack } from "@mantine/core";
 import { MetricCard, PageHeader, Panel, useBlocksSettings } from "mantine-blocks";
-import {
-	useCanAccessResources,
-	useCreatePath,
-	useGetList,
-	useGetResourceLabel,
-	useResourceDefinitions,
-	useTranslate,
-} from "ra-core";
+import { useCanAccessResources, useGetList, useGetResourceLabel, useResourceDefinitions, useTranslate } from "ra-core";
 import type { ReactNode } from "react";
 import { useResourceIcon } from "./defineResource";
 import { useRecentRecords } from "./recent";
+import { useCreatePath } from "./routes";
 
 export function Home() {
 	const translate = useTranslate();

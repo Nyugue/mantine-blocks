@@ -20,7 +20,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconCheck, IconChevronDown, IconDots } from "@tabler/icons-react";
+import { IconCaretDownFilled, IconCheck, IconDots } from "@tabler/icons-react";
 import { type CSSProperties, type MouseEvent, type ReactNode, useId } from "react";
 import { Count } from "../../shared/Count";
 import { usePreference } from "../../shared/stores";
@@ -181,6 +181,7 @@ function NavItem(props: NavItemProps) {
 				type="button"
 				label={item.label}
 				leftSection={item.icon}
+				noWrap
 				defaultOpened={item.defaultOpened || contains(item, current)}
 				{...linkStyles}
 			>
@@ -192,7 +193,7 @@ function NavItem(props: NavItemProps) {
 	}
 
 	const active = item === current;
-	const count = item.badge !== undefined && <Count value={item.badge} />;
+	const count = item.badge !== undefined && <Count value={item.badge} variant="text" />;
 	const actions = item.actions ?? [];
 
 	const trailing = actions.length > 0 ? <span className={classes.trailing}>{count}</span> : count;
@@ -210,6 +211,7 @@ function NavItem(props: NavItemProps) {
 			}
 			leftSection={collapsed ? <RailIcon item={item} dot={Boolean(item.badge)} /> : item.icon}
 			rightSection={collapsed ? undefined : trailing}
+			noWrap
 			classNames={collapsed ? railClassNames : undefined}
 			active={active}
 			aria-current={active ? "page" : undefined}
@@ -330,7 +332,12 @@ function NavSection({
 					{...getStyles("sectionLabel")}
 				>
 					{section.label}
-					<IconChevronDown size="1em" aria-hidden className={classes.chevron} data-folded={folded || undefined} />
+					<IconCaretDownFilled
+						size="0.75em"
+						aria-hidden
+						className={classes.chevron}
+						data-folded={folded || undefined}
+					/>
 				</UnstyledButton>
 			);
 		}
@@ -338,8 +345,8 @@ function NavSection({
 		return (
 			<Text
 				id={labelId}
-				size="xs"
-				fw={600}
+				size="sm"
+				fw={500}
 				c="dimmed"
 				{...getStyles("sectionLabel", { className: collapsed ? classes.hidden : undefined })}
 			>

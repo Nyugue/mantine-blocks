@@ -88,7 +88,9 @@ export function App() {
 
 A save, a delete or an action's `update`, on one record or several, can be undone from its message for a few seconds.
 
-The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. It goes to a resource's list, runs the actions of the page you're on, and finds records in every resource with a record page, through each one's `q` filter.
+The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. It goes to a resource's list, runs the actions of the page you're on, and finds records in every resource with a record page, through each one's `q` filter. A pasted id opens its record, through `getOne` on each resource whose `idPattern` it matches, or through `ResourcePalette`'s `resolveId` when you pass `<Layout search={<ResourcePalette resolveId={…} />} />`.
+
+A record's page is at `/<resource>/<id>`, and its edit form at `/<resource>/<id>/edit`. To link to them, take `useCreatePath` from the kit, which takes ra-core's arguments; ra-core's own leads to `/<id>/show`, which opens the record's page.
 
 ## Resource definitions
 
@@ -100,11 +102,13 @@ The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. I
 | `status`                         | The field its record page shows as a badge beside the title                                                                                                                 |
 | `idPattern`                      | How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id                                                                      |
 | `label`                          | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
+| `group`                          | The sidebar section it shares with the dashboards and pages of the same `group`, such as `"Catalog"`: the Resources section by default                                      |
 | `icon`                           | Its icon in the sidebar, the command palette and its metrics, an element such as `<IconUsers size={18} />`                                                                  |
 | `sort`                           | The order its list starts in, such as `{ field: "date", order: "DESC" }`, and its records on other records' pages                                                           |
 | `columns`                        | The fields its list shows, in order: every field by default                                                                                                                 |
 | `form`                           | The fields its forms edit, in one group, or groups of them, each with a `title`, a `description` and its `fields`: every field whose type has an input by default           |
 | `actions`                        | Its record page's buttons, by name, the last one filled                                                                                                                     |
+| `collectionActions`              | Its list page's buttons for the whole collection rather than its records, by name, before Create: each a `run({ dataProvider, values })` or an `href`                       |
 | `list`, `show`, `edit`, `create` | A page of your own in place of the built one, or `false` for none                                                                                                           |
 | `delete`                         | `false` hides Delete on its record page and in its list's selection bar                                                                                                     |
 

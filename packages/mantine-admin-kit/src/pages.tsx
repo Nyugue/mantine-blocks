@@ -8,6 +8,8 @@ export type DashboardDefinition = ResourceDashboardProps & {
 	/** In the sidebar, and the page's title unless `title` says otherwise */
 	label: string;
 	icon?: ReactNode;
+	/** The sidebar section it shares with the resources and pages of the same group @default the Dashboards section */
+	group?: string;
 	component?: ComponentType;
 };
 
@@ -15,6 +17,8 @@ export interface PageDefinition {
 	path: string;
 	label: string;
 	icon?: ReactNode;
+	/** The sidebar section it shares with the dashboards and resources of the same group @default the Tools section */
+	group?: string;
 	component: ComponentType;
 }
 

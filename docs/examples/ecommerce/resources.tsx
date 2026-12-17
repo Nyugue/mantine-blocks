@@ -1,6 +1,7 @@
 import {
 	IconBookmark,
 	IconCheck,
+	IconChecks,
 	IconMessage,
 	IconPackage,
 	IconPhoto,
@@ -61,6 +62,7 @@ export const orders = defineResource<Order>({
 
 export const products = defineResource<Product>({
 	name: "products",
+	group: "Catalog",
 	icon: <IconPhoto size={18} />,
 	fields: [
 		{ name: "reference", type: "text", sortable: true, required: true },
@@ -89,6 +91,7 @@ export const products = defineResource<Product>({
 
 export const categories = defineResource<Category>({
 	name: "categories",
+	group: "Catalog",
 	icon: <IconBookmark size={18} />,
 	fields: [{ name: "name", type: "text", sortable: true, required: true }],
 });
@@ -148,6 +151,7 @@ const pending = (review: Review) => (review.status === "pending" ? undefined : `
 
 export const reviews = defineResource<Review>({
 	name: "reviews",
+	group: "Catalog",
 	title: (review) => `Review ${review.id}`,
 	sort: { field: "date", order: "DESC" },
 	icon: <IconMessage size={18} />,
@@ -187,6 +191,23 @@ export const reviews = defineResource<Review>({
 			icon: <IconCheck size="1em" />,
 			disabledReason: pending,
 			update: { status: "accepted" },
+		},
+	},
+	collectionActions: {
+		acceptPending: {
+			label: "Accept all pending",
+			icon: <IconChecks size="1em" />,
+			confirm: "Every pending review will be published.",
+			run: async ({ dataProvider }) => {
+				const { data } = await dataProvider.getList<Review>("reviews", {
+					filter: { status: "pending" },
+					pagination: { page: 1, perPage: 1000 },
+					sort: { field: "id", order: "ASC" },
+				});
+
+				await dataProvider.updateMany("reviews", { ids: data.map(({ id }) => id), data: { status: "accepted" } });
+			},
+			successMessage: "Pending reviews accepted",
 		},
 	},
 });
