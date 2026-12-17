@@ -10,7 +10,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { useAsyncAction } from "mantine-blocks";
+import { useAsyncAction, useWithBorder } from "mantine-blocks";
+
 import { type ReactNode, useOptimistic } from "react";
 import { CheckMatrix, cellKey, toggleIn } from "../../shared/CheckMatrix";
 import classes from "../../shared/CheckMatrix.module.css";
@@ -44,7 +45,7 @@ export interface PermissionMatrixProps
 	/** Saves a change. It may be async: the checkbox shows its new value and stays pending, and goes back and shows the error if it throws. */
 	onChange?: (value: PermissionMatrixValue) => unknown;
 	readOnly?: boolean;
-	/** Frames the table @default true */
+	/** Frames the table @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** Heads the permissions' column @default "Permission" */
 	permissionLabel?: string;
@@ -61,7 +62,6 @@ export type PermissionMatrixFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	permissionLabel: "Permission",
 	checkboxLabel: (role: string, permission: string) => `${permission}, ${role}`,
 	errorMessage: "That didn't work. Try again.",
@@ -80,7 +80,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 		defaultValue,
 		onChange,
 		readOnly,
-		withBorder,
+		withBorder: withBorderProp,
 		permissionLabel,
 		checkboxLabel,
 		errorMessage,
@@ -93,7 +93,6 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<PermissionMatrixFactory>({
 		name: "PermissionMatrix",
 		classes,
@@ -110,6 +109,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPermissions });
 	const [shown, setShown] = useOptimistic(current);
 
+	const withBorder = useWithBorder(withBorderProp);
 	const { pending, failure, key, run } = useAsyncAction<string>(errorMessage);
 
 	const toggle = (permission: string, role: string) => {

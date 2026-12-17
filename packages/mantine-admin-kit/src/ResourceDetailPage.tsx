@@ -34,11 +34,7 @@ function RecordSections({ children }: { children?: ReactNode }) {
 
 	return (
 		<>
-			{hasDetails && (
-				<Panel>
-					<ResourceDetails omit={inHeader} />
-				</Panel>
-			)}
+			{hasDetails && <ResourceDetails omit={inHeader} />}
 			{children}
 			{pointing.map(({ other, field }) => (
 				<Panel key={`${other.name}.${field.name}`} title={getResourceLabel(other.name, 2)} bodyPadding={0}>

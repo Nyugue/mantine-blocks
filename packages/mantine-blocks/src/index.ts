@@ -132,4 +132,5 @@ export { useFieldCondition } from "./shared/filterScope.js";
 export { filtersHref } from "./shared/filtersHref.js";
 export { Locked } from "./shared/Locked.js";
 export type { RecordId } from "./shared/record.js";
+export { type Undoable, useUndoable } from "./shared/undo.js";
 export * from "./theme/index.js";

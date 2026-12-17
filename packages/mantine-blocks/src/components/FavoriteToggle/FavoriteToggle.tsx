@@ -14,8 +14,8 @@ import { useFavorites } from "../../shared/stores";
 export interface FavoriteToggleProps
 	extends Omit<ActionIconProps, "children">,
 		ElementProps<"button", "children" | "color"> {
-	/** The page's name, as a sidebar lists it */
-	label: string;
+	/** The page's name, as the sidebar's favorites list it */
+	favoriteLabel: string;
 	/** Where the favorite leads, which also tells it apart */
 	href: string;
 	/** @default "Add to favorites" */
@@ -37,7 +37,7 @@ const defaultProps = {
 export const FavoriteToggle = factory<FavoriteToggleFactory>((_props) => {
 	"use memo";
 
-	const { label, href, addLabel, removeLabel, tooltipProps, onClick, ...others } = useProps(
+	const { favoriteLabel, href, addLabel, removeLabel, tooltipProps, onClick, ...others } = useProps(
 		"FavoriteToggle",
 		defaultProps,
 		_props,
@@ -57,7 +57,7 @@ export const FavoriteToggle = factory<FavoriteToggleFactory>((_props) => {
 				{...others}
 				onClick={(event) => {
 					onClick?.(event);
-					toggle({ label, href });
+					toggle({ label: favoriteLabel, href });
 				}}
 			>
 				{starred ? <IconStarFilled size="1em" /> : <IconStar size="1em" />}

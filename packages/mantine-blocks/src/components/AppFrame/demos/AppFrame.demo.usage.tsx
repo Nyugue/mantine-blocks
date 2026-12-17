@@ -88,7 +88,7 @@ function Demo() {
 const code = `
 import { Text } from "@mantine/core";
 import { IconChartBar, IconChecklist, IconHelp, IconInbox, IconLayoutDashboard, IconSettings, IconUsers } from "@tabler/icons-react";
-import { AppFrame, CommandPalette, type SidebarNavSection, UserMenu } from "mantine-blocks";
+import { AppFrame, type SidebarNavSection, UserMenu } from "mantine-blocks";
 import { useLocation } from "react-router";
 
 const sections: SidebarNavSection[] = [
@@ -140,7 +140,6 @@ function App() {
       sections={sections}
       bottomSections={bottomSections}
       currentPath={pathname}
-      search={<CommandPalette />}
       userMenu={<UserMenu user={user} />}
     >
       <Text size="sm" c="dimmed">

@@ -40,8 +40,8 @@ export interface FieldDefinition {
 	/** @default the name in words: "billingEmail" reads "Billing email", "createdAt" "Created date" and "ownerId" "Owner" */
 	label?: string;
 	type: FieldType | (string & {});
-	/** The choices of an enum or a relation. A number stays a number in its inputs and filters. */
-	options?: { value: string | number; label: string }[];
+	/** The choices of an enum or a relation. A number stays a number in its inputs and filters. A `color`, such as `"success"`, shows an enum's value as a status badge in it, unless `BlocksProvider`'s `statuses` colour it. */
+	options?: { value: string | number; label: string; color?: string }[];
 	/** The resource a relation's records come from, for a field type that loads them, such as mantine-admin-kit's */
 	resource?: string;
 	/** The currency of a money field */

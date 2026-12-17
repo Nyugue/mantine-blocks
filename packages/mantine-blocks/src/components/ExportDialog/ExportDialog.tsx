@@ -162,7 +162,7 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 	const format = (count: number) => formatNumber(count, { locale });
 
 	const layout = useColumnLayout(dataTable);
-	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
+	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage, { readOnly: true });
 
 	const shown = layout.effectiveColumns
 		.filter((column) => !column.hidden)

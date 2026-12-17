@@ -51,7 +51,7 @@ export interface CancellationOffer {
 }
 
 export interface CancelSubscriptionProps extends DialogStateProps, StylesApiProps<CancelSubscriptionFactory> {
-	/** The trigger, usually a button, which opens the dialog on click */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Why the customer leaves, one they may pick */
 	reasons: CancellationReason[];
@@ -200,6 +200,7 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 	return (
 		<DialogFrame
 			trigger={children}
+			withDefaultTrigger={openedProp === undefined}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

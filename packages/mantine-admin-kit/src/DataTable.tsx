@@ -8,6 +8,7 @@ import {
 	useDashboardRefresh,
 } from "mantine-blocks";
 import {
+	InfinitePaginationContext,
 	type RaRecord,
 	RecordContextProvider,
 	useGetResourceLabel,
@@ -15,7 +16,7 @@ import {
 	useTranslate,
 	useTranslateLabel,
 } from "ra-core";
-import { Children, type ComponentType, isValidElement, type ReactNode } from "react";
+import { Children, type ComponentType, isValidElement, type ReactNode, use } from "react";
 import { useBulkDeleteAction } from "./bulkActions";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -95,6 +96,7 @@ export function DataTable<RecordType extends RaRecord = any>({
 		selectedIds,
 		onSelect,
 	} = useListContext<RecordType>();
+	const infinite = use(InfinitePaginationContext);
 	const translate = useTranslate();
 	const translateLabel = useTranslateLabel();
 	const getResourceLabel = useGetResourceLabel();
@@ -133,21 +135,28 @@ export function DataTable<RecordType extends RaRecord = any>({
 				records={records}
 				fetching={isPending || isPlaceholderData}
 				columns={columns}
-				{...(known > smallestPage && {
-					totalRecords: known,
-					page,
-					onPageChange: setPage,
-					recordsPerPage: perPage,
-					onRecordsPerPageChange: setPerPage,
-					recordsPerPageOptions: pageSizes,
-					recordsPerPageLabel: translate("ra.navigation.page_rows_per_page"),
-					paginationText: ({ from, to, totalRecords }: { from: number; to: number; totalRecords: number }) =>
-						translate(partial ? "ra.navigation.partial_page_range_info" : "ra.navigation.page_range_info", {
-							offsetBegin: from,
-							offsetEnd: to,
-							total: totalRecords,
-						}),
+				{...(infinite && {
+					hasMore: infinite.hasNextPage,
+					onLoadMore: () => infinite.fetchNextPage(),
+					loadMoreLabel: translate("mantine-admin-kit.navigation.load_more", { _: "Load more" }),
+					loadingLabel: translate("ra.page.loading"),
 				})}
+				{...(!infinite &&
+					known > smallestPage && {
+						totalRecords: known,
+						page,
+						onPageChange: setPage,
+						recordsPerPage: perPage,
+						onRecordsPerPageChange: setPerPage,
+						recordsPerPageOptions: pageSizes,
+						recordsPerPageLabel: translate("ra.navigation.page_rows_per_page"),
+						paginationText: ({ from, to, totalRecords }: { from: number; to: number; totalRecords: number }) =>
+							translate(partial ? "ra.navigation.partial_page_range_info" : "ra.navigation.page_range_info", {
+								offsetBegin: from,
+								offsetEnd: to,
+								total: totalRecords,
+							}),
+					})}
 				sortStatus={{ columnAccessor: sort.field, direction: sort.order === "DESC" ? "desc" : "asc" }}
 				onSortStatusChange={({ columnAccessor, direction }) =>
 					setSort({ field: String(columnAccessor), order: direction === "desc" ? "DESC" : "ASC" })

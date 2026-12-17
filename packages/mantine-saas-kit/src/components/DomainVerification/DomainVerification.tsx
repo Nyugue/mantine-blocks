@@ -30,10 +30,12 @@ import {
 	StatusBadge,
 	useAsyncAction,
 	useFormatSettings,
+	useWithBorder,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
 import { useAddInput } from "../../shared/addInput";
 import { RowList } from "../../shared/RowList";
+import { saasStatuses } from "../../shared/statuses";
 
 export type DomainStatus = "pending" | "verified" | "failed";
 
@@ -59,7 +61,7 @@ export interface DomainVerificationProps
 	onVerify?: (domain: WorkspaceDomain) => unknown;
 	/** Adds a button that removes each domain, which asks first and may be async */
 	onRemove?: (domain: WorkspaceDomain) => unknown;
-	/** Frames the list @default true */
+	/** Frames the list @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "domain" */
 	statusNamespace?: string;
@@ -104,7 +106,6 @@ export type DomainVerificationFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	statusNamespace: "domain",
 	statusLabels: { pending: "Pending", verified: "Verified", failed: "Failed" },
 	emptyLabel: "No domains yet",
@@ -168,7 +169,7 @@ function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
 				}
 				rightSection={
 					<Group gap="xs" wrap="nowrap">
-						<StatusBadge namespace={statusNamespace} value={domain.status}>
+						<StatusBadge namespace={statusNamespace} colors={saasStatuses.domain} value={domain.status}>
 							{statusLabels[domain.status]}
 						</StatusBadge>
 						{onRemove && (
@@ -249,7 +250,7 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 		onAdd,
 		onVerify,
 		onRemove,
-		withBorder,
+		withBorder: withBorderProp,
 		statusNamespace,
 		statusLabels,
 		emptyLabel,
@@ -276,7 +277,6 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<DomainVerificationFactory>({
 		name: "DomainVerification",
 		classes: {},
@@ -290,6 +290,7 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 		vars,
 	});
 
+	const withBorder = useWithBorder(withBorderProp);
 	const [settings] = useFormatSettings();
 	const adding = useAsyncAction(errorMessage);
 	const domainInput = useAddInput(adding, isDomain, domainInvalidMessage);

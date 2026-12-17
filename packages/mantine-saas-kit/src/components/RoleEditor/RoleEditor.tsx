@@ -27,7 +27,7 @@ export interface RoleDraft {
 export type RoleEditorStylesNames = "body" | "fields" | "permissions" | "error" | "actions";
 
 export interface RoleEditorProps extends DialogStateProps, StylesApiProps<RoleEditorFactory> {
-	/** The trigger, usually a button, which opens the dialog on click */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Creates a role, or edits the one in `defaultValues` */
 	mode: "create" | "edit";
@@ -193,6 +193,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 	return (
 		<DialogFrame
 			trigger={children}
+			withDefaultTrigger={openedProp === undefined}
 			opened={opened}
 			onChange={setOpened}
 			onExitTransitionEnd={reset}

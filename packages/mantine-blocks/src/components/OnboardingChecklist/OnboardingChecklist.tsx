@@ -15,6 +15,7 @@ import {
 } from "@mantine/core";
 import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-react";
 import type { ElementType, ReactNode } from "react";
+import { useMutate } from "../../shared/asyncAction";
 import { linkRoot } from "../../shared/linkRoot";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import { ListRow } from "../ListRow/ListRow";
@@ -129,6 +130,7 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 	});
 
 	const { linkComponent } = useBlocksSettings();
+	const mutate = useMutate();
 
 	const total = steps.length;
 	const done = steps.filter((step) => step.done).length;
@@ -138,7 +140,7 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 		<Panel
 			title={title}
 			description={description}
-			actions={onDismiss && <CloseButton aria-label={dismissLabel} onClick={onDismiss} />}
+			actions={onDismiss && <CloseButton aria-label={dismissLabel} onClick={() => mutate(onDismiss)} />}
 			{...getStyles("root")}
 			{...others}
 		>

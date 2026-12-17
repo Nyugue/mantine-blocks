@@ -35,7 +35,7 @@ import { GroupRoleMapping } from "mantine-saas-kit";
 | `roles`               | `Role[]`                             | required                                                                               | What a group can give. A locked role, such as the owner's, can't be given, and a mapping that has it can't be changed. |
 | `roleSelectLabel`     | `(group: string) => string`          | `` (group) => `Role of ${group}` ``                                                    | Accessible name of a mapping's role                                                                                    |
 | `value`               | `GroupMapping[]`                     |                                                                                        |                                                                                                                        |
-| `withBorder`          | `boolean`                            | `true`                                                                                 | Frames the list                                                                                                        |
+| `withBorder`          | `boolean`                            | `` true, false inside a `Panel` ``                                                     | Frames the list                                                                                                        |
 
 <!-- props:end -->
 

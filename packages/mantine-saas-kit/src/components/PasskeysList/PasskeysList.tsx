@@ -26,6 +26,7 @@ import {
 	useAsyncAction,
 	useFormatSettings,
 	useNow,
+	useWithBorder,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
 import { RowList } from "../../shared/RowList";
@@ -48,7 +49,7 @@ export interface PasskeysListProps extends BoxProps, StylesApiProps<PasskeysList
 	onRename?: (passkey: Passkey, name: string) => unknown;
 	/** Adds a button that removes each passkey, which asks first and may be async */
 	onRemove?: (passkey: Passkey) => unknown;
-	/** Frames the list @default true */
+	/** Frames the list @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** @default "Add a passkey" */
 	addLabel?: string;
@@ -79,7 +80,6 @@ export type PasskeysListFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	addLabel: "Add a passkey",
 	emptyLabel: "No passkeys yet",
 	createdLabel: (date: string) => `Added ${date}`,
@@ -104,7 +104,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 		onAdd,
 		onRename,
 		onRemove,
-		withBorder,
+		withBorder: withBorderProp,
 		addLabel,
 		emptyLabel,
 		createdLabel,
@@ -124,6 +124,20 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
+	const getStyles = useStyles<PasskeysListFactory>({
+		name: "PasskeysList",
+		classes: {},
+		props,
+		className,
+		style,
+		classNames,
+		styles,
+		unstyled,
+		attributes,
+		vars,
+	});
+
+	const withBorder = useWithBorder(withBorderProp);
 
 	const date = (value: DateLike) => formatDate(value, "date", settings.locale, settings.timeZone, settings);
 	const ago = (value: DateLike) => (now === null ? date(value) : formatRelative(value, now, settings.locale));
@@ -140,19 +154,6 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 
 		return parts.length > 0 ? parts.join(" · ") : undefined;
 	};
-
-	const getStyles = useStyles<PasskeysListFactory>({
-		name: "PasskeysList",
-		classes: {},
-		props,
-		className,
-		style,
-		classNames,
-		styles,
-		unstyled,
-		attributes,
-		vars,
-	});
 
 	const adding = useAsyncAction(errorMessage);
 

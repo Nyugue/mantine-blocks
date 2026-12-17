@@ -20,8 +20,8 @@ import { base } from "./base";
 const rules = [passwordRules.minLength(12), passwordRules.number()];
 
 export const providers = [
-	{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> },
-	{ value: "github", label: "GitHub", icon: <IconBrandGithub size={16} /> },
+	{ value: "google", label: "Google", icon: <IconBrandGoogle /> },
+	{ value: "github", label: "GitHub", icon: <IconBrandGithub /> },
 ];
 
 function ExampleNote({ children }: { children: ReactNode }) {

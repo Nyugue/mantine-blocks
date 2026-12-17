@@ -18,7 +18,7 @@ const settled = (order: Order) => (order.status === "ordered" ? undefined : `It'
 
 export const orders = defineResource<Order>({
 	name: "orders",
-	icon: <IconShoppingCart size={18} />,
+	icon: <IconShoppingCart />,
 	status: "status",
 	sort: { field: "date", order: "DESC" },
 	fields: [
@@ -45,7 +45,7 @@ export const orders = defineResource<Order>({
 	actions: {
 		cancel: {
 			label: "Cancel order",
-			icon: <IconX size="1em" />,
+			icon: <IconX />,
 			tone: "danger",
 			confirm: "The customer won't get it, and it can't be delivered afterwards.",
 			disabledReason: settled,
@@ -53,7 +53,7 @@ export const orders = defineResource<Order>({
 		},
 		deliver: {
 			label: "Mark as delivered",
-			icon: <IconTruckDelivery size="1em" />,
+			icon: <IconTruckDelivery />,
 			disabledReason: settled,
 			update: { status: "delivered" },
 		},
@@ -63,7 +63,7 @@ export const orders = defineResource<Order>({
 export const products = defineResource<Product>({
 	name: "products",
 	group: "Catalog",
-	icon: <IconPhoto size={18} />,
+	icon: <IconPhoto />,
 	fields: [
 		{ name: "reference", type: "text", sortable: true, required: true },
 		{ name: "category_id", type: "relation", resource: "categories", required: true, filterable: true },
@@ -82,7 +82,7 @@ export const products = defineResource<Product>({
 	actions: {
 		restock: {
 			label: "Restock",
-			icon: <IconPackage size="1em" />,
+			icon: <IconPackage />,
 			fields: [{ name: "quantity", label: "Posters received", type: "number", required: true, min: 1 }],
 			update: (product, { quantity }) => ({ stock: product.stock + quantity }),
 		},
@@ -92,13 +92,13 @@ export const products = defineResource<Product>({
 export const categories = defineResource<Category>({
 	name: "categories",
 	group: "Catalog",
-	icon: <IconBookmark size={18} />,
+	icon: <IconBookmark />,
 	fields: [{ name: "name", type: "text", sortable: true, required: true }],
 });
 
 export const customers = defineResource<Customer>({
 	name: "customers",
-	icon: <IconUsers size={18} />,
+	icon: <IconUsers />,
 	title: (customer) => `${customer.first_name} ${customer.last_name}`,
 	fields: [
 		{ name: "first_name", type: "text", sortable: true, required: true },
@@ -154,7 +154,7 @@ export const reviews = defineResource<Review>({
 	group: "Catalog",
 	title: (review) => `Review ${review.id}`,
 	sort: { field: "date", order: "DESC" },
-	icon: <IconMessage size={18} />,
+	icon: <IconMessage />,
 	status: "status",
 	fields: [
 		{ name: "date", type: "datetime", sortable: true, filterable: true },
@@ -181,14 +181,14 @@ export const reviews = defineResource<Review>({
 	actions: {
 		reject: {
 			label: "Reject",
-			icon: <IconX size="1em" />,
+			icon: <IconX />,
 			tone: "danger",
 			disabledReason: pending,
 			update: { status: "rejected" },
 		},
 		accept: {
 			label: "Accept",
-			icon: <IconCheck size="1em" />,
+			icon: <IconCheck />,
 			disabledReason: pending,
 			update: { status: "accepted" },
 		},
@@ -196,7 +196,7 @@ export const reviews = defineResource<Review>({
 	collectionActions: {
 		acceptPending: {
 			label: "Accept all pending",
-			icon: <IconChecks size="1em" />,
+			icon: <IconChecks />,
 			confirm: "Every pending review will be published.",
 			run: async ({ dataProvider }) => {
 				const { data } = await dataProvider.getList<Review>("reviews", {

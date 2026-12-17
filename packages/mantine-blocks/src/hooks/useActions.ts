@@ -1,12 +1,21 @@
 import { type HotkeyItem, useHotkeys } from "@mantine/hooks";
 import { use, useEffect, useId, useSyncExternalStore } from "react";
 import { type Action, ActionStoreContext, type ActionsSnapshot } from "../shared/actions";
+import { useMutate } from "../shared/asyncAction";
 import { hotkeysOf, useRegisterShortcuts } from "../shared/shortcuts";
 
-export function useActions(actions: Action[]) {
+export function useActions(registered: Action[]) {
 	const store = use(ActionStoreContext);
 
 	const scope = useId();
+
+	const mutate = useMutate();
+
+	const actions = registered.map((action) => {
+		const { run } = action;
+
+		return run ? { ...action, run: () => mutate(run) } : action;
+	});
 
 	useHotkeys(
 		actions.flatMap(({ id, shortcut, disabledReason, run }) =>

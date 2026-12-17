@@ -277,9 +277,13 @@ import { SystemBanner } from "mantine-blocks";
 />;
 ```
 
+A `DevTools` goes in `devTools`, beside the user menu at the bottom of the sidebar: `<Layout devTools={<DevTools panels={[{ label: "Jobs", content: <JobsPanel /> }]} />} />`.
+
 ## Settings
 
 `Admin` takes ra-core's `<Admin>` props, such as `authProvider`, `i18nProvider` and `basename`, and the [theme and settings](.) of `BlocksProvider`, which it renders. Its texts come from the `i18nProvider`, in English by default. ra-core's telemetry is off unless you set `disableTelemetry={false}`.
+
+`pagination="infinite"` makes every list load its next records as its end scrolls into view, with a Load more button as a fallback, in place of pages. `InfiniteList` does it for one list, as react-admin's does.
 
 The theme sets the kit's defaults by component name, as for Mantine's: `ResourceList` for `List`, since Mantine has a `List`, such as `ResourceList: { defaultProps: { perPage: 50 } }`. `ResourceDashboard`, `Layout` and `ResourceFilterBar` take their block's Styles API under their own name too.
 

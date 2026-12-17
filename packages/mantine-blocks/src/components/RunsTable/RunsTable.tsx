@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { type DateLike, emptyValue, formatElapsed, formatNumber, tabularStyle } from "../../core/format";
 import { useNow } from "../../hooks/useNow";
 import { type ActionAccess, accessTo } from "../../shared/access";
+import { runColors } from "../../shared/runColors";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { RecordTable, type RecordTableColumn, type RecordTableProps, type RowAction } from "../RecordTable/RecordTable";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
@@ -42,7 +43,7 @@ export type RunsTableProps = Omit<RecordTableProps<Run>, "columns" | "records" |
 	cancelStatuses?: string[];
 	/** Statuses whose runs count their time up from `startedAt` until they have a `duration` @default ["running"] */
 	runningStatuses?: string[];
-	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "run" */
+	/** Colours come from `BlocksProvider`'s `statuses` under this name, or else the table's own @default "run" */
 	statusNamespace?: string;
 	/** Shown in the status badges, by status @default the status in words */
 	statusLabels?: Record<string, string>;
@@ -125,7 +126,11 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 	} = useProps("RunsTable", defaultProps, _props);
 
 	const [{ locale }] = useFormatSettings();
-	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
+	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
+		value,
+		label,
+		color: runColors[value],
+	}));
 
 	const gated = (action: "retry" | "cancel", run: Run, entry: RowAction) => {
 		const { allowed, disabledReason } = accessTo(access, action, run);
@@ -148,7 +153,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 					statusNamespace,
 					render: (run) => {
 						const badge = (
-							<StatusBadge namespace={statusNamespace} value={run.status}>
+							<StatusBadge namespace={statusNamespace} colors={runColors} value={run.status}>
 								{statusLabels[run.status]}
 							</StatusBadge>
 						);

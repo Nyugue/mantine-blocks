@@ -110,7 +110,7 @@ These blocks render their links through it:
 
 - `SidebarNav` items, and so those of `AppFrame` and `SettingsLayout`, with `SettingsLayout`'s back link
 - `CommandPalette` places
-- `PageHeader` breadcrumbs
+- `PageHeader` tabs and link actions
 - `RecordTable` columns and row actions with an `href`
 - `MetricCard` with an `href`
 - the SaaS kit's sign-in cards and `MfaChallengeCard`, for their links to the other sign-in pages
@@ -128,7 +128,7 @@ const statuses: Statuses = {
 };
 ```
 
-`StatusBadge` and `StatusMenu` take a namespace, and a field or a column with a `statusNamespace` shows its values as badges in that namespace's colours.
+`StatusBadge` and `StatusMenu` take a namespace, and a field or a column with a `statusNamespace` shows its values as badges in that namespace's colours. Without one, an enum's options can carry their own `color`, and the blocks that show statuses, such as `RunsTable` and the SaaS kit's, come with theirs.
 
 ### Formats
 
@@ -141,6 +141,8 @@ const statuses: Statuses = {
 | `currency`   | ISO 4217 code for amounts that come without one, `"EUR"` by default                                                              |
 | `dateFormat` | `"long"` (November 28, 2026), `"medium"` (Nov 28, 2026), `"numeric"` (11/28/2026) or `"iso"` (2026-11-28). `"medium"` by default |
 | `hourCycle`  | `"h12"` or `"h23"`, the locale's choice without it                                                                               |
+
+`locale` also sets the date pickers' language and first day of the week. Their month names come from dayjs, so import its locale once, such as `import "dayjs/locale/fr";`.
 
 `useFormatSettings` returns them, with the time zone filled in, and a setter, for example to apply a user's preferences:
 

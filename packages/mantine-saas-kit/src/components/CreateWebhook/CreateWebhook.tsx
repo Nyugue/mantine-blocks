@@ -24,7 +24,7 @@ export interface WebhookEventType {
 export type CreateWebhookStylesNames = "body" | "events" | "error" | "warning" | "actions";
 
 export interface CreateWebhookProps extends DialogStateProps, StylesApiProps<CreateWebhookFactory> {
-	/** The trigger, usually a button, which opens the dialog on click */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** What an endpoint can subscribe to */
 	eventTypes: WebhookEventType[];
@@ -168,6 +168,7 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 	return (
 		<SecretDialog
 			trigger={children}
+			withDefaultTrigger={openedProp === undefined}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

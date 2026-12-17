@@ -16,12 +16,12 @@ import { FavoriteToggle } from "mantine-blocks";
 
 <!-- Generated from FavoriteToggle.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop           | Type                                        | Default                   | Description                                         |
-| -------------- | ------------------------------------------- | ------------------------- | --------------------------------------------------- |
-| `addLabel`     | `string`                                    | `"Add to favorites"`      |                                                     |
-| `href`         | `string`                                    | required                  | Where the favorite leads, which also tells it apart |
-| `label`        | `string`                                    | required                  | The page's name, as a sidebar lists it              |
-| `removeLabel`  | `string`                                    | `"Remove from favorites"` |                                                     |
-| `tooltipProps` | `Omit<TooltipProps, "label" \| "children">` |                           | Props passed to the Tooltip                         |
+| Prop            | Type                                        | Default                   | Description                                         |
+| --------------- | ------------------------------------------- | ------------------------- | --------------------------------------------------- |
+| `addLabel`      | `string`                                    | `"Add to favorites"`      |                                                     |
+| `favoriteLabel` | `string`                                    | required                  | The page's name, as the sidebar's favorites list it |
+| `href`          | `string`                                    | required                  | Where the favorite leads, which also tells it apart |
+| `removeLabel`   | `string`                                    | `"Remove from favorites"` |                                                     |
+| `tooltipProps`  | `Omit<TooltipProps, "label" \| "children">` |                           | Props passed to the Tooltip                         |
 
 <!-- props:end -->

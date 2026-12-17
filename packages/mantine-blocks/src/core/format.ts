@@ -359,7 +359,12 @@ const relativeUnits: [Intl.RelativeTimeFormatUnit, number][] = [
 	["minute", 60],
 ];
 
-export function formatRelative(value: DateLike | Empty, now: number, locale?: string) {
+export function formatRelative(
+	value: DateLike | Empty,
+	now: number,
+	locale?: string,
+	unitDisplay: Intl.RelativeTimeFormatStyle = "long",
+) {
 	const date = toDate(value);
 
 	if (!date) {
@@ -367,8 +372,14 @@ export function formatRelative(value: DateLike | Empty, now: number, locale?: st
 	}
 
 	const seconds = Math.round((date.getTime() - now) / 1000);
-	const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 	const match = relativeUnits.find(([, size]) => Math.abs(seconds) >= size);
+	const [amount, unit]: [number, Intl.RelativeTimeFormatUnit] = match
+		? [Math.round(seconds / match[1]), match[0]]
+		: [0, "second"];
+	const label = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: unitDisplay }).format(amount, unit);
 
-	return match ? format.format(Math.round(seconds / match[1]), match[0]) : format.format(0, "second");
+	// Some locales' narrow form is only a sign, such as French's "-42 min": their short one says "il y a 42 min"
+	return /^[-+\u2212]/.test(label)
+		? new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "short" }).format(amount, unit)
+		: label;
 }

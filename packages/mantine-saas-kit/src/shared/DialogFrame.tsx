@@ -5,6 +5,8 @@ import type { CSSProperties, ReactNode } from "react";
 interface DialogFrameProps
 	extends Pick<ModalRootProps, "opened" | "onExitTransitionEnd" | "size" | "closeOnClickOutside" | "closeOnEscape"> {
 	trigger: Trigger | undefined;
+	/** With no `trigger`, a button labelled with the title opens it, unless the app opens it from its own state */
+	withDefaultTrigger?: boolean;
 	disabledReason?: ReactNode;
 	onChange: (opened: boolean) => void;
 	pending: boolean;
@@ -20,7 +22,8 @@ interface DialogFrameProps
 }
 
 export function DialogFrame({
-	trigger,
+	trigger: ownTrigger,
+	withDefaultTrigger = false,
 	disabledReason,
 	onChange,
 	pending,
@@ -35,6 +38,8 @@ export function DialogFrame({
 	children,
 	...others
 }: DialogFrameProps) {
+	const trigger = ownTrigger ?? (withDefaultTrigger ? <Button variant="default">{title}</Button> : undefined);
+
 	const close = () => {
 		if (!pending) {
 			onChange(false);

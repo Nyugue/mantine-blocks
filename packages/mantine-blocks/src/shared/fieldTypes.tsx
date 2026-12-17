@@ -136,19 +136,20 @@ export function OptionDisplay({ value, field }: FieldDisplayProps) {
 	const labelOf = (item: string) =>
 		field.options?.find((option) => String(option.value) === item)?.label ?? humanize(item);
 	const { statusNamespace } = field;
+	const colors = Object.fromEntries(field.options?.map((option) => [String(option.value), option.color]) ?? []);
 
 	if (values.length === 0) {
 		return emptyValue;
 	}
 
-	if (statusNamespace === undefined) {
+	if (statusNamespace === undefined && !field.options?.some((option) => option.color)) {
 		return values.map(labelOf).join(", ");
 	}
 
 	return (
 		<Group gap={4} wrap="nowrap" miw="max-content">
 			{values.map((item) => (
-				<StatusBadge key={item} namespace={statusNamespace} value={item}>
+				<StatusBadge key={item} namespace={statusNamespace} colors={colors} value={item}>
 					{labelOf(item)}
 				</StatusBadge>
 			))}

@@ -13,3 +13,4 @@ export { useUnsavedChangesGuard } from "./useUnsavedChangesGuard.js";
 export { useUrlFilterState } from "./useUrlFilterState.js";
 export { useUrlViewState } from "./useUrlViewState.js";
 export { useViewState } from "./useViewState.js";
+export { useWithBorder } from "./useWithBorder.js";

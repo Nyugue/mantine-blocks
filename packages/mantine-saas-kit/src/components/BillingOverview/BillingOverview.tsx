@@ -18,6 +18,7 @@ import {
 } from "@mantine/core";
 import { type DateLike, formatDate, formatMoney, StatusBadge, useAsyncAction, useFormatSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
+import { saasStatuses } from "../../shared/statuses";
 import {
 	type PaymentMethod,
 	PaymentMethodCard,
@@ -182,7 +183,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 							{plan}
 						</Title>
 						{status && (
-							<StatusBadge namespace={statusNamespace} value={status}>
+							<StatusBadge namespace={statusNamespace} colors={saasStatuses.subscription} value={status}>
 								{statusLabels?.[status]}
 							</StatusBadge>
 						)}

@@ -9,19 +9,19 @@ export function ProductEdit() {
 		<Edit>
 			<Panel>
 				<TabbedForm>
-					<TabbedForm.Tab label="Image" icon={<IconCamera size="1em" />}>
+					<TabbedForm.Tab label="Image" icon={<IconCamera />}>
 						<ImageInputs />
 					</TabbedForm.Tab>
-					<TabbedForm.Tab label="Details" path="details" icon={<IconAspectRatio size="1em" />}>
+					<TabbedForm.Tab label="Details" path="details" icon={<IconAspectRatio />}>
 						<DetailInputs />
 					</TabbedForm.Tab>
-					<TabbedForm.Tab label="Description" path="description" icon={<IconNotes size="1em" />}>
+					<TabbedForm.Tab label="Description" path="description" icon={<IconNotes />}>
 						<ResourceInput source="description" />
 					</TabbedForm.Tab>
 					<TabbedForm.Tab
 						label="Reviews"
 						path="reviews"
-						icon={<IconMessage size="1em" />}
+						icon={<IconMessage />}
 						count={<ReferenceManyCountBase reference="reviews" target="product_id" />}
 					>
 						<ReferenceManyFieldBase reference="reviews" target="product_id">

@@ -30,6 +30,7 @@ import {
 } from "mantine-blocks";
 import { type ReactNode, useId, useOptimistic } from "react";
 import { gatedAction } from "../../shared/access";
+import { saasStatuses } from "../../shared/statuses";
 import type { TableBlockProps } from "../../shared/tableProps";
 
 export interface WebhookEndpoint {
@@ -261,7 +262,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 						endpoint.lastDeliveryAt ? (
 							<Group gap="xs" wrap="nowrap" miw="max-content">
 								{endpoint.lastStatus !== undefined && (
-									<StatusBadge namespace={statusNamespace} value={endpoint.lastStatus}>
+									<StatusBadge namespace={statusNamespace} colors={saasStatuses.delivery} value={endpoint.lastStatus}>
 										{statusLabels[endpoint.lastStatus]}
 									</StatusBadge>
 								)}

@@ -20,6 +20,9 @@ export function inboxOf(data: Db): InboxProvider {
 		);
 	};
 
+	const newestFirst = (first: InboxNotification, second: InboxNotification) =>
+		String(second.createdAt).localeCompare(String(first.createdAt));
+
 	let notifications: InboxNotification[] = [
 		...latest(data.orders.filter((order) => order.status === "ordered")).map((order, index) => ({
 			id: `order-${order.id}`,
@@ -39,7 +42,7 @@ export function inboxOf(data: Db): InboxProvider {
 			read: index > 1,
 			href: `${base}/reviews/${review.id}`,
 		})),
-	].toSorted((first, second) => second.createdAt.localeCompare(first.createdAt));
+	].toSorted(newestFirst);
 
 	return {
 		getNotifications: async ({ cursor }) => {
@@ -57,6 +60,9 @@ export function inboxOf(data: Db): InboxProvider {
 		},
 		archive: async (notification) => {
 			notifications = notifications.filter((other) => other.id !== notification.id);
+		},
+		unarchive: async (notification) => {
+			notifications = [...notifications, notification].toSorted(newestFirst);
 		},
 		markAllRead: async () => {
 			notifications = notifications.map((notification) => ({ ...notification, read: true }));

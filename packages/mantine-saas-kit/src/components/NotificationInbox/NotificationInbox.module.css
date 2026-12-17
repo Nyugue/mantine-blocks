@@ -6,7 +6,7 @@
 .open {
 	display: block;
 	min-width: 0;
-	padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
 
 	&:where(:has(+ .actions)) {
 		padding-inline-end: var(--mantine-spacing-xs);
@@ -17,11 +17,27 @@
 	}
 }
 
+/* An opened notification's title and actions, over what it's about */
+.detailHeader {
+	min-height: var(--mantine-spacing-xl);
+	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+	border-bottom: 1px solid var(--paper-border-color, var(--mantine-color-default-border));
+}
+
+/* Beside the opened notification, rows read as a list, as in the plain inbox */
+.splitItem {
+	padding: 0;
+	border-bottom: 0;
+}
+
 .dot {
-	flex: none;
-	width: 8px;
-	height: 8px;
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-inline-end: 0.5em;
 	border-radius: 50%;
+	vertical-align: 0.1em;
+	background-color: var(--mantine-primary-color-filled);
 }
 
 .actions {
@@ -57,22 +73,26 @@
 		opacity: 1;
 	}
 
-	&:where([data-unread]) .dot {
-		background-color: var(--mantine-primary-color-filled);
-	}
-
 	& .title {
 		font-weight: 400;
+		color: var(--mantine-color-dimmed);
 	}
 
 	&:where([data-unread]) .title {
-		font-weight: 600;
+		font-weight: 500;
+		color: var(--mantine-color-text);
 	}
 
 	& > .error {
 		grid-column: 1 / -1;
 		padding: 0 var(--mantine-spacing-md) var(--mantine-spacing-sm);
 	}
+}
+
+/* Rows read as a list, without the lines between them */
+.list > .row {
+	border-top: 0;
+	border-radius: var(--mantine-radius-default);
 }
 
 @container (max-width: 30em) {

@@ -17,6 +17,8 @@ import { useUncontrolled } from "@mantine/hooks";
 import { IconArrowLeft } from "@tabler/icons-react";
 import { type ReactNode, useRef } from "react";
 import { useShortcutScope } from "../../hooks/useShortcut";
+import { useWithBorder } from "../../hooks/useWithBorder";
+import { LoadMore } from "../../shared/LoadMore";
 import { Panel } from "../Panel/Panel";
 import classes from "./SplitView.module.css";
 
@@ -44,14 +46,26 @@ export interface SplitViewProps<Item = unknown>
 	title?: ReactNode;
 	/** Buttons or menus at the end of the list's header */
 	actions?: ReactNode;
+	/** Replaces the list's title and actions, for a toolbar */
+	header?: ReactNode;
 	/** In place of the items while there are none */
 	emptyList?: ReactNode;
 	/** In place of the details while nothing is selected, centred when it's text */
 	emptyDetail?: ReactNode;
 	/** @default 320 */
 	listWidth?: number | string;
-	/** @default true */
+	/** @default true, false inside a `Panel` */
 	withBorder?: boolean;
+	/** More items come after these */
+	hasMore?: boolean;
+	/** Loads the next items when the end of the list scrolls into view, or from its button. It may be async, and shows the error if it throws. */
+	onLoadMore?: () => unknown;
+	/** @default "Load more" */
+	loadMoreLabel?: string;
+	/** @default "Loading" */
+	loadingLabel?: string;
+	/** Shown when `onLoadMore` throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
 	/** Returns to the list in a narrow container, where the details replace it @default "Back" */
 	backLabel?: string;
 	/** Describes the J and Down keys in the shortcuts dialog @default "Next item" */
@@ -71,11 +85,13 @@ export type SplitViewFactory = Factory<{
 
 const defaultProps = {
 	listWidth: 320,
-	withBorder: true,
 	backLabel: "Back",
 	nextLabel: "Next item",
 	previousLabel: "Previous item",
 	shortcutsGroup: "List",
+	loadMoreLabel: "Load more",
+	loadingLabel: "Loading",
+	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<SplitViewProps>;
 
 const idOf = (item: unknown) => (item as { id: string | number }).id;
@@ -94,6 +110,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 		children,
 		title,
 		actions,
+		header,
 		emptyList,
 		emptyDetail,
 		listWidth,
@@ -101,6 +118,11 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 		nextLabel,
 		previousLabel,
 		shortcutsGroup,
+		hasMore,
+		onLoadMore,
+		loadMoreLabel,
+		loadingLabel,
+		errorMessage,
 		onKeyDown,
 		classNames,
 		className,
@@ -111,7 +133,6 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<SplitViewFactory>({
 		name: "SplitView",
 		classes,
@@ -128,6 +149,8 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 	const [selectedKey, select] = useUncontrolled<SplitViewValue>({ value, defaultValue, finalValue: null, onChange });
 
 	const list = useRef<HTMLDivElement>(null);
+
+	const withBorder = useWithBorder(others.withBorder);
 
 	const index = items.findIndex((item) => String(itemKey(item)) === String(selectedKey));
 	const selected = selectedKey === null ? undefined : items[index];
@@ -169,12 +192,13 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 			{...getStyles("root", { style: { "--split-list-width": rem(listWidth) } })}
 			data-selected={selected !== undefined || undefined}
 			{...others}
+			withBorder={withBorder}
 			onKeyDown={(event) => {
 				onKeyDown?.(event);
 				handleKeys(event);
 			}}
 		>
-			<Panel scrollable withBorder={false} title={title} actions={actions} {...getStyles("list")}>
+			<Panel scrollable withBorder={false} title={title} actions={actions} header={header} {...getStyles("list")}>
 				<div ref={list}>
 					{items.length === 0
 						? emptyList
@@ -194,6 +218,16 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 									</UnstyledButton>
 								);
 							})}
+					{onLoadMore && (
+						<LoadMore
+							hasMore={hasMore}
+							onLoadMore={onLoadMore}
+							loadMoreLabel={loadMoreLabel}
+							loadingLabel={loadingLabel}
+							errorMessage={errorMessage}
+							py="xs"
+						/>
+					)}
 				</div>
 			</Panel>
 

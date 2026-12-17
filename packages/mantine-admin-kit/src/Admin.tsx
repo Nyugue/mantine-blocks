@@ -10,7 +10,6 @@ import {
 	CustomRoutes,
 	type LayoutComponent,
 	LinkBase,
-	type LinkBaseProps,
 	localStorageStore,
 	useRouterProvider,
 } from "ra-core";
@@ -27,12 +26,19 @@ import { InboxPage, type InboxProvider } from "./inbox";
 import { Layout, type LayoutProps } from "./Layout";
 import { List } from "./List";
 import { Login } from "./Login";
-import { AdminPagesContext, type DashboardDefinition, DashboardPage, type PageDefinition } from "./pages";
+import {
+	AdminPagesContext,
+	type AdminPagination,
+	type DashboardDefinition,
+	DashboardPage,
+	type PageDefinition,
+} from "./pages";
 import { ResourceDetailPage } from "./ResourceDetailPage";
 import { ResourceFilterBar } from "./ResourceFilterBar";
 import { ResourceTable } from "./ResourceTable";
 import { titleOf } from "./record";
 import { AdminResource } from "./routes";
+import { UrlStateAdapter } from "./UrlStateAdapter";
 
 const defaultI18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{ locale: "en", name: "English" }], {
 	allowMissing: true,
@@ -54,6 +60,8 @@ export type AdminProps = Omit<CoreAdminProps, "layout"> &
 		dashboards?: DashboardDefinition[];
 		/** Pages of your own, each `{ path, label, icon, group, component }`, with their route and their entry in the sidebar's Tools section or their `group`'s */
 		pages?: PageDefinition[];
+		/** How every list goes past its first records: `pages`, or `infinite`, which loads the next ones as the end of the list scrolls into view @default "pages" */
+		pagination?: AdminPagination;
 	};
 
 const defaultLayout = <Layout />;
@@ -68,6 +76,7 @@ export function Admin({
 	resources = [],
 	withHome = false,
 	inboxProvider,
+	pagination = "pages",
 	dashboards = noDashboards,
 	pages = noPages,
 	children,
@@ -97,8 +106,8 @@ export function Admin({
 }: AdminProps) {
 	const notifications = stores?.notifications ?? notificationsStore;
 	const adminPages = useMemo(
-		() => ({ home: withHome && !dashboard, inboxProvider, dashboards, pages }),
-		[withHome, dashboard, inboxProvider, dashboards, pages],
+		() => ({ home: withHome && !dashboard, pagination, inboxProvider, dashboards, pages }),
+		[withHome, dashboard, pagination, inboxProvider, dashboards, pages],
 	);
 	const ownTypes =
 		ownFieldTypes &&
@@ -106,7 +115,7 @@ export function Admin({
 
 	return (
 		<BlocksProvider
-			linkComponent={AdminLink}
+			linkComponent={LinkBase}
 			fieldTypes={ownTypes ? { ...fieldTypes, ...ownTypes } : fieldTypes}
 			stores={{ ...stores, notifications }}
 			{...blocksProps}
@@ -121,45 +130,47 @@ export function Admin({
 				routerProvider={routerProvider}
 				store={store}
 			>
-				<AdminNotifications store={notifications} />
-				<DefinitionsContext value={resources}>
-					<AdminPagesContext value={adminPages}>
-						<LayoutElementContext value={isValidElement(layout) ? layout : defaultLayout}>
-							<AdminUI
-								accessDenied={accessDenied}
-								authCallbackPage={authCallbackPage}
-								authenticationError={authenticationError}
-								catchAll={catchAll}
-								dashboard={dashboard ?? (withHome ? Home : undefined)}
-								disableTelemetry={disableTelemetry}
-								error={error}
-								layout={isValidElement(layout) ? ElementLayout : layout}
-								loading={loading}
-								loginPage={loginPage}
-								ready={ready}
-								requireAuth={requireAuth}
-								title={title}
-								inboxProvider={inboxProvider}
-								dashboards={dashboards}
-								pages={pages}
-							>
-								{resources.map((definition) => (
-									<AdminResource
-										key={definition.name}
-										name={definition.name}
-										list={definition.list === false ? undefined : (definition.list ?? ListPage)}
-										show={definition.show === false ? undefined : (definition.show ?? ResourceDetailPage)}
-										edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
-										create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
-										recordRepresentation={titleOf(definition)}
-										options={{ label: definition.label }}
-									/>
-								))}
-								{children as ReactNode}
-							</AdminUI>
-						</LayoutElementContext>
-					</AdminPagesContext>
-				</DefinitionsContext>
+				<UrlStateAdapter>
+					<AdminNotifications store={notifications} />
+					<DefinitionsContext value={resources}>
+						<AdminPagesContext value={adminPages}>
+							<LayoutElementContext value={isValidElement(layout) ? layout : defaultLayout}>
+								<AdminUI
+									accessDenied={accessDenied}
+									authCallbackPage={authCallbackPage}
+									authenticationError={authenticationError}
+									catchAll={catchAll}
+									dashboard={dashboard ?? (withHome ? Home : undefined)}
+									disableTelemetry={disableTelemetry}
+									error={error}
+									layout={isValidElement(layout) ? ElementLayout : layout}
+									loading={loading}
+									loginPage={loginPage}
+									ready={ready}
+									requireAuth={requireAuth}
+									title={title}
+									inboxProvider={inboxProvider}
+									dashboards={dashboards}
+									pages={pages}
+								>
+									{resources.map((definition) => (
+										<AdminResource
+											key={definition.name}
+											name={definition.name}
+											list={definition.list === false ? undefined : (definition.list ?? ListPage)}
+											show={definition.show === false ? undefined : (definition.show ?? ResourceDetailPage)}
+											edit={definition.edit === false ? undefined : (definition.edit ?? EditPage)}
+											create={definition.create === false ? undefined : (definition.create ?? CreatePage)}
+											recordRepresentation={titleOf(definition)}
+											options={{ label: definition.label }}
+										/>
+									))}
+									{children as ReactNode}
+								</AdminUI>
+							</LayoutElementContext>
+						</AdminPagesContext>
+					</DefinitionsContext>
+				</UrlStateAdapter>
 			</AdminContext>
 		</BlocksProvider>
 	);
@@ -181,7 +192,7 @@ function AdminUI({
 		<CoreAdminUI {...props}>
 			{children as ReactNode}
 			<CustomRoutes>
-				{inboxProvider && <Route path="/inbox" element={<InboxPage provider={inboxProvider} />} />}
+				{inboxProvider && <Route path="/inbox/*" element={<InboxPage provider={inboxProvider} />} />}
 				{dashboards?.map((definition) => (
 					<Route
 						key={definition.name}
@@ -206,10 +217,6 @@ function AdminContext({ dataProvider, ...props }: CoreAdminContextProps) {
 	);
 
 	return <CoreAdminContext {...props} dataProvider={resolvingProvider} />;
-}
-
-function AdminLink({ href, ...props }: Omit<LinkBaseProps, "to"> & { href: string }) {
-	return <LinkBase to={href} {...props} />;
 }
 
 function AdminLoading() {

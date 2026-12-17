@@ -8,7 +8,7 @@ import { ApiScopesPicker, type ApiScopesPickerProps } from "../ApiScopesPicker/A
 export type CreateApiKeyStylesNames = "body" | "error" | "warning" | "actions";
 
 export interface CreateApiKeyProps extends DialogStateProps, StylesApiProps<CreateApiKeyFactory> {
-	/** The trigger, usually a button, which opens the dialog on click */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
@@ -147,6 +147,7 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 	return (
 		<SecretDialog
 			trigger={children}
+			withDefaultTrigger={openedProp === undefined}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

@@ -8,7 +8,7 @@ export const dashboards: DashboardDefinition[] = [
 	{
 		name: "sales",
 		label: "Sales",
-		icon: <IconCurrencyDollar size={18} />,
+		icon: <IconCurrencyDollar />,
 		metrics: [
 			{ label: "Revenue", resource: "orders", sum: "total", period: "date", filter: paid, compare: true },
 			{ label: "Orders", resource: "orders", period: "date", filter: paid, compare: true },
@@ -24,7 +24,7 @@ export const dashboards: DashboardDefinition[] = [
 		name: "growth",
 		label: "Growth",
 		group: "Catalog",
-		icon: <IconUserPlus size={18} />,
+		icon: <IconUserPlus />,
 		metrics: [
 			{ label: "New customers", resource: "customers", period: "first_seen", compare: true },
 			{ label: "Pending reviews", resource: "reviews", filter: { status: "pending" } },

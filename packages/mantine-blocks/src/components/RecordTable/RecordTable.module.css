@@ -77,6 +77,44 @@
 	overflow-wrap: anywhere;
 }
 
+.table thead th {
+	color: var(--mantine-color-dimmed);
+	font-weight: 500;
+}
+
+/* Rows read as a list: rounded where a row is hovered, selected or grouped */
+.table tbody tr > td:first-child {
+	border-start-start-radius: var(--mantine-radius-default);
+	border-end-start-radius: var(--mantine-radius-default);
+}
+
+.table tbody tr > td:last-child {
+	border-start-end-radius: var(--mantine-radius-default);
+	border-end-end-radius: var(--mantine-radius-default);
+}
+
+/* The row opens on click, so its links read as text until pointed at */
+.table tbody a {
+	color: var(--mantine-color-text);
+}
+
+/* Checkboxes show on the row in hand, then on every row once one is picked; a finger can't hover, so it sees them all */
+@media (hover: hover) {
+	.table:not(:has(tbody input:checked)) {
+		& :is(:global(.mantine-datatable-header-selector-cell), :global(.mantine-datatable-row-selector-cell)) > * {
+			opacity: 0;
+			transition: opacity 100ms;
+		}
+
+		&
+			tr:is(:hover, :focus-within)
+			:is(:global(.mantine-datatable-header-selector-cell), :global(.mantine-datatable-row-selector-cell))
+			> * {
+			opacity: 1;
+		}
+	}
+}
+
 /* On each cell, since a pinned one paints over its row */
 .table tbody tr[data-row-index]:focus-visible {
 	--ring: var(--mantine-primary-color-filled);

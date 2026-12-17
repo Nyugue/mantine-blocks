@@ -104,13 +104,14 @@ import { DateRangePicker } from "mantine-blocks";
 
 <!-- Generated from RelativeTime.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop                | Type               | Default  | Description                                             |
-| ------------------- | ------------------ | -------- | ------------------------------------------------------- |
-| `absoluteAfterDays` | `number`           | `7`      | Dates further away show as a date                       |
-| `capitalize`        | `boolean`          |          | "Yesterday" instead of "yesterday", to start a sentence |
-| `locale`            | `string`           |          | Replaces the provider's locale                          |
-| `timeZone`          | `string`           |          | Replaces the provider's time zone                       |
-| `value`             | `DateLike \| null` | required |                                                         |
+| Prop                | Type                      | Default  | Description                                                                     |
+| ------------------- | ------------------------- | -------- | ------------------------------------------------------------------------------- |
+| `absoluteAfterDays` | `number`                  | `7`      | Dates further away show as a date                                               |
+| `capitalize`        | `boolean`                 |          | "Yesterday" instead of "yesterday", to start a sentence                         |
+| `locale`            | `string`                  |          | Replaces the provider's locale                                                  |
+| `timeZone`          | `string`                  |          | Replaces the provider's time zone                                               |
+| `unitDisplay`       | `RelativeTimeFormatStyle` | `"long"` | How its units read, as Intl writes them: "5 hours ago", "5 hr. ago" or "5h ago" |
+| `value`             | `DateLike \| null`        | required |                                                                                 |
 
 <!-- props:RelativeTime:end -->
 

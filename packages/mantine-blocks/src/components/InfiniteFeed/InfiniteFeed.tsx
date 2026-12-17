@@ -1,22 +1,18 @@
 import {
 	Box,
 	type BoxProps,
-	Button,
 	type Factory,
-	Group,
 	genericFactory,
-	Loader,
 	Stack,
 	type StylesApiProps,
 	Text,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { useIntersection } from "@mantine/hooks";
-import { type ReactNode, useEffect } from "react";
+import type { ReactNode } from "react";
 import { type DateLike, formatDayLabel, groupByDay } from "../../core/format";
 import { useNow } from "../../hooks/useNow";
-import { useAsyncAction } from "../../shared/asyncAction";
+import { LoadMore } from "../../shared/LoadMore";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 
 export type InfiniteFeedStylesNames = "root" | "group" | "label" | "list" | "item" | "footer";
@@ -103,19 +99,6 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 
 	const [{ locale, timeZone }] = useFormatSettings();
 	const now = useNow() ?? undefined;
-	const { ref: end, entry } = useIntersection();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
-
-	const canLoad = Boolean(hasMore && onLoadMore) && !pending;
-	const loadMore = () => onLoadMore && run(onLoadMore);
-	const atEnd = entry?.isIntersecting ?? false;
-
-	useEffect(() => {
-		if (atEnd && canLoad && !failure) {
-			loadMore();
-		}
-	});
-
 	const groups = dayOf
 		? groupByDay(items, dayOf, { timeZone }).map((group) => ({
 				key: group.day,
@@ -124,33 +107,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 			}))
 		: [{ key: "all", label: null, items }];
 
-	const footer = () => {
-		if (pending) {
-			return (
-				<Group gap="xs" justify="center">
-					<Loader size="xs" />
-					<Text size="sm" c="dimmed">
-						{loadingLabel}
-					</Text>
-				</Group>
-			);
-		}
-
-		if (hasMore) {
-			return (
-				<Stack gap="xs" align="center">
-					{failure && (
-						<Text size="sm" c="danger" role="alert">
-							{failure}
-						</Text>
-					)}
-					<Button variant="subtle" size="xs" onClick={loadMore}>
-						{loadMoreLabel}
-					</Button>
-				</Stack>
-			);
-		}
-
+	const end = () => {
 		if (items.length === 0 && emptyLabel) {
 			return (
 				<Text size="sm" c="dimmed" ta="center" py="lg">
@@ -169,7 +126,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 	};
 
 	return (
-		<Stack gap="md" aria-busy={pending} {...getStyles("root")} {...others}>
+		<Stack gap="md" {...getStyles("root")} {...others}>
 			{groups.map((group) => (
 				<Box key={group.key} {...getStyles("group")}>
 					{group.label && (
@@ -191,9 +148,16 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 				</Box>
 			))}
 
-			<Box ref={end} {...getStyles("footer")}>
-				{footer()}
-			</Box>
+			<LoadMore
+				hasMore={hasMore}
+				onLoadMore={onLoadMore}
+				loadMoreLabel={loadMoreLabel}
+				loadingLabel={loadingLabel}
+				errorMessage={errorMessage}
+				{...getStyles("footer")}
+			>
+				{end()}
+			</LoadMore>
 		</Stack>
 	);
 });

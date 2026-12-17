@@ -1,20 +1,18 @@
 import { Stack } from "@mantine/core";
-import { type PageAction, type PageBreadcrumb, PageHeader } from "mantine-blocks";
+import { type PageAction, PageHeader } from "mantine-blocks";
 import {
 	EditBase,
 	type EditBaseProps,
 	type RaRecord,
 	useEditContext,
 	useGetRecordRepresentation,
-	useGetResourceLabel,
 	useResourceDefinition,
-	useTranslate,
 } from "ra-core";
 import type { ReactNode } from "react";
 import { PageFavorite } from "./favorites";
 import { useRecordActions } from "./pageActions";
 import { useRecordPage } from "./recent";
-import { toRecord, useCreatePath } from "./routes";
+import { toRecord } from "./routes";
 import { PageSkeleton } from "./Show";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -52,11 +50,7 @@ function EditView<RecordType extends RaRecord>({
 	children,
 }: Pick<EditProps<RecordType>, "title" | "actions" | "children">) {
 	const { record, resource } = useEditContext<RecordType>();
-	const translate = useTranslate();
 	const getRecordRepresentation = useGetRecordRepresentation(resource);
-	const getResourceLabel = useGetResourceLabel();
-	const createPath = useCreatePath();
-	const { hasList, hasShow } = useResourceDefinition({ resource });
 	const recordActions = useRecordActions("edit", actions);
 	const page = useRecordPage(resource, record);
 
@@ -64,17 +58,10 @@ function EditView<RecordType extends RaRecord>({
 		return <PageSkeleton />;
 	}
 
-	const heading = title ?? getRecordRepresentation(record);
-	const trail: PageBreadcrumb[] = [
-		...(hasList ? [{ label: getResourceLabel(resource, 2), href: createPath({ resource, type: "list" }) }] : []),
-		...(hasShow ? [{ label: heading, href: createPath({ resource, id: record.id, type: "show" }) }] : []),
-	];
-
 	return (
 		<Stack>
 			<PageHeader
-				title={heading}
-				breadcrumbs={trail.length > 0 ? [...trail, { label: translate("ra.action.edit") }] : undefined}
+				title={title ?? getRecordRepresentation(record)}
 				status={page && <PageFavorite {...page} />}
 				actions={recordActions}
 			/>

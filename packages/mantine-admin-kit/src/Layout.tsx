@@ -76,7 +76,7 @@ export const Layout = factory<LayoutFactory>((_props) => {
 	const top: SidebarNavItem[] = [
 		...(hasDashboard ? [{ ...root, href: basename || "/" }] : []),
 		...(inboxProvider ? [inbox] : []),
-	].map(starrable);
+	];
 	const dashboardEntries = dashboards.map(({ name, label, icon, group }) => ({
 		group,
 		item: starrable({ label: named(label), href: `${basename}/dashboards/${name}`, icon }),

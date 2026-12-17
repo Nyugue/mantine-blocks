@@ -18,7 +18,7 @@ Its components take their theme and settings from `BlocksProvider`, set up as [t
 
 ## Statuses
 
-Status badges take their tone from `BlocksProvider`'s `statuses`, under these namespaces, which each component's `statusNamespace` changes. `saasStatuses` holds a tone for each of the kit's statuses:
+Status badges come in the kit's own colours, from `saasStatuses`. `BlocksProvider`'s `statuses` overrides them under these namespaces, which each component's `statusNamespace` changes:
 
 | Namespace      | Components                           |
 | -------------- | ------------------------------------ |
@@ -26,12 +26,8 @@ Status badges take their tone from `BlocksProvider`'s `statuses`, under these na
 | `invoice`      | `InvoicesTable`                      |
 | `subscription` | `BillingOverview`                    |
 | `delivery`     | `WebhooksTable`, `WebhookDeliveries` |
+| `domain`       | `DomainVerification`                 |
 
 ```tsx
-import { BlocksProvider } from "mantine-blocks";
-import { saasStatuses } from "mantine-saas-kit";
-
-export function App() {
-	return <BlocksProvider statuses={saasStatuses}>{/* Your app */}</BlocksProvider>;
-}
+<BlocksProvider statuses={{ invoice: { overdue: "warning" } }}>{/* Your app */}</BlocksProvider>;
 ```

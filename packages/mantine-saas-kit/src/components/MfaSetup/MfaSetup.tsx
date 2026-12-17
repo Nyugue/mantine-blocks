@@ -37,7 +37,7 @@ export type MfaSetupStylesNames =
 	| "actions";
 
 export interface MfaSetupProps extends DialogStateProps, StylesApiProps<MfaSetupFactory> {
-	/** The trigger, usually a button, which opens the dialog on click */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** The `otpauth://` address the authenticator app scans */
 	uri: string;
@@ -186,6 +186,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 	return (
 		<DialogFrame
 			trigger={children}
+			withDefaultTrigger={openedProp === undefined}
 			opened={opened}
 			onChange={setOpened}
 			onExitTransitionEnd={reset}

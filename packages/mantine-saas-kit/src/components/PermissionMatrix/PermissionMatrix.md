@@ -27,7 +27,7 @@ import { PermissionMatrix } from "mantine-saas-kit";
 | `readOnly`        | `boolean`                                      |                                                      |                                                                                                                                      |
 | `roles`           | `Role[]`                                       | required                                             | The columns                                                                                                                          |
 | `value`           | `PermissionMatrixValue`                        |                                                      |                                                                                                                                      |
-| `withBorder`      | `boolean`                                      | `true`                                               | Frames the table                                                                                                                     |
+| `withBorder`      | `boolean`                                      | `` true, false inside a `Panel` ``                   | Frames the table                                                                                                                     |
 
 <!-- props:end -->
 

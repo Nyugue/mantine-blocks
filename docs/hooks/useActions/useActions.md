@@ -18,9 +18,9 @@ import { useActions } from "mantine-blocks";
 
 ### Parameters
 
-| Parameter | Type       | Default  | Description |
-| --------- | ---------- | -------- | ----------- |
-| `actions` | `Action[]` | required |             |
+| Parameter    | Type       | Default  | Description |
+| ------------ | ---------- | -------- | ----------- |
+| `registered` | `Action[]` | required |             |
 
 ### Returns
 

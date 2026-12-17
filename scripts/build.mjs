@@ -82,7 +82,7 @@ const allStyles = {
 		"./styles.layer.css",
 	],
 	"mantine-saas-kit": ["mantine-blocks/all.layer.css", "./styles.layer.css"],
-	"mantine-admin-kit": ["mantine-saas-kit/all.layer.css"],
+	"mantine-admin-kit": ["mantine-saas-kit/all.layer.css", "./styles.layer.css"],
 }[manifest.name];
 const imports = (paths) => paths.map((path) => `@import "${path}";\n`).join("");
 writeFileSync("dist/all.layer.css", imports(allStyles));

@@ -13,12 +13,15 @@ import {
 	defaultVariantColorsResolver,
 	type MantineRadius,
 	type MantineThemeOverride,
+	Menu,
 	Modal,
 	mergeThemeOverrides,
+	NavLink,
 	NumberInput,
 	Radio,
 	rem,
 	Table,
+	Tabs,
 	Typography,
 	type VariantColorsResolver,
 	virtualColor,
@@ -28,6 +31,8 @@ import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
 import appShellClasses from "./AppShell.module.css";
 import buttonClasses from "./Button.module.css";
+import iconSections from "./IconSections.module.css";
+import notificationsClasses from "./Notifications.module.css";
 import { MANTINE_HUES } from "./palettes/mantine";
 import "./print.css";
 import typographyClasses from "./Typography.module.css";
@@ -278,18 +283,26 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 				}),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
 				Button: Button.extend({
-					classNames: buttonClasses,
+					classNames: { ...buttonClasses, section: iconSections.section },
 					...(buttonShadow && { styles: { root: { boxShadow: buttonShadow } } }),
 				}),
+				Menu: Menu.extend({ classNames: { itemSection: iconSections.section } }),
+				Tabs: Tabs.extend({ classNames: { tabSection: iconSections.section } }),
+				NavLink: NavLink.extend({ classNames: { section: iconSections.section } }),
+				Spotlight: { classNames: { actionSection: iconSections.section } },
 				Modal: Modal.extend({ styles: { title: dialogTitle } }),
 				Drawer: Drawer.extend({ styles: { title: dialogTitle } }),
 				Typography: Typography.extend({ classNames: typographyClasses }),
 				Notifications: Notifications.extend({
+					classNames: notificationsClasses,
 					defaultProps: { presentation: "snackbar", limit: 3, autoClose: 5000 },
 				}),
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
-				ActionIcon: ActionIcon.extend({ defaultProps: { variant: "default" } }),
+				ActionIcon: ActionIcon.extend({
+					classNames: { icon: iconSections.actionIcon },
+					defaultProps: { variant: "default" },
+				}),
 				InputClearButton: { defaultProps: { "aria-label": "Clear" } },
 				CodeHighlightControl: { defaultProps: { size: "md" } },
 				JsonViewer: {

@@ -15,7 +15,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconBuildingBank, IconCreditCard } from "@tabler/icons-react";
-import { humanize, useAsyncAction, useFormatSettings, useNow } from "mantine-blocks";
+import { humanize, useAsyncAction, useFormatSettings, useNow, useWithBorder } from "mantine-blocks";
+
 import type { ReactNode } from "react";
 
 export type PaymentMethod =
@@ -78,7 +79,6 @@ export type PaymentMethodCardFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	p: "md",
 	brandLabels: {
 		visa: "Visa",
@@ -143,7 +143,6 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<PaymentMethodCardFactory>({
 		name: "PaymentMethodCard",
 		classes: {},
@@ -157,6 +156,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 		vars,
 	});
 
+	const withBorder = useWithBorder(others.withBorder);
 	const [{ locale }] = useFormatSettings();
 	const now = useNow();
 	const { pending, failure, run } = useAsyncAction(errorMessage);
@@ -189,7 +189,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 	};
 
 	return (
-		<Paper {...getStyles("root")} {...others}>
+		<Paper {...getStyles("root")} {...others} withBorder={withBorder}>
 			<Group gap="md" wrap="nowrap">
 				<ThemeIcon variant="light" color="neutral" size="lg" {...getStyles("icon")}>
 					{method?.type === "sepa_debit" ? (

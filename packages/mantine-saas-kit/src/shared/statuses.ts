@@ -1,6 +1,6 @@
 import type { Statuses } from "mantine-blocks";
 
-/** The tones of the kit's statuses, for `BlocksProvider`'s `statuses` */
+/** The colours of the kit's statuses, which its blocks use unless `BlocksProvider`'s `statuses` give others */
 export const saasStatuses = {
 	member: { active: "success", invited: "info", suspended: "neutral" },
 	invoice: { paid: "success", due: "warning", overdue: "danger" },

@@ -13,7 +13,6 @@ function Demo() {
 
 	return (
 		<PageHeader
-			breadcrumbs={[{ label: "Customers", href: "#customers" }, { label: "Acme Logistics" }]}
 			title="Acme Logistics"
 			status={<StatusBadge namespace="customer" value={status} />}
 			description={
@@ -66,7 +65,6 @@ function Demo() {
 
   return (
     <PageHeader
-      breadcrumbs={[{ label: "Customers", href: "/customers" }, { label: "Acme Logistics" }]}
       title="Acme Logistics"
       status={<StatusBadge namespace="customer" value={status} />}
       description={

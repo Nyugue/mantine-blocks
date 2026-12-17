@@ -19,6 +19,7 @@ import {
 	useFormatSettings,
 } from "mantine-blocks";
 import type { ReactNode } from "react";
+import { saasStatuses } from "../../shared/statuses";
 
 export interface WebhookDelivery {
 	id: string | number;
@@ -127,7 +128,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 	const { pending, failure, key: replaying, run } = useAsyncAction<WebhookDelivery["id"]>(errorMessage);
 
 	const badge = (delivery: WebhookDelivery) => (
-		<StatusBadge namespace={statusNamespace} value={delivery.status}>
+		<StatusBadge namespace={statusNamespace} colors={saasStatuses.delivery} value={delivery.status}>
 			{statusLabels[delivery.status]}
 		</StatusBadge>
 	);

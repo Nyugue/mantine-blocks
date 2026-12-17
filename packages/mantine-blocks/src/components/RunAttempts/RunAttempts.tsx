@@ -13,6 +13,7 @@ import {
 import type { ReactNode } from "react";
 import { type DateLike, formatElapsed, formatNumber } from "../../core/format";
 import { useStatusColor } from "../../hooks/useStatusColor";
+import { runColors } from "../../shared/runColors";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { DateText } from "../DateText/DateText";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
@@ -69,7 +70,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 	} = useProps("RunAttempts", defaultProps, _props);
 
 	const [{ locale }] = useFormatSettings();
-	const colourOf = useStatusColor(statusNamespace);
+	const colourOf = useStatusColor(statusNamespace, runColors);
 
 	const longest = Math.max(0, ...attempts.map((attempt) => attempt.duration ?? 0));
 
@@ -84,7 +85,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 							<Text size="sm" fw={500}>
 								{attemptTitle(attempt.number, formatNumber(attempt.number, { locale }))}
 							</Text>
-							<StatusBadge namespace={statusNamespace} value={attempt.status}>
+							<StatusBadge namespace={statusNamespace} colors={runColors} value={attempt.status}>
 								{statusLabels[attempt.status]}
 							</StatusBadge>
 						</Group>

@@ -1,5 +1,6 @@
 import {
 	ActionIcon,
+	Anchor,
 	Avatar,
 	Box,
 	type BoxProps,
@@ -16,6 +17,7 @@ import {
 	Stack,
 	type StylesApiProps,
 	Text,
+	Tooltip,
 	UnstyledButton,
 	useProps,
 	useStyles,
@@ -39,11 +41,14 @@ import {
 	InfiniteFeed,
 	ListRow,
 	RelativeTime,
+	SplitView,
+	type SplitViewValue,
 	type UserChipUser,
 	useAsyncAction,
 	useBlocksSettings,
+	useUndoable,
 } from "mantine-blocks";
-import { type ReactNode, useOptimistic } from "react";
+import { type ReactNode, useOptimistic, useState } from "react";
 import { RowList } from "../../shared/RowList";
 import classes from "./NotificationInbox.module.css";
 
@@ -73,7 +78,9 @@ export type NotificationInboxStylesNames =
 	| "dot"
 	| "actions"
 	| "error"
-	| "empty";
+	| "empty"
+	| "detail"
+	| "detailHeader";
 
 export interface NotificationInboxProps
 	extends BoxProps,
@@ -87,8 +94,18 @@ export interface NotificationInboxProps
 	onReadChange?: (notification: InboxNotification, read: boolean) => unknown;
 	/** Adds an action that archives one. It may be async: the row stays pending and shows the error if it throws. */
 	onArchive?: (notification: InboxNotification) => unknown;
+	/** Offers to undo an archive, from the notification that says it's done. It may be async, and shows the error if it throws. */
+	onUnarchive?: (notification: InboxNotification) => unknown;
 	/** Adds a button that marks every notification read, which may be async */
 	onMarkAllRead?: () => unknown;
+	/** Opens a notification beside the list, under its title, which links to its `href`, and its actions, and marks it read; in a narrow container it takes the list's place. Return what it's about, such as its record, or nothing to show its `body`. Give the inbox a height, such as `h`, for the two to scroll apart. */
+	renderDetails?: (notification: InboxNotification) => ReactNode;
+	/** Beside the list while none is open, from the unread count @default (count) => `${count} unread` */
+	unreadCountLabel?: (count: number) => string;
+	/** Says an archive is done, beside its Undo button, given `onUnarchive` @default "Notification archived" */
+	archivedMessage?: ReactNode;
+	/** @default "Undo" */
+	undoLabel?: string;
 	/** More notifications come after these */
 	hasMore?: boolean;
 	/** Loads the next ones when the end of the list scrolls into view, or from its button. It may be async. */
@@ -98,7 +115,7 @@ export interface NotificationInboxProps
 	/** @default "all" */
 	defaultFilter?: NotificationInboxFilter;
 	onFilterChange?: (filter: NotificationInboxFilter) => void;
-	/** Frames the list @default true */
+	/** Frames the list */
 	withBorder?: boolean;
 	/** Names the filter for screen readers @default "Show" */
 	filterLabel?: string;
@@ -135,7 +152,7 @@ export type NotificationInboxFactory = Factory<{
 
 const defaultProps = {
 	defaultFilter: "all",
-	withBorder: true,
+	withBorder: false,
 	filterLabel: "Show",
 	allLabel: "All",
 	unreadLabel: "Unread",
@@ -147,6 +164,9 @@ const defaultProps = {
 	emptyTitle: "No notifications yet",
 	emptyDescription: "What needs your attention lands here.",
 	noUnreadTitle: "You're all caught up",
+	unreadCountLabel: (count: number) => `${count} unread`,
+	archivedMessage: "Notification archived",
+	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<NotificationInboxProps>;
 
@@ -155,7 +175,7 @@ const actorIcons = { system: IconRobot, api_key: IconKey };
 function ActorAvatar({ actor }: { actor: UserChipUser | undefined }) {
 	if (actor === undefined) {
 		return (
-			<Avatar size="md" color="neutral" aria-hidden>
+			<Avatar size="sm" color="neutral" aria-hidden>
 				<IconBell size="1.1em" />
 			</Avatar>
 		);
@@ -165,7 +185,7 @@ function ActorAvatar({ actor }: { actor: UserChipUser | undefined }) {
 		const Icon = actorIcons[actor.type];
 
 		return (
-			<Avatar size="md" radius="sm" color="neutral" role="img" aria-label={actor.name}>
+			<Avatar size="sm" radius="sm" color="neutral" role="img" aria-label={actor.name}>
 				<Icon size="1.1em" aria-hidden />
 			</Avatar>
 		);
@@ -173,7 +193,7 @@ function ActorAvatar({ actor }: { actor: UserChipUser | undefined }) {
 
 	return (
 		<Avatar
-			size="md"
+			size="sm"
 			src={actor.avatarUrl}
 			name={actor.name}
 			color={actor.color ?? "initials"}
@@ -192,6 +212,8 @@ type RowLabels = Pick<
 
 interface NotificationRowProps extends RowLabels {
 	notification: InboxNotification;
+	/** Opened by the `SplitView` around it, which leaves its actions to the context menu and the details */
+	selectable: boolean;
 	markingAll: boolean;
 	onNotificationClick: NotificationInboxProps["onNotificationClick"];
 	onReadChange: NotificationInboxProps["onReadChange"];
@@ -201,6 +223,7 @@ interface NotificationRowProps extends RowLabels {
 
 function NotificationRow({
 	notification,
+	selectable,
 	markingAll,
 	onNotificationClick,
 	onReadChange,
@@ -267,22 +290,31 @@ function NotificationRow({
 
 	const content = (
 		<ListRow
-			label={notification.title}
-			description={notification.body}
-			leftSection={
-				<Group gap="xs" wrap="nowrap">
-					<span {...getStyles("dot")}>{!read && <VisuallyHidden>{unreadLabel}</VisuallyHidden>}</span>
-					<ActorAvatar actor={notification.actor} />
-				</Group>
+			label={
+				<>
+					{!read && (
+						<span {...getStyles("dot")}>
+							<VisuallyHidden>{unreadLabel}</VisuallyHidden>
+						</span>
+					)}
+					{notification.title}
+				</>
 			}
-			rightSection={<RelativeTime value={notification.createdAt} size="xs" c="dimmed" />}
+			description={notification.body}
+			leftSection={<ActorAvatar actor={notification.actor} />}
+			rightSection={<RelativeTime value={notification.createdAt} unitDisplay="narrow" size="xs" c="dimmed" />}
 			classNames={{ root: classes.content, body: classes.body, label: classes.title }}
 		/>
 	);
 
 	const row = (
-		<Box role="listitem" aria-busy={pending || undefined} mod={{ unread: !read, opens }} {...getStyles("row")}>
-			{opens ? (
+		<Box
+			role={selectable ? undefined : "listitem"}
+			aria-busy={pending || undefined}
+			mod={{ unread: !read, opens: opens && !selectable }}
+			{...getStyles("row")}
+		>
+			{opens && !selectable ? (
 				<UnstyledButton
 					component={notification.href === undefined ? "button" : "a"}
 					renderRoot={
@@ -297,7 +329,7 @@ function NotificationRow({
 				<div {...getStyles("open")}>{content}</div>
 			)}
 
-			{(onReadChange || onArchive) && (
+			{!selectable && (onReadChange || onArchive) && (
 				<div {...getStyles("actions")}>
 					<Menu position="bottom-end">
 						<Menu.Target>
@@ -330,6 +362,107 @@ function NotificationRow({
 	);
 }
 
+interface NotificationDetailProps
+	extends Pick<RowLabels, "markReadLabel" | "markUnreadLabel" | "archiveLabel" | "errorMessage"> {
+	notification: InboxNotification;
+	renderDetails: (notification: InboxNotification) => ReactNode;
+	onReadChange: NotificationInboxProps["onReadChange"];
+	onArchive: NotificationInboxProps["onArchive"];
+	onArchived: () => void;
+	getStyles: GetStylesApi<NotificationInboxFactory>;
+}
+
+function NotificationDetail({
+	notification,
+	renderDetails,
+	onReadChange,
+	onArchive,
+	onArchived,
+	markReadLabel,
+	markUnreadLabel,
+	archiveLabel,
+	errorMessage,
+	getStyles,
+}: NotificationDetailProps) {
+	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const { linkComponent: Link } = useBlocksSettings();
+
+	const read = Boolean(notification.read);
+	const readLabel = read ? markUnreadLabel : markReadLabel;
+	const details = renderDetails(notification);
+
+	const archive = (act: NonNullable<NotificationInboxProps["onArchive"]>) =>
+		run(async () => {
+			await act(notification);
+			onArchived();
+		});
+
+	return (
+		<Stack gap={0} {...getStyles("detail")}>
+			<Group justify="space-between" gap="sm" wrap="nowrap" {...getStyles("detailHeader")}>
+				<Group gap="xs" wrap="nowrap" miw={0}>
+					{notification.href === undefined ? (
+						<Text size="sm" fw={500} truncate>
+							{notification.title}
+						</Text>
+					) : (
+						<Anchor
+							size="sm"
+							fw={500}
+							c="var(--mantine-color-text)"
+							truncate
+							renderRoot={(root) => <Link {...root} href={notification.href} />}
+						>
+							{notification.title}
+						</Anchor>
+					)}
+					<RelativeTime value={notification.createdAt} size="xs" c="dimmed" style={{ flex: "none" }} />
+				</Group>
+				<Group gap={4} wrap="nowrap">
+					{onReadChange && (
+						<Tooltip label={readLabel}>
+							<ActionIcon
+								variant="subtle"
+								color="neutral"
+								size="input-xs"
+								aria-label={readLabel}
+								disabled={pending}
+								onClick={() => run(() => onReadChange(notification, !read))}
+							>
+								{read ? <IconMail size="1rem" aria-hidden /> : <IconMailOpened size="1rem" aria-hidden />}
+							</ActionIcon>
+						</Tooltip>
+					)}
+					{onArchive && (
+						<Tooltip label={archiveLabel}>
+							<ActionIcon
+								variant="subtle"
+								color="neutral"
+								size="input-xs"
+								aria-label={archiveLabel}
+								disabled={pending}
+								onClick={() => archive(onArchive)}
+							>
+								<IconArchive size="1rem" aria-hidden />
+							</ActionIcon>
+						</Tooltip>
+					)}
+				</Group>
+			</Group>
+
+			<Stack gap="md" p="md">
+				{failure && (
+					<Text size="sm" c="danger" role="alert">
+						{failure}
+					</Text>
+				)}
+
+				{details ?? (notification.body && <Text size="sm">{notification.body}</Text>)}
+			</Stack>
+		</Stack>
+	);
+}
+
 export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 	"use memo";
 
@@ -339,7 +472,12 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 		onNotificationClick,
 		onReadChange,
 		onArchive,
+		onUnarchive,
 		onMarkAllRead,
+		renderDetails,
+		unreadCountLabel,
+		archivedMessage,
+		undoLabel,
 		hasMore,
 		onLoadMore,
 		filter,
@@ -388,12 +526,43 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 		finalValue: "all",
 		onChange: onFilterChange,
 	});
+	const [openedId, setOpenedId] = useState<SplitViewValue>(null);
 
 	const readAll = useAsyncAction(errorMessage);
+	const reading = useAsyncAction(errorMessage);
+	const undoable = useUndoable({ undoLabel, errorMessage });
 
 	const newest = notifications.toSorted((first, second) => time(second) - time(first));
-	const visible = shown === "unread" ? newest.filter((notification) => !notification.read) : newest;
-	const hasUnread = notifications.some((notification) => !notification.read);
+	const visible =
+		shown === "unread" ? newest.filter((notification) => !notification.read || notification.id === openedId) : newest;
+	const unreadCount = notifications.filter((notification) => !notification.read).length;
+	const hasUnread = unreadCount > 0;
+
+	const archive =
+		onArchive &&
+		((notification: InboxNotification) =>
+			undoable({
+				label: archiveLabel,
+				doneMessage: archivedMessage,
+				run: () => onArchive(notification),
+				undo: onUnarchive && (() => onUnarchive(notification)),
+			}).run?.());
+
+	const open = (id: SplitViewValue) => {
+		const notification = visible.find((candidate) => candidate.id === id);
+
+		setOpenedId(id);
+
+		if (!notification) {
+			return;
+		}
+
+		if (!notification.read && onReadChange) {
+			reading.run(() => onReadChange(notification, true));
+		}
+
+		onNotificationClick?.(notification);
+	};
 
 	const emptyState = () => {
 		if (visible.length > 0 || hasMore) {
@@ -421,72 +590,135 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 
 	const empty = emptyState();
 
-	return (
-		<Stack gap="sm" {...getStyles("root")} {...others}>
-			<Group justify="space-between" gap="xs" {...getStyles("header")}>
-				<SegmentedControl
+	const toolbar = (
+		<Group justify="space-between" gap="xs" wrap="nowrap" {...getStyles("header")}>
+			<SegmentedControl
+				size="xs"
+				aria-label={filterLabel}
+				data={[
+					{ value: "all", label: allLabel },
+					{ value: "unread", label: unreadLabel },
+				]}
+				value={shown}
+				onChange={(value) => setShown(value as NotificationInboxFilter)}
+			/>
+			{onMarkAllRead && (
+				<Button
+					variant="default"
 					size="xs"
-					aria-label={filterLabel}
-					data={[
-						{ value: "all", label: allLabel },
-						{ value: "unread", label: unreadLabel },
-					]}
-					value={shown}
-					onChange={(value) => setShown(value as NotificationInboxFilter)}
-				/>
-				{onMarkAllRead && (
-					<Button
-						variant="default"
-						size="xs"
-						leftSection={<IconChecks size="1.1em" aria-hidden />}
-						loading={readAll.pending}
-						disabled={!hasUnread}
-						onClick={() => readAll.run(onMarkAllRead)}
-					>
-						{markAllReadLabel}
-					</Button>
-				)}
-			</Group>
-
-			{readAll.failure && (
-				<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
-					{readAll.failure}
-				</Text>
+					leftSection={<IconChecks size="1.1em" aria-hidden />}
+					loading={readAll.pending}
+					disabled={!hasUnread}
+					onClick={() => readAll.run(onMarkAllRead)}
+				>
+					{markAllReadLabel}
+				</Button>
 			)}
+		</Group>
+	);
 
-			{empty ? (
-				<RowList withBorder={withBorder} empty={empty} {...getStyles("list")} />
-			) : (
-				<InfiniteFeed
+	const list = () => {
+		if (renderDetails) {
+			return (
+				<SplitView
 					items={visible}
+					value={openedId}
+					onChange={open}
+					renderItem={(notification) => (
+						<NotificationRow
+							notification={notification}
+							selectable
+							markingAll={readAll.pending}
+							onNotificationClick={undefined}
+							onReadChange={onReadChange}
+							onArchive={archive}
+							unreadLabel={unreadLabel}
+							markReadLabel={markReadLabel}
+							markUnreadLabel={markUnreadLabel}
+							archiveLabel={archiveLabel}
+							actionsLabel={actionsLabel}
+							errorMessage={errorMessage}
+							getStyles={getStyles}
+						/>
+					)}
+					emptyList={empty}
+					emptyDetail={unreadCountLabel(unreadCount)}
 					hasMore={hasMore}
 					onLoadMore={onLoadMore}
 					errorMessage={errorMessage}
-					renderGroup={(items) =>
-						items.length > 0 && (
-							<RowList withBorder={withBorder} {...getStyles("list")}>
-								{items.map((notification) => (
-									<NotificationRow
-										key={notification.id}
-										notification={notification}
-										markingAll={readAll.pending}
-										onNotificationClick={onNotificationClick}
-										onReadChange={onReadChange}
-										onArchive={onArchive}
-										unreadLabel={unreadLabel}
-										markReadLabel={markReadLabel}
-										markUnreadLabel={markUnreadLabel}
-										archiveLabel={archiveLabel}
-										actionsLabel={actionsLabel}
-										errorMessage={errorMessage}
-										getStyles={getStyles}
-									/>
-								))}
-							</RowList>
-						)
-					}
-				/>
+					header={toolbar}
+					withBorder={withBorder}
+					flex={1}
+					mih={0}
+					classNames={{ item: classes.splitItem }}
+				>
+					{(notification) => (
+						<NotificationDetail
+							notification={notification}
+							renderDetails={renderDetails}
+							onReadChange={onReadChange}
+							onArchive={archive}
+							onArchived={() => setOpenedId(null)}
+							markReadLabel={markReadLabel}
+							markUnreadLabel={markUnreadLabel}
+							archiveLabel={archiveLabel}
+							errorMessage={errorMessage}
+							getStyles={getStyles}
+						/>
+					)}
+				</SplitView>
+			);
+		}
+
+		if (empty) {
+			return <RowList withBorder={withBorder} empty={empty} {...getStyles("list")} />;
+		}
+
+		return (
+			<InfiniteFeed
+				items={visible}
+				hasMore={hasMore}
+				onLoadMore={onLoadMore}
+				errorMessage={errorMessage}
+				renderGroup={(items) =>
+					items.length > 0 && (
+						<RowList withBorder={withBorder} {...getStyles("list")}>
+							{items.map((notification) => (
+								<NotificationRow
+									key={notification.id}
+									notification={notification}
+									selectable={false}
+									markingAll={readAll.pending}
+									onNotificationClick={onNotificationClick}
+									onReadChange={onReadChange}
+									onArchive={archive}
+									unreadLabel={unreadLabel}
+									markReadLabel={markReadLabel}
+									markUnreadLabel={markUnreadLabel}
+									archiveLabel={archiveLabel}
+									actionsLabel={actionsLabel}
+									errorMessage={errorMessage}
+									getStyles={getStyles}
+								/>
+							))}
+						</RowList>
+					)
+				}
+			/>
+		);
+	};
+
+	return (
+		<Stack gap="sm" {...getStyles("root")} {...others}>
+			{!renderDetails && toolbar}
+
+			{(readAll.failure || reading.failure) && (
+				<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
+					{readAll.failure ?? reading.failure}
+				</Text>
 			)}
+
+			{list()}
 		</Stack>
 	);
 });

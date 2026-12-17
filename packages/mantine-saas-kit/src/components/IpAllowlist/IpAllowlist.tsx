@@ -21,7 +21,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconNetwork, IconTrash } from "@tabler/icons-react";
-import { ConfirmAction, ListRow, Locked, useAsyncAction } from "mantine-blocks";
+import { ConfirmAction, ListRow, Locked, useAsyncAction, useWithBorder } from "mantine-blocks";
+
 import { type ReactNode, useOptimistic, useState } from "react";
 import { useAddInput } from "../../shared/addInput";
 import { RowList } from "../../shared/RowList";
@@ -47,7 +48,7 @@ export interface IpAllowlistProps extends BoxProps, StylesApiProps<IpAllowlistFa
 	onAdd?: (entry: IpAllowlistEntry) => unknown;
 	/** Adds a button that removes each entry, which asks first and may be async */
 	onRemove?: (entry: IpAllowlistEntry) => unknown;
-	/** Frames the list @default true */
+	/** Frames the list @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** @default "Restrict access to these addresses" */
 	enforcedLabel?: string;
@@ -90,7 +91,6 @@ export type IpAllowlistFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	enforcedLabel: "Restrict access to these addresses",
 	enforcedDescription: "Sign-ins and API calls from any other IP address are refused.",
 	lockoutReason: "Add your current IP address first, or you'd lock yourself out",
@@ -207,7 +207,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 		onEnforcedChange,
 		onAdd,
 		onRemove,
-		withBorder,
+		withBorder: withBorderProp,
 		enforcedLabel,
 		enforcedDescription,
 		lockoutReason,
@@ -233,7 +233,6 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<IpAllowlistFactory>({
 		name: "IpAllowlist",
 		classes: {},
@@ -250,6 +249,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 	const [shownEnforced, setShownEnforced] = useOptimistic(enforced);
 	const [label, setLabel] = useState("");
 
+	const withBorder = useWithBorder(withBorderProp);
 	const enforcing = useAsyncAction(errorMessage);
 	const adding = useAsyncAction<"current" | "form">(errorMessage);
 	const address = useAddInput(adding, isRange, addressInvalidMessage, "form");

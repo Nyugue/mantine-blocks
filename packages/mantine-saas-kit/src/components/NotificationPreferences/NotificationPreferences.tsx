@@ -10,7 +10,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
-import { useAsyncAction } from "mantine-blocks";
+import { useAsyncAction, useWithBorder } from "mantine-blocks";
+
 import { type ReactNode, useOptimistic } from "react";
 import { CheckMatrix, cellKey, toggleIn } from "../../shared/CheckMatrix";
 import classes from "../../shared/CheckMatrix.module.css";
@@ -50,7 +51,7 @@ export interface NotificationPreferencesProps
 	/** Saves a change. It may be async: the checkbox shows its new value and stays pending, and goes back and shows the error if it throws. */
 	onChange?: (value: NotificationPreferencesValue) => unknown;
 	readOnly?: boolean;
-	/** Frames the table @default true */
+	/** Frames the table @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** Heads the notifications' column @default "Notification" */
 	typeLabel?: string;
@@ -69,7 +70,6 @@ export type NotificationPreferencesFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	typeLabel: "Notification",
 	unavailableLabel: "Not available",
 	checkboxLabel: (channel: string, type: string) => `${type}, ${channel}`,
@@ -89,7 +89,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 		defaultValue,
 		onChange,
 		readOnly,
-		withBorder,
+		withBorder: withBorderProp,
 		typeLabel,
 		unavailableLabel,
 		checkboxLabel,
@@ -103,7 +103,6 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<NotificationPreferencesFactory>({
 		name: "NotificationPreferences",
 		classes,
@@ -120,6 +119,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noPreferences });
 	const [shown, setShown] = useOptimistic(current);
 
+	const withBorder = useWithBorder(withBorderProp);
 	const { pending, failure, key, run } = useAsyncAction<string>(errorMessage);
 
 	const toggle = (type: string, channel: string) => {

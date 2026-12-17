@@ -2,6 +2,7 @@ import { type Factory, factory, useProps } from "@mantine/core";
 import { IconDownload } from "@tabler/icons-react";
 import type { DateLike } from "mantine-blocks";
 import { RecordTable } from "mantine-blocks";
+import { saasStatuses } from "../../shared/statuses";
 import type { TableBlockProps } from "../../shared/tableProps";
 
 export interface Invoice {
@@ -70,7 +71,11 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 		...others
 	} = useProps("InvoicesTable", defaultProps, _props);
 
-	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
+	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
+		value,
+		label,
+		color: saasStatuses.invoice[value as keyof typeof saasStatuses.invoice],
+	}));
 
 	return (
 		<RecordTable<Invoice>

@@ -8,11 +8,10 @@
 .row {
 	display: grid;
 	grid-template-columns: minmax(0, max-content) 1fr;
-	grid-template-areas:
-		"heading actions"
-		"description description";
+	grid-template-areas: "heading actions";
 	align-items: center;
 	gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
+	min-height: calc(1.875rem * var(--mantine-scale));
 }
 
 .heading {
@@ -20,13 +19,19 @@
 	min-width: 0;
 }
 
-.actions {
-	grid-area: actions;
-	min-width: 0;
+.title {
+	font-size: var(--mantine-font-size-sm);
+	font-weight: 500;
+	line-height: var(--mantine-line-height-sm);
 }
 
 .description {
-	grid-area: description;
+	min-width: 0;
+}
+
+.actions {
+	grid-area: actions;
+	min-width: 0;
 }
 
 .overflow {
@@ -40,7 +45,6 @@
 		grid-template-columns: minmax(0, 1fr);
 		grid-template-areas:
 			"heading"
-			"description"
 			"actions";
 	}
 }

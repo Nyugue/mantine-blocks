@@ -40,7 +40,7 @@ import { IpAllowlist } from "mantine-saas-kit";
 | `removeConsequence`     | `React.ReactNode`                      | `"Sign-ins and API calls from it are refused while access is restricted."`     |                                                                                                                                                                         |
 | `removeLabel`           | `(value: string) => string`            | `` (value) => `Remove ${value}` ``                                             | Names the button and its confirmation                                                                                                                                   |
 | `removeLockoutReason`   | `React.ReactNode`                      | `"This is the only entry that lets you in, so removing it would lock you out"` | Why the only entry that lets the user in can't be removed while the list is enforced                                                                                    |
-| `withBorder`            | `boolean`                              | `true`                                                                         | Frames the list                                                                                                                                                         |
+| `withBorder`            | `boolean`                              | `` true, false inside a `Panel` ``                                             | Frames the list                                                                                                                                                         |
 
 <!-- props:end -->
 

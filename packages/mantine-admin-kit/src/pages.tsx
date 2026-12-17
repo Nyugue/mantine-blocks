@@ -22,14 +22,22 @@ export interface PageDefinition {
 	component: ComponentType;
 }
 
+export type AdminPagination = "pages" | "infinite";
+
 export interface AdminPages {
 	home: boolean;
+	pagination: AdminPagination;
 	inboxProvider?: InboxProvider;
 	dashboards: DashboardDefinition[];
 	pages: PageDefinition[];
 }
 
-export const AdminPagesContext = createContext<AdminPages>({ home: false, dashboards: [], pages: [] });
+export const AdminPagesContext = createContext<AdminPages>({
+	home: false,
+	pagination: "pages",
+	dashboards: [],
+	pages: [],
+});
 
 export function DashboardPage({ definition }: { definition: DashboardDefinition }) {
 	const { name, label, icon: _, component: Component, ...props } = definition;

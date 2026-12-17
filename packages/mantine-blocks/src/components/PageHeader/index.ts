@@ -1,6 +1,5 @@
 export type {
 	PageAction,
-	PageBreadcrumb,
 	PageHeaderFactory,
 	PageHeaderProps,
 	PageHeaderStylesNames,

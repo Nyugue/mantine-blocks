@@ -31,12 +31,14 @@ import { useColumnLayout } from "../../shared/columnLayout";
 import { displayColumn } from "../../shared/fieldColumn";
 import { useFieldTypes } from "../../shared/fieldTypes";
 import { useFilters } from "../../shared/filterScope";
+import { LoadMore } from "../../shared/LoadMore";
 import { linkRoot } from "../../shared/linkRoot";
 import { useMediaMatch } from "../../shared/mediaQuery";
 import type { RecordId } from "../../shared/record";
 import { type Undoable, useUndoable } from "../../shared/undo";
 import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
+import { type AsyncQuery, AsyncState } from "../AsyncState/AsyncState";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
 import { RecordDrawer } from "../RecordDrawer/RecordDrawer";
@@ -138,6 +140,16 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	renderCard?: (record: Row) => ReactNode;
 	/** Groups the page's records by this column's values, under a header with their count that folds them: an enum's in the order of its `options`, others in the order they come */
 	groupBy?: string;
+	/** More records come after these, loaded by `onLoadMore` in place of pages */
+	hasMore?: boolean;
+	/** Loads the next records when the end of the table scrolls into view, or from its button. It may be async, and shows the error if it throws. */
+	onLoadMore?: () => unknown;
+	/** @default "Load more" */
+	loadMoreLabel?: string;
+	/** @default "Loading" */
+	loadingLabel?: string;
+	/** Loads the records from this query, such as a TanStack Query result: its `data` when `records` isn't given, placeholder rows while it fetches the first ones, then its error with a retry button */
+	query?: AsyncQuery<Row[]> & { isFetching?: boolean };
 };
 
 export type RecordTableFactory = Factory<{
@@ -148,7 +160,8 @@ export type RecordTableFactory = Factory<{
 
 const defaultProps = {
 	defaultColumnProps: { noWrap: true },
-	withTableBorder: true,
+	withRowBorders: false,
+	highlightOnHover: true,
 	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
 	cardBreakpoint: "sm",
@@ -157,6 +170,8 @@ const defaultProps = {
 	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
 	noMatchText: "Nothing matches these filters",
+	loadMoreLabel: "Load more",
+	loadingLabel: "Loading",
 } satisfies Partial<RecordTableProps>;
 
 const placeholderRows = [0, 1, 2, 3, 4].map((row) => ({ row }));
@@ -223,6 +238,7 @@ function RowActionButton({
 					<ActionIcon
 						variant="subtle"
 						color={failure ? "danger" : "neutral"}
+						size="input-xs"
 						style={hover ? { "--ai-hover": hover.hover, "--ai-hover-color": hover.color } : undefined}
 						aria-label={label}
 						loading={pending || downloading}
@@ -345,6 +361,7 @@ function RowActionsMenu({ label, pending, failure, onDownloadStart, ...items }: 
 						<ActionIcon
 							variant="subtle"
 							color={failure ? "danger" : "neutral"}
+							size="input-xs"
 							aria-label={label}
 							loading={pending || downloads > 0}
 						>
@@ -411,10 +428,15 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		cardBreakpoint,
 		renderCard,
 		groupBy,
+		hasMore,
+		onLoadMore,
+		loadMoreLabel,
+		loadingLabel,
 		minHeight: ownMinHeight,
 		noRecordsText: ownNoRecordsText,
 		noMatchText,
-		...others
+		query,
+		...given
 	} = useProps("RecordTable", defaultProps, _props);
 
 	const [details, setDetails] = useState<{ id: RecordId; opened: boolean } | null>(null);
@@ -435,6 +457,12 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const cards = useMediaMatch(cardBreakpoint ? `(width < ${theme.breakpoints[cardBreakpoint]})` : "not all");
 	const undoable = useUndoable({ undoLabel, errorMessage });
 	const { pending, failure, key: runKey, run, clearFailure } = useAsyncAction<string>(errorMessage);
+
+	const others = {
+		...given,
+		records: given.records ?? query?.data,
+		fetching: given.fetching ?? query?.isFetching,
+	} as typeof given;
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
 	const records = others.records ?? [];
@@ -477,7 +505,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		accessor: "rowActions",
 		title: <VisuallyHidden>{actionsLabel}</VisuallyHidden>,
 		width: "0%",
-		cellsStyle: () => ({ paddingInline: "var(--mantine-spacing-xs)" }),
+		cellsStyle: () => ({ paddingBlock: 0, paddingInline: "var(--mantine-spacing-xs)" }),
 	};
 
 	const shown = ({
@@ -819,6 +847,10 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		);
 	};
 
+	if (query?.error && records.length === 0) {
+		return <AsyncState query={query} />;
+	}
+
 	if (!cards && others.fetching && records.length === 0) {
 		return (
 			<DataTable
@@ -898,7 +930,13 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 								hidden: !withActions,
 								render: (record: Row) =>
 									buttonsOf(record) ?? (
-										<ActionIcon component="span" variant="transparent" aria-hidden style={{ visibility: "hidden" }} />
+										<ActionIcon
+											component="span"
+											variant="transparent"
+											size="input-xs"
+											aria-hidden
+											style={{ visibility: "hidden" }}
+										/>
 									),
 							},
 						]
@@ -910,6 +948,16 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	return (
 		<>
 			{table}
+			{onLoadMore && (
+				<LoadMore
+					hasMore={hasMore}
+					onLoadMore={onLoadMore}
+					loadMoreLabel={loadMoreLabel}
+					loadingLabel={loadingLabel}
+					errorMessage={errorMessage}
+					py="xs"
+				/>
+			)}
 			{context && contextRecord && (
 				<Menu opened onChange={(opened) => !opened && closeContext()} position="bottom-start" offset={2}>
 					<Menu.Target>

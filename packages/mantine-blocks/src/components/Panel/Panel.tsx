@@ -19,6 +19,7 @@ import {
 	useStyles,
 } from "@mantine/core";
 import type { ReactNode } from "react";
+import { InPanelContext } from "../../hooks/useWithBorder";
 import classes from "./Panel.module.css";
 
 export type PanelStylesNames = "root" | "header" | "title" | "description" | "actions" | "body" | "footer";
@@ -137,7 +138,7 @@ export const Panel = factory<PanelFactory>((_props) => {
 				)}
 
 				<Box {...getStyles("body")} mod={{ "edge-to-edge": bodyPadding === 0 || bodyPadding === "0" }}>
-					{children}
+					<InPanelContext value>{children}</InPanelContext>
 				</Box>
 			</Card>
 		</PanelContext>

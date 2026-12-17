@@ -20,7 +20,7 @@ import { BlocksProvider } from "mantine-blocks";
 
 ### Links
 
-Blocks render links, such as sidebar items, link cells, row actions and breadcrumbs, with an `href`. React Router's `Link` takes `to`, so pass an adapter. The adapter is also the place to keep a query parameter, such as the current tenant, on every internal link: add it to `to` when `href` lacks it.
+Blocks render links, such as sidebar items, link cells and row actions, with an `href`. React Router's `Link` takes `to`, so pass an adapter. The adapter is also the place to keep a query parameter, such as the current tenant, on every internal link: add it to `to` when `href` lacks it.
 
 ```tsx
 import type { ComponentProps } from "react";

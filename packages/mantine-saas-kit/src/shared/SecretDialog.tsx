@@ -5,6 +5,7 @@ import { DialogFrame } from "./DialogFrame";
 
 interface SecretDialogProps {
 	trigger: Trigger | undefined;
+	withDefaultTrigger: boolean;
 	disabledReason: ReactNode;
 	opened: boolean;
 	onChange: (opened: boolean) => void;
@@ -28,6 +29,7 @@ interface SecretDialogProps {
 
 export function SecretDialog({
 	trigger,
+	withDefaultTrigger,
 	disabledReason,
 	opened,
 	onChange,
@@ -54,6 +56,7 @@ export function SecretDialog({
 	return (
 		<DialogFrame
 			trigger={trigger}
+			withDefaultTrigger={withDefaultTrigger}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={onChange}

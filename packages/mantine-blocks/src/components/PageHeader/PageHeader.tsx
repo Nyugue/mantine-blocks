@@ -1,9 +1,7 @@
 import {
 	ActionIcon,
-	Anchor,
 	Box,
 	type BoxProps,
-	Breadcrumbs,
 	Button,
 	type ElementProps,
 	type Factory,
@@ -52,12 +50,6 @@ export type PageAction =
 			})
 	| (LinkAction & { tone?: Tone; confirm?: never; fields?: never; schema?: never; defaultValues?: never });
 
-export interface PageBreadcrumb {
-	label: ReactNode;
-	/** Through the provider's `linkComponent`. Without it, the crumb is the current page. */
-	href?: string;
-}
-
 /** A link to a section of the page */
 export interface PageTab {
 	label: string;
@@ -67,26 +59,15 @@ export interface PageTab {
 	badge?: number;
 }
 
-export type PageHeaderStylesNames =
-	| "root"
-	| "breadcrumbs"
-	| "row"
-	| "heading"
-	| "title"
-	| "actions"
-	| "description"
-	| "tabs"
-	| "tab";
+export type PageHeaderStylesNames = "root" | "row" | "heading" | "title" | "actions" | "description" | "tabs" | "tab";
 
 export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFactory>, ElementProps<"div", "title"> {
 	title: ReactNode;
-	/** Above the title, usually ending with the current page */
-	breadcrumbs?: PageBreadcrumb[];
 	/** Beside the title, such as a `StatusBadge` or a `StatusMenu` */
 	status?: ReactNode;
-	/** Under the title, such as an identifier and dates */
+	/** After the title, such as an identifier and dates */
 	description?: ReactNode;
-	/** Buttons, or links for those with an `href`, the last one filled as the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
+	/** Buttons, or links for those with an `href`, the last one tinted as the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
 	actions?: PageAction[];
 	/** Before the main action, such as the trigger of `ExportDialog` */
 	children?: ReactNode;
@@ -96,8 +77,6 @@ export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFact
 	currentPath?: string;
 	/** @default 2 */
 	order?: TitleOrder;
-	/** @default "Breadcrumbs" */
-	breadcrumbsLabel?: string;
 	/** Accessible name of the menu of actions that don't fit @default "More actions" */
 	moreLabel?: string;
 	/** Accessible name of the tabs @default "Sections" */
@@ -116,7 +95,6 @@ export type PageHeaderFactory = Factory<{
 
 const defaultProps = {
 	order: 2,
-	breadcrumbsLabel: "Breadcrumbs",
 	moreLabel: "More actions",
 	tabsLabel: "Sections",
 	undoLabel: "Undo",
@@ -131,7 +109,6 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const props = useProps("PageHeader", defaultProps, _props);
 	const {
 		title,
-		breadcrumbs,
 		status,
 		description,
 		actions: pageActions = noActions,
@@ -139,7 +116,6 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		tabs,
 		currentPath,
 		order,
-		breadcrumbsLabel,
 		moreLabel,
 		tabsLabel,
 		undoLabel,
@@ -235,13 +211,12 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const gated = (action: PageAction, control: PermissionGateProps["children"]) =>
 		action.disabledReason ? <PermissionGate disabledReason={action.disabledReason}>{control}</PermissionGate> : control;
 
-	const button = (action: PageAction, main: boolean) => {
-		const secondary = action.tone ? "light" : "default";
-
-		return gated(
+	const button = (action: PageAction, main: boolean) =>
+		gated(
 			action,
 			<Button
-				variant={main ? undefined : secondary}
+				variant={main || action.tone ? "light" : "default"}
+				size="xs"
 				color={action.tone}
 				leftSection={action.icon}
 				loading={running(action)}
@@ -251,13 +226,12 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 				{action.label}
 			</Button>,
 		);
-	};
 
 	const menu = (hidden: PageAction[]) => (
 		<Box>
 			<Menu position="bottom-end">
 				<Menu.Target>
-					<ActionIcon variant="default" size="input-sm" aria-label={moreLabel}>
+					<ActionIcon variant="default" size="input-xs" aria-label={moreLabel}>
 						<IconDots size="1em" aria-hidden />
 					</ActionIcon>
 				</Menu.Target>
@@ -288,30 +262,17 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 
 	return (
 		<Box {...getStyles("root")} {...others}>
-			{breadcrumbs && breadcrumbs.length > 0 && (
-				<Box {...getStyles("breadcrumbs")}>
-					<Breadcrumbs separatorMargin={6} aria-label={breadcrumbsLabel}>
-						{breadcrumbs.map((crumb) =>
-							crumb.href === undefined ? (
-								<Text key="page" size="sm" c="dimmed" aria-current="page">
-									{crumb.label}
-								</Text>
-							) : (
-								<Anchor key={crumb.href} size="sm" c="dimmed" renderRoot={linkRoot(Link, crumb)}>
-									{crumb.label}
-								</Anchor>
-							),
-						)}
-					</Breadcrumbs>
-				</Box>
-			)}
-
 			<div {...getStyles("row")}>
 				<Group gap="sm" wrap="nowrap" {...getStyles("heading")}>
 					<Title order={order} lineClamp={1} {...getStyles("title")}>
 						{title}
 					</Title>
 					{status}
+					{description && (
+						<Text size="sm" c="dimmed" component="div" truncate {...getStyles("description")}>
+							{description}
+						</Text>
+					)}
 				</Group>
 
 				{(main || children) && (
@@ -328,12 +289,6 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 						{children}
 						{main && button(main, true)}
 					</Group>
-				)}
-
-				{description && (
-					<Text size="sm" c="dimmed" component="div" {...getStyles("description")}>
-						{description}
-					</Text>
 				)}
 			</div>
 

@@ -6,7 +6,6 @@ import {
 	IconCreditCard,
 	IconKey,
 	IconNetwork,
-	IconPlus,
 	IconShare,
 	IconShieldLock,
 	IconUser,
@@ -14,7 +13,7 @@ import {
 	IconUsers,
 	IconWebhook,
 } from "@tabler/icons-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
 	AsyncState,
 	CodeSnippetTabs,
@@ -92,26 +91,20 @@ const intervals = [
 const invoiceStatuses = { paid: "Paid", due: "Due", overdue: "Overdue" };
 const subscriptionStatuses = { trialing: "Trial", active: "Active", past_due: "Past due", canceled: "Canceled" };
 
-function useRefetch() {
-	const queryClient = useQueryClient();
-
-	return (...keys: string[]) => Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
-}
-
 function Usage() {
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
 
 	return (
-		<AsyncState query={usage} loading={subscription.isPending}>
-			{usage.data && subscription.data && (
+		<AsyncState query={[usage, subscription]}>
+			{([used, current]) => (
 				<SimpleGrid cols={{ base: 1, sm: 2 }}>
-					<UsageMeter label="Seats" used={usage.data.seats} limit={subscription.data.seats} />
+					<UsageMeter label="Seats" used={used.seats} limit={current.seats} />
 					<UsageMeter
 						label="Events this month"
 						description="Counts again on the 1st"
-						used={usage.data.events}
-						limit={limitsOf(subscription.data.plan).events}
+						used={used.events}
+						limit={limitsOf(current.plan).events}
 						compact
 					/>
 				</SimpleGrid>
@@ -135,10 +128,9 @@ export function OverviewPage() {
 	const keys = useQuery({ queryKey: ["api-keys"], queryFn: api.developers.apiKeys });
 	const sso = useQuery({ queryKey: ["sso"], queryFn: api.access.sso });
 	const dismissed = useQuery({ queryKey: ["checklist"], queryFn: api.workspaces.checklistDismissed });
-	const refetch = useRefetch();
 
 	return (
-		<Stack p="lg" gap="lg">
+		<Stack gap="lg">
 			<PageHeader
 				title="Overview"
 				description="How the workspace is used this month"
@@ -151,20 +143,17 @@ export function OverviewPage() {
 					candidates={members.data}
 					onInvite={async ({ users, level }) => {
 						await api.reports.share(users, level);
-						await refetch("report-access");
 					}}
 					onLevelChange={async (person, level) => {
 						await api.reports.setLevel(person.id, level);
-						await refetch("report-access");
 					}}
 					generalAccess={access.data?.generalAccess}
 					onGeneralAccessChange={async (value) => {
 						await api.reports.setGeneralAccess(value);
-						await refetch("report-access");
 					}}
 					link="https://app.northwind.dev/overview"
 				>
-					<Button variant="default" leftSection={<IconShare size={16} />}>
+					<Button variant="default" leftSection={<IconShare />}>
 						Share
 					</Button>
 				</ShareDialog>
@@ -203,7 +192,6 @@ export function OverviewPage() {
 					]}
 					onDismiss={async () => {
 						await api.workspaces.dismissChecklist();
-						await refetch("checklist");
 					}}
 				/>
 			)}
@@ -221,10 +209,9 @@ export function OverviewPage() {
 
 export function JobsPage() {
 	const runs = useQuery({ queryKey: ["runs"], queryFn: api.jobs.runs });
-	const refetch = useRefetch();
 
 	return (
-		<Stack p="lg" gap="lg">
+		<Stack gap="lg">
 			<PageHeader title="Jobs" description="Reports and exports, as they run" />
 			<AsyncState query={runs}>
 				<RunsTable
@@ -232,11 +219,9 @@ export function JobsPage() {
 					renderDetails={(run) => <Attempts runId={run.id} />}
 					onRetry={async (run) => {
 						await api.jobs.retry(run.id);
-						await refetch("runs");
 					}}
 					onCancel={async (run) => {
 						await api.jobs.cancel(run.id);
-						await refetch("runs");
 					}}
 				/>
 			</AsyncState>
@@ -260,7 +245,6 @@ function MembersPage() {
 	const members = useQuery({ queryKey: ["members"], queryFn: api.members.list });
 	const invites = useQuery({ queryKey: ["invites"], queryFn: api.members.invites });
 	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
-	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
@@ -273,11 +257,8 @@ function MembersPage() {
 					seatLimit={subscription.data?.seats}
 					onSubmit={async (invite) => {
 						await api.members.invite(invite);
-						await refetch("invites");
 					}}
-				>
-					<Button leftSection={<IconPlus size={16} />}>Invite members</Button>
-				</InviteMembers>
+				/>
 			</PageHeader>
 			<AsyncState query={members}>
 				<MembersTable
@@ -287,19 +268,15 @@ function MembersPage() {
 					currentUserId={session.data?.id}
 					onRoleChange={async (member, role) => {
 						await api.members.changeRole(member.id, role);
-						await refetch("members");
 					}}
 					onRemove={async (member) => {
 						await api.members.remove(member.id);
-						await refetch("members");
 					}}
 					onResetMfa={async (member) => {
 						await api.members.resetMfa(member.id);
-						await refetch("members");
 					}}
 					onRevokeInvite={async (invite) => {
 						await api.members.revokeInvite(invite.id);
-						await refetch("invites");
 					}}
 					onResendInvite={(invite) => api.members.resendInvite(invite.id)}
 				/>
@@ -360,7 +337,6 @@ function BillingPage() {
 	const paymentMethod = useQuery({ queryKey: ["payment-method"], queryFn: api.billing.paymentMethod });
 	const invoices = useQuery({ queryKey: ["invoices"], queryFn: api.billing.invoices });
 	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
-	const refetch = useRefetch();
 	const current = subscription.data;
 	const plan = current && plans.find((candidate) => candidate.id === current.plan);
 
@@ -383,7 +359,6 @@ function BillingPage() {
 						onChangePlan={() => setChanging(true)}
 						onUpdatePayment={async () => {
 							await api.billing.updatePaymentMethod();
-							await refetch("payment-method");
 						}}
 					>
 						<Usage />
@@ -410,7 +385,6 @@ function BillingPage() {
 					preview={(chosen, interval) => previewChange(current, chosen, interval)}
 					onConfirm={async (chosen, interval) => {
 						await api.billing.changePlan(chosen.id, interval ?? current.interval);
-						await refetch("subscription");
 					}}
 				/>
 			)}
@@ -435,14 +409,12 @@ function BillingPage() {
 										acceptLabel: "Switch to yearly billing",
 										onAccept: async () => {
 											await api.billing.changePlan(plan.id, "year");
-											await refetch("subscription");
 										},
 									}
 								: null
 						}
 						onCancel={async (details) => {
 							await api.billing.cancel(details);
-							await refetch("subscription");
 						}}
 					>
 						<Button variant="light" color="danger">
@@ -459,7 +431,6 @@ function Seats({ plan, interval, defaultSeats }: { plan: string; interval: strin
 	const [seats, setSeats] = useState<number | string>(defaultSeats);
 
 	const usage = useQuery({ queryKey: ["usage"], queryFn: api.billing.usage });
-	const refetch = useRefetch();
 	const { pending, failure, run } = useAsyncAction("That didn't work. Try again.");
 
 	return (
@@ -473,7 +444,6 @@ function Seats({ plan, interval, defaultSeats }: { plan: string; interval: strin
 					onClick={() =>
 						run(async () => {
 							await api.billing.setSeats(Number(seats));
-							await refetch("subscription");
 						})
 					}
 				>
@@ -499,7 +469,6 @@ function RolesPage() {
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const grants = useQuery({ queryKey: ["grants"], queryFn: api.roles.grants });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
-	const refetch = useRefetch();
 	const allowed = subscription.data?.plan === "business";
 
 	return (
@@ -512,29 +481,25 @@ function RolesPage() {
 						existingNames={roles.data?.map((role) => role.label)}
 						onSubmit={async (role) => {
 							await api.roles.create(role);
-							await refetch("roles", "grants");
 						}}
-					>
-						<Button leftSection={<IconPlus size={16} />}>New role</Button>
-					</RoleEditor>
+					/>
 				)}
 			</PageHeader>
-			<AsyncState query={grants} loading={roles.isPending || subscription.isPending}>
-				<UpgradeGate allowed={allowed} plan="Business" upgradeHref={`${base}/settings/billing`} withPreview>
-					{roles.data && grants.data && (
+			<AsyncState query={[roles, grants, subscription]}>
+				{([allRoles, granted]) => (
+					<UpgradeGate allowed={allowed} plan="Business" upgradeHref={`${base}/settings/billing`} withPreview>
 						<PermissionMatrix
-							roles={roles.data.map((role) =>
+							roles={allRoles.map((role) =>
 								role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
 							)}
 							permissions={permissions}
-							value={grants.data}
+							value={granted}
 							onChange={async (value) => {
 								await api.roles.setGrants(value);
-								await refetch("grants");
 							}}
 						/>
-					)}
-				</UpgradeGate>
+					</UpgradeGate>
+				)}
 			</AsyncState>
 		</Stack>
 	);
@@ -577,26 +542,29 @@ function GeneralPage() {
 	const current = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
 	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
 	const sharing = useQuery({ queryKey: ["sharing"], queryFn: api.access.sharing });
-	const refetch = useRefetch();
-	const workspace = workspaces.data?.find((candidate) => candidate.id === current.data);
 
 	return (
 		<Stack gap="lg">
 			<PageHeader title="General" description="The workspace's name, and how its records are shared" />
-			<AsyncState query={workspaces} loading={current.isPending}>
-				{workspace && (
-					<Panel title="Workspace">
-						<SchemaForm
-							key={workspace.id}
-							fields={workspaceFields}
-							defaultValues={{ name: workspace.name }}
-							onSubmit={async ({ name }) => {
-								await api.workspaces.rename(String(name));
-								await refetch("workspaces");
-							}}
-						/>
-					</Panel>
-				)}
+			<AsyncState query={[workspaces, current]}>
+				{([all, id]) => {
+					const workspace = all.find((candidate) => candidate.id === id);
+
+					return (
+						workspace && (
+							<Panel title="Workspace">
+								<SchemaForm
+									key={workspace.id}
+									fields={workspaceFields}
+									defaultValues={{ name: workspace.name }}
+									onSubmit={async ({ name }) => {
+										await api.workspaces.rename(String(name));
+									}}
+								/>
+							</Panel>
+						)
+					);
+				}}
 			</AsyncState>
 			<Panel title="Sharing">
 				<AsyncState query={sharing}>
@@ -605,7 +573,6 @@ function GeneralPage() {
 						defaultValues={sharing.data}
 						onSubmit={async (values) => {
 							await api.access.saveSharing(values as unknown as SharingSettings);
-							await refetch("sharing");
 						}}
 					/>
 				</AsyncState>
@@ -621,7 +588,6 @@ function SsoPage() {
 	const mappings = useQuery({ queryKey: ["group-mappings"], queryFn: api.access.groupMappings });
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
-	const refetch = useRefetch();
 	const verified = domains.data?.filter((entry) => entry.status === "verified").map((entry) => entry.domain) ?? [];
 
 	return (
@@ -636,56 +602,55 @@ function SsoPage() {
 						domains={domains.data ?? []}
 						onAdd={async (domain) => {
 							await api.access.addDomain(domain);
-							await refetch("domains");
 						}}
 						onVerify={async (domain) => {
 							await api.access.verifyDomain(domain.domain);
-							await refetch("domains");
 						}}
 						onRemove={async (domain) => {
 							await api.access.removeDomain(domain.domain);
-							await refetch("domains");
 						}}
 					/>
 				</AsyncState>
 			</Panel>
 			<Panel title="Identity provider">
-				<AsyncState query={sso} loading={subscription.isPending}>
-					<UpgradeGate
-						allowed={subscription.data?.plan === "business"}
-						plan="Business"
-						upgradeHref={`${base}/settings/billing`}
-						withPreview
-					>
-						<SsoSetup
-							serviceProvider={{
-								entityId: "https://app.northwind.dev/sso/ws_42",
-								acsUrl: "https://app.northwind.dev/sso/ws_42/acs",
-								redirectUri: "https://app.northwind.dev/sso/ws_42/callback",
-							}}
-							defaultValues={sso.data ?? undefined}
-							domains={verified}
-							onSubmit={async (config) => {
-								await api.access.saveSso(config);
-								await refetch("sso");
-							}}
-							onTest={() => api.access.testSso()}
-						/>
-					</UpgradeGate>
+				<AsyncState query={[sso, subscription]}>
+					{([config, current]) => (
+						<UpgradeGate
+							allowed={current.plan === "business"}
+							plan="Business"
+							upgradeHref={`${base}/settings/billing`}
+							withPreview
+						>
+							<SsoSetup
+								serviceProvider={{
+									entityId: "https://app.northwind.dev/sso/ws_42",
+									acsUrl: "https://app.northwind.dev/sso/ws_42/acs",
+									redirectUri: "https://app.northwind.dev/sso/ws_42/callback",
+								}}
+								defaultValues={config ?? undefined}
+								domains={verified}
+								onSubmit={async (saved) => {
+									await api.access.saveSso(saved);
+								}}
+								onTest={() => api.access.testSso()}
+							/>
+						</UpgradeGate>
+					)}
 				</AsyncState>
 			</Panel>
 			{subscription.data?.plan === "business" && (
 				<Panel title="Groups" description="The role each of your identity provider's groups gives its people">
-					<AsyncState query={mappings} loading={groups.isPending || roles.isPending}>
-						<GroupRoleMapping
-							groups={groups.data ?? []}
-							roles={roles.data ?? []}
-							value={mappings.data}
-							onChange={async (value) => {
-								await api.access.saveGroupMappings(value);
-								await refetch("group-mappings");
-							}}
-						/>
+					<AsyncState query={[mappings, groups, roles]}>
+						{([mapped, allGroups, allRoles]) => (
+							<GroupRoleMapping
+								groups={allGroups}
+								roles={allRoles}
+								value={mapped}
+								onChange={async (value) => {
+									await api.access.saveGroupMappings(value);
+								}}
+							/>
+						)}
 					</AsyncState>
 				</Panel>
 			)}
@@ -695,30 +660,25 @@ function SsoPage() {
 
 function NetworkPage() {
 	const allowlist = useQuery({ queryKey: ["allowlist"], queryFn: api.network.allowlist });
-	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Network" description="Where sign-ins and API calls may come from" />
 			<Panel title="IP allowlist">
 				<AsyncState query={allowlist}>
-					{allowlist.data && (
+					{(list) => (
 						<IpAllowlist
-							withBorder={false}
-							entries={allowlist.data.entries}
-							currentIp={allowlist.data.currentIp}
-							enforced={allowlist.data.enforced}
+							entries={list.entries}
+							currentIp={list.currentIp}
+							enforced={list.enforced}
 							onAdd={async (entry) => {
 								await api.network.add(entry);
-								await refetch("allowlist");
 							}}
 							onRemove={async (entry) => {
 								await api.network.remove(entry.value);
-								await refetch("allowlist");
 							}}
 							onEnforcedChange={async (enforced) => {
 								await api.network.setEnforced(enforced);
-								await refetch("allowlist");
 							}}
 						/>
 					)}
@@ -747,30 +707,27 @@ const profileFields: FieldDefinition[] = [
 
 function ProfilePage() {
 	const profile = useQuery({ queryKey: ["profile"], queryFn: api.account.profile });
-	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Profile" description="How the people in your workspaces see you" />
 			<AsyncState query={profile}>
-				{profile.data && (
+				{(me) => (
 					<Panel title="Profile">
 						<Stack gap="lg">
 							<PictureInput
-								src={profile.data.avatar}
-								name={profile.data.name}
+								src={me.avatar}
+								name={me.name}
 								cropShape="circle"
 								onChange={async (file) => {
 									await api.account.setAvatar(file);
-									await refetch("profile");
 								}}
 							/>
 							<SchemaForm
 								fields={profileFields}
-								defaultValues={profile.data}
+								defaultValues={me}
 								onSubmit={async ({ name, email }) => {
 									await api.account.updateProfile({ name: String(name), email: String(email) });
-									await refetch("profile", "session");
 								}}
 							/>
 						</Stack>
@@ -798,20 +755,18 @@ function ProfilePage() {
 
 function NotificationsPage() {
 	const preferences = useQuery({ queryKey: ["notifications"], queryFn: api.account.notifications });
-	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
 			<PageHeader title="Notifications" description="What Northwind tells you about, and where" />
 			<AsyncState query={preferences}>
-				{preferences.data && (
+				{(chosen) => (
 					<NotificationPreferences
 						channels={notificationChannels}
 						types={notificationTypes}
-						value={preferences.data}
+						value={chosen}
 						onChange={async (value) => {
 							await api.account.setNotifications(value);
-							await refetch("notifications");
 						}}
 					/>
 				)}
@@ -833,7 +788,6 @@ function SecurityPage() {
 		queryFn: api.security.setup,
 		enabled: mfa.data?.enabled === false,
 	});
-	const refetch = useRefetch();
 	const codes = useQuery({
 		queryKey: ["recovery-codes"],
 		queryFn: api.security.recoveryCodes,
@@ -853,7 +807,6 @@ function SecurityPage() {
 							tone="danger"
 							onConfirm={async () => {
 								await api.security.disable();
-								await refetch("mfa");
 							}}
 						>
 							<Button variant="light" color="danger">
@@ -867,7 +820,6 @@ function SecurityPage() {
 								secret={setup.data.secret}
 								onVerify={async (code) => {
 									await api.security.enable(code);
-									await refetch("mfa", "recovery-codes");
 								}}
 							>
 								<Button>Set up</Button>
@@ -884,13 +836,12 @@ function SecurityPage() {
 							</Text>
 							{showingCodes ? (
 								<AsyncState query={codes}>
-									{codes.data && (
+									{(generated) => (
 										<RecoveryCodes
-											codes={codes.data}
+											codes={generated}
 											fileName="northwind-recovery-codes.txt"
 											onRegenerate={async () => {
 												await api.security.regenerate();
-												await refetch("recovery-codes");
 											}}
 										/>
 									)}
@@ -916,19 +867,15 @@ function SecurityPage() {
 			<Panel title="Passkeys">
 				<AsyncState query={passkeys}>
 					<PasskeysList
-						withBorder={false}
 						passkeys={passkeys.data ?? []}
 						onAdd={async () => {
 							await api.security.addPasskey();
-							await refetch("passkeys");
 						}}
 						onRename={async (passkey, name) => {
 							await api.security.renamePasskey(passkey.id, name);
-							await refetch("passkeys");
 						}}
 						onRemove={async (passkey) => {
 							await api.security.removePasskey(passkey.id);
-							await refetch("passkeys");
 						}}
 					/>
 				</AsyncState>
@@ -936,16 +883,13 @@ function SecurityPage() {
 			<Panel title="Connected accounts">
 				<AsyncState query={accounts}>
 					<ConnectedAccounts
-						withBorder={false}
 						providers={providers}
 						accounts={accounts.data ?? []}
 						onConnect={async (provider) => {
 							await api.security.link(provider);
-							await refetch("linked-accounts");
 						}}
 						onDisconnect={async (account) => {
 							await api.security.unlink(account.provider);
-							await refetch("linked-accounts");
 						}}
 					/>
 				</AsyncState>
@@ -953,15 +897,12 @@ function SecurityPage() {
 			<Panel title="Signed-in devices">
 				<AsyncState query={sessions}>
 					<SessionsList
-						withBorder={false}
 						sessions={sessions.data ?? []}
 						onRevoke={async (session) => {
 							await api.security.revoke(session.id);
-							await refetch("sessions");
 						}}
 						onRevokeOthers={async () => {
 							await api.security.revokeOthers();
-							await refetch("sessions");
 						}}
 					/>
 				</AsyncState>
@@ -1003,7 +944,6 @@ const eventSnippets = [
 
 function ApiKeysPage() {
 	const keys = useQuery({ queryKey: ["api-keys"], queryFn: api.developers.apiKeys });
-	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
@@ -1014,13 +954,9 @@ function ApiKeysPage() {
 					onCreate={async (draft) => {
 						const created = await api.developers.createKey(draft);
 
-						await refetch("api-keys");
-
 						return created;
 					}}
-				>
-					<Button leftSection={<IconPlus size={16} />}>Create a key</Button>
-				</CreateApiKey>
+				/>
 			</PageHeader>
 			<AsyncState query={keys}>
 				<ApiKeysTable
@@ -1028,7 +964,6 @@ function ApiKeysPage() {
 					scopes={scopes}
 					onRevoke={async (key) => {
 						await api.developers.revokeKey(key.id);
-						await refetch("api-keys");
 					}}
 				/>
 			</AsyncState>
@@ -1042,7 +977,6 @@ function ApiKeysPage() {
 function WebhooksPage() {
 	const webhooks = useQuery({ queryKey: ["webhooks"], queryFn: api.developers.webhooks });
 	const deliveries = useQuery({ queryKey: ["deliveries"], queryFn: api.developers.deliveries });
-	const refetch = useRefetch();
 
 	return (
 		<Stack gap="lg">
@@ -1052,24 +986,18 @@ function WebhooksPage() {
 					onCreate={async (draft) => {
 						const created = await api.developers.createWebhook(draft);
 
-						await refetch("webhooks");
-
 						return created;
 					}}
-				>
-					<Button leftSection={<IconPlus size={16} />}>Add an endpoint</Button>
-				</CreateWebhook>
+				/>
 			</PageHeader>
 			<AsyncState query={webhooks}>
 				<WebhooksTable
 					endpoints={webhooks.data ?? []}
 					onToggle={async (endpoint, enabled) => {
 						await api.developers.toggleWebhook(endpoint.id, enabled);
-						await refetch("webhooks");
 					}}
 					onRemove={async (endpoint) => {
 						await api.developers.removeWebhook(endpoint.id);
-						await refetch("webhooks");
 					}}
 				/>
 			</AsyncState>
@@ -1077,10 +1005,8 @@ function WebhooksPage() {
 				<AsyncState query={deliveries}>
 					<WebhookDeliveries
 						deliveries={deliveries.data ?? []}
-						withBorder={false}
 						onReplay={async (delivery) => {
 							await api.developers.replay(delivery);
-							await refetch("deliveries");
 						}}
 					/>
 				</AsyncState>
@@ -1093,27 +1019,27 @@ const settingsSections = [
 	{
 		label: "Workspace",
 		items: [
-			{ label: "General", href: `${base}/settings/general`, icon: <IconBuilding size={18} /> },
-			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers size={18} /> },
-			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield size={18} /> },
-			{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey size={18} /> },
-			{ label: "Network", href: `${base}/settings/network`, icon: <IconNetwork size={18} /> },
-			{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard size={18} /> },
+			{ label: "General", href: `${base}/settings/general`, icon: <IconBuilding /> },
+			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers /> },
+			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield /> },
+			{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey /> },
+			{ label: "Network", href: `${base}/settings/network`, icon: <IconNetwork /> },
+			{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard /> },
 		],
 	},
 	{
 		label: "Account",
 		items: [
-			{ label: "Profile", href: `${base}/settings/profile`, icon: <IconUser size={18} /> },
-			{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock size={18} /> },
-			{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell size={18} /> },
+			{ label: "Profile", href: `${base}/settings/profile`, icon: <IconUser /> },
+			{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock /> },
+			{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell /> },
 		],
 	},
 	{
 		label: "Developers",
 		items: [
-			{ label: "API keys", href: `${base}/settings/api-keys`, icon: <IconCode size={18} /> },
-			{ label: "Webhooks", href: `${base}/settings/webhooks`, icon: <IconWebhook size={18} /> },
+			{ label: "API keys", href: `${base}/settings/api-keys`, icon: <IconCode /> },
+			{ label: "Webhooks", href: `${base}/settings/webhooks`, icon: <IconWebhook /> },
 		],
 	},
 ];

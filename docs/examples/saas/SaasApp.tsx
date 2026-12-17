@@ -1,11 +1,11 @@
 import { Anchor, Center, Image, Loader, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconInbox, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppFrame, BlocksProvider, type Statuses, SystemBanner, UserMenu } from "mantine-blocks";
-import { PaymentFailedBanner, SignInSplit, saasStatuses, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
+import { AppFrame, BlocksProvider, DevTools, RunsTable, SystemBanner, UserMenu } from "mantine-blocks";
+import { PaymentFailedBanner, SignInSplit, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
-import type { ComponentProps } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
+import { shikiAdapter } from "../../shikiAdapter";
 import { api } from "./api";
 import {
 	ForgotPasswordPage,
@@ -41,10 +41,6 @@ export function HydrateFallback() {
 }
 
 const defaultFormats = { locale: "en-GB", currency: "EUR" };
-
-function RouterLink({ href = "", ...others }: ComponentProps<"a">) {
-	return <Link to={href} {...others} />;
-}
 
 const authPages = [
 	{ label: "Sign in", to: "sign-in" },
@@ -91,7 +87,7 @@ const bottomSections = [
 				label: "Settings",
 				href: `${base}/settings/members`,
 				matchPath: `${base}/settings`,
-				icon: <IconSettings size={18} />,
+				icon: <IconSettings />,
 			},
 		],
 	},
@@ -106,6 +102,8 @@ function AppLayout() {
 	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const unread = useQuery({ queryKey: ["inbox", "unread"], queryFn: api.inbox.unreadCount });
+	const runs = useQuery({ queryKey: ["runs"], queryFn: api.jobs.runs });
+	const running = runs.data?.filter((run) => run.status === "running" || run.status === "queued").length;
 
 	if (session.isPending) {
 		return (
@@ -125,19 +123,31 @@ function AppLayout() {
 			sections={[
 				{
 					items: [
-						{ label: "Overview", href: base, icon: <IconChartBar size={18} /> },
+						{ label: "Overview", href: base, icon: <IconChartBar /> },
 						{
 							label: "Inbox",
 							href: `${base}/inbox`,
-							icon: <IconInbox size={18} />,
+							icon: <IconInbox />,
 							badge: unread.data || undefined,
 						},
-						{ label: "Jobs", href: `${base}/jobs`, icon: <IconBriefcase size={18} /> },
+						{ label: "Jobs", href: `${base}/jobs`, icon: <IconBriefcase /> },
 					],
 				},
 			]}
 			bottomSections={bottomSections}
 			currentPath={pathname}
+			devTools={
+				<DevTools
+					panels={[
+						{
+							label: "Jobs",
+							icon: <IconBriefcase />,
+							badge: running,
+							content: <RunsTable runs={runs.data ?? []} />,
+						},
+					]}
+				/>
+			}
 			switcher={
 				<WorkspaceSwitcher
 					workspaces={workspaces.data ?? []}
@@ -188,19 +198,14 @@ function AppLayout() {
 	);
 }
 
-const statuses: Statuses = {
-	...saasStatuses,
-	run: { queued: "neutral", running: "info", succeeded: "success", failed: "danger", canceled: "neutral" },
-};
-
 export default function SaasApp() {
 	return (
 		<BlocksProvider
 			defaultColorScheme="auto"
 			defaultTheme={{ primaryColor: "teal" }}
-			statuses={statuses}
 			defaultFormats={defaultFormats}
-			linkComponent={RouterLink}
+			linkComponent={Link}
+			codeHighlightAdapter={shikiAdapter}
 		>
 			<NuqsAdapter>
 				<Routes>

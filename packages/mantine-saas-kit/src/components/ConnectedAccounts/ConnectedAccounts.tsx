@@ -11,7 +11,16 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { ConfirmAction, type DateLike, formatDate, ListRow, useAsyncAction, useFormatSettings } from "mantine-blocks";
+import {
+	ConfirmAction,
+	type DateLike,
+	formatDate,
+	ListRow,
+	useAsyncAction,
+	useFormatSettings,
+	useWithBorder,
+} from "mantine-blocks";
+
 import type { ReactNode } from "react";
 import { RowList } from "../../shared/RowList";
 import type { SignInProvider } from "../../shared/signInProviders";
@@ -40,7 +49,7 @@ export interface ConnectedAccountsProps
 	onConnect?: (provider: string) => unknown;
 	/** Adds a button that unlinks each account, which asks first and may be async */
 	onDisconnect?: (account: ConnectedAccount) => unknown;
-	/** Frames the list @default true */
+	/** Frames the list @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** In place of the account, for a provider without one @default "Not connected" */
 	notConnectedLabel?: string;
@@ -67,7 +76,6 @@ export type ConnectedAccountsFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	notConnectedLabel: "Not connected",
 	connectedLabel: (date: string) => `Connected ${date}`,
 	connectLabel: "Connect",
@@ -89,7 +97,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 		accounts,
 		onConnect,
 		onDisconnect,
-		withBorder,
+		withBorder: withBorderProp,
 		notConnectedLabel,
 		connectedLabel,
 		connectLabel,
@@ -107,7 +115,6 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<ConnectedAccountsFactory>({
 		name: "ConnectedAccounts",
 		classes: {},
@@ -121,6 +128,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 		vars,
 	});
 
+	const withBorder = useWithBorder(withBorderProp);
 	const { pending, failure, key: connecting, run } = useAsyncAction<string>(errorMessage);
 
 	const rowAction = (provider: SignInProvider, account: ConnectedAccount | undefined) => {

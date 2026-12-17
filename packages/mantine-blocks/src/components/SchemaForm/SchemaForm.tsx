@@ -20,6 +20,7 @@ import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
 import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
+import { useMutate } from "../../shared/asyncAction";
 import { FormErrorSummary } from "../../shared/FormErrorSummary";
 import { type FieldErrorMessages, fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
 import { useFormatSettings } from "../../theme/BlocksProvider";
@@ -196,6 +197,8 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		}),
 	});
 
+	const mutate = useMutate();
+
 	useUnsavedChangesGuard(mode === "create" && form.isDirty());
 
 	const submit = form.onSubmit(
@@ -212,7 +215,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 			const saved = { ...visibleValues, ...(result?.value as object) } as SchemaFormValues<S>;
 
 			try {
-				await onSubmit(saved);
+				await mutate(() => onSubmit(saved));
 				form.resetDirty(values);
 			} catch (error) {
 				const { errors } = (error ?? {}) as { errors?: Record<string, ReactNode> };

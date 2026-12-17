@@ -27,7 +27,7 @@ import { SessionsList } from "mantine-saas-kit";
 | `revokeSessionLabel`      | `(device: string) => string`    | `` (device) => `Sign out of ${device}` ``    | Names a session's sign-out button to screen readers                                                                                              |
 | `sessions`                | `Session[]`                     | required                                     |                                                                                                                                                  |
 | `signOutLabel`            | `string`                        | `"Sign out"`                                 | A session's sign-out button                                                                                                                      |
-| `withBorder`              | `boolean`                       | `true`                                       | Frames the list                                                                                                                                  |
+| `withBorder`              | `boolean`                       | `` true, false inside a `Panel` ``           | Frames the list                                                                                                                                  |
 
 <!-- props:end -->
 

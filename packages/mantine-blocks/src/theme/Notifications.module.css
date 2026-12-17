@@ -1,0 +1,6 @@
+/* A snackbar takes the app's surface, where Mantine's takes the opposite scheme's */
+.root[data-presentation="snackbar"] .notification {
+	border-color: var(--mantine-color-default-border);
+	background: var(--mantine-color-default);
+	color: var(--mantine-color-text);
+}

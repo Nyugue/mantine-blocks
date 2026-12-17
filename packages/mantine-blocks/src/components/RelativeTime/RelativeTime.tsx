@@ -9,6 +9,8 @@ export interface RelativeTimeProps extends Omit<TextProps, "children">, ElementP
 	absoluteAfterDays?: number;
 	/** "Yesterday" instead of "yesterday", to start a sentence */
 	capitalize?: boolean;
+	/** How its units read, as Intl writes them: "5 hours ago", "5 hr. ago" or "5h ago" @default "long" */
+	unitDisplay?: Intl.RelativeTimeFormatStyle;
 	/** Replaces the provider's locale */
 	locale?: string;
 	/** Replaces the provider's time zone */
@@ -27,7 +29,7 @@ const defaultProps = {
 export const RelativeTime = factory<RelativeTimeFactory>((_props) => {
 	"use memo";
 
-	const { value, absoluteAfterDays, capitalize, locale, timeZone, style, ...others } = useProps(
+	const { value, absoluteAfterDays, capitalize, unitDisplay, locale, timeZone, style, ...others } = useProps(
 		"RelativeTime",
 		defaultProps,
 		_props,
@@ -62,7 +64,7 @@ export const RelativeTime = factory<RelativeTimeFactory>((_props) => {
 
 	const label =
 		now !== null && Math.abs(now - date.getTime()) <= absoluteAfterDays * 86_400_000
-			? formatRelative(date, now, resolvedLocale)
+			? formatRelative(date, now, resolvedLocale, unitDisplay)
 			: absolute;
 
 	return (

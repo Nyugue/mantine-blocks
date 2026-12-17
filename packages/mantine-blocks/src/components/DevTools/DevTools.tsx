@@ -98,8 +98,16 @@ export const DevTools = factory<DevToolsFactory>((_props) => {
 					{...getStyles("root")}
 					{...others}
 				>
-					<ActionIcon variant="subtle" color="neutral" aria-label={label} onClick={toggle} {...getStyles("button")}>
-						<IconTool size="1.1em" aria-hidden />
+					<ActionIcon
+						variant="subtle"
+						color="neutral"
+						c="dimmed"
+						size="input-xs"
+						aria-label={label}
+						onClick={toggle}
+						{...getStyles("button")}
+					>
+						<IconTool size="1rem" aria-hidden />
 					</ActionIcon>
 				</Indicator>
 			</Tooltip>

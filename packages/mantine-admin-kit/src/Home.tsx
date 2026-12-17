@@ -1,5 +1,5 @@
 import { NavLink, SimpleGrid, Stack } from "@mantine/core";
-import { MetricCard, PageHeader, Panel, useBlocksSettings } from "mantine-blocks";
+import { MetricCard, Panel, useBlocksSettings } from "mantine-blocks";
 import { useCanAccessResources, useGetList, useGetResourceLabel, useResourceDefinitions, useTranslate } from "ra-core";
 import type { ReactNode } from "react";
 import { useResourceIcon } from "./defineResource";
@@ -20,7 +20,6 @@ export function Home() {
 
 	return (
 		<Stack>
-			<PageHeader title={translate("mantine-admin-kit.page.home", { _: "Home" })} />
 			{reachable.length > 0 && (
 				<Panel title={translate("mantine-admin-kit.home.recent", { _: "Recently opened" })} bodyPadding="xs">
 					{reachable.map((entry) => (

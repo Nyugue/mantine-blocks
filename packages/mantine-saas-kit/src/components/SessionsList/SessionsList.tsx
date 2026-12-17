@@ -16,7 +16,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconDeviceDesktop, IconDeviceMobile, IconDeviceTablet } from "@tabler/icons-react";
-import { ConfirmAction, type DateLike, ListRow, RelativeTime, useAsyncAction } from "mantine-blocks";
+import { ConfirmAction, type DateLike, ListRow, RelativeTime, useAsyncAction, useWithBorder } from "mantine-blocks";
+
 import type { ReactNode } from "react";
 import { RowList } from "../../shared/RowList";
 
@@ -44,7 +45,7 @@ export interface SessionsListProps extends BoxProps, StylesApiProps<SessionsList
 	onRevoke?: (session: Session) => unknown;
 	/** Adds a confirmed action that signs out every session but the current one, which may be async */
 	onRevokeOthers?: () => unknown;
-	/** Frames the list @default true */
+	/** Frames the list @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** Instead of the last activity, on the current session @default "This device" */
 	currentLabel?: string;
@@ -67,7 +68,6 @@ export type SessionsListFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	currentLabel: "This device",
 	signOutLabel: "Sign out",
 	revokeSessionLabel: (device: string) => `Sign out of ${device}`,
@@ -152,7 +152,7 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 		sessions,
 		onRevoke,
 		onRevokeOthers,
-		withBorder,
+		withBorder: withBorderProp,
 		currentLabel,
 		signOutLabel,
 		revokeSessionLabel,
@@ -168,7 +168,6 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<SessionsListFactory>({
 		name: "SessionsList",
 		classes: {},
@@ -181,6 +180,8 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 		attributes,
 		vars,
 	});
+
+	const withBorder = useWithBorder(withBorderProp);
 
 	const hasOthers = sessions.some((session) => !session.current);
 

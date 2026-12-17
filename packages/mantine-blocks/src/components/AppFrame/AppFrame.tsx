@@ -21,6 +21,7 @@ import { useElementSize } from "@mantine/hooks";
 import { IconSearch } from "@tabler/icons-react";
 import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef } from "react";
 import { type AppFrameOptions, useAppFrame } from "../../hooks/useAppFrame";
+import { CommandPalette } from "../CommandPalette/CommandPalette";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import { currentItem, SidebarNav, type SidebarNavProps, type SidebarNavSection } from "../SidebarNav/SidebarNav";
 import type { UserMenuProps } from "../UserMenu/UserMenu";
@@ -57,10 +58,14 @@ export interface AppFrameProps
 	onNavigate?: SidebarNavProps["onNavigate"];
 	/** A `TenantSwitcher` in place of the title, which the frame shows as its avatar while the sidebar is collapsed */
 	switcher?: ReactElement<{ collapsed?: boolean }>;
-	/** A `CommandPalette` without a trigger: the frame gives it a search icon beside the sidebar's toggle, and the sidebar's sections as places unless it has `navigation` of its own */
+	/** A `CommandPalette` without a trigger, in place of the frame's own: the frame gives it a search icon beside the sidebar's toggle, and the sidebar's sections as places unless it has `navigation` of its own */
 	search?: ReactElement<{ children?: ReactNode; navigation?: SidebarNavSection[]; shortcut?: Shortcut | null }>;
+	/** Shows the search icon and its ⌘K palette, of the sidebar's places and the page's actions @default true */
+	withSearch?: boolean;
 	/** A `UserMenu` at the bottom of the sidebar, which the frame shows with the user's name unless the sidebar is collapsed */
 	userMenu?: ReactElement<Pick<UserMenuProps, "position" | "withName">>;
+	/** A `DevTools`, beside the user menu at the bottom of the sidebar */
+	devTools?: ReactNode;
 	/** Above the page and outside its scrolling, such as a `SystemBanner` */
 	banner?: ReactNode;
 	/** The page */
@@ -86,6 +91,7 @@ const defaultProps = {
 	variant: "inset",
 	padding: "lg",
 	searchLabel: "Search",
+	withSearch: true,
 	bottomNavigationLabel: "Secondary navigation",
 	sidebarLabel: "Sidebar",
 	headerHeight: 48,
@@ -105,8 +111,10 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		onNavigate,
 		switcher,
 		search,
+		withSearch,
 		banner,
 		userMenu,
+		devTools,
 		children,
 		searchLabel,
 		bottomNavigationLabel,
@@ -187,7 +195,8 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		onNavigate?.(item, event);
 	};
 
-	const shortcut = search?.props.shortcut === undefined ? "mod+K" : search.props.shortcut;
+	const palette = search ?? (withSearch ? <CommandPalette /> : undefined);
+	const shortcut = palette?.props.shortcut === undefined ? "mod+K" : palette.props.shortcut;
 
 	const trigger = rail ? (
 		<Tooltip label={searchLabel} position="right">
@@ -212,9 +221,9 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 
 	const sidebarBurger = <Burger {...frame.burger} size="1rem" color="dimmed" />;
 	const searchTrigger =
-		search &&
-		cloneElement(search, {
-			navigation: search.props.navigation ?? [...sections, ...bottomSections],
+		palette &&
+		cloneElement(palette, {
+			navigation: palette.props.navigation ?? [...sections, ...bottomSections],
 			children: trigger,
 		});
 
@@ -280,7 +289,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 					/>
 				</AppShell.Section>
 
-				{(bottomSections.length > 0 || userMenu) && (
+				{(bottomSections.length > 0 || userMenu || devTools) && (
 					<AppShell.Section {...getStyles("section")}>
 						{bottomSections.length > 0 && (
 							<SidebarNav
@@ -294,6 +303,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 						)}
 						{rail ? (
 							<Stack gap="xs" align="center">
+								{devTools}
 								{userMenu &&
 									cloneElement(userMenu, {
 										position: userMenu.props.position ?? "right-end",
@@ -301,14 +311,17 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 									})}
 							</Stack>
 						) : (
-							userMenu && (
-								<Group gap="sm" wrap="nowrap">
-									{cloneElement(userMenu, {
-										position: userMenu.props.position ?? "top-start",
-										withName: userMenu.props.withName ?? true,
-									})}
-								</Group>
-							)
+							<Group gap="sm" wrap="nowrap">
+								{userMenu && (
+									<Box flex={1} miw={0}>
+										{cloneElement(userMenu, {
+											position: userMenu.props.position ?? "top-start",
+											withName: userMenu.props.withName ?? true,
+										})}
+									</Box>
+								)}
+								{devTools}
+							</Group>
 						)}
 					</AppShell.Section>
 				)}

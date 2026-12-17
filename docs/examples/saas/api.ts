@@ -1042,6 +1042,12 @@ export const api = {
 
 			db.inbox = db.inbox.filter((notification) => notification.id !== id);
 		},
+		unarchive: async (notification: InboxNotification) => {
+			await wait();
+			db.inbox = [...db.inbox, notification].toSorted(
+				(first, second) => new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime(),
+			);
+		},
 		readAll: async () => {
 			await wait();
 			db.inbox = db.inbox.map((notification) => ({ ...notification, read: true }));

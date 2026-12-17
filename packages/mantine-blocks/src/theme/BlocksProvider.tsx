@@ -1,3 +1,4 @@
+import { type CodeHighlightAdapter, CodeHighlightAdapterProvider } from "@mantine/code-highlight";
 import {
 	type CSSVariablesResolver,
 	type MantineColor,
@@ -5,8 +6,9 @@ import {
 	type MantineProviderProps,
 	type MantineThemeOverride,
 } from "@mantine/core";
+import { DatesProvider, type DatesProviderSettings } from "@mantine/dates";
 import { Notifications } from "@mantine/notifications";
-import { QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
 import {
 	createContext,
 	type Dispatch,
@@ -98,7 +100,9 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	override?: MantineThemeOverride;
 	/** CSS variables of your own, set after the blocks' variables so yours win */
 	cssVariablesResolver?: CSSVariablesResolver;
-	/** Renders links with an `href`, such as your router's `Link` @default "a" */
+	/** Highlights code in `CodeHighlight` and the blocks built on it, such as Mantine's `createShikiAdapter` */
+	codeHighlightAdapter?: CodeHighlightAdapter;
+	/** Renders links, such as your router's `Link` as it is: it gets the address as both `href` and `to` @default "a" */
 	linkComponent?: ElementType;
 	statuses?: Statuses;
 	/** Field types of your own, or a built-in one replaced, which filter hosts, tables and forms pick from */
@@ -107,10 +111,42 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	chartTypes?: Record<string, ChartTypeDefinition>;
 }
 
+/** Hands a router's link the address as `to` as well as `href`, so react-router's or TanStack Router's `Link` works as it is */
+function withTo(Link: ElementType) {
+	return function RouterLink({ href, ...props }: { href?: string }) {
+		return <Link href={href} to={href} {...props} />;
+	};
+}
+
+/** The date pickers' language and first day of the week, from the formats' locale. Month names also need the app to import `dayjs/locale/<language>`. */
+function datesSettings(locale: string | undefined): Partial<DatesProviderSettings> {
+	if (!locale) {
+		return {};
+	}
+
+	const tag = new Intl.Locale(locale) as Intl.Locale & { getWeekInfo?: () => { firstDay: number } };
+	const firstDay = tag.getWeekInfo?.().firstDay;
+
+	return {
+		locale: tag.language,
+		...(firstDay !== undefined && { firstDayOfWeek: (firstDay % 7) as DatesProviderSettings["firstDayOfWeek"] }),
+	};
+}
+
+/** A client whose mutations, every block's action among them, refresh the queries on screen once they succeed */
+function refreshingClient() {
+	const client: QueryClient = new QueryClient({
+		mutationCache: new MutationCache({ onSuccess: () => client.invalidateQueries() }),
+	});
+
+	return client;
+}
+
 export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	defaultTheme = {},
 	override,
 	cssVariablesResolver: ownVariables,
+	codeHighlightAdapter,
 	linkComponent = "a",
 	statuses = noStatuses,
 	fieldTypes = noFieldTypes,
@@ -125,6 +161,8 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const [ownShortcuts] = useState(createShortcutStore);
 	const [ownActions] = useState(createActionStore);
 
+	const link = useMemo(() => (linkComponent === "a" ? linkComponent : withTo(linkComponent)), [linkComponent]);
+
 	usePrintScheme();
 
 	const fromContext = useContext(PreferencesContext);
@@ -138,7 +176,7 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const nested = useContext(NestedContext);
 	const outerClient = useContext(QueryClientContext);
 
-	const [ownClient] = useState(() => outerClient ?? new QueryClient());
+	const [ownClient] = useState(() => outerClient ?? refreshingClient());
 
 	const [theme, setTheme] = useSettingsPreference<ThemeOptions<H>>(
 		nested ? undefined : "theme",
@@ -152,10 +190,9 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const [formats, setFormats] = useSettingsPreference(nested ? undefined : "formats", startingFormats, preferences);
 	const shortcuts = stores?.shortcuts ?? ownShortcuts;
 	const actions = stores?.actions ?? ownActions;
-
 	const settings = useMemo(
-		() => ({ linkComponent, statuses, fieldTypes, chartTypes, formats: [formats, setFormats] as FormatState }),
-		[linkComponent, statuses, fieldTypes, chartTypes, formats, setFormats],
+		() => ({ linkComponent: link, statuses, fieldTypes, chartTypes, formats: [formats, setFormats] as FormatState }),
+		[link, statuses, fieldTypes, chartTypes, formats, setFormats],
 	);
 
 	return (
@@ -176,7 +213,15 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 												{nested && notifications === outerNotifications ? null : (
 													<Notifications store={notifications} />
 												)}
-												{children}
+												<DatesProvider settings={datesSettings(formats.locale)}>
+													{codeHighlightAdapter ? (
+														<CodeHighlightAdapterProvider adapter={codeHighlightAdapter}>
+															{children}
+														</CodeHighlightAdapterProvider>
+													) : (
+														children
+													)}
+												</DatesProvider>
 											</NotificationsStoreContext>
 										</FavoritesContext>
 									</PreferencesContext>

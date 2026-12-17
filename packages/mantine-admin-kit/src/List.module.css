@@ -1,0 +1,26 @@
+/* A list fills the frame's panel, as Linear's: a header bar across it, and the table's rows from edge to edge */
+.page {
+	margin-top: calc(var(--app-shell-padding) * -1);
+}
+
+.header {
+	margin-inline: calc(var(--app-shell-padding) * -1);
+	padding: var(--mantine-spacing-xs) var(--app-shell-padding);
+	border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.page :global(.mantine-datatable) {
+	margin-inline: calc(var(--app-shell-padding) * -1);
+}
+
+.page :global(.mantine-datatable) :is(th, td):first-child {
+	padding-inline-start: var(--app-shell-padding);
+}
+
+.page :global(.mantine-datatable) :is(th, td):last-child {
+	padding-inline-end: var(--app-shell-padding);
+}
+
+.page :global(.mantine-datatable-pagination) {
+	padding-inline: var(--app-shell-padding);
+}

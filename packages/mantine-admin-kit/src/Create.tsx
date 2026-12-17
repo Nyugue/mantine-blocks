@@ -1,15 +1,8 @@
 import { Stack } from "@mantine/core";
 import { PageHeader } from "mantine-blocks";
-import {
-	CreateBase,
-	type CreateBaseProps,
-	type RaRecord,
-	useCreateContext,
-	useGetResourceLabel,
-	useResourceDefinition,
-} from "ra-core";
+import { CreateBase, type CreateBaseProps, type RaRecord, useCreateContext, useResourceDefinition } from "ra-core";
 import type { ReactNode } from "react";
-import { toRecord, useCreatePath } from "./routes";
+import { toRecord } from "./routes";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface CreateProps<RecordType extends Omit<RaRecord, "id"> = any>
@@ -47,25 +40,11 @@ export function Create<RecordType extends Omit<RaRecord, "id"> = any>({
 }
 
 function CreateView({ title, children }: Pick<CreateProps, "title" | "children">) {
-	const { defaultTitle, resource } = useCreateContext();
-	const getResourceLabel = useGetResourceLabel();
-	const createPath = useCreatePath();
-	const { hasList } = useResourceDefinition({ resource });
-	const heading = title ?? defaultTitle;
+	const { defaultTitle } = useCreateContext();
 
 	return (
 		<Stack>
-			<PageHeader
-				title={heading}
-				breadcrumbs={
-					hasList && resource
-						? [
-								{ label: getResourceLabel(resource, 2), href: createPath({ resource, type: "list" }) },
-								{ label: heading },
-							]
-						: undefined
-				}
-			/>
+			<PageHeader title={title ?? defaultTitle} />
 			{children}
 		</Stack>
 	);

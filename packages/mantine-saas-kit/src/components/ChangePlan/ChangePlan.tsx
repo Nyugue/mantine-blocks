@@ -11,7 +11,7 @@ export type ChangePlanStylesNames = "body" | "plans" | "summary" | "error" | "ac
 export type PlanChangePreview = Pick<PlanChangeSummaryProps, "from" | "to" | "lines" | "dueToday" | "nextRenewal">;
 
 export interface ChangePlanProps extends DialogStateProps, StylesApiProps<ChangePlanFactory> {
-	/** The trigger, usually a button, which opens the dialog on click */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** The plans to pick from */
 	plans: PricingPlan[];
@@ -151,6 +151,7 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 	return (
 		<DialogFrame
 			trigger={children}
+			withDefaultTrigger={openedProp === undefined}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

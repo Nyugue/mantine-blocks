@@ -27,7 +27,7 @@ import type { Role, WorkspaceInvite, WorkspaceMember } from "../../shared/member
 export type InviteMembersStylesNames = "body" | "seats" | "actions" | "error";
 
 export interface InviteMembersProps extends DialogStateProps, StylesApiProps<InviteMembersFactory> {
-	/** The trigger, usually a button, which opens the dialog on click */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
@@ -208,6 +208,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 	return (
 		<DialogFrame
 			trigger={children}
+			withDefaultTrigger={openedProp === undefined}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

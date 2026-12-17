@@ -336,7 +336,7 @@ function ShortcutsPreview() {
 const componentPreviews: Record<string, ReactNode> = {
 	OnboardingChecklist: <Zoom factor={0.6}>{demoOf(onboardingChecklistDemo)}</Zoom>,
 	CopyableText: <CopyableText value="cus_8f2KqL" />,
-	FavoriteToggle: <FavoriteToggle label="Acme Logistics" href="/customers/acme" />,
+	FavoriteToggle: <FavoriteToggle favoriteLabel="Acme Logistics" href="/customers/acme" />,
 	DiffView: (
 		<Zoom factor={0.8}>
 			<DiffView
@@ -832,7 +832,6 @@ const componentPreviews: Record<string, ReactNode> = {
 		<Zoom factor={0.6}>
 			<PageHeader
 				w={560}
-				breadcrumbs={[{ label: "Customers", href: "#customers" }, { label: "Acme Logistics" }]}
 				title="Acme Logistics"
 				status={<StatusBadge namespace="customer" value="active" />}
 				description="Team plan · 12 seats"
@@ -856,6 +855,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			<AppFrame
 				mode="static"
 				h="100%"
+				withSearch={false}
 				title="Acme"
 				sections={[{ items: places }]}
 				currentPath="#issues"

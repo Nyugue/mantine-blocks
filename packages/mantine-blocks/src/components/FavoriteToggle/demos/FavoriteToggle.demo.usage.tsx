@@ -14,7 +14,7 @@ function Demo() {
     <>
       <Group gap="xs">
         <Text fw={600}>Acme Logistics</Text>
-        <FavoriteToggle label="Acme Logistics" href="/customers/acme" />
+        <FavoriteToggle favoriteLabel="Acme Logistics" href="/customers/acme" />
       </Group>
       <Text size="sm" c="dimmed">
         {favorites.length} favorites
@@ -31,7 +31,7 @@ function Demo() {
 		<>
 			<Group gap="xs">
 				<Text fw={600}>Acme Logistics</Text>
-				<FavoriteToggle label="Acme Logistics" href="/customers/acme" />
+				<FavoriteToggle favoriteLabel="Acme Logistics" href="/customers/acme" />
 			</Group>
 			<Text size="sm" c="dimmed">
 				{favorites.length} favorites

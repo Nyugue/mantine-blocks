@@ -1,0 +1,11 @@
+/* A Tabler icon left at its default 24px takes the size of the text beside it; one given a `size` keeps it */
+.section > svg[width="24"] {
+	width: 1.15em;
+	height: 1.15em;
+}
+
+/* An icon button's icon left at 24px takes a little over half its size */
+.actionIcon > svg[width="24"] {
+	width: calc(var(--ai-size) * 0.55);
+	height: calc(var(--ai-size) * 0.55);
+}

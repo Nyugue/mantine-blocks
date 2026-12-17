@@ -11,10 +11,10 @@ function useFavoriteLabels() {
 	};
 }
 
-export function PageFavorite(favorite: Favorite) {
+export function PageFavorite({ label, href }: Favorite) {
 	const labels = useFavoriteLabels();
 
-	return <FavoriteToggle {...favorite} {...labels} />;
+	return <FavoriteToggle favoriteLabel={label} href={href} {...labels} />;
 }
 
 export function useFavoriteAction() {

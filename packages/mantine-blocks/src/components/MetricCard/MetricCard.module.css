@@ -15,6 +15,11 @@
 	color: var(--mantine-color-dimmed);
 }
 
+.icon > svg[width="24"] {
+	width: 1.15em;
+	height: 1.15em;
+}
+
 .value {
 	font-size: var(--mantine-h2-font-size);
 	font-weight: var(--mantine-h2-font-weight);

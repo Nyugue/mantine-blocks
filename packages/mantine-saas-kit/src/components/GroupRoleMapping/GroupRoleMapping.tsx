@@ -23,7 +23,8 @@ import {
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { IconTrash, IconUsersGroup } from "@tabler/icons-react";
-import { ConfirmAction, ListRow, Locked, useAsyncAction } from "mantine-blocks";
+import { ConfirmAction, ListRow, Locked, useAsyncAction, useWithBorder } from "mantine-blocks";
+
 import { type FormEvent, type ReactNode, useOptimistic, useState } from "react";
 import type { Role } from "../../shared/members";
 import { RowList } from "../../shared/RowList";
@@ -61,7 +62,7 @@ export interface GroupRoleMappingProps
 	onChange?: (value: GroupMapping[]) => unknown;
 	/** Leaves out the role selects, the remove buttons and the form */
 	readOnly?: boolean;
-	/** Frames the list @default true */
+	/** Frames the list @default true, false inside a `Panel` */
 	withBorder?: boolean;
 	/** Shown while no group is mapped @default "No groups mapped yet" */
 	emptyLabel?: ReactNode;
@@ -94,7 +95,6 @@ export type GroupRoleMappingFactory = Factory<{
 }>;
 
 const defaultProps = {
-	withBorder: true,
 	emptyLabel: "No groups mapped yet",
 	roleSelectLabel: (group: string) => `Role of ${group}`,
 	removeLabel: (group: string) => `Stop mapping ${group}`,
@@ -213,7 +213,7 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 		defaultValue,
 		onChange,
 		readOnly,
-		withBorder,
+		withBorder: withBorderProp,
 		emptyLabel,
 		roleSelectLabel,
 		removeLabel,
@@ -234,7 +234,6 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 		attributes,
 		...others
 	} = props;
-
 	const getStyles = useStyles<GroupRoleMappingFactory>({
 		name: "GroupRoleMapping",
 		classes: {},
@@ -253,6 +252,7 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 	const [pickedGroup, setPickedGroup] = useState<string | null>(null);
 	const [pickedRole, setPickedRole] = useState<string | null>(null);
 
+	const withBorder = useWithBorder(withBorderProp);
 	const changing = useAsyncAction<string>(errorMessage);
 	const adding = useAsyncAction(errorMessage);
 

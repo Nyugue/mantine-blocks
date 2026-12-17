@@ -15,6 +15,7 @@ import {
 import { type ReactNode, useOptimistic } from "react";
 import { gatedAction } from "../../shared/access";
 import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
+import { saasStatuses } from "../../shared/statuses";
 import type { TableBlockProps } from "../../shared/tableProps";
 
 export type MemberAction = "roleChange" | "resendInvite" | "revokeInvite" | "resetMfa" | "remove";
@@ -257,7 +258,11 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		];
 	};
 
-	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({ value, label }));
+	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
+		value,
+		label,
+		color: saasStatuses.member[value as keyof typeof saasStatuses.member],
+	}));
 	const withMfa = members.some((member) => member.mfa !== undefined);
 	const sortable = others.onSortStatusChange !== undefined;
 	const withLastActive = members.some((member) => member.lastActiveAt !== undefined);
