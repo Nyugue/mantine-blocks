@@ -204,7 +204,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [password, setPassword] = useState("");
-	const [problems, setProblems] = useState<Problem[]>([]);
+	const [submitted, setSubmitted] = useState(false);
 	const [sentTo, setSentTo] = useState<string | null>(null);
 
 	const nameInput = useRef<HTMLInputElement>(null);
@@ -234,11 +234,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 		);
 	}
 
-	const submit = () => {
-		if (!onSubmit) {
-			return;
-		}
-
+	const findProblems = () => {
 		const found: Problem[] = [];
 
 		if (withName && name.trim() === "") {
@@ -253,8 +249,19 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 			found.push("password");
 		}
 
-		setProblems(found);
-		const [first] = found;
+		return found;
+	};
+
+	const problems = submitted ? findProblems() : [];
+
+	const submit = () => {
+		if (!onSubmit) {
+			return;
+		}
+
+		const [first] = findProblems();
+
+		setSubmitted(true);
 
 		if (first) {
 			({ name: nameInput, email: emailInput, password: passwordInput })[first].current?.focus();

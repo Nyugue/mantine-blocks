@@ -15,7 +15,7 @@ import {
 } from "@mantine/core";
 import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-react";
 import type { ElementType, ReactNode } from "react";
-import { useMutate } from "../../shared/asyncAction";
+import { useAsyncAction } from "../../shared/asyncAction";
 import { linkRoot } from "../../shared/linkRoot";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import { ListRow } from "../ListRow/ListRow";
@@ -48,8 +48,8 @@ export interface OnboardingChecklistProps
 	title?: ReactNode;
 	/** Under the title */
 	description?: ReactNode;
-	/** Adds a close button, which calls this. Hiding the card is the app's. */
-	onDismiss?: () => void;
+	/** Adds a close button, which calls this. Hiding the card is the app's. It may be async: the button waits, and the card shows the error if it throws. */
+	onDismiss?: () => unknown;
 	/** Shown over the steps once all of them are done */
 	completedMessage?: ReactNode;
 	/** Beside the bar, from the steps done and their number @default (done, total) => `${done} of ${total} done` */
@@ -58,6 +58,8 @@ export interface OnboardingChecklistProps
 	doneLabel?: string;
 	/** Accessible name of the close button @default "Dismiss" */
 	dismissLabel?: string;
+	/** Shown when `onDismiss` throws something other than an Error @default "That didn't work. Try again." */
+	errorMessage?: ReactNode;
 }
 
 export type OnboardingChecklistFactory = Factory<{
@@ -71,6 +73,7 @@ const defaultProps = {
 	progressLabel: (done: number, total: number) => `${done} of ${total} done`,
 	doneLabel: "Done",
 	dismissLabel: "Dismiss",
+	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<OnboardingChecklistProps>;
 
 function stepLabel({ label, done, href, target, onClick }: OnboardingStep, Link: ElementType) {
@@ -106,6 +109,7 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 		progressLabel,
 		doneLabel,
 		dismissLabel,
+		errorMessage,
 		classNames,
 		className,
 		style,
@@ -130,7 +134,7 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 	});
 
 	const { linkComponent } = useBlocksSettings();
-	const mutate = useMutate();
+	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	const total = steps.length;
 	const done = steps.filter((step) => step.done).length;
@@ -140,11 +144,17 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 		<Panel
 			title={title}
 			description={description}
-			actions={onDismiss && <CloseButton aria-label={dismissLabel} onClick={() => mutate(onDismiss)} />}
+			actions={onDismiss && <CloseButton aria-label={dismissLabel} disabled={pending} onClick={() => run(onDismiss)} />}
 			{...getStyles("root")}
 			{...others}
 		>
 			<Stack gap="md">
+				{failure && (
+					<Text size="sm" c="danger" role="alert">
+						{failure}
+					</Text>
+				)}
+
 				<Group gap="sm" wrap="nowrap" {...getStyles("progress")}>
 					<Progress value={total === 0 ? 0 : (done / total) * 100} size="sm" flex={1} aria-label={progress} />
 					<Text size="xs" c="dimmed" aria-hidden>

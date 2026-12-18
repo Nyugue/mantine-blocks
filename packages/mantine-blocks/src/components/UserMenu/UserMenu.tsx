@@ -135,7 +135,7 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 
 	const { colorScheme, setColorScheme } = useMantineColorScheme();
 	const dialog = useShortcutsDialog();
-	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const { pending, failure, run } = useAsyncAction(errorMessage, { readOnly: true });
 
 	const scheme = (value: MantineColorScheme, label: string, icon: ReactNode) => ({
 		value,

@@ -15,6 +15,7 @@ import {
 import {
 	type DataProvider,
 	type RaRecord,
+	useCanAccessResources,
 	useDataProvider,
 	useLocation,
 	useResourceDefinitions,
@@ -113,6 +114,10 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 	const { pathname } = useLocation();
 	const [{ currency, locale, timeZone }] = useFormatSettings();
 	const [value, setValue] = usePreference<FilterState>(storageKey, props.defaultValue ?? lastThirtyDays);
+	const { canAccess } = useCanAccessResources({
+		action: "list",
+		resources: [...new Set(metrics.map(({ resource }) => resource))],
+	});
 
 	const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
 	const dayLabel = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
@@ -209,7 +214,7 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 				]}
 				defaultValue={lastThirtyDays}
 				{...(props.urlKey === undefined && { value, onChange: setValue })}
-				metrics={metrics.map(toMetric)}
+				metrics={metrics.filter(({ resource }) => canAccess?.[resource]).map(toMetric)}
 				refreshLabel={translate("ra.action.refresh")}
 				resetLabel={translate("ra.action.reset")}
 				updatedLabel={translate("mantine-admin-kit.dashboard.updated", { _: "Updated" })}

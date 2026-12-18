@@ -221,6 +221,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 					{onLoadMore && (
 						<LoadMore
 							hasMore={hasMore}
+							itemCount={items.length}
 							onLoadMore={onLoadMore}
 							loadMoreLabel={loadMoreLabel}
 							loadingLabel={loadingLabel}

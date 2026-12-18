@@ -139,7 +139,7 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 	});
 
 	const [email, setEmail] = useState(defaultEmail ?? "");
-	const [invalidEmail, setInvalidEmail] = useState(false);
+	const [submitted, setSubmitted] = useState(false);
 	const [sentTo, setSentTo] = useState<string | null>(null);
 
 	const emailInput = useRef<HTMLInputElement>(null);
@@ -164,9 +164,12 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 		);
 	}
 
+	const invalidEmail = submitted && !isEmail(email);
+
 	const submit = () => {
+		setSubmitted(true);
+
 		if (!isEmail(email)) {
-			setInvalidEmail(true);
 			emailInput.current?.focus();
 
 			return;
@@ -174,7 +177,6 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 
 		const address = email.trim();
 
-		setInvalidEmail(false);
 		submission.run(async () => {
 			await onSubmit(address);
 			setSentTo(address);

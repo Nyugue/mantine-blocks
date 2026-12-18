@@ -72,7 +72,7 @@ export interface PricingTableProps
 	currentPlan?: string;
 	/** The interval the customer pays by: `currentPlan` says so only while this interval shows */
 	currentInterval?: string;
-	/** Runs with the plan and the interval shown when a plan's button is clicked, pending while it does. Without it, the plans have no button. */
+	/** Runs with the plan and the interval shown when a plan's button is clicked, pending while it does, as a read: picking a plan doesn't refresh the app's queries, while the change it leads to does. Without it, the plans have no button. */
 	onSelect?: (plan: PricingPlan, interval: string | undefined) => unknown;
 	/** Draws a plan's card above its button, in place of the name, the price and the features */
 	renderPlan?: (plan: PricingPlan, state: { current: boolean; interval: string | undefined }) => ReactNode;
@@ -177,7 +177,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		return formatMoney(amount, code, settings.locale, { decimals: whole ? 0 : undefined });
 	};
 
-	const { pending, failure, key: selectedId, run } = useAsyncAction<string>(errorMessage);
+	const { pending, failure, key: selectedId, run } = useAsyncAction<string>(errorMessage, { readOnly: true });
 
 	return (
 		<Stack gap="sm">

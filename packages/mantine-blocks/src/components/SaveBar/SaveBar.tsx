@@ -1,9 +1,11 @@
 import {
 	ActionBar,
 	type ActionBarProps,
+	Box,
 	Button,
 	type Factory,
 	factory,
+	rem,
 	type StylesApiProps,
 	Text,
 	useProps,
@@ -86,34 +88,32 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 	useUnsavedChangesGuard(dirty);
 
 	const failed = Boolean(error);
+	const opened = dirty || saving === true || failed;
 
 	return (
-		<ActionBar
-			opened={dirty || saving === true || failed}
-			withinPortal={false}
-			unstyled={unstyled}
-			{...getStyles("root")}
-			{...others}
-		>
-			{failed ? (
-				<Text key="error" size="sm" fw={500} px="xs" c="danger" role="alert" {...getStyles("label")}>
-					{error}
-				</Text>
-			) : (
-				<Text key="dirty" size="sm" fw={500} px="xs" {...getStyles("label")}>
-					{dirtyLabel}
-				</Text>
-			)}
+		<>
+			<ActionBar opened={opened} withinPortal={false} unstyled={unstyled} {...getStyles("root")} {...others}>
+				{failed ? (
+					<Text key="error" size="sm" fw={500} px="xs" c="danger" role="alert" {...getStyles("label")}>
+						{error}
+					</Text>
+				) : (
+					<Text key="dirty" size="sm" fw={500} px="xs" {...getStyles("label")}>
+						{dirtyLabel}
+					</Text>
+				)}
 
-			<ActionBar.Divider {...getStyles("divider")} />
+				<ActionBar.Divider {...getStyles("divider")} />
 
-			<Button variant="subtle" size="xs" disabled={saving} onClick={onDiscard}>
-				{discardLabel}
-			</Button>
-			<Button type="submit" size="xs" loading={saving}>
-				{saveLabel}
-			</Button>
-		</ActionBar>
+				<Button variant="subtle" size="xs" disabled={saving} onClick={onDiscard}>
+					{discardLabel}
+				</Button>
+				<Button type="submit" size="xs" loading={saving}>
+					{saveLabel}
+				</Button>
+			</ActionBar>
+			{opened && <Box aria-hidden h={rem(80)} />}
+		</>
 	);
 });
 

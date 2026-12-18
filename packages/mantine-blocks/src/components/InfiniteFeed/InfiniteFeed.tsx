@@ -150,6 +150,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 
 			<LoadMore
 				hasMore={hasMore}
+				itemCount={items.length}
 				onLoadMore={onLoadMore}
 				loadMoreLabel={loadMoreLabel}
 				loadingLabel={loadingLabel}

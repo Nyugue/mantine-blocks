@@ -1,4 +1,4 @@
-import { type FilterPayload, ListBase, type RaRecord, useRedirect } from "ra-core";
+import { type FilterPayload, ListBase, type RaRecord, useCanAccess, useRedirect } from "ra-core";
 import { useResourceBulkActions } from "./bulkActions";
 import { DataTable, type DataTableProps } from "./DataTable";
 import { definedField, type ResourceDefinition, useDefinition, useDefinitionOf } from "./defineResource";
@@ -17,9 +17,14 @@ export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 
 export function ResourceTable({ resource, filter, ...props }: ResourceTableProps) {
 	const definition = useDefinitionOf(resource);
+	const { canAccess } = useCanAccess({ action: "list", resource, enabled: resource !== undefined });
 
 	if (resource === undefined) {
 		return <DefinedTable {...props} />;
+	}
+
+	if (!canAccess) {
+		return null;
 	}
 
 	return (

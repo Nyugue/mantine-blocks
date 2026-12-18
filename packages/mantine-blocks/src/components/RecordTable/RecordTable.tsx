@@ -8,6 +8,7 @@ import {
 	genericFactory,
 	type MantineBreakpoint,
 	Menu,
+	px,
 	Skeleton,
 	Table,
 	Text,
@@ -24,7 +25,7 @@ import { type KeyboardEvent, type MouseEvent, type ReactNode, type Ref, useId, u
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
-import { useActions } from "../../hooks/useActions";
+import { useRegisterActions } from "../../hooks/useActions";
 import { type Action, type ActionForm, asks, confirmProps } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { useColumnLayout } from "../../shared/columnLayout";
@@ -33,7 +34,6 @@ import { useFieldTypes } from "../../shared/fieldTypes";
 import { useFilters } from "../../shared/filterScope";
 import { LoadMore } from "../../shared/LoadMore";
 import { linkRoot } from "../../shared/linkRoot";
-import { useMediaMatch } from "../../shared/mediaQuery";
 import type { RecordId } from "../../shared/record";
 import { type Undoable, useUndoable } from "../../shared/undo";
 import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
@@ -44,6 +44,7 @@ import { PermissionGate } from "../PermissionGate/PermissionGate";
 import { RecordDrawer } from "../RecordDrawer/RecordDrawer";
 import { type CardsTableProps, interactive, RecordCards } from "./RecordCards";
 import classes from "./RecordTable.module.css";
+import { useTableWidth } from "./useTableWidth";
 
 export type RecordTableColumn<Row> = DataTableColumn<Row> & {
 	/** Shows each value as this field type does, such as "money" or "date". `render` replaces it. */
@@ -134,7 +135,7 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	renderDetails?: (record: Row) => ReactNode;
 	/** Heads the drawer @default the first column's value */
 	detailsTitle?: (record: Row) => ReactNode;
-	/** Lists the records as cards while the screen is narrower than this breakpoint: the first column heads each card and the others follow as labelled values, with the table's selection, actions, details, expansion and pages. `false` keeps the table. @default "sm" */
+	/** Lists the records as cards while the table is narrower than this breakpoint, as its columns hide: the first column heads each card and the others follow as labelled values, with the table's selection, actions, details, expansion and pages. `false` keeps the table. @default "xs" */
 	cardBreakpoint?: MantineBreakpoint | false;
 	/** A card's content, in place of its columns */
 	renderCard?: (record: Row) => ReactNode;
@@ -164,7 +165,7 @@ const defaultProps = {
 	highlightOnHover: true,
 	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
-	cardBreakpoint: "sm",
+	cardBreakpoint: "xs",
 	actionsLabel: "Actions",
 	moreActionsLabel: "More actions",
 	undoLabel: "Undo",
@@ -454,7 +455,9 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const { search, where } = useFilters();
 	const wide = useMatches({ base: false, sm: true });
 	const theme = useMantineTheme();
-	const cards = useMediaMatch(cardBreakpoint ? `(width < ${theme.breakpoints[cardBreakpoint]})` : "not all");
+	const { width, tableRef, cardsRef } = useTableWidth(given.tableRef);
+
+	const cards = Boolean(cardBreakpoint) && width > 0 && width < Number(px(theme.breakpoints[cardBreakpoint || "sm"]));
 	const undoable = useUndoable({ undoLabel, errorMessage });
 	const { pending, failure, key: runKey, run, clearFailure } = useAsyncAction<string>(errorMessage);
 
@@ -637,7 +640,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const focusable = highlightedRecord ?? shownRows[0];
 	const heading = highlightedRecord && titleOf(highlightedRecord);
 
-	useActions(
+	useRegisterActions(
 		highlightedRecord
 			? (actions.get(highlightedRecord) ?? []).flatMap((action): Action[] => {
 					const { label, icon, disabledReason, href, target } = action;
@@ -855,6 +858,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		return (
 			<DataTable
 				{...(pick(others, placeholderProps) as object)}
+				tableRef={tableRef}
 				className={clsx(responsive && classes.root, others.className)}
 				aria-busy
 				noRecordsText=""
@@ -908,11 +912,13 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			hidden={hidden}
 			noRecordsText={noRecordsText ?? "No records"}
 			onRowClick={onRowClick}
+			rootRef={cardsRef}
 		/>
 	) : (
 		<DataTable<Row>
 			pinLastColumn={withActions && wide}
 			{...(others as object)}
+			tableRef={tableRef}
 			records={rows}
 			className={clsx(classes.table, responsive && classes.root, others.className)}
 			customRowAttributes={rowAttributes}
@@ -951,6 +957,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			{onLoadMore && (
 				<LoadMore
 					hasMore={hasMore}
+					itemCount={records.length}
 					onLoadMore={onLoadMore}
 					loadMoreLabel={loadMoreLabel}
 					loadingLabel={loadingLabel}

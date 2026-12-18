@@ -190,7 +190,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 
 	return (
 		<Paper {...getStyles("root")} {...others} withBorder={withBorder}>
-			<Group gap="md" wrap="nowrap">
+			<Group gap="md">
 				<ThemeIcon variant="light" color="neutral" size="lg" {...getStyles("icon")}>
 					{method?.type === "sepa_debit" ? (
 						<IconBuildingBank size="1.2em" aria-hidden />
@@ -199,7 +199,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 					)}
 				</ThemeIcon>
 
-				<Box flex={1} miw={0} {...getStyles("body")}>
+				<Box flex="1 1 12rem" miw={0} {...getStyles("body")}>
 					<Text size="sm" fw={method ? 500 : undefined} c={method ? undefined : "dimmed"} {...getStyles("label")}>
 						{label()}
 					</Text>

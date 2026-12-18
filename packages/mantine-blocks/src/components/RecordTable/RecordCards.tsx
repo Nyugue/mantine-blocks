@@ -1,6 +1,6 @@
 import { Box, Checkbox, Collapse, Group, LoadingOverlay, Pagination, Paper, Skeleton, Text } from "@mantine/core";
 import type { DataTableColumn } from "mantine-datatable";
-import { Fragment, type MouseEvent, type ReactNode, useState } from "react";
+import { Fragment, type MouseEvent, type ReactNode, type Ref, useState } from "react";
 import type { RecordId } from "../../shared/record";
 import classes from "./RecordTable.module.css";
 
@@ -41,6 +41,8 @@ interface RecordCardsProps<Row> {
 	hidden?: (record: Row) => boolean;
 	noRecordsText: ReactNode;
 	onRowClick?: (click: { record: Row; index: number; event: MouseEvent }) => void;
+	/** Measures the cards, to switch back to the table once they're wide enough */
+	rootRef?: Ref<HTMLDivElement>;
 }
 
 const placeholders = [0, 1, 2];
@@ -61,6 +63,7 @@ export function RecordCards<Row>({
 	hidden,
 	noRecordsText,
 	onRowClick,
+	rootRef,
 }: RecordCardsProps<Row>) {
 	const [opened, setOpened] = useState<unknown[]>([]);
 
@@ -99,7 +102,7 @@ export function RecordCards<Row>({
 
 	if (fetching && records.length === 0) {
 		return (
-			<Box className={className} aria-busy>
+			<Box ref={rootRef} className={className} aria-busy>
 				<div className={classes.cards}>
 					{placeholders.map((row) => (
 						<Paper key={row} withBorder p="sm">
@@ -115,7 +118,7 @@ export function RecordCards<Row>({
 
 	if (records.length === 0) {
 		return (
-			<Paper withBorder className={className} mih={200} display="flex" style={{ alignItems: "center" }}>
+			<Paper ref={rootRef} withBorder className={className} mih={200} display="flex" style={{ alignItems: "center" }}>
 				{emptyState ?? (
 					<Text c="dimmed" size="sm" ta="center" flex={1}>
 						{noRecordsText}
@@ -126,7 +129,7 @@ export function RecordCards<Row>({
 	}
 
 	return (
-		<Box className={className} pos="relative">
+		<Box ref={rootRef} className={className} pos="relative">
 			<LoadingOverlay visible={Boolean(fetching)} />
 			<ul className={classes.cards}>
 				{records.map((record, index) => {

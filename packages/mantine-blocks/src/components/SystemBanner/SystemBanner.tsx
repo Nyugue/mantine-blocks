@@ -128,7 +128,7 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 			{...getStyles("root")}
 			{...others}
 		>
-			<Group gap="sm" justify="space-between" wrap="nowrap" {...getStyles("inner")}>
+			<Group gap="sm" justify="space-between" {...getStyles("inner")}>
 				<Text size="sm" inherit {...getStyles("message")}>
 					{children}
 					{failure && (

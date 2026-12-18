@@ -16,14 +16,19 @@ export function withTrigger(trigger: Trigger | undefined, open: () => void) {
 	);
 }
 
-/** Runs an app's callback as a TanStack Query mutation when the app has a client, so the client's `MutationCache` can refresh what it changed */
+/** Runs an app's callback as a TanStack Query mutation when the app has a client, so the client's `MutationCache` can refresh what it changed. The mutation is released once it settles, so the cache can collect it. */
 export function useMutate() {
 	const client = use(QueryClientContext);
 
-	return (action: () => unknown) =>
-		client
-			? new MutationObserver(client, { mutationFn: async () => action(), networkMode: "always" }).mutate()
-			: action();
+	return (action: () => unknown) => {
+		if (!client) {
+			return action();
+		}
+
+		const observer = new MutationObserver(client, { mutationFn: async () => action(), networkMode: "always" });
+
+		return observer.mutate().finally(() => observer.reset());
+	};
 }
 
 /** Runs an async action in a transition: `pending` while it runs, and `failure` holds its error's message, or `errorMessage`. `key` is the one the last run was given, to tell which of several buttons or rows it belongs to. A `readOnly` action, such as loading more, changes nothing, so it isn't a mutation. */

@@ -197,7 +197,6 @@ export function WorkspacesPage() {
 				email={session.data?.email}
 				onPick={async (id) => {
 					await api.workspaces.switch(id);
-					await queryClient.invalidateQueries();
 					navigate(base);
 				}}
 				onSignOut={async () => {

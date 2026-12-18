@@ -1,5 +1,5 @@
 import { Panel } from "mantine-blocks";
-import { ReferenceManyFieldBase, useGetResourceLabel, useRecordContext } from "ra-core";
+import { ReferenceManyFieldBase, useCanAccessResources, useGetResourceLabel, useRecordContext } from "ra-core";
 import { type ReactNode, use } from "react";
 import { DefinitionsContext, useDefinition } from "./defineResource";
 import { ResourceDetails } from "./ResourceDetails";
@@ -31,12 +31,17 @@ function RecordSections({ children }: { children?: ReactNode }) {
 			.filter(({ type, resource }) => type === "relation" && resource === definition.name)
 			.map((field) => ({ other, field })),
 	);
+	const { canAccess } = useCanAccessResources({
+		action: "list",
+		resources: [...new Set(pointing.map(({ other }) => other.name))],
+	});
+	const listed = pointing.filter(({ other }) => canAccess?.[other.name]);
 
 	return (
 		<>
 			{hasDetails && <ResourceDetails omit={inHeader} />}
 			{children}
-			{pointing.map(({ other, field }) => (
+			{listed.map(({ other, field }) => (
 				<Panel key={`${other.name}.${field.name}`} title={getResourceLabel(other.name, 2)} bodyPadding={0}>
 					<ReferenceManyFieldBase reference={other.name} target={field.name} sort={other.sort}>
 						<ResourceTable omit={[field.name]} bulkActionButtons={false} />

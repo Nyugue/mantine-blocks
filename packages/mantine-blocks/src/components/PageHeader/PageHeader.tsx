@@ -20,7 +20,7 @@ import {
 } from "@mantine/core";
 import { IconDots } from "@tabler/icons-react";
 import { Fragment, type ReactNode, use, useState, useTransition } from "react";
-import { useActions, useRegisteredActions } from "../../hooks/useActions";
+import { useRegisterActions, useRegisteredActions } from "../../hooks/useActions";
 import {
 	type Action,
 	type ActionForm,
@@ -30,6 +30,7 @@ import {
 	type LinkAction,
 	type RunAction,
 } from "../../shared/actions";
+import { useMutate } from "../../shared/asyncAction";
 import { Count } from "../../shared/Count";
 import { linkRoot } from "../../shared/linkRoot";
 import { type Undoable, useUndoable } from "../../shared/undo";
@@ -153,6 +154,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const store = use(ActionStoreContext);
 	const registry = useRegisteredActions();
 	const undoable = useUndoable({ undoLabel, errorMessage });
+	const mutate = useMutate();
 
 	const actions = pageActions.map(undoable);
 	const currentTab = tabs && currentItem([{ items: tabs }], currentPath);
@@ -165,7 +167,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		}
 
 		try {
-			await run({});
+			await mutate(() => run({}));
 		} catch (error) {
 			setFailure(error instanceof Error ? error.message : errorMessage);
 		}
@@ -185,7 +187,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 			: { ...action, group };
 	});
 
-	useActions(registered);
+	useRegisterActions(registered);
 
 	const running = (action: PageAction) => registry.running.has(action.id) || (pending && started === action.id);
 

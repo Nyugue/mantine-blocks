@@ -28,6 +28,25 @@ export function App() {
 }
 ```
 
+Every block action, such as a form's submit, a confirmed delete or a palette command, runs as a TanStack Query mutation, and the queries on screen refresh once it succeeds. `BlocksProvider` sets that up in a client of its own. An app that brings its own client builds it with `createQueryClient`, which takes TanStack's options and keeps the app's own `mutationCache` callbacks:
+
+```tsx
+import { QueryClientProvider } from "@tanstack/react-query";
+import { BlocksProvider, createQueryClient } from "mantine-blocks";
+
+const queryClient = createQueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
+
+export function App() {
+	return (
+		<QueryClientProvider client={queryClient}>
+			<BlocksProvider>{/* Your app */}</BlocksProvider>
+		</QueryClientProvider>
+	);
+}
+```
+
+The admin kit keeps ra-core's client instead, which refreshes through ra-core's own hooks.
+
 It also renders Mantine's toasts. Show one with `notifications.show` from `mantine-blocks`, which takes [Mantine's options](https://mantine.dev/x/notifications/), so your app doesn't install `@mantine/notifications`. When you give `BlocksProvider` a store of your own in `stores.notifications`, pass `useNotificationsStore()` as `notifications.show`'s second argument, as the blocks do.
 
 When rendering on a server, add Mantine's `ColorSchemeScript` as [Mantine's guide for your framework](https://mantine.dev/getting-started/) shows, and set `defaultFormats={{ locale: "en-US" }}` so dates and numbers format the same on the server and in the browser.

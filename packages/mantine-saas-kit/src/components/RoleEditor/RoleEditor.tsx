@@ -1,5 +1,6 @@
 import {
 	Alert,
+	Box,
 	Button,
 	type Factory,
 	factory,
@@ -14,8 +15,10 @@ import {
 import { IconLock } from "@tabler/icons-react";
 import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useRef, useState } from "react";
+import { CheckMatrix } from "../../shared/CheckMatrix";
+import matrixClasses from "../../shared/CheckMatrix.module.css";
 import { DialogFrame } from "../../shared/DialogFrame";
-import { PermissionMatrix, type PermissionMatrixPermission } from "../PermissionMatrix/PermissionMatrix";
+import type { PermissionMatrixPermission } from "../PermissionMatrix/PermissionMatrix";
 
 export interface RoleDraft {
 	name: string;
@@ -99,6 +102,14 @@ const defaultProps = {
 const emptyRole: RoleDraft = { name: "", description: "", permissions: [] };
 const noNames: string[] = [];
 const column = "role";
+
+const matrixStyles = (selector: "table" | "group" | "label" | "description") => ({
+	className: matrixClasses[selector] ?? "",
+	style: {},
+});
+
+const toggled = (permissions: string[], permission: string) =>
+	permissions.includes(permission) ? permissions.filter((value) => value !== permission) : [...permissions, permission];
 
 export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 	"use memo";
@@ -250,16 +261,20 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 					</Stack>
 
 					<Input.Wrapper label={permissionsLabel} labelElement="div">
-						<PermissionMatrix
-							roles={[{ value: column, label: name || newRoleLabel }]}
-							permissions={permissions}
-							value={{ [column]: role.permissions }}
-							onChange={(next) => setDraft({ ...role, permissions: next[column] ?? [] })}
-							readOnly={readOnly || pending}
-							withBorder={false}
-							permissionLabel={permissionLabel}
-							{...getStyles("permissions")}
-						/>
+						<Box {...getStyles("permissions")}>
+							<CheckMatrix
+								rows={permissions}
+								columns={[{ value: column, label: name || newRoleLabel }]}
+								rowsLabel={permissionLabel}
+								readOnly={readOnly || pending}
+								checked={(permission) => role.permissions.includes(permission.value)}
+								onToggle={(permission) =>
+									setDraft({ ...role, permissions: toggled(role.permissions, permission.value) })
+								}
+								checkboxLabel={(permission, roleColumn) => `${permission.label}, ${roleColumn.label}`}
+								getStyles={matrixStyles}
+							/>
+						</Box>
 					</Input.Wrapper>
 
 					{failure && (

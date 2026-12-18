@@ -8,7 +8,13 @@ import {
 } from "@mantine/core";
 import { DatesProvider, type DatesProviderSettings } from "@mantine/dates";
 import { Notifications } from "@mantine/notifications";
-import { MutationCache, QueryClient, QueryClientContext, QueryClientProvider } from "@tanstack/react-query";
+import {
+	MutationCache,
+	QueryClient,
+	type QueryClientConfig,
+	QueryClientContext,
+	QueryClientProvider,
+} from "@tanstack/react-query";
 import {
 	createContext,
 	type Dispatch,
@@ -133,11 +139,21 @@ function datesSettings(locale: string | undefined): Partial<DatesProviderSetting
 	};
 }
 
-/** A client whose mutations, every block's action among them, refresh the queries on screen once they succeed */
-function refreshingClient() {
-	const client: QueryClient = new QueryClient({
-		mutationCache: new MutationCache({ onSuccess: () => client.invalidateQueries() }),
-	});
+/** A TanStack Query client whose mutations, every block's action among them, refresh the queries on screen once they succeed, after the app's own `mutationCache` callbacks: for an app that brings its own client */
+export function createQueryClient(config: QueryClientConfig = {}) {
+	const mutationCache = config.mutationCache ?? new MutationCache();
+
+	const { onSuccess } = mutationCache.config;
+
+	const client = new QueryClient({ ...config, mutationCache });
+
+	mutationCache.config = {
+		...mutationCache.config,
+		onSuccess: async (...args) => {
+			await onSuccess?.(...args);
+			await client.invalidateQueries();
+		},
+	};
 
 	return client;
 }
@@ -176,7 +192,7 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const nested = useContext(NestedContext);
 	const outerClient = useContext(QueryClientContext);
 
-	const [ownClient] = useState(() => outerClient ?? refreshingClient());
+	const [ownClient] = useState(() => outerClient ?? createQueryClient());
 
 	const [theme, setTheme] = useSettingsPreference<ThemeOptions<H>>(
 		nested ? undefined : "theme",

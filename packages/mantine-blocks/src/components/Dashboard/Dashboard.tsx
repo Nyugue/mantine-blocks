@@ -231,7 +231,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 	useHotkeys([["mod+P", () => setMedium("preparing")]]);
 
-	const { pending, failure, run } = useAsyncAction(errorMessage);
+	const { pending, failure, run } = useAsyncAction(errorMessage, { readOnly: true });
 
 	const refresh = () =>
 		run(async () => {

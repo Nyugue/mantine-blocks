@@ -1,11 +1,13 @@
 import { Box, type BoxProps, Button, Group, Loader, Stack, Text } from "@mantine/core";
 import { useIntersection } from "@mantine/hooks";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
 import { useAsyncAction } from "./asyncAction";
 
 export interface LoadMoreProps extends BoxProps {
 	/** More items come after these */
 	hasMore?: boolean;
+	/** How many items the list shows: it loads again only once this has changed, so a load whose items haven't arrived yet isn't repeated */
+	itemCount: number;
 	/** Loads the next items when the end of the list scrolls into view, or from its button. It may be async, and shows the error if it throws. */
 	onLoadMore?: () => unknown;
 	loadMoreLabel: string;
@@ -18,6 +20,7 @@ export interface LoadMoreProps extends BoxProps {
 /** The end of a list that loads the next items as it scrolls into view */
 export function LoadMore({
 	hasMore,
+	itemCount,
 	onLoadMore,
 	loadMoreLabel,
 	loadingLabel,
@@ -25,6 +28,8 @@ export function LoadMore({
 	children,
 	...others
 }: LoadMoreProps) {
+	const loadedAt = useRef<number>(undefined);
+
 	const { ref, entry } = useIntersection();
 	const { pending, failure, run } = useAsyncAction(errorMessage, { readOnly: true });
 
@@ -33,11 +38,19 @@ export function LoadMore({
 
 	const loadMore = () => onLoadMore && run(onLoadMore);
 
-	useEffect(() => {
-		if (atEnd && canLoad && !failure) {
+	const loadAtEnd = useEffectEvent(() => {
+		if (canLoad && !failure && loadedAt.current !== itemCount) {
+			loadedAt.current = itemCount;
 			loadMore();
 		}
 	});
+
+	// Loads when the end comes into view, then again once the last load has finished and brought its items
+	useEffect(() => {
+		if (atEnd) {
+			loadAtEnd();
+		}
+	}, [atEnd]);
 
 	const content = () => {
 		if (pending) {

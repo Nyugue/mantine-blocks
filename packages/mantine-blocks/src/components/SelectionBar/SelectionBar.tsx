@@ -14,7 +14,7 @@ import {
 } from "@mantine/core";
 import { type ReactNode, useId, useState } from "react";
 import { formatNumber } from "../../core/format";
-import { useActions } from "../../hooks/useActions";
+import { useRegisterActions } from "../../hooks/useActions";
 import type { RecordSelection } from "../../hooks/useRecordSelection";
 import { type ActionForm, asks, confirmProps } from "../../shared/actions";
 import { useAsyncAction } from "../../shared/asyncAction";
@@ -23,6 +23,7 @@ import { useFormatSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
+import classes from "./SelectionBar.module.css";
 
 export type SelectionBarStylesNames = "root" | "label" | "divider" | "action" | "closeButton";
 
@@ -104,7 +105,7 @@ function BulkButton({ action, group, errorMessage, getStyles }: BulkButtonProps)
 
 	const trigger = () => (asks(action) ? setConfirming(true) : run(() => act({})));
 
-	useActions(group === undefined ? [] : [{ id, label, icon, group, disabledReason, run: trigger }]);
+	useRegisterActions(group === undefined ? [] : [{ id, label, icon, group, disabledReason, run: trigger }]);
 
 	const button = (onClick?: () => void) => (
 		<Button
@@ -177,7 +178,7 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 
 	const getStyles = useStyles<SelectionBarFactory>({
 		name: "SelectionBar",
-		classes: {},
+		classes,
 		props,
 		className,
 		style,
@@ -231,4 +232,5 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 	);
 });
 
+SelectionBar.classes = classes;
 SelectionBar.displayName = "mantine-blocks/SelectionBar";

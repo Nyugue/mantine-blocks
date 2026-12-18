@@ -1,5 +1,7 @@
+/* The message keeps a readable width, and the action drops under it when the banner is narrower */
 .message {
 	--mantine-color-anchor: currentColor;
+	flex: 1 1 16rem;
 }
 
 .message a {

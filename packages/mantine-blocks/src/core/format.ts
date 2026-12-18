@@ -16,6 +16,11 @@ function toDate(value: DateLike | Empty) {
 	return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
+/** A `YYYY-MM-DD` string is a calendar day, read as UTC midnight: it shows the same day in every time zone */
+function zoneOf(value: DateLike | Empty, timeZone?: string) {
+	return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? "UTC" : timeZone;
+}
+
 const isNumber = (value: number | Empty): value is number => value != null && Number.isFinite(value);
 
 export function currencyFractionDigits(currency: string, locale?: string) {
@@ -85,7 +90,11 @@ export function formatExactDate(value: DateLike | Empty, locale?: string, timeZo
 	const date = toDate(value);
 
 	return date
-		? new Intl.DateTimeFormat(locale, { dateStyle: "full", timeStyle: "long", timeZone }).format(date)
+		? new Intl.DateTimeFormat(locale, {
+				dateStyle: "full",
+				timeStyle: "long",
+				timeZone: zoneOf(value, timeZone),
+			}).format(date)
 		: undefined;
 }
 
@@ -97,6 +106,7 @@ export function formatDate(
 	{ dateFormat = "medium", hourCycle }: DateFormatOptions = {},
 ) {
 	const date = toDate(value);
+	const zone = zoneOf(value, timeZone);
 
 	if (!date) {
 		return emptyValue;
@@ -111,15 +121,17 @@ export function formatDate(
 	};
 
 	if (dateFormat === "iso" && format !== "time") {
-		const day = dayKey(date, timeZone);
+		const day = dayKey(date, zone);
 
-		return format === "date" ? day : `${day} ${new Intl.DateTimeFormat(locale, { ...time, timeZone }).format(date)}`;
+		return format === "date"
+			? day
+			: `${day} ${new Intl.DateTimeFormat(locale, { ...time, timeZone: zone }).format(date)}`;
 	}
 
 	return new Intl.DateTimeFormat(locale, {
 		...(format !== "time" && dateFormat !== "iso" && datePartOptions[dateFormat]),
 		...(format !== "date" && time),
-		timeZone,
+		timeZone: zone,
 	}).format(date);
 }
 
@@ -287,7 +299,9 @@ export function daysBetween(from: DateLike | Empty, to: DateLike | Empty, timeZo
 		return null;
 	}
 
-	return Math.round((Date.parse(dayKey(end, timeZone)) - Date.parse(dayKey(start, timeZone))) / 86_400_000);
+	return Math.round(
+		(Date.parse(dayKey(end, zoneOf(to, timeZone))) - Date.parse(dayKey(start, zoneOf(from, timeZone)))) / 86_400_000,
+	);
 }
 
 /** Items with an invalid date are left out */
@@ -299,13 +313,14 @@ export function groupByDay<Item>(
 	const groups = new Map<string, { day: string; date: Date; items: Item[] }>();
 
 	for (const item of items) {
-		const date = toDate(getDate(item));
+		const value = getDate(item);
+		const date = toDate(value);
 
 		if (!date) {
 			continue;
 		}
 
-		const day = dayKey(date, timeZone);
+		const day = dayKey(date, zoneOf(value, timeZone));
 		const group = groups.get(day);
 
 		if (group) {
@@ -323,13 +338,14 @@ export function formatDayLabel(
 	{ now = Date.now(), locale, timeZone }: { now?: number; locale?: string; timeZone?: string } = {},
 ) {
 	const date = toDate(value);
+	const zone = zoneOf(value, timeZone);
 
 	if (!date) {
 		return emptyValue;
 	}
 
 	const today = dayKey(new Date(now), timeZone);
-	const day = dayKey(date, timeZone);
+	const day = dayKey(date, zone);
 	const daysAgo = Math.round((Date.parse(today) - Date.parse(day)) / 86_400_000);
 
 	if (daysAgo >= -1 && daysAgo <= 1) {
@@ -339,14 +355,14 @@ export function formatDayLabel(
 	}
 
 	if (daysAgo > 1 && daysAgo < 7) {
-		return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone }).format(date);
+		return new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: zone }).format(date);
 	}
 
 	return new Intl.DateTimeFormat(locale, {
 		day: "numeric",
 		month: "long",
 		...(day.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }),
-		timeZone,
+		timeZone: zone,
 	}).format(date);
 }
 

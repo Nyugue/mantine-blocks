@@ -15,7 +15,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { IconTool } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
-import { useActions } from "../../hooks/useActions";
+import { useRegisterActions } from "../../hooks/useActions";
 import type { Shortcut } from "../ShortcutHint/ShortcutHint";
 
 export interface DevToolsPanel {
@@ -74,7 +74,7 @@ export const DevTools = factory<DevToolsFactory>((_props) => {
 	const [opened, { toggle, close }] = useDisclosure(false);
 	const [tab, setTab] = useState<string | null>(null);
 
-	useActions([
+	useRegisterActions([
 		{
 			id: "mantine-blocks/dev-tools",
 			label,

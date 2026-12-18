@@ -14,24 +14,36 @@
 	min-height: calc(1.875rem * var(--mantine-scale));
 }
 
+/* The description takes only the room left over, and the title shrinks once it's gone: the status never does */
 .heading {
 	grid-area: heading;
 	min-width: 0;
+
+	& > * {
+		flex: none;
+	}
 }
 
 .title {
+	flex: 0 1 auto;
+	min-width: 0;
 	font-size: var(--mantine-font-size-sm);
 	font-weight: 500;
 	line-height: var(--mantine-line-height-sm);
 }
 
 .description {
+	flex: 1 1 0;
 	min-width: 0;
 }
 
+/* The main action keeps its label: the others fold into the menu first */
 .actions {
 	grid-area: actions;
-	min-width: 0;
+
+	& > * {
+		flex: none;
+	}
 }
 
 .overflow {

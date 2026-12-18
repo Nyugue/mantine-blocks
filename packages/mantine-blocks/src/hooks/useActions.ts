@@ -4,18 +4,24 @@ import { type Action, ActionStoreContext, type ActionsSnapshot } from "../shared
 import { useMutate } from "../shared/asyncAction";
 import { hotkeysOf, useRegisterShortcuts } from "../shared/shortcuts";
 
+/** Registers an app's commands with the palette and their shortcuts, each run as a mutation so the queries on screen refresh once it succeeds */
 export function useActions(registered: Action[]) {
+	const mutate = useMutate();
+
+	useRegisterActions(
+		registered.map((action) => {
+			const { run } = action;
+
+			return run ? { ...action, run: () => mutate(run) } : action;
+		}),
+	);
+}
+
+/** Registers a block's own actions as they are: their runs already go through `useAsyncAction`, or only open a dialog */
+export function useRegisterActions(actions: Action[]) {
 	const store = use(ActionStoreContext);
 
 	const scope = useId();
-
-	const mutate = useMutate();
-
-	const actions = registered.map((action) => {
-		const { run } = action;
-
-		return run ? { ...action, run: () => mutate(run) } : action;
-	});
 
 	useHotkeys(
 		actions.flatMap(({ id, shortcut, disabledReason, run }) =>

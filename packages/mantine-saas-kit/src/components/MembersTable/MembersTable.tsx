@@ -362,7 +362,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					title: lastActiveLabel,
 					sortable,
 					hidden: !withLastActive,
-					visibleFrom: "md",
+					visibleFrom: "xs",
 					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
 				},
 				...extraColumns.map(

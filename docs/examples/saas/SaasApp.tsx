@@ -152,10 +152,7 @@ function AppLayout() {
 				<WorkspaceSwitcher
 					workspaces={workspaces.data ?? []}
 					value={workspace.data ?? null}
-					onChange={async (id) => {
-						await api.workspaces.switch(id);
-						await queryClient.invalidateQueries();
-					}}
+					onChange={(id) => api.workspaces.switch(id)}
 				/>
 			}
 			banner={
@@ -168,11 +165,7 @@ function AppLayout() {
 						<PaymentFailedBanner
 							amount={subscription.data.failedPayment.amount}
 							suspendsAt={subscription.data.failedPayment.suspendsAt}
-							onUpdatePayment={async () => {
-								await api.billing.updatePaymentMethod();
-								await queryClient.invalidateQueries({ queryKey: ["subscription"] });
-								await queryClient.invalidateQueries({ queryKey: ["payment-method"] });
-							}}
+							onUpdatePayment={() => api.billing.updatePaymentMethod()}
 						/>
 					)}
 				</>

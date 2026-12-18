@@ -109,7 +109,7 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 	});
 
 	const [password, setPassword] = useState("");
-	const [weak, setWeak] = useState(false);
+	const [submitted, setSubmitted] = useState(false);
 
 	const passwordInput = useRef<HTMLInputElement>(null);
 
@@ -117,15 +117,18 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 	const { linkComponent: Link } = useBlocksSettings();
 	const submission = useAsyncAction(errorMessage);
 
+	const strong = password !== "" && passwordRules.every((rule) => rule.test(password));
+	const weak = submitted && !strong;
+
 	const submit = () => {
-		if (password === "" || !passwordRules.every((rule) => rule.test(password))) {
-			setWeak(true);
+		setSubmitted(true);
+
+		if (!strong) {
 			passwordInput.current?.focus();
 
 			return;
 		}
 
-		setWeak(false);
 		submission.run(async () => {
 			await onSubmit(password);
 

@@ -191,7 +191,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	const [chosen, setChosen] = useState<SignInMethod | null>(null);
 	const [email, setEmail] = useState(defaultEmail ?? "");
 	const [password, setPassword] = useState("");
-	const [problem, setProblem] = useState<"email" | "password" | null>(null);
+	const [submitted, setSubmitted] = useState(false);
 	const [sentTo, setSentTo] = useState<string | null>(null);
 
 	const emailInput = useRef<HTMLInputElement>(null);
@@ -231,6 +231,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 		return method === "password" && password === "" ? "password" : null;
 	};
 
+	const problem = submitted ? findProblem() : null;
+
 	const submit = () => {
 		if (!onSubmit) {
 			return;
@@ -238,7 +240,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 
 		const found = findProblem();
 
-		setProblem(found);
+		setSubmitted(true);
 
 		if (found) {
 			(found === "email" ? emailInput : passwordInput).current?.focus();
