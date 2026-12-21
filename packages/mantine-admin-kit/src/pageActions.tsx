@@ -6,15 +6,20 @@ import {
 	useAuthProvider,
 	useCanAccess,
 	useDataProvider,
-	useDeleteController,
+	useDelete,
+	useGetRecordRepresentation,
+	useGetResourceLabel,
 	useNotify,
 	useRecordContext,
+	useRedirect,
 	useRefresh,
 	useResourceContext,
 	useResourceDefinition,
 	useTranslate,
+	useUnselect,
 } from "ra-core";
-import { useDefinitionOf } from "./defineResource";
+import { useDefinitionOf, useResourceName } from "./defineResource";
+import { representationText } from "./record";
 import { isCommand, useActionFields, useActionForm } from "./resourceActions";
 import { useCreatePath } from "./routes";
 
@@ -37,6 +42,17 @@ export function useCreateAction(): PageAction[] {
 			href: createPath({ resource, type: "create" }),
 		},
 	];
+}
+
+export function useListLink(resource: string) {
+	const { hasList } = useResourceDefinition({ resource });
+	const { canAccess } = useCanAccess({ action: "list", resource, enabled: hasList });
+	const getResourceLabel = useGetResourceLabel();
+	const createPath = useCreatePath();
+
+	return hasList && canAccess
+		? { label: getResourceLabel(resource, 2), href: createPath({ resource, type: "list" }) }
+		: undefined;
 }
 
 export function useCollectionActions(): PageAction[] {
@@ -66,6 +82,7 @@ export function useCollectionActions(): PageAction[] {
 			return {
 				...shared,
 				confirm: action.confirm,
+				cancelLabel: action.cancelLabel,
 				fields: actionFields(action),
 				defaultValues: action.defaultValues,
 				run: async (values: Record<string, unknown> = {}) => {
@@ -102,11 +119,16 @@ export function useEditAction(enabled: boolean) {
 
 export function useDeleteAction(enabled: boolean): PageAction[] {
 	const resource = useResourceContext() as string;
+	const record = useRecordContext();
 	const { canAccess } = useCanAccess({ action: "delete", resource, enabled });
 	const translate = useTranslate();
-	const { handleDelete } = useDeleteController({ resource });
+	const resourceName = useResourceName();
+	const getRecordRepresentation = useGetRecordRepresentation(resource);
+	const unselect = useUnselect(resource);
+	const redirect = useRedirect();
+	const [deleteOne] = useDelete();
 
-	if (!canAccess) {
+	if (!canAccess || !record) {
 		return [];
 	}
 
@@ -116,7 +138,24 @@ export function useDeleteAction(enabled: boolean): PageAction[] {
 			label: translate("ra.action.delete"),
 			icon: <IconTrash size="1em" />,
 			tone: "danger",
-			run: handleDelete,
+			title: translate("ra.message.delete_title", {
+				name: resourceName(resource, 1),
+				recordRepresentation: representationText(getRecordRepresentation(record), `#${record.id}`),
+			}),
+			confirm: translate("ra.message.delete_content", { name: resourceName(resource, 1) }),
+			run: () =>
+				deleteOne(
+					resource,
+					{ id: record.id, previousData: record },
+					{
+						mutationMode: "pessimistic",
+						returnPromise: true,
+						onSuccess: () => {
+							unselect([record.id], true);
+							redirect("list", resource);
+						},
+					},
+				),
 		},
 	];
 }
@@ -156,15 +195,16 @@ export function useRecordPage(resource: string) {
 
 export function useRecordActions<RecordType extends RaRecord>(
 	page: "show" | "edit",
-	actions: PageAction[] | ((record: RecordType) => PageAction[]) | undefined,
+	actions: PageAction[] | ((record: RecordType, actions: PageAction[]) => PageAction[]) | undefined,
 ): PageAction[] {
 	const resource = useResourceContext() as string;
 	const record = useRecordContext<RecordType>();
 	const definition = useDefinitionOf(resource);
 	const { hasShow } = useResourceDefinition({ resource });
-	const built = actions === undefined && definition !== undefined && (page === "show" || !hasShow);
+	const adds = !Array.isArray(actions);
+	const built = adds && definition !== undefined && (page === "show" || !hasShow);
 	const deleteAction = useDeleteAction(built && definition.delete !== false);
-	const editAction = useEditAction(actions === undefined && page === "show");
+	const editAction = useEditAction(adds && page === "show");
 	const actionForm = useActionForm(definition ?? { name: resource, fields: [] });
 	const isAllowed = useAllowedActions(resource, Object.keys(definition?.actions ?? {}), built ? record : undefined);
 
@@ -172,36 +212,35 @@ export function useRecordActions<RecordType extends RaRecord>(
 		return [];
 	}
 
-	if (actions !== undefined) {
-		return typeof actions === "function" ? actions(record) : actions;
+	if (Array.isArray(actions)) {
+		return actions;
 	}
 
 	const edit = page === "show" ? editAction(record) : [];
+	const defaults = built
+		? [
+				...(definition.delete === false ? [] : deleteAction),
+				...edit,
+				...Object.entries(definition.actions ?? {})
+					.filter(([name, action]) => isAllowed(name) && !action.hidden?.(record))
+					.map(([name, action]): PageAction => {
+						const { label, icon, tone } = action;
+						const shared = {
+							id: `${definition.name}.${name}`,
+							label,
+							icon,
+							tone,
+							disabledReason: action.disabledReason?.(record),
+						};
 
-	if (!built) {
-		return edit;
-	}
+						if (!isCommand(action)) {
+							return { ...shared, href: action.href(record), target: action.target };
+						}
 
-	return [
-		...(definition.delete === false ? [] : deleteAction),
-		...edit,
-		...Object.entries(definition.actions ?? {})
-			.filter(([name]) => isAllowed(name))
-			.map(([name, action]): PageAction => {
-				const { label, icon, tone } = action;
-				const shared = {
-					id: `${definition.name}.${name}`,
-					label,
-					icon,
-					tone,
-					disabledReason: action.disabledReason?.(record),
-				};
+						return { ...shared, ...actionForm(action, [record]) };
+					}),
+			]
+		: edit;
 
-				if (!isCommand(action)) {
-					return { ...shared, href: action.href(record), target: action.target };
-				}
-
-				return { ...shared, ...actionForm(action, [record]) };
-			}),
-	];
+	return actions ? actions(record, defaults) : defaults;
 }

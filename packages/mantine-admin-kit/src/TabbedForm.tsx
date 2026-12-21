@@ -1,4 +1,5 @@
 import { FormGroupContextProvider, useFormGroup, useSplatPathBase } from "ra-core";
+import { type ReactNode, useCallback, useEffect, useRef } from "react";
 import { useFormState } from "react-hook-form";
 import {
 	RecordTabButton,
@@ -6,9 +7,11 @@ import {
 	type RecordTabProps,
 	RecordTabs,
 	type RecordTabsProps,
+	useOpenedTab,
 	useTabPart,
 	useTabValue,
 } from "./RecordTabs";
+import { FocusFieldContext } from "./ResourceInput";
 import { SimpleForm, type SimpleFormProps } from "./SimpleForm";
 
 export interface TabbedFormProps extends SimpleFormProps, Pick<RecordTabsProps, "syncWithLocation"> {}
@@ -31,13 +34,46 @@ export function TabbedForm({ children, syncWithLocation, ...props }: TabbedFormP
 }
 
 export function TabbedFormTab({ children, ...props }: TabbedFormTabProps) {
-	const value = useTabValue();
+	return useTabPart() === "tab" ? <FormTabButton {...props} /> : <FormTabPanel>{children}</FormTabPanel>;
+}
 
-	return useTabPart() === "tab" ? (
-		<FormTabButton {...props} />
-	) : (
+function FormTabPanel({ children }: { children?: ReactNode }) {
+	const pending = useRef<HTMLElement | null>(null);
+
+	const value = useTabValue();
+	const { opened, open } = useOpenedTab();
+
+	const shown = opened === value;
+
+	const focusField = useCallback(
+		(element: HTMLElement) => {
+			if (shown) {
+				element.focus();
+
+				return;
+			}
+
+			if (!pending.current) {
+				open(value);
+			}
+
+			pending.current = element;
+		},
+		[shown, open, value],
+	);
+
+	useEffect(() => {
+		if (shown && pending.current) {
+			pending.current.focus();
+			pending.current = null;
+		}
+	}, [shown]);
+
+	return (
 		<FormGroupContextProvider name={value}>
-			<RecordTabPanel>{children}</RecordTabPanel>
+			<FocusFieldContext value={focusField}>
+				<RecordTabPanel>{children}</RecordTabPanel>
+			</FocusFieldContext>
 		</FormGroupContextProvider>
 	);
 }

@@ -31,6 +31,7 @@ export * from "./components/DateFilter/index.js";
 export * from "./components/DateRangeInput/index.js";
 export * from "./components/DateRangePicker/index.js";
 export * from "./components/DateText/index.js";
+export * from "./components/DetailPage/index.js";
 export * from "./components/DevTools/index.js";
 export * from "./components/DiffView/index.js";
 export * from "./components/DurationFilter/index.js";

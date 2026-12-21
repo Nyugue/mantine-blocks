@@ -42,7 +42,7 @@ export interface ResetPasswordCardProps
 	submitLabel?: string;
 	/** @default "Back to sign in" */
 	signInLabel?: string;
-	/** Toast once the password is saved @default "Your password is changed." */
+	/** A toast once the password is saved */
 	successMessage?: ReactNode;
 	/** Shown when `onSubmit` throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
@@ -63,7 +63,6 @@ const defaultProps = {
 	weakPasswordMessage: "Choose a password that meets every rule",
 	submitLabel: "Save the password",
 	signInLabel: "Back to sign in",
-	successMessage: "Your password is changed.",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ResetPasswordCardProps>;
 

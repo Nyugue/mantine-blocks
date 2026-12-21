@@ -1,18 +1,30 @@
 import { type Factory, genericFactory, Stack, useProps } from "@mantine/core";
-import { type PageAction, PageHeader } from "mantine-blocks";
+import {
+	type PageAction,
+	PageHeader,
+	SavedViews,
+	useFieldTypes,
+	useFormatSettings,
+	type ViewControls,
+	type ViewState,
+} from "mantine-blocks";
 import {
 	InfiniteListBase,
 	type InfiniteListBaseProps,
 	ListBase,
 	type ListBaseProps,
 	type RaRecord,
+	type SortPayload,
 	useGetResourceLabel,
 	useListContext,
 	useResourceContext,
+	useTranslate,
 } from "ra-core";
-import { type ReactNode, use } from "react";
-import { useDefinitionOf } from "./defineResource";
+import { type ReactNode, use, useState } from "react";
+import { ListStorageKeyContext } from "./DataTable";
+import { type ResourceDefinition, useDefinitionOf } from "./defineResource";
 import { PageFavorite } from "./favorites";
+import { type FilterValues, toFilterState, toFilterValues } from "./filterValues";
 import classes from "./List.module.css";
 import { useCollectionActions, useCreateAction } from "./pageActions";
 import { AdminPagesContext } from "./pages";
@@ -37,6 +49,16 @@ export type ListFactory = Factory<{
 }>;
 
 const defaultProps = { perPage: 25 } satisfies Partial<ListProps>;
+
+const idOrder: SortPayload = { field: "id", order: "ASC" };
+
+type ListParams = Pick<ViewState, "search" | "where" | "sort" | "pageSize">;
+
+interface ListDefaults {
+	filter?: FilterValues;
+	sort: SortPayload;
+	perPage?: number;
+}
 
 /** A list page: loads the resource's records for the `DataTable` inside, in pages or as it scrolls, as `Admin`'s `pagination` says */
 export const List = genericFactory<ListFactory>((_props) => {
@@ -71,9 +93,14 @@ function ListPage({
 	...props
 }: ListProps & { infinite: boolean }) {
 	const definition = useDefinitionOf(useResourceContext(props));
+	const defaults = {
+		filter: props.filterDefaultValues,
+		sort: sort ?? definition?.sort ?? idOrder,
+		perPage: props.perPage,
+	};
 
 	const view = (
-		<ListView title={title} actions={actions}>
+		<ListView title={title} actions={actions} definition={definition} defaults={defaults}>
 			{children}
 		</ListView>
 	);
@@ -93,12 +120,98 @@ function ListPage({
 	);
 }
 
-function ListView({ title, actions, children }: Pick<ListProps, "title" | "actions" | "children">) {
+function useListView(definition: ResourceDefinition | undefined, defaults: ListDefaults) {
+	const [chosen, setChosen] = useState<string>();
+	const [sent, setSent] = useState<{ params: ListParams; over: string }>();
+
+	const { filterValues, setFilters, sort, setSort, page, perPage, setPerPage } = useListContext();
+	const fieldType = useFieldTypes();
+	const [{ currency }] = useFormatSettings();
+
+	const listed = JSON.stringify([filterValues, sort, perPage]);
+
+	if (sent && sent.over !== listed) {
+		setSent(undefined);
+	}
+
+	const fields = definition?.fields.filter((field) => field.filterable) ?? [];
+	const mapping = { fieldType, currency };
+	const state: ViewState = {
+		...toFilterState(filterValues, fields, mapping),
+		sort: { field: sort.field, direction: sort.order === "DESC" ? "desc" : "asc" },
+		pageSize: perPage,
+		...sent?.params,
+		page,
+		view: chosen,
+	};
+
+	const view: Pick<ViewControls, "state" | "update" | "reset"> = {
+		state,
+		update: (change) => {
+			const next = { ...state, ...change };
+			const filtering = "search" in change || "where" in change;
+
+			if (filtering) {
+				setFilters(toFilterValues(next, filterValues, fields, mapping));
+			}
+
+			if (change.sort) {
+				setSort({ field: change.sort.field, order: change.sort.direction === "desc" ? "DESC" : "ASC" });
+			}
+
+			if (change.pageSize !== undefined) {
+				setPerPage(change.pageSize);
+			}
+
+			if (filtering || change.sort || change.pageSize !== undefined) {
+				setSent({
+					params: { search: next.search, where: next.where, sort: next.sort, pageSize: next.pageSize },
+					over: listed,
+				});
+			}
+
+			if ("view" in change) {
+				setChosen(change.view);
+			}
+		},
+		reset: () => {
+			setFilters(defaults.filter ?? {});
+			setSort(defaults.sort);
+
+			if (defaults.perPage !== undefined) {
+				setPerPage(defaults.perPage);
+			}
+
+			setSent(undefined);
+			setChosen(undefined);
+		},
+	};
+
+	return view;
+}
+
+function ListView({
+	title,
+	actions,
+	definition,
+	defaults,
+	children,
+}: Pick<ListProps, "title" | "actions" | "children"> & {
+	definition: ResourceDefinition | undefined;
+	defaults: ListDefaults;
+}) {
 	const { defaultTitle, resource } = useListContext();
 	const getResourceLabel = useGetResourceLabel();
+	const translate = useTranslate();
 	const createPath = useCreatePath();
 	const createAction = useCreateAction();
 	const collectionActions = useCollectionActions();
+	const view = useListView(definition, defaults);
+
+	const storageKey = `mantine-admin-kit.list.${resource}`;
+	const columns = (definition?.columns ?? definition?.fields.map(({ name }) => name) ?? []).map((accessor) => ({
+		accessor,
+	}));
 
 	return (
 		<Stack gap="sm" className={classes.page}>
@@ -108,7 +221,15 @@ function ListView({ title, actions, children }: Pick<ListProps, "title" | "actio
 				status={<PageFavorite label={getResourceLabel(resource, 2)} href={createPath({ resource, type: "list" })} />}
 				actions={actions ?? [...collectionActions, ...createAction]}
 			/>
-			{children}
+			<SavedViews
+				view={view}
+				storageKey={storageKey}
+				dataTable={{ columns, storageKey }}
+				cancelLabel={translate("ra.action.cancel")}
+				submitLabel={translate("ra.action.save")}
+				errorMessage={translate("ra.notification.http_error")}
+			/>
+			<ListStorageKeyContext value={storageKey}>{children}</ListStorageKeyContext>
 		</Stack>
 	);
 }

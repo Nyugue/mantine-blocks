@@ -5,6 +5,7 @@ import {
 	type AppShellStylesNames,
 	Box,
 	Burger,
+	Button,
 	type Factory,
 	factory,
 	Group,
@@ -18,8 +19,8 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
-import { IconSearch } from "@tabler/icons-react";
-import { cloneElement, type ReactElement, type ReactNode, useEffect, useRef } from "react";
+import { IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconSearch } from "@tabler/icons-react";
+import { cloneElement, type MouseEvent, type ReactElement, type ReactNode, useEffect, useId, useRef } from "react";
 import { type AppFrameOptions, useAppFrame } from "../../hooks/useAppFrame";
 import { CommandPalette } from "../CommandPalette/CommandPalette";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
@@ -27,7 +28,7 @@ import { currentItem, SidebarNav, type SidebarNavProps, type SidebarNavSection }
 import type { UserMenuProps } from "../UserMenu/UserMenu";
 import classes from "./AppFrame.module.css";
 
-export type AppFrameStylesNames = AppShellStylesNames | "title" | "banner" | "content";
+export type AppFrameStylesNames = AppShellStylesNames | "title" | "banner" | "content" | "skipLink";
 
 export interface AppFrameProps
 	extends AppFrameOptions,
@@ -58,9 +59,9 @@ export interface AppFrameProps
 	onNavigate?: SidebarNavProps["onNavigate"];
 	/** A `TenantSwitcher` in place of the title, which the frame shows as its avatar while the sidebar is collapsed */
 	switcher?: ReactElement<{ collapsed?: boolean }>;
-	/** A `CommandPalette` without a trigger, in place of the frame's own: the frame gives it a search icon beside the sidebar's toggle, and the sidebar's sections as places unless it has `navigation` of its own */
+	/** A `CommandPalette` without a trigger, in place of the frame's own: the frame gives it a search button beside the sidebar's toggle, and the sidebar's sections as places unless it has `navigation` of its own */
 	search?: ReactElement<{ children?: ReactNode; navigation?: SidebarNavSection[]; shortcut?: Shortcut | null }>;
-	/** Shows the search icon and its ⌘K palette, of the sidebar's places and the page's actions @default true */
+	/** Shows the search button and its ⌘K palette, of the sidebar's places and the page's actions @default true */
 	withSearch?: boolean;
 	/** A `UserMenu` at the bottom of the sidebar, which the frame shows with the user's name unless the sidebar is collapsed */
 	userMenu?: ReactElement<Pick<UserMenuProps, "position" | "withName">>;
@@ -72,6 +73,8 @@ export interface AppFrameProps
 	children?: ReactNode;
 	/** @default "Search" */
 	searchLabel?: string;
+	/** The first link a keyboard reaches, shown once focused, which moves the focus to the page @default "Skip to content" */
+	skipLinkLabel?: string;
 	/** Accessible name of the navigation at the bottom @default "Secondary navigation" */
 	bottomNavigationLabel?: string;
 	/** Accessible name of the sidebar, which holds the navigations @default "Sidebar" */
@@ -91,6 +94,7 @@ const defaultProps = {
 	variant: "inset",
 	padding: "lg",
 	searchLabel: "Search",
+	skipLinkLabel: "Skip to content",
 	withSearch: true,
 	bottomNavigationLabel: "Secondary navigation",
 	sidebarLabel: "Sidebar",
@@ -117,6 +121,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		devTools,
 		children,
 		searchLabel,
+		skipLinkLabel,
 		bottomNavigationLabel,
 		sidebarLabel,
 		headerHeight,
@@ -162,6 +167,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 	});
 
 	const content = useRef<HTMLDivElement>(null);
+	const contentId = useId();
 
 	const frame = useAppFrame({
 		sidebarWidth,
@@ -195,16 +201,15 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 		onNavigate?.(item, event);
 	};
 
+	const skipToContent = (event: MouseEvent<HTMLAnchorElement>) => {
+		event.preventDefault();
+		content.current?.focus();
+	};
+
 	const palette = search ?? (withSearch ? <CommandPalette /> : undefined);
 	const shortcut = palette?.props.shortcut === undefined ? "mod+K" : palette.props.shortcut;
 
-	const trigger = rail ? (
-		<Tooltip label={searchLabel} position="right">
-			<ActionIcon variant="subtle" color="neutral" c="dimmed" mx="auto" display="flex" aria-label={searchLabel}>
-				<IconSearch size="1rem" aria-hidden />
-			</ActionIcon>
-		</Tooltip>
-	) : (
+	const trigger = (
 		<Tooltip
 			label={
 				<Group gap="xs" wrap="nowrap">
@@ -212,14 +217,45 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 					{shortcut && <ShortcutHint keys={shortcut} />}
 				</Group>
 			}
+			position={rail ? "right" : undefined}
 		>
-			<ActionIcon variant="subtle" color="neutral" c="dimmed" size="input-xs" aria-label={searchLabel}>
+			<ActionIcon variant="subtle" color="neutral" c="dimmed" aria-label={searchLabel}>
 				<IconSearch size="1rem" aria-hidden />
 			</ActionIcon>
 		</Tooltip>
 	);
 
-	const sidebarBurger = <Burger {...frame.burger} size="1rem" color="dimmed" />;
+	const toggleLabel = frame.burger["aria-label"];
+
+	const sidebarToggle = frame.phone ? (
+		<Burger {...frame.burger} size="1rem" color="dimmed" />
+	) : (
+		<Tooltip
+			label={
+				<Group gap="xs" wrap="nowrap">
+					{toggleLabel}
+					<ShortcutHint keys="mod+B" />
+				</Group>
+			}
+			position={rail ? "right" : undefined}
+		>
+			<ActionIcon
+				variant="subtle"
+				color="neutral"
+				c="dimmed"
+				aria-label={toggleLabel}
+				aria-expanded={frame.burger["aria-expanded"]}
+				onClick={frame.burger.onClick}
+			>
+				{rail ? (
+					<IconLayoutSidebarLeftExpand size="1rem" aria-hidden />
+				) : (
+					<IconLayoutSidebarLeftCollapse size="1rem" aria-hidden />
+				)}
+			</ActionIcon>
+		</Tooltip>
+	);
+
 	const searchTrigger =
 		palette &&
 		cloneElement(palette, {
@@ -240,6 +276,10 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 			{...getStyles("root")}
 			{...others}
 		>
+			<Button component="a" href={`#${contentId}`} onClick={skipToContent} {...getStyles("skipLink")}>
+				{skipLinkLabel}
+			</Button>
+
 			{frame.phone && (
 				<AppShell.Header {...getStyles("header")}>
 					<Group h="100%" px="md" gap="sm" wrap="nowrap">
@@ -255,11 +295,11 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				<AppShell.Section {...getStyles("section")}>
 					{rail ? (
 						<>
-							<Group mb="sm" justify="center" wrap="nowrap">
-								{sidebarBurger}
-							</Group>
-							{switcher && <Box mb="sm">{cloneElement(switcher, { collapsed: true })}</Box>}
-							{searchTrigger}
+							<Stack mb="sm" gap="xs" align="center">
+								{sidebarToggle}
+								{searchTrigger}
+							</Stack>
+							{switcher && cloneElement(switcher, { collapsed: true })}
 						</>
 					) : (
 						<Group gap="xs" wrap="nowrap">
@@ -272,10 +312,8 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 									</Text>
 								)}
 							</Box>
-							<Group gap={0} wrap="nowrap">
-								{searchTrigger}
-								{sidebarBurger}
-							</Group>
+							{searchTrigger}
+							{sidebarToggle}
 						</Group>
 					)}
 				</AppShell.Section>
@@ -333,7 +371,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 						{banner}
 					</div>
 				)}
-				<div ref={content} {...getStyles("content")}>
+				<div ref={content} id={contentId} tabIndex={-1} {...getStyles("content")}>
 					{children}
 				</div>
 			</AppShell.Main>

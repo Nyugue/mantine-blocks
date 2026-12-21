@@ -48,6 +48,17 @@
 	border-bottom: 1px solid var(--paper-border-color);
 }
 
+.root:where([data-list-only]) {
+	& .list {
+		flex: 1;
+		border-inline-end: 0;
+	}
+
+	& .detail {
+		display: none;
+	}
+}
+
 @container (max-width: 40em) {
 	.list {
 		width: 100%;

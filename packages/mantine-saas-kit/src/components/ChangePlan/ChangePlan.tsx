@@ -13,7 +13,7 @@ export type PlanChangePreview = Pick<PlanChangeSummaryProps, "from" | "to" | "li
 export interface ChangePlanProps extends DialogStateProps, StylesApiProps<ChangePlanFactory> {
 	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
-	/** The plans to pick from */
+	/** The plans to pick from, shown without their `badge` */
 	plans: PricingPlan[];
 	/** Billing intervals to switch between, such as monthly and yearly, shown over the plans */
 	intervals?: { value: string; label: string }[];
@@ -136,7 +136,10 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 		clearFailure();
 	};
 
-	const pick = async (plan: PricingPlan, interval: string | undefined) => {
+	const shownPlans = plans.map((plan) => ({ ...plan, badge: undefined }));
+
+	const pick = async (shown: PricingPlan, interval: string | undefined) => {
+		const plan = plans.find(({ id }) => id === shown.id) ?? shown;
 		const summary = await preview(plan, interval);
 
 		setChoice({ plan, interval, summary, session });
@@ -192,7 +195,7 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 				) : (
 					<PricingTable
 						{...pricingTableProps}
-						plans={plans}
+						plans={shownPlans}
 						intervals={intervals}
 						interval={shownInterval}
 						onIntervalChange={setShownInterval}

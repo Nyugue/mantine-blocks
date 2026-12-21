@@ -7,7 +7,7 @@ export {
 	defineResource,
 	type ResourceAction,
 	type ResourceDefinition,
-	type ResourceFormSection,
+	type ResourceSection,
 } from "./defineResource";
 export { Edit, type EditProps } from "./Edit";
 export { Home } from "./Home";

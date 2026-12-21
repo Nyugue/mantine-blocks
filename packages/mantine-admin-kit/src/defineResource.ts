@@ -1,6 +1,12 @@
 import type { FieldDefinition, FieldPath, Tone } from "mantine-blocks";
-import { type DataProvider, useResourceContext, useResourceDefinitions } from "ra-core";
-import { type ComponentType, createContext, createElement, type ReactNode, use } from "react";
+import {
+	type DataProvider,
+	useGetResourceLabel,
+	useResourceContext,
+	useResourceDefinitions,
+	useTranslate,
+} from "ra-core";
+import { type ComponentType, createContext, createElement, type ReactNode, use, useCallback } from "react";
 
 // biome-ignore lint/suspicious/noExplicitAny: the values of any fields
 type Values = Record<string, any>;
@@ -10,6 +16,8 @@ interface ResourceActionBase<Row> {
 	/** Such as `<IconX size="1em" />` */
 	icon?: ReactNode;
 	tone?: Tone;
+	/** Leaves the action out for this record */
+	hidden?: (record: Row) => boolean;
 	/** Shows the action as unavailable for this record, with this reason */
 	disabledReason?: (record: Row) => ReactNode;
 }
@@ -17,6 +25,8 @@ interface ResourceActionBase<Row> {
 interface ResourceActionAsks<Row> {
 	/** Asks first, with this consequence */
 	confirm?: ReactNode | ((record: Row) => ReactNode);
+	/** The confirmation's button that closes it without running, such as "Keep order" @default "Cancel" */
+	cancelLabel?: string;
 	/** Asks for values first, each through its field type's input, in a modal with the label as its title and button. A name stands for the resource's field, which starts from the record's value. */
 	fields?: (FieldDefinition | FieldPath<Row>)[];
 	/** The values the fields start from, over the record's */
@@ -29,9 +39,9 @@ interface ResourceActionAsks<Row> {
 export type ResourceAction<Row = any> = ResourceActionBase<Row> &
 	(
 		| (ResourceActionAsks<Row> & {
-				/** The changes it saves to the record, which its message can undo, or a function of the record and the values asked for that gives them */
+				/** The changes it saves to the record, or a function of the record and the values asked for that gives them */
 				update: Partial<Row> | ((record: Row, values: Values) => Partial<Row>);
-				/** Shown once it's done @default `resources.<name>.notifications.updated` from the i18nProvider, else `ra.notification.updated` */
+				/** Shown once it's done */
 				successMessage?: string;
 				run?: never;
 		  })
@@ -50,6 +60,7 @@ export type ResourceAction<Row = any> = ResourceActionBase<Row> &
 				update?: never;
 				run?: never;
 				confirm?: never;
+				cancelLabel?: never;
 				fields?: never;
 				defaultValues?: never;
 				successMessage?: never;
@@ -57,11 +68,13 @@ export type ResourceAction<Row = any> = ResourceActionBase<Row> &
 	);
 
 // biome-ignore lint/suspicious/noExplicitAny: without a record type, an action stands for one on any record type
-export type CollectionAction<Row = any> = Omit<ResourceActionBase<Row>, "disabledReason"> &
+export type CollectionAction<Row = any> = Omit<ResourceActionBase<Row>, "hidden" | "disabledReason"> &
 	(
 		| {
 				/** Asks first, with this consequence */
 				confirm?: ReactNode;
+				/** The confirmation's button that closes it without running, such as "Keep order" @default "Cancel" */
+				cancelLabel?: string;
 				/** Asks for values first, each through its field type's input, in a modal with the label as its title and button. A name stands for the resource's field. */
 				fields?: (FieldDefinition | FieldPath<Row>)[];
 				defaultValues?: Values;
@@ -79,6 +92,7 @@ export type CollectionAction<Row = any> = Omit<ResourceActionBase<Row>, "disable
 				target?: string;
 				run?: never;
 				confirm?: never;
+				cancelLabel?: never;
 				fields?: never;
 				defaultValues?: never;
 				successMessage?: never;
@@ -86,7 +100,7 @@ export type CollectionAction<Row = any> = Omit<ResourceActionBase<Row>, "disable
 	);
 
 // biome-ignore lint/suspicious/noExplicitAny: without a record type, a section stands for one of any record type
-export interface ResourceFormSection<Row = any> {
+export interface ResourceSection<Row = any> {
 	/** Names the group, from the i18nProvider or as is */
 	title: string;
 	/** Under the title, from the i18nProvider or as is */
@@ -116,8 +130,8 @@ export interface ResourceDefinition<Row = any> {
 	sort?: { field: FieldPath<Row>; order: "ASC" | "DESC" };
 	/** The fields its list shows as columns, in order @default every field */
 	columns?: FieldPath<Row>[];
-	/** What its create and edit forms edit: fields by name, in one group, or groups of them, each a `FormSection` @default every field whose type has an input */
-	form?: FieldPath<Row>[] | ResourceFormSection<Row>[];
+	/** Groups of its fields, each `{ title, description, fields }`, which lay out its record page's side column and its create and edit forms @default one group of every field */
+	sections?: ResourceSection<Row>[];
 	/** Its record page's commands and links, by name, the last one as the page's main button. The commands also show when records are selected in its list, each applying to those it's available for. */
 	actions?: Record<string, ResourceAction<Row>>;
 	/** Its list page's commands and links that act on the whole collection rather than on records, such as "Pause all", by name, before its create button */
@@ -153,6 +167,20 @@ export function useResourceIcon() {
 	};
 }
 
+export function useResourceName() {
+	const translate = useTranslate();
+	const getResourceLabel = useGetResourceLabel();
+
+	return useCallback(
+		(resource: string, count: number) =>
+			translate(`resources.${resource}.forcedCaseName`, {
+				smart_count: count,
+				_: getResourceLabel(resource, count).toLowerCase(),
+			}),
+		[translate, getResourceLabel],
+	);
+}
+
 export function useDefinition(component: string) {
 	const resource = useResourceContext();
 	const definition = useDefinitionOf(resource);
@@ -172,4 +200,21 @@ export function definedField(definition: ResourceDefinition, name: string, compo
 	}
 
 	return field;
+}
+
+export function sectionsOf(
+	definition: ResourceDefinition,
+	keep: (field: FieldDefinition) => boolean,
+	component: string,
+) {
+	const sections: { title?: string; description?: string; fields: string[] }[] = definition.sections ?? [
+		{ fields: definition.fields.map(({ name }) => name) },
+	];
+
+	return sections
+		.map((section) => ({
+			...section,
+			fields: section.fields.map((name) => definedField(definition, name, component)).filter(keep),
+		}))
+		.filter(({ fields }) => fields.length > 0);
 }

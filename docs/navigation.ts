@@ -180,6 +180,7 @@ export const navigation = [
 		components: [
 			"AppFrame",
 			"CommandPalette",
+			"DetailPage",
 			"DevTools",
 			"FavoriteToggle",
 			"PageHeader",

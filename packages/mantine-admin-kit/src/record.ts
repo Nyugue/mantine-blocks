@@ -4,7 +4,17 @@ import type { ResourceDefinition } from "./defineResource";
 export const valueAt = (record: RaRecord | undefined, path: string) =>
 	path.split(".").reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], record);
 
+export function changeAt(record: RaRecord | undefined, path: string, value: unknown): Record<string, unknown> {
+	const [key = "", ...rest] = path.split(".");
+	const current = record?.[key];
+
+	return { [key]: rest.length === 0 ? value : { ...current, ...changeAt(current, rest.join("."), value) } };
+}
+
 const namingFields = ["name", "title", "label", "reference"];
+
+export const representationText = (representation: unknown, fallback: string) =>
+	typeof representation === "string" || typeof representation === "number" ? String(representation) : fallback;
 
 export const titleOf = ({ title, fields }: ResourceDefinition) =>
 	title ?? namingFields.find((name) => fields.some((field) => field.name === name));

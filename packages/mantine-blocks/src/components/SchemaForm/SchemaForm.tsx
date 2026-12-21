@@ -19,7 +19,7 @@ import { type ReactNode, type Ref, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
-import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
+import { type LeaveMessages, leaveDefaults, useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 import { useMutate } from "../../shared/asyncAction";
 import { FormErrorSummary } from "../../shared/FormErrorSummary";
 import { type FieldErrorMessages, fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
@@ -48,6 +48,7 @@ export type SchemaFormStylesNames = "root" | "header" | "errorSummary" | "sectio
 export interface SchemaFormProps<S extends StandardSchema = never>
 	extends BoxProps,
 		FieldErrorMessages,
+		LeaveMessages,
 		StylesApiProps<SchemaFormFactory>,
 		ElementProps<"form", "onSubmit" | "children"> {
 	/** Checks the values further than their fields do: a Zod, Valibot or any Standard Schema. Its output is saved over the values. */
@@ -103,6 +104,7 @@ const defaultProps = {
 	errorSummary: false,
 	errorSummaryLabel: (count: number, formatted: string) =>
 		count === 1 ? "There's 1 problem" : `There are ${formatted} problems`,
+	...leaveDefaults,
 	...fieldErrorDefaults,
 } satisfies Partial<SchemaFormProps>;
 
@@ -146,6 +148,9 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 		errorMessage,
 		errorSummary,
 		errorSummaryLabel,
+		leaveMessage,
+		leaveLabel,
+		stayLabel,
 		requiredError,
 		invalidError,
 		__staticSelector,
@@ -198,8 +203,10 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 	});
 
 	const mutate = useMutate();
-
-	useUnsavedChangesGuard(mode === "create" && form.isDirty());
+	const { leaveModal } = useUnsavedChangesGuard(mode === "create" && form.isDirty(), leaveMessage, {
+		leaveLabel,
+		stayLabel,
+	});
 
 	const submit = form.onSubmit(
 		async (values) => {
@@ -326,9 +333,13 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 							setFailure(null);
 							form.reset();
 						}}
+						leaveMessage={leaveMessage}
+						leaveLabel={leaveLabel}
+						stayLabel={stayLabel}
 					/>
 				</>
 			)}
+			{!form.submitting && leaveModal}
 		</Box>
 	);
 });

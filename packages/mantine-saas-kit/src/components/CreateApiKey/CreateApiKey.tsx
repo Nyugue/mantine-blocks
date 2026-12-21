@@ -1,7 +1,7 @@
 import { type Factory, factory, Input, type StylesApiProps, TextInput, useProps, useStyles } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
-import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactElement, type ReactNode, useRef, useState } from "react";
 import type { ApiScope, ApiScopesValue } from "../../shared/apiKeys";
 import { SecretDialog } from "../../shared/SecretDialog";
 import { ApiScopesPicker, type ApiScopesPickerProps } from "../ApiScopesPicker/ApiScopesPicker";
@@ -27,10 +27,14 @@ export interface CreateApiKeyProps extends DialogStateProps, StylesApiProps<Crea
 	nameLabel?: string;
 	/** @default "So you can tell keys apart" */
 	nameDescription?: ReactNode;
+	/** @default "Give the key a name." */
+	nameRequiredMessage?: ReactNode;
 	/** @default (name) => `There's already a key called ${name}.` */
 	nameTakenMessage?: (name: string) => ReactNode;
 	/** @default "Access" */
 	scopesLabel?: string;
+	/** @default "Choose what the key can access." */
+	scopesRequiredMessage?: ReactNode;
 	/** Props of the `ApiScopesPicker`, such as its labels */
 	scopesPickerProps?: Omit<
 		Partial<ApiScopesPickerProps>,
@@ -61,8 +65,10 @@ const defaultProps = {
 	title: "Create an API key",
 	nameLabel: "Name",
 	nameDescription: "So you can tell keys apart",
+	nameRequiredMessage: "Give the key a name.",
 	nameTakenMessage: (name: string) => `There's already a key called ${name}.`,
 	scopesLabel: "Access",
+	scopesRequiredMessage: "Choose what the key can access.",
 	createLabel: "Create key",
 	cancelLabel: "Cancel",
 	createdTitle: "Copy your new key",
@@ -88,8 +94,10 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 		title,
 		nameLabel,
 		nameDescription,
+		nameRequiredMessage,
 		nameTakenMessage,
 		scopesLabel,
+		scopesRequiredMessage,
 		scopesPickerProps,
 		createLabel,
 		cancelLabel,
@@ -124,26 +132,43 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 	const [name, setName] = useState("");
 	const [access, setAccess] = useState<ApiScopesValue>({});
 	const [secret, setSecret] = useState<string | null>(null);
+	const [submitted, setSubmitted] = useState(false);
+
+	const nameInput = useRef<HTMLInputElement>(null);
 
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
 
 	const trimmed = name.trim();
 	const taken = existingNames.some((existing) => existing.trim().toLowerCase() === trimmed.toLowerCase());
 	const granted = Object.values(access).some((level) => level !== "none");
+	const requiredError = submitted && trimmed === "" ? nameRequiredMessage : undefined;
+	const nameError = taken ? nameTakenMessage(trimmed) : requiredError;
 
 	const reset = () => {
 		setName("");
 		setAccess({});
 		setSecret(null);
+		setSubmitted(false);
 		clearFailure();
 	};
 
-	const create = () =>
+	const create = () => {
+		setSubmitted(true);
+
+		if (trimmed === "" || taken) {
+			return nameInput.current?.focus();
+		}
+
+		if (!granted) {
+			return;
+		}
+
 		run(async () => {
 			const created = await onCreate({ name: trimmed, scopes: access });
 
 			setSecret(created.secret);
 		});
+	};
 
 	return (
 		<SecretDialog
@@ -165,21 +190,25 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 			doneLabel={doneLabel}
 			pending={pending}
 			failure={failure}
-			canCreate={trimmed !== "" && !taken && granted}
 			onCreate={create}
 			getStyles={getStyles}
 		>
 			<TextInput
+				ref={nameInput}
 				data-autofocus
 				label={nameLabel}
 				description={nameDescription}
 				value={name}
 				onChange={(event) => setName(event.currentTarget.value)}
-				error={taken && nameTakenMessage(trimmed)}
+				error={nameError}
 				readOnly={pending}
 			/>
 
-			<Input.Wrapper label={scopesLabel} labelElement="div">
+			<Input.Wrapper
+				label={scopesLabel}
+				labelElement="div"
+				error={submitted && !granted ? scopesRequiredMessage : undefined}
+			>
 				<ApiScopesPicker
 					{...scopesPickerProps}
 					scopes={scopes}

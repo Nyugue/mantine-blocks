@@ -13,6 +13,7 @@ function Demo() {
 
 	return (
 		<PageHeader
+			back={{ label: "Customers", href: "#customers" }}
 			title="Acme Logistics"
 			status={<StatusBadge namespace="customer" value={status} />}
 			description={
@@ -65,6 +66,7 @@ function Demo() {
 
   return (
     <PageHeader
+      back={{ label: "Customers", href: "/customers" }}
       title="Acme Logistics"
       status={<StatusBadge namespace="customer" value={status} />}
       description={

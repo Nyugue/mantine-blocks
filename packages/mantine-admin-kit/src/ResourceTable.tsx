@@ -1,6 +1,6 @@
-import { type FilterPayload, ListBase, type RaRecord, useCanAccess, useRedirect } from "ra-core";
+import { type FilterPayload, ListBase, type RaRecord, useCanAccess, useListContext, useRedirect } from "ra-core";
 import { useResourceBulkActions } from "./bulkActions";
-import { DataTable, type DataTableProps } from "./DataTable";
+import { DataTable, type DataTableProps, ListStorageKeyContext } from "./DataTable";
 import { definedField, type ResourceDefinition, useDefinition, useDefinitionOf } from "./defineResource";
 import { useRecordPage } from "./pageActions";
 import { titleOf } from "./record";
@@ -29,7 +29,9 @@ export function ResourceTable({ resource, filter, ...props }: ResourceTableProps
 
 	return (
 		<ListBase resource={resource} filter={filter} sort={definition?.sort} disableSyncWithLocation storeKey={false}>
-			<DefinedTable bulkActionButtons={false} {...props} />
+			<ListStorageKeyContext value={undefined}>
+				<DefinedTable bulkActionButtons={false} {...props} />
+			</ListStorageKeyContext>
 		</ListBase>
 	);
 }
@@ -79,11 +81,14 @@ function DefinedTable({ omit = [], bulkActionButtons, ...props }: Omit<ResourceT
 
 function BulkTable({ definition, bulkActionButtons, ...props }: DataTableProps & { definition: ResourceDefinition }) {
 	const bulkActions = useResourceBulkActions(definition);
+	const { selectedIds } = useListContext();
 
 	return (
 		<DataTable
 			bulkActions={bulkActions}
-			bulkActionButtons={bulkActionButtons ?? (bulkActions.length === 0 ? false : undefined)}
+			bulkActionButtons={
+				bulkActionButtons ?? (bulkActions.length === 0 && selectedIds.length === 0 ? false : undefined)
+			}
 			{...props}
 		/>
 	);

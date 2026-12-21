@@ -1,5 +1,5 @@
 import { Anchor, Text } from "@mantine/core";
-import { IconBrandGithub, IconBrandGoogle } from "@tabler/icons-react";
+import { IconAnchor, IconBrandGithub, IconBrandGoogle, IconFeather, IconWind } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AsyncState } from "mantine-blocks";
 import {
@@ -10,6 +10,7 @@ import {
 	ResetPasswordCard,
 	SignInCard,
 	SignUpCard,
+	type Workspace,
 	WorkspacePicker,
 } from "mantine-saas-kit";
 import type { ReactNode } from "react";
@@ -23,6 +24,15 @@ export const providers = [
 	{ value: "google", label: "Google", icon: <IconBrandGoogle /> },
 	{ value: "github", label: "GitHub", icon: <IconBrandGithub /> },
 ];
+
+const logos: Record<string, Pick<Workspace, "icon" | "color">> = {
+	ws_northwind: { icon: <IconWind size="1.1em" />, color: "teal" },
+	ws_kestrel: { icon: <IconFeather size="1.1em" />, color: "orange" },
+	ws_harbor: { icon: <IconAnchor size="1.1em" />, color: "indigo" },
+};
+
+export const withLogos = (workspaces: Workspace[]) =>
+	workspaces.map((workspace) => ({ ...workspace, ...logos[workspace.id] }));
 
 function ExampleNote({ children }: { children: ReactNode }) {
 	return (
@@ -187,13 +197,14 @@ export function InvitePage() {
 export function WorkspacesPage() {
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
-	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
+	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list, select: withLogos });
 	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
 
 	return (
 		<AsyncState query={workspaces}>
 			<WorkspacePicker
 				workspaces={workspaces.data ?? []}
+				name={session.data?.name}
 				email={session.data?.email}
 				onPick={async (id) => {
 					await api.workspaces.switch(id);

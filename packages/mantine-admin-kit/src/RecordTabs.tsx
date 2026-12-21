@@ -1,7 +1,7 @@
 import { Badge, Stack, Tabs, type TabsProps } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { useLocation, useNavigate, useParams, useSplatPathBase, useTranslate } from "ra-core";
-import { Children, createContext, isValidElement, type ReactNode, use, useState } from "react";
+import { Children, createContext, isValidElement, type ReactNode, use, useMemo, useState } from "react";
 
 export interface RecordTabProps {
 	/** Its name in the tab list, translated when a string, such as `"resources.products.tabs.details"` */
@@ -26,9 +26,14 @@ export interface RecordTabsProps {
 // Each tab renders twice, as react-admin's do: its button in the list, then its panel
 const TabPartContext = createContext<"tab" | "panel">("panel");
 const TabValueContext = createContext("0");
+const OpenTabContext = createContext<{ opened: string; open: (value: string) => void }>({
+	opened: "0",
+	open: () => undefined,
+});
 
 export const useTabPart = () => use(TabPartContext);
 export const useTabValue = () => use(TabValueContext);
+export const useOpenedTab = () => use(OpenTabContext);
 
 function useOpenTab(paths: string[], syncWithLocation: boolean) {
 	const [ownIndex, setOwnIndex] = useState(0);
@@ -64,6 +69,11 @@ export function RecordTabs({
 	const paths = tabs.map(({ props: { path } }, index) => path ?? (index > 0 ? String(index) : ""));
 	const [index, open] = useOpenTab(paths, syncWithLocation);
 
+	const openTab = useMemo(
+		() => ({ opened: String(index), open: (value: string) => open(Number(value)) }),
+		[index, open],
+	);
+
 	return (
 		<Tabs value={String(index)} onChange={(value) => open(Number(value))} {...props}>
 			<Tabs.List>
@@ -75,11 +85,13 @@ export function RecordTabs({
 					))}
 				</TabPartContext>
 			</Tabs.List>
-			{tabs.map((tab, position) => (
-				<TabValueContext key={tab.key} value={String(position)}>
-					{tab}
-				</TabValueContext>
-			))}
+			<OpenTabContext value={openTab}>
+				{tabs.map((tab, position) => (
+					<TabValueContext key={tab.key} value={String(position)}>
+						{tab}
+					</TabValueContext>
+				))}
+			</OpenTabContext>
 		</Tabs>
 	);
 }

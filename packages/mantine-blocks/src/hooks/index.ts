@@ -9,7 +9,7 @@ export { useNow } from "./useNow.js";
 export { type RecordSelection, type SelectionTarget, useRecordSelection } from "./useRecordSelection.js";
 export { type ScopedShortcut, useShortcut, useShortcutScope } from "./useShortcut.js";
 export { useStatusColor } from "./useStatusColor.js";
-export { useUnsavedChangesGuard } from "./useUnsavedChangesGuard.js";
+export { type UseUnsavedChangesGuardOptions, useUnsavedChangesGuard } from "./useUnsavedChangesGuard.js";
 export { useUrlFilterState } from "./useUrlFilterState.js";
 export { useUrlViewState } from "./useUrlViewState.js";
 export { useViewState } from "./useViewState.js";

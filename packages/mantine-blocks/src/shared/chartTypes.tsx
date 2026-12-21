@@ -111,6 +111,12 @@ function useChart({ data, metric }: ChartDataProps) {
 	const measure = series[0]?.name ?? "value";
 	// biome-ignore lint/suspicious/noExplicitAny: the rows of any query
 	const rows: any[] = Array.isArray(data) ? data : [];
+	const counts = rows.every((row) => series.every((one) => Number.isInteger(Number(row?.[one.name] ?? 0))));
+
+	const valueFormatter = (value: number) =>
+		format === "money"
+			? formatMoney(value, metric.currency ?? currency, locale, { compact: true })
+			: formatNumber(value, { locale, compact: true });
 
 	return {
 		rows,
@@ -119,10 +125,14 @@ function useChart({ data, metric }: ChartDataProps) {
 		series,
 		measure,
 		chartProps,
-		valueFormatter: (value: number) =>
-			format === "money"
-				? formatMoney(value, metric.currency ?? currency, locale, { compact: true })
-				: formatNumber(value, { locale, compact: true }),
+		valueFormatter,
+		axes: {
+			h: chartHeight,
+			data: rows,
+			dataKey,
+			valueFormatter,
+			yAxisProps: counts ? { allowDecimals: false } : undefined,
+		},
 		cells: () =>
 			rows.map((row, index) => ({
 				name: String(row[dataKey]),
@@ -176,62 +186,31 @@ function NumberValue({ value, metric }: ChartValueProps) {
 }
 
 function AreaType(props: ChartDataProps) {
-	const { rows, height, dataKey, series, valueFormatter, chartProps } = useChart(props);
+	const { axes, series, chartProps } = useChart(props);
 
-	return (
-		<AreaChart
-			h={height}
-			data={rows}
-			dataKey={dataKey}
-			series={series}
-			valueFormatter={valueFormatter}
-			curveType="monotone"
-			{...chartProps}
-		/>
-	);
+	return <AreaChart {...axes} series={series} curveType="linear" {...chartProps} />;
 }
 
 function BarType(props: ChartDataProps) {
-	const { rows, height, dataKey, series, valueFormatter, chartProps } = useChart(props);
+	const { axes, series, chartProps } = useChart(props);
 
-	return (
-		<BarChart
-			h={height}
-			data={rows}
-			dataKey={dataKey}
-			series={series}
-			valueFormatter={valueFormatter}
-			{...chartProps}
-		/>
-	);
+	return <BarChart {...axes} series={series} {...chartProps} />;
 }
 
 function LineType(props: ChartDataProps) {
-	const { rows, height, dataKey, series, valueFormatter, chartProps } = useChart(props);
+	const { axes, series, chartProps } = useChart(props);
 
-	return (
-		<LineChart
-			h={height}
-			data={rows}
-			dataKey={dataKey}
-			series={series}
-			valueFormatter={valueFormatter}
-			curveType="monotone"
-			{...chartProps}
-		/>
-	);
+	return <LineChart {...axes} series={series} curveType="linear" {...chartProps} />;
 }
 
 function CompositeType(props: ChartDataProps) {
-	const { rows, height, dataKey, series, valueFormatter, chartProps } = useChart(props);
+	const { axes, series, chartProps } = useChart(props);
 
 	return (
 		<CompositeChart
-			h={height}
-			data={rows}
-			dataKey={dataKey}
+			{...axes}
 			series={series.map((one) => ({ type: "bar" as const, ...one }))}
-			valueFormatter={valueFormatter}
+			curveType="linear"
 			{...chartProps}
 		/>
 	);

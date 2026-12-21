@@ -5,7 +5,9 @@ import { Admin, Layout, Login } from "mantine-admin-kit";
 import { SystemBanner } from "mantine-blocks";
 import fakeRestDataProvider from "ra-data-fakerest";
 import { authProvider } from "./authProvider";
-import { dashboards } from "./dashboards";
+import { dashboards, SalesDashboard } from "./dashboards";
+import { readable } from "./data";
+import { fieldTypes } from "./fieldTypes";
 import { inboxOf } from "./inbox";
 import { categories, customers, orders, products, reviews } from "./resources";
 
@@ -17,7 +19,7 @@ export { clientLoader, HydrateFallback } from "../clientOnly";
 
 faker.seed(1);
 
-const data = generateData();
+const data = readable(generateData());
 const dataProvider = fakeRestDataProvider(data);
 const inboxProvider = inboxOf(data);
 
@@ -40,7 +42,7 @@ export default function EcommerceApp() {
 			requireAuth
 			loginPage={<Login description="Any email and password sign you in." defaultEmail="jane@example.com" />}
 			resources={resources}
-			withHome
+			dashboard={SalesDashboard}
 			inboxProvider={inboxProvider}
 			dashboards={dashboards}
 			layout={
@@ -58,6 +60,7 @@ export default function EcommerceApp() {
 			}
 			defaultColorScheme="auto"
 			statuses={statuses}
+			fieldTypes={fieldTypes}
 			defaultFormats={defaultFormats}
 		/>
 	);

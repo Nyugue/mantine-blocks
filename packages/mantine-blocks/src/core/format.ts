@@ -1,4 +1,4 @@
-export const emptyValue = "—";
+export const emptyValue = "-";
 
 export const tabularStyle = { fontVariantNumeric: "tabular-nums" } as const;
 

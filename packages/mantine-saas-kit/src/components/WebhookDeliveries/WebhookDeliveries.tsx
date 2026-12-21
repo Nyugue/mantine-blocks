@@ -18,13 +18,15 @@ import {
 	useAsyncAction,
 	useFormatSettings,
 } from "mantine-blocks";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { saasStatuses } from "../../shared/statuses";
 
 export interface WebhookDelivery {
 	id: string | number;
 	/** The event type that was sent */
 	event: string;
+	/** The endpoint's name or URL, shown with it in a list of several endpoints' deliveries */
+	endpoint?: string;
 	status: string;
 	/** The HTTP status the endpoint answered with */
 	responseStatus?: number | null;
@@ -84,7 +86,7 @@ export type WebhookDeliveriesFactory = Factory<{
 }>;
 
 const defaultProps = {
-	h: "30rem",
+	mah: "30rem",
 	emptyDetail: "Pick a delivery to see what was sent and what came back",
 	statusNamespace: "delivery",
 	eventLabel: "Event",
@@ -100,6 +102,23 @@ const defaultProps = {
 } satisfies Partial<WebhookDeliveriesProps>;
 
 const noLabels: Record<string, string> = {};
+
+function breakAfterSeparators(text: string) {
+	let offset = 0;
+
+	return text.split(/(?<=[._])/).map((part) => {
+		const key = offset;
+
+		offset += part.length;
+
+		return (
+			<Fragment key={key}>
+				{part}
+				<wbr />
+			</Fragment>
+		);
+	});
+}
 
 export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 	"use memo";
@@ -148,6 +167,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 						}
 						description={
 							<>
+								{delivery.endpoint && `${delivery.endpoint} · `}
 								<RelativeTime value={delivery.sentAt} inherit />
 								{delivery.responseStatus != null && ` · ${delivery.responseStatus}`}
 							</>
@@ -165,14 +185,18 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 								{eventLabel}
 							</Text>
 							<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
-								{delivery.event}
+								{breakAfterSeparators(delivery.event)}
 							</Title>
+							{delivery.endpoint && (
+								<Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+									{delivery.endpoint}
+								</Text>
+							)}
 						</div>
 						{onReplay && (
 							<PermissionGate {...accessTo(access, "replay", delivery)}>
 								<Button
 									variant="default"
-									size="xs"
 									flex="none"
 									leftSection={<IconRefresh size="1em" aria-hidden />}
 									loading={pending && replaying === delivery.id}

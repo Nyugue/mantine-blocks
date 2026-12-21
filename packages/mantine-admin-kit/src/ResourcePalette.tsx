@@ -102,8 +102,18 @@ export function ResourcePalette({ resolveId, ...props }: ResourcePaletteProps) {
 
 	const search = async (query: string) => {
 		const opened = (await Promise.all(Object.values(resources).map(opening))).flat();
+		const wanted = query.trim().toLocaleLowerCase();
+		const rank = ({ name }: CommandPaletteRecord) => {
+			const named = name.toLocaleLowerCase();
 
-		const found = await Promise.all([
+			if (named === wanted) {
+				return 0;
+			}
+
+			return named.startsWith(wanted) ? 1 : 2;
+		};
+
+		const [pasted, ...listed] = await Promise.all([
 			pastedIn(query.trim(), opened),
 			...opened.map((resource) =>
 				dataProvider
@@ -119,7 +129,9 @@ export function ResourcePalette({ resolveId, ...props }: ResourcePaletteProps) {
 			),
 		]);
 
-		return found.flat().filter((record, index, all) => all.findIndex(({ id }) => id === record.id) === index);
+		return [...pasted, ...listed.flat().toSorted((a, b) => rank(a) - rank(b))].filter(
+			(record, index, all) => all.findIndex(({ id }) => id === record.id) === index,
+		);
 	};
 
 	return (

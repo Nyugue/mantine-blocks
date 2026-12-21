@@ -1,5 +1,6 @@
 import {
 	ActionIcon,
+	Anchor,
 	Box,
 	type BoxProps,
 	Button,
@@ -18,7 +19,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconDots } from "@tabler/icons-react";
+import { IconArrowLeft, IconDots } from "@tabler/icons-react";
 import { Fragment, type ReactNode, use, useState, useTransition } from "react";
 import { useRegisterActions, useRegisteredActions } from "../../hooks/useActions";
 import {
@@ -48,8 +49,17 @@ export type PageAction =
 				tone?: Tone;
 				/** Asks first, with this consequence, from the button, the command palette or the shortcut */
 				confirm?: ReactNode;
+				/** Replaces the label in the confirmation's title, such as "Delete customer Odie Brakus" */
+				title?: ReactNode;
 			})
-	| (LinkAction & { tone?: Tone; confirm?: never; fields?: never; schema?: never; defaultValues?: never });
+	| (LinkAction & {
+			tone?: Tone;
+			confirm?: never;
+			title?: never;
+			fields?: never;
+			schema?: never;
+			defaultValues?: never;
+	  });
 
 /** A link to a section of the page */
 export interface PageTab {
@@ -60,15 +70,26 @@ export interface PageTab {
 	badge?: number;
 }
 
-export type PageHeaderStylesNames = "root" | "row" | "heading" | "title" | "actions" | "description" | "tabs" | "tab";
+export type PageHeaderStylesNames =
+	| "root"
+	| "back"
+	| "row"
+	| "heading"
+	| "title"
+	| "actions"
+	| "description"
+	| "tabs"
+	| "tab";
 
 export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFactory>, ElementProps<"div", "title"> {
 	title: ReactNode;
+	/** Above the title, a link back to where the page belongs, such as a record's list, `{ label, href }`, through the provider's `linkComponent` */
+	back?: Pick<PageTab, "label" | "href">;
 	/** Beside the title, such as a `StatusBadge` or a `StatusMenu` */
 	status?: ReactNode;
-	/** After the title, such as an identifier and dates */
+	/** After the title, such as an identifier and dates, or under it in a narrow container */
 	description?: ReactNode;
-	/** Buttons, or links for those with an `href`, the last one tinted as the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
+	/** Buttons, or links for those with an `href`, the last one filled as the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
 	actions?: PageAction[];
 	/** Before the main action, such as the trigger of `ExportDialog` */
 	children?: ReactNode;
@@ -76,7 +97,7 @@ export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFact
 	tabs?: PageTab[];
 	/** The current path, whose tab is marked current, as in `SidebarNav` */
 	currentPath?: string;
-	/** @default 2 */
+	/** @default 1 */
 	order?: TitleOrder;
 	/** Accessible name of the menu of actions that don't fit @default "More actions" */
 	moreLabel?: string;
@@ -95,7 +116,7 @@ export type PageHeaderFactory = Factory<{
 }>;
 
 const defaultProps = {
-	order: 2,
+	order: 1,
 	moreLabel: "More actions",
 	tabsLabel: "Sections",
 	undoLabel: "Undo",
@@ -110,6 +131,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const props = useProps("PageHeader", defaultProps, _props);
 	const {
 		title,
+		back,
 		status,
 		description,
 		actions: pageActions = noActions,
@@ -217,9 +239,9 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		gated(
 			action,
 			<Button
-				variant={main || action.tone ? "light" : "default"}
-				size="xs"
+				variant={main ? undefined : "default"}
 				color={action.tone}
+				c={main ? undefined : action.tone}
 				leftSection={action.icon}
 				loading={running(action)}
 				onClick={() => trigger(action)}
@@ -233,7 +255,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		<Box>
 			<Menu position="bottom-end">
 				<Menu.Target>
-					<ActionIcon variant="default" size="input-xs" aria-label={moreLabel}>
+					<ActionIcon variant="default" aria-label={moreLabel}>
 						<IconDots size="1em" aria-hidden />
 					</ActionIcon>
 				</Menu.Target>
@@ -264,6 +286,13 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 
 	return (
 		<Box {...getStyles("root")} {...others}>
+			{back && (
+				<Anchor size="xs" c="dimmed" data-report-hidden renderRoot={linkRoot(Link, back)} {...getStyles("back")}>
+					<IconArrowLeft size="1em" aria-hidden />
+					{back.label}
+				</Anchor>
+			)}
+
 			<div {...getStyles("row")}>
 				<Group gap="sm" wrap="nowrap" {...getStyles("heading")}>
 					<Title order={order} lineClamp={1} {...getStyles("title")}>

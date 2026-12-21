@@ -124,7 +124,6 @@ function SessionRow({
 			>
 				{onRevoke && !session.current ? (
 					<Button
-						size="xs"
 						variant="default"
 						aria-label={revokeSessionLabel(session.device)}
 						loading={revocation.pending}

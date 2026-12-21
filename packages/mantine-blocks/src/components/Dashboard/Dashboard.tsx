@@ -53,7 +53,7 @@ export interface DashboardProps extends FilterScopeProps, BoxProps, StylesApiPro
 	metrics?: DashboardMetric[];
 	/** The filters of the toolbar that comes with `metrics` @default a filter per filterable field */
 	toolbar?: ReactNode;
-	/** After a number's change, such as "vs last month" for a dashboard without a period filter */
+	/** After the change a metric's `compare` shows, such as "vs last month" for a dashboard without a period filter @default "vs previous period" */
 	deltaLabel?: string;
 	/** Props of the grid of numbers, such as `cols` */
 	statsProps?: SimpleGridProps;
@@ -103,6 +103,7 @@ interface DashboardContextValue {
 const DashboardContext = createContext<DashboardContextValue | null>(null);
 
 const defaultProps = {
+	deltaLabel: "vs previous period",
 	refreshLabel: "Refresh",
 	resetLabel: "Reset",
 	updatedLabel: "Updated",

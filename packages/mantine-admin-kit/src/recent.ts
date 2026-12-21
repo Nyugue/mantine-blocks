@@ -1,6 +1,7 @@
 import { usePreference } from "mantine-blocks";
 import { type RaRecord, useGetRecordRepresentation, useGetResourceLabel, useResourceDefinition } from "ra-core";
 import { useEffect } from "react";
+import { representationText } from "./record";
 import { useCreatePath } from "./routes";
 
 export interface RecentRecord {
@@ -28,10 +29,7 @@ export function useRecordPage(resource: string, record: RaRecord | undefined) {
 	const [, setRecent] = usePreference<RecentRecord[]>(recentKey, noRecent);
 
 	const representation = record && getRecordRepresentation(record);
-	const label =
-		typeof representation === "string" || typeof representation === "number"
-			? String(representation)
-			: `${getResourceLabel(resource, 1)} #${record?.id}`;
+	const label = representationText(representation, `${getResourceLabel(resource, 1)} #${record?.id}`);
 	const href = record && createPath({ resource, id: record.id, type: hasShow ? "show" : "edit" });
 
 	useEffect(() => {

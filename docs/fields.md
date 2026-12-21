@@ -34,7 +34,7 @@ const orderFields: FieldDefinition[] = [
 | `required`        | A form refuses to save without a value, and marks its label                                                |
 | `description`     | Under its input in a form, such as what the value is used for                                              |
 | `placeholder`     | In its empty input in a form                                                                               |
-| `disabled`        | A form shows it without letting it change                                                                  |
+| `disabled`        | A form shows it without letting it change, and `RecordDetails` doesn't edit it in place                    |
 | `min`, `max`      | The lowest and highest number or date its input takes                                                      |
 | `accept`          | The files a `file` input offers, such as "application/pdf"                                                 |
 | `visibleWhen`     | A form shows, checks and saves it only while this returns true for its values                              |

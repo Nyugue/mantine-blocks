@@ -43,6 +43,7 @@ import {
 	RelativeTime,
 	SplitView,
 	type SplitViewValue,
+	type Tone,
 	type UserChipUser,
 	useAsyncAction,
 	useBlocksSettings,
@@ -56,6 +57,8 @@ export interface InboxNotification {
 	id: string | number;
 	/** Who did it, shown as an avatar: a person, a system job or an API key */
 	actor?: UserChipUser;
+	/** Tints its icon or avatar, such as "danger" for an export that failed */
+	tone?: Tone;
 	/** What happened, such as "Bruno Silva shared Weekly signups" */
 	title: string;
 	/** A line under the title, such as the start of a comment */
@@ -100,7 +103,7 @@ export interface NotificationInboxProps
 	onMarkAllRead?: () => unknown;
 	/** Opens a notification beside the list, under its title, which links to its `href`, and its actions, and marks it read; in a narrow container it takes the list's place. Return what it's about, such as its record, or nothing to show its `body`. Give the inbox a height, such as `h`, for the two to scroll apart. */
 	renderDetails?: (notification: InboxNotification) => ReactNode;
-	/** Beside the list while none is open, from the unread count @default (count) => `${count} unread` */
+	/** The unread filter's label while some are unread, from their count @default (count) => `${count} unread` */
 	unreadCountLabel?: (count: number) => string;
 	/** Says an archive is done, beside its Undo button, given `onUnarchive` @default "Notification archived" */
 	archivedMessage?: ReactNode;
@@ -172,10 +175,10 @@ const defaultProps = {
 
 const actorIcons = { system: IconRobot, api_key: IconKey };
 
-function ActorAvatar({ actor }: { actor: UserChipUser | undefined }) {
+function ActorAvatar({ actor, tone }: { actor: UserChipUser | undefined; tone: Tone | undefined }) {
 	if (actor === undefined) {
 		return (
-			<Avatar size="sm" color="neutral" aria-hidden>
+			<Avatar size="sm" color={tone ?? "neutral"} aria-hidden>
 				<IconBell size="1.1em" />
 			</Avatar>
 		);
@@ -185,7 +188,7 @@ function ActorAvatar({ actor }: { actor: UserChipUser | undefined }) {
 		const Icon = actorIcons[actor.type];
 
 		return (
-			<Avatar size="sm" radius="sm" color="neutral" role="img" aria-label={actor.name}>
+			<Avatar size="sm" radius="sm" color={tone ?? "neutral"} role="img" aria-label={actor.name}>
 				<Icon size="1.1em" aria-hidden />
 			</Avatar>
 		);
@@ -196,7 +199,7 @@ function ActorAvatar({ actor }: { actor: UserChipUser | undefined }) {
 			size="sm"
 			src={actor.avatarUrl}
 			name={actor.name}
-			color={actor.color ?? "initials"}
+			color={tone ?? actor.color ?? "initials"}
 			role="img"
 			aria-label={actor.name}
 		/>
@@ -301,7 +304,7 @@ function NotificationRow({
 				</>
 			}
 			description={notification.body}
-			leftSection={<ActorAvatar actor={notification.actor} />}
+			leftSection={<ActorAvatar actor={notification.actor} tone={notification.tone} />}
 			rightSection={<RelativeTime value={notification.createdAt} unitDisplay="narrow" size="xs" c="dimmed" />}
 			classNames={{ root: classes.content, body: classes.body, label: classes.title }}
 		/>
@@ -591,13 +594,12 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 	const empty = emptyState();
 
 	const toolbar = (
-		<Group justify="space-between" gap="xs" wrap="nowrap" {...getStyles("header")}>
+		<Group justify="space-between" gap="xs" {...getStyles("header")}>
 			<SegmentedControl
-				size="xs"
 				aria-label={filterLabel}
 				data={[
 					{ value: "all", label: allLabel },
-					{ value: "unread", label: unreadLabel },
+					{ value: "unread", label: unreadCount > 0 ? unreadCountLabel(unreadCount) : unreadLabel },
 				]}
 				value={shown}
 				onChange={(value) => setShown(value as NotificationInboxFilter)}
@@ -605,7 +607,6 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 			{onMarkAllRead && (
 				<Button
 					variant="default"
-					size="xs"
 					leftSection={<IconChecks size="1.1em" aria-hidden />}
 					loading={readAll.pending}
 					disabled={!hasUnread}
@@ -642,7 +643,6 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 						/>
 					)}
 					emptyList={empty}
-					emptyDetail={unreadCountLabel(unreadCount)}
 					hasMore={hasMore}
 					onLoadMore={onLoadMore}
 					errorMessage={errorMessage}

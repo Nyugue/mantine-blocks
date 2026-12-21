@@ -303,7 +303,6 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 							<Text size="sm">{currentIpLabel(currentIp)}</Text>
 							{onAdd && (
 								<Button
-									size="xs"
 									variant="default"
 									loading={adding.pending && adding.key === "current"}
 									disabled={adding.pending && adding.key === "form"}

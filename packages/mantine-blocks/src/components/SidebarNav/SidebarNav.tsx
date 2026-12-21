@@ -21,7 +21,7 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconCaretDownFilled, IconCheck, IconDots } from "@tabler/icons-react";
-import { type CSSProperties, type MouseEvent, type ReactNode, useId } from "react";
+import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, useId, useState } from "react";
 import { Count } from "../../shared/Count";
 import { usePreference } from "../../shared/stores";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
@@ -52,7 +52,7 @@ export interface SidebarNavItem {
 	keywords?: string[];
 	/** The keys the app binds to this page, pressed in turn, such as `["g", "c"]`, which `CommandPalette` shows */
 	shortcut?: Shortcut[];
-	/** A link's menu, from its "…" button or a right-click, such as "Remove from favorites" */
+	/** A link's menu, from its "…" button, a right-click or Shift+F10, such as "Remove from favorites" */
 	actions?: SidebarNavAction[];
 }
 
@@ -67,7 +67,7 @@ export interface SidebarNavSection {
 export type SidebarNavStylesNames = "root" | "section" | "sectionLabel" | "link";
 
 export interface SidebarNavProps extends BoxProps, StylesApiProps<SidebarNavFactory>, ElementProps<"nav"> {
-	/** Each `{ label, items, collapsible }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut, actions }`. `matchPath` keeps an item current on every page under it, `badge` shows a count, `items` makes it a group, which `defaultOpened` starts open, and a link's `actions`, each `{ label, icon, run }`, open from its \"…\" button or a right-click. `CommandPalette` finds an item by its `keywords` and shows its `shortcut`, which your app binds. */
+	/** Each `{ label, items, collapsible }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut, actions }`. `matchPath` keeps an item current on every page under it, `badge` shows a count, `items` makes it a group, which `defaultOpened` starts open, and a link's `actions`, each `{ label, icon, run }`, open from its \"…\" button, a right-click or Shift+F10. `CommandPalette` finds an item by its `keywords` and shows its `shortcut`, which your app binds. */
 	sections: SidebarNavSection[];
 	/** The current page's path, from your router. The item whose `matchPath` or `href` is its longest prefix is the current page. */
 	currentPath?: string;
@@ -168,6 +168,8 @@ function RailGroup({ item, current, onNavigate, linkStyles }: NavItemProps) {
 
 function NavItem(props: NavItemProps) {
 	const { item, current, collapsed, onNavigate, actionsLabel, linkStyles } = props;
+	const [actionsOpened, setActionsOpened] = useState(false);
+
 	const { linkComponent: Link } = useBlocksSettings();
 
 	if (item.items && collapsed) {
@@ -197,6 +199,14 @@ function NavItem(props: NavItemProps) {
 	const actions = item.actions ?? [];
 
 	const trailing = actions.length > 0 ? <span className={classes.trailing}>{count}</span> : count;
+	const withActionsMenu = actions.length > 0 && !collapsed;
+
+	const openActions = (event: KeyboardEvent<HTMLElement>) => {
+		if (event.shiftKey && event.key === "F10") {
+			event.preventDefault();
+			setActionsOpened(true);
+		}
+	};
 
 	const link = (
 		<NavLink
@@ -215,7 +225,9 @@ function NavItem(props: NavItemProps) {
 			classNames={collapsed ? railClassNames : undefined}
 			active={active}
 			aria-current={active ? "page" : undefined}
+			aria-keyshortcuts={withActionsMenu ? "Shift+F10" : undefined}
 			onClick={(event) => onNavigate?.(item, event)}
+			onKeyDown={withActionsMenu ? openActions : undefined}
 			renderRoot={(root) => <Link {...root} href={item.href} />}
 			{...linkStyles}
 		/>
@@ -254,12 +266,13 @@ function NavItem(props: NavItemProps) {
 				<div className={classes.item}>
 					{shown}
 					{!collapsed && (
-						<Menu position="bottom-end">
+						<Menu position="bottom-end" opened={actionsOpened} onChange={setActionsOpened}>
 							<Menu.Target>
 								<ActionIcon
 									variant="subtle"
 									color="neutral"
 									size="sm"
+									tabIndex={-1}
 									aria-label={actionsLabel(item.label)}
 									className={classes.more}
 								>

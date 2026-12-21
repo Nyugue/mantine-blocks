@@ -7,14 +7,18 @@ import {
 	IconPhoto,
 	IconShoppingCart,
 	IconTruckDelivery,
+	IconTruckOff,
 	IconUsers,
 	IconX,
 } from "@tabler/icons-react";
 import type { Category, Customer, Order, Product, Review } from "data-generator-retail";
 import { defineResource } from "mantine-admin-kit";
+import { NumberText } from "mantine-blocks";
+import { useGetList } from "ra-core";
+import { CustomerList, segments } from "./CustomerPages";
+import { OrderShow } from "./OrderShow";
 import { ProductCreate, ProductEdit } from "./ProductForms";
-
-const settled = (order: Order) => (order.status === "ordered" ? undefined : `It's already ${order.status}`);
+import { ReviewShow } from "./ReviewShow";
 
 export const orders = defineResource<Order>({
 	name: "orders",
@@ -22,40 +26,54 @@ export const orders = defineResource<Order>({
 	status: "status",
 	sort: { field: "date", order: "DESC" },
 	fields: [
-		{ name: "date", type: "datetime", sortable: true, filterable: true },
-		{ name: "reference", type: "text", sortable: true },
-		{ name: "customer_id", type: "relation", resource: "customers", filterable: true },
+		{ name: "date", type: "datetime", sortable: true, filterable: true, disabled: true },
+		{ name: "reference", type: "text", sortable: true, disabled: true },
+		{ name: "customer_id", type: "relation", resource: "customers", filterable: true, disabled: true },
 		{
 			name: "status",
 			type: "enum",
 			statusNamespace: "order",
 			required: true,
 			filterable: true,
+			disabled: true,
 			options: [
 				{ value: "ordered", label: "Ordered" },
 				{ value: "delivered", label: "Delivered" },
 				{ value: "cancelled", label: "Cancelled" },
 			],
 		},
-		{ name: "total", type: "money", sortable: true, filterable: true },
+		{ name: "total", type: "money", sortable: true, filterable: true, disabled: true },
 		{ name: "returned", type: "checkbox", filterable: true },
 	],
-	form: ["status", "returned"],
+	columns: ["date", "reference", "customer_id", "status", "total"],
+	sections: [
+		{ title: "Order", fields: ["reference", "date", "status", "returned"] },
+		{ title: "Customer", fields: ["customer_id"] },
+	],
+	show: OrderShow,
 	create: false,
+	delete: false,
 	actions: {
 		cancel: {
 			label: "Cancel order",
 			icon: <IconX />,
 			tone: "danger",
 			confirm: "The customer won't get it, and it can't be delivered afterwards.",
-			disabledReason: settled,
+			cancelLabel: "Keep order",
+			hidden: (order) => order.status !== "ordered",
 			update: { status: "cancelled" },
 		},
 		deliver: {
 			label: "Mark as delivered",
 			icon: <IconTruckDelivery />,
-			disabledReason: settled,
+			hidden: (order) => order.status !== "ordered",
 			update: { status: "delivered" },
+		},
+		undeliver: {
+			label: "Mark as not delivered",
+			icon: <IconTruckOff />,
+			hidden: (order) => order.status !== "delivered",
+			update: { status: "ordered" },
 		},
 	},
 });
@@ -65,18 +83,23 @@ export const products = defineResource<Product>({
 	group: "Catalog",
 	icon: <IconPhoto />,
 	fields: [
-		{ name: "reference", type: "text", sortable: true, required: true },
+		{ name: "image", type: "image", description: "The address of the poster's full-size image" },
+		{ name: "reference", label: "Name", type: "text", sortable: true, required: true },
 		{ name: "category_id", type: "relation", resource: "categories", required: true, filterable: true },
-		{ name: "width", type: "number", sortable: true, required: true, min: 0 },
-		{ name: "height", type: "number", sortable: true, required: true, min: 0 },
+		{ name: "width", label: "Width (cm)", type: "dimension", sortable: true, required: true, min: 0 },
+		{ name: "height", label: "Height (cm)", type: "dimension", sortable: true, required: true, min: 0 },
 		{ name: "price", type: "money", sortable: true, required: true, filterable: true },
 		{ name: "stock", type: "number", sortable: true, required: true, min: 0, filterable: true },
-		{ name: "sales", type: "number", sortable: true, filterable: true },
-		{ name: "image", type: "url", description: "The address of the poster's full-size image" },
-		{ name: "thumbnail", type: "url", description: "The address of the small image lists show" },
+		{ name: "sales", type: "number", sortable: true, filterable: true, disabled: true },
+		{ name: "thumbnail", type: "thumbnail", description: "The address of the small image lists show" },
 		{ name: "description", type: "longtext" },
 	],
-	columns: ["reference", "category_id", "width", "height", "price", "stock", "sales"],
+	columns: ["thumbnail", "reference", "category_id", "width", "height", "price", "stock", "sales"],
+	sections: [
+		{ title: "Image", fields: ["image", "thumbnail"] },
+		{ title: "Details", fields: ["reference", "category_id", "width", "height", "price", "stock", "sales"] },
+		{ title: "Description", fields: ["description"] },
+	],
 	edit: ProductEdit,
 	create: ProductCreate,
 	actions: {
@@ -109,65 +132,80 @@ export const customers = defineResource<Customer>({
 		{ name: "zipcode", type: "text" },
 		{ name: "city", type: "text" },
 		{ name: "stateAbbr", label: "State", type: "text" },
-		{ name: "first_seen", type: "date", sortable: true, filterable: true },
-		{ name: "last_seen", type: "date", sortable: true, filterable: true },
-		{ name: "nb_orders", label: "Orders", type: "number", sortable: true, filterable: true },
-		{ name: "total_spent", type: "money", sortable: true, filterable: true },
-		{ name: "latest_purchase", type: "date", sortable: true },
+		{ name: "first_seen", type: "date", sortable: true, filterable: true, disabled: true },
+		{ name: "last_seen", type: "date", sortable: true, filterable: true, disabled: true },
+		{ name: "nb_orders", label: "Orders", type: "number", sortable: true, filterable: true, disabled: true },
+		{ name: "total_spent", type: "money", sortable: true, filterable: true, disabled: true },
+		{ name: "latest_purchase", type: "date", sortable: true, disabled: true },
 		{ name: "has_newsletter", label: "Newsletter", type: "checkbox", filterable: true },
-		{
-			name: "groups",
-			label: "Segments",
-			type: "multienum",
-			filterable: true,
-			options: [
-				{ value: "collector", label: "Collector" },
-				{ value: "compulsive", label: "Compulsive" },
-				{ value: "ordered_once", label: "Ordered once" },
-				{ value: "regular", label: "Regular" },
-				{ value: "returns", label: "Returns" },
-				{ value: "reviewer", label: "Reviewer" },
-			],
-		},
+		{ name: "groups", label: "Segments", type: "multienum", filterable: true, options: segments },
 	],
-	columns: [
-		"first_name",
-		"last_name",
-		"last_seen",
-		"nb_orders",
-		"total_spent",
-		"latest_purchase",
-		"has_newsletter",
-		"groups",
-	],
-	form: [
+	list: CustomerList,
+	sections: [
 		{ title: "Identity", fields: ["first_name", "last_name", "email", "birthday"] },
 		{ title: "Address", fields: ["address", "zipcode", "city", "stateAbbr"] },
-		{ title: "Stats", fields: ["groups", "has_newsletter"] },
+		{
+			title: "Stats",
+			fields: ["first_seen", "last_seen", "nb_orders", "total_spent", "latest_purchase", "groups", "has_newsletter"],
+		},
 	],
 });
 
-const pending = (review: Review) => (review.status === "pending" ? undefined : `It's already ${review.status}`);
+function PendingReviews() {
+	const { total } = useGetList<Review>("reviews", {
+		filter: { status: "pending" },
+		pagination: { page: 1, perPage: 1 },
+	});
+
+	if (total === undefined) {
+		return "Every pending review will be published.";
+	}
+
+	return (
+		<>
+			<NumberText value={total} forms={{ one: "pending review", other: "pending reviews" }} /> will be published.
+		</>
+	);
+}
+
+const already = (status: Review["status"]) => (review: Review) =>
+	review.status === status ? `It's already ${status}` : undefined;
+
+const longestTitle = 40;
+
+function headline(comment: string) {
+	const [first = ""] = comment.trim().split(/(?<=[.!?])\s/);
+	const sentence = first.replace(/\.$/, "");
+
+	if (sentence.length <= longestTitle) {
+		return sentence;
+	}
+
+	const cut = sentence.slice(0, longestTitle + 1);
+	const end = cut.lastIndexOf(" ");
+
+	return `${cut.slice(0, end > 0 ? end : longestTitle).replace(/[,;:]$/, "")}…`;
+}
 
 export const reviews = defineResource<Review>({
 	name: "reviews",
-	group: "Catalog",
-	title: (review) => `Review ${review.id}`,
+	title: (review) => headline(review.comment),
 	sort: { field: "date", order: "DESC" },
 	icon: <IconMessage />,
 	status: "status",
 	fields: [
-		{ name: "date", type: "datetime", sortable: true, filterable: true },
-		{ name: "customer_id", type: "relation", resource: "customers", filterable: true },
-		{ name: "product_id", type: "relation", resource: "products", filterable: true },
-		{ name: "order_id", type: "relation", resource: "orders" },
-		{ name: "rating", type: "number", sortable: true, filterable: true, min: 1, max: 5 },
+		{ name: "date", type: "datetime", sortable: true, filterable: true, disabled: true },
+		{ name: "customer_id", type: "relation", resource: "customers", filterable: true, disabled: true },
+		{ name: "product_id", type: "relation", resource: "products", filterable: true, disabled: true },
+		{ name: "order_id", type: "relation", resource: "orders", disabled: true },
+		{ name: "rating", type: "rating", sortable: true, filterable: true, min: 1, max: 5, disabled: true },
 		{ name: "comment", type: "longtext", required: true },
 		{
 			name: "status",
 			type: "enum",
 			statusNamespace: "review",
 			filterable: true,
+			disabled: true,
 			options: [
 				{ value: "pending", label: "Pending" },
 				{ value: "accepted", label: "Accepted" },
@@ -175,21 +213,26 @@ export const reviews = defineResource<Review>({
 			],
 		},
 	],
-	columns: ["date", "customer_id", "product_id", "rating", "status"],
-	form: ["comment"],
+	columns: ["date", "customer_id", "product_id", "rating", "comment", "status"],
+	sections: [
+		{ title: "Review", fields: ["date", "status", "rating", "comment"] },
+		{ title: "Order", fields: ["customer_id", "product_id", "order_id"] },
+	],
+	show: ReviewShow,
 	create: false,
+	delete: false,
 	actions: {
 		reject: {
 			label: "Reject",
 			icon: <IconX />,
 			tone: "danger",
-			disabledReason: pending,
+			disabledReason: already("rejected"),
 			update: { status: "rejected" },
 		},
 		accept: {
 			label: "Accept",
 			icon: <IconCheck />,
-			disabledReason: pending,
+			disabledReason: already("accepted"),
 			update: { status: "accepted" },
 		},
 	},
@@ -197,7 +240,7 @@ export const reviews = defineResource<Review>({
 		acceptPending: {
 			label: "Accept all pending",
 			icon: <IconChecks />,
-			confirm: "Every pending review will be published.",
+			confirm: <PendingReviews />,
 			run: async ({ dataProvider }) => {
 				const { data } = await dataProvider.getList<Review>("reviews", {
 					filter: { status: "pending" },
@@ -207,7 +250,6 @@ export const reviews = defineResource<Review>({
 
 				await dataProvider.updateMany("reviews", { ids: data.map(({ id }) => id), data: { status: "accepted" } });
 			},
-			successMessage: "Pending reviews accepted",
 		},
 	},
 });

@@ -50,7 +50,7 @@ export interface SplitViewProps<Item = unknown>
 	header?: ReactNode;
 	/** In place of the items while there are none */
 	emptyList?: ReactNode;
-	/** In place of the details while nothing is selected, centred when it's text */
+	/** In place of the details while nothing is selected, centred when it's text. Without it, the list takes the whole width until an item is selected. */
 	emptyDetail?: ReactNode;
 	/** @default 320 */
 	listWidth?: number | string;
@@ -191,6 +191,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 		<Paper
 			{...getStyles("root", { style: { "--split-list-width": rem(listWidth) } })}
 			data-selected={selected !== undefined || undefined}
+			data-list-only={(selected === undefined && !emptyDetail) || undefined}
 			{...others}
 			withBorder={withBorder}
 			onKeyDown={(event) => {

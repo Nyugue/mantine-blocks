@@ -10,30 +10,12 @@ import {
 	SimpleGrid,
 	Stack,
 	Text,
+	useMantineTheme,
 } from "@mantine/core";
 import { upperFirst } from "@mantine/hooks";
 import { IconPalette } from "@tabler/icons-react";
-import {
-	CATPPUCCIN_HUES,
-	DRACULA_HUES,
-	GRUVBOX_HUES,
-	MANTINE_HUES,
-	NORD_HUES,
-	SHADCN_HUES,
-	type ThemeOptions,
-	useBlocksTheme,
-	useFormatSettings,
-} from "mantine-blocks";
+import { type ThemeOptions, useBlocksTheme, useFormatSettings } from "mantine-blocks";
 import { locales } from "./demoCode";
-
-const palettes: Record<string, Record<string, string>> = {
-	Mantine: MANTINE_HUES,
-	Shadcn: SHADCN_HUES,
-	Catppuccin: CATPPUCCIN_HUES,
-	Nord: NORD_HUES,
-	Dracula: DRACULA_HUES,
-	Gruvbox: GRUVBOX_HUES,
-};
 
 function FormatsEditor() {
 	const [formats, setFormats] = useFormatSettings();
@@ -98,13 +80,14 @@ function FormatsEditor() {
 	);
 }
 
+const themeColors = ["primary", "accent", "dark", "neutral", "info", "success", "warning", "danger"];
+
 export function ThemeEditor() {
 	const [theme, setTheme] = useBlocksTheme<Record<string, string>>();
+	const { colors } = useMantineTheme();
 
-	const hues: Record<string, string> = theme.hues ?? MANTINE_HUES;
-	const palette = Object.keys(palettes).find((name) => palettes[name] === hues);
-
-	const swatch = (hue: string | undefined) => <ColorSwatch color={(hue && hues[hue]) || ""} size={14} />;
+	const hues = Object.keys(colors).filter((name) => !themeColors.includes(name));
+	const swatch = (hue: string | undefined) => <ColorSwatch color={(hue && colors[hue]?.[7]) || ""} size={14} />;
 
 	const hueSelect = (
 		label: string,
@@ -112,7 +95,7 @@ export function ThemeEditor() {
 		fallback: string | undefined,
 	): SelectProps => ({
 		label,
-		data: Object.keys(hues).map((value) => ({ value, label: upperFirst(value) })),
+		data: hues.map((value) => ({ value, label: upperFirst(value) })),
 		value: theme[key] ?? null,
 		placeholder: fallback && upperFirst(fallback),
 		leftSection: swatch(theme[key] ?? fallback),
@@ -140,37 +123,6 @@ export function ThemeEditor() {
 						<Text fw={600} size="sm">
 							Theme
 						</Text>
-						<Select
-							label="Palette"
-							data={Object.keys(palettes)}
-							value={palette ?? null}
-							allowDeselect={false}
-							comboboxProps={{ withinPortal: false }}
-							renderOption={({ option }) => (
-								<Group justify="space-between" wrap="nowrap" w="100%">
-									{option.value}
-									<Group gap={2} wrap="nowrap">
-										{["red", "orange", "green", "blue", "grape"].map((hue) => (
-											<ColorSwatch key={hue} color={palettes[option.value]?.[hue] ?? ""} size={12} />
-										))}
-									</Group>
-								</Group>
-							)}
-							onChange={(value) =>
-								setTheme((current) => {
-									const next = palettes[value ?? ""] ?? MANTINE_HUES;
-									const keep = (hue: string | undefined) => (hue && hue in next ? hue : undefined);
-
-									return {
-										...current,
-										hues: next,
-										primaryColor: keep(current.primaryColor),
-										neutralColor: keep(current.neutralColor),
-										accentColor: keep(current.accentColor),
-									};
-								})
-							}
-						/>
 						<Select {...hueSelect("Primary", "primaryColor", "blue")} />
 						<Select {...hueSelect("Neutral", "neutralColor", "gray")} />
 						<Select {...hueSelect("Accent", "accentColor", theme.primaryColor ?? "blue")} clearable />

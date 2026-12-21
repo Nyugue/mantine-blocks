@@ -33,7 +33,6 @@ import appShellClasses from "./AppShell.module.css";
 import buttonClasses from "./Button.module.css";
 import iconSections from "./IconSections.module.css";
 import notificationsClasses from "./Notifications.module.css";
-import { MANTINE_HUES } from "./palettes/mantine";
 import "./print.css";
 import typographyClasses from "./Typography.module.css";
 
@@ -41,32 +40,42 @@ export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
 
 export type SchemeColor = string | { light: string; dark: string };
 
-type MantineHue =
-	| "gray"
-	| "red"
-	| "pink"
-	| "grape"
-	| "violet"
-	| "indigo"
-	| "blue"
-	| "cyan"
-	| "teal"
-	| "green"
-	| "lime"
-	| "yellow"
-	| "orange";
+const defaultHues = {
+	red: "#dc2626",
+	orange: "#c2410c",
+	amber: "#b45309",
+	yellow: "#a16207",
+	lime: "#4d7c0f",
+	green: "#15803d",
+	emerald: "#047857",
+	teal: "#0f766e",
+	cyan: "#0e7490",
+	sky: "#0369a1",
+	blue: "#1d4ed8",
+	indigo: "#4338ca",
+	violet: "#6d28d9",
+	grape: "#7e22ce",
+	fuchsia: "#a21caf",
+	pink: "#be185d",
+	rose: "#be123c",
+	slate: "#334155",
+	gray: "#374151",
+	zinc: "#3f3f46",
+	stone: "#44403c",
+};
 
-/** Every Mantine colour, plus any other, each named to its hue */
-export type Hues<H = object> = Record<MantineHue | keyof H, string>;
+/** A colour of the theme's, or of the app's `hues` */
+type Hue<H = object> = keyof typeof defaultHues | (keyof H & string);
 
-export interface ThemeOptions<H extends Hues<H> = typeof MANTINE_HUES> {
+export interface ThemeOptions<H extends Record<string, string> = Record<never, string>> {
+	/** Colours added to the theme's, such as `{ brand: "#6d28d9" }`, or replacing one by its name, each turned into a 10-shade palette */
 	hues?: H;
 	/** @default "blue" */
-	primaryColor?: NoInfer<keyof H & string>;
+	primaryColor?: NoInfer<Hue<H>>;
 	/** Tints the gray and dark palettes with its hue, never more strongly than a slate gray @default "gray" */
-	neutralColor?: NoInfer<keyof H & string>;
+	neutralColor?: NoInfer<Hue<H>>;
 	/** Colour of links */
-	accentColor?: NoInfer<keyof H & string>;
+	accentColor?: NoInfer<Hue<H>>;
 	pageBackground?: SchemeColor;
 	borderColor?: SchemeColor;
 	/** Also sizes icon buttons to the inputs' height @default "default" */
@@ -75,7 +84,7 @@ export interface ThemeOptions<H extends Hues<H> = typeof MANTINE_HUES> {
 	buttonShadow?: string;
 	cardShadow?: string;
 	/** Theme colour of each tone @default { neutral: "gray", info: "blue", success: "green", warning: "orange", danger: "red" } */
-	tones?: Partial<Record<Tone, NoInfer<keyof H & string>>>;
+	tones?: Partial<Record<Tone, NoInfer<Hue<H>>>>;
 }
 
 const filledShade = 7;
@@ -120,7 +129,7 @@ function neutrals(color: string) {
 	};
 }
 
-const defaultTones: Record<Tone, MantineHue> = {
+const defaultTones: Record<Tone, Hue> = {
 	neutral: "gray",
 	info: "blue",
 	success: "green",
@@ -230,9 +239,9 @@ const variantColorResolver: VariantColorsResolver = (input) => {
 	return { ...colors, hoverColor: `color-mix(in srgb, ${colors.color} 75%, var(--mantine-color-bright))` };
 };
 
-export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
+export function createTheme<H extends Record<string, string> = Record<never, string>>(
 	{
-		hues = MANTINE_HUES as unknown as H,
+		hues: appHues = {} as H,
 		primaryColor = "blue",
 		neutralColor = "gray",
 		accentColor,
@@ -246,6 +255,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 	}: ThemeOptions<H> = {},
 	override: MantineThemeOverride = {},
 ): MantineThemeOverride {
+	const hues = { ...defaultHues, ...appHues };
 	const page = pageBackground && bothSchemes(pageBackground, dark[8]);
 
 	return mergeThemeOverrides(
@@ -254,7 +264,7 @@ export function createTheme<H extends Hues<H> = typeof MANTINE_HUES>(
 			primaryColor: "primary",
 			primaryShade: filledShade,
 			...(cornerRadius !== undefined && { defaultRadius: cornerRadius }),
-			luminanceThreshold: 0.3,
+			luminanceThreshold: 0.179,
 			variantColorResolver,
 			colors: {
 				...Object.fromEntries(Object.entries(hues).map(([name, hue]) => [name, palette(hue)])),
@@ -341,6 +351,8 @@ const readableText = {
 	),
 };
 
+const selectedRow = "color-mix(in srgb, var(--mantine-primary-color-light), var(--mantine-color-body))";
+
 export const cssVariablesResolver: CSSVariablesResolver = ({ other }) => {
 	const variables = (scheme: "light" | "dark") =>
 		other.borderColor && {
@@ -353,6 +365,8 @@ export const cssVariablesResolver: CSSVariablesResolver = ({ other }) => {
 		variables: {
 			"--mantine-datatable-border-color-light": "var(--mantine-color-border)",
 			"--mantine-datatable-border-color-dark": "var(--mantine-color-border)",
+			"--mantine-datatable-selection-color-light": selectedRow,
+			"--mantine-datatable-selection-color-dark": selectedRow,
 		},
 		light: { ...readableText, ...variables("light") },
 		dark: {

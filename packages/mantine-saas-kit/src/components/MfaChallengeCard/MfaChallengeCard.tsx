@@ -135,7 +135,6 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 	const [method, setMethod] = useState<MfaMethod>("totp");
 	const code = useOneTimeCode(codeLength);
 	const [recoveryCode, setRecoveryCode] = useState("");
-	const [switched, setSwitched] = useState(false);
 	const [submitted, setSubmitted] = useState(false);
 
 	const { linkComponent: Link } = useBlocksSettings();
@@ -160,7 +159,6 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 	const switchMethod = (next: MfaMethod) => {
 		submission.clearFailure();
 		setSubmitted(false);
-		setSwitched(true);
 		setMethod(next);
 	};
 
@@ -184,7 +182,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 			{method === "totp" ? (
 				<OneTimeCodeInput
 					code={code}
-					autoFocus={switched}
+					autoFocus
 					onComplete={(value) => submit({ method: "totp", code: value })}
 					ariaLabel={codeLabel}
 					digitLabel={digitLabel}

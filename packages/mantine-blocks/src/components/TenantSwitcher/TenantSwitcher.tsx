@@ -43,7 +43,7 @@ export interface TenantSwitcherProps
 	collapsed?: boolean;
 	/** Adds a search box over the list @default true */
 	searchable?: boolean;
-	/** Names the list of tenants for screen readers @default "Tenants" */
+	/** Names the switcher and its list of tenants for screen readers @default "Tenants" */
 	label?: string;
 	/** @default "All tenants" */
 	allLabel?: string;
@@ -183,9 +183,9 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	};
 
 	const avatar = current ? (
-		<EntityAvatar entity={current} size="sm" radius="sm" />
+		<EntityAvatar entity={current} size="md" radius="sm" />
 	) : (
-		<Avatar size="sm" radius="sm">
+		<Avatar size="md" radius="sm">
 			{withAll && <IconStack2 size="1.1em" aria-hidden />}
 		</Avatar>
 	);
@@ -207,6 +207,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 			ref={mergedRef}
 			w="100%"
 			p={4}
+			aria-label={label}
 			onClick={() => combobox.toggleDropdown()}
 			{...getStyles("root")}
 			{...others}

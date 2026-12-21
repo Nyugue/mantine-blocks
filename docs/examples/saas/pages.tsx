@@ -1,13 +1,16 @@
-import { Button, Group, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Anchor, Button, Group, SimpleGrid, Stack, Text } from "@mantine/core";
 import {
+	IconActivity,
 	IconBell,
 	IconBuilding,
+	IconClick,
 	IconCode,
 	IconCreditCard,
 	IconKey,
 	IconNetwork,
 	IconShieldLock,
 	IconUser,
+	IconUserPlus,
 	IconUserShield,
 	IconUsers,
 	IconWebhook,
@@ -17,6 +20,9 @@ import {
 	AsyncState,
 	CodeSnippetTabs,
 	ConfirmAction,
+	MetricCard,
+	MoneyText,
+	NumberText,
 	OnboardingChecklist,
 	PageHeader,
 	Panel,
@@ -25,6 +31,7 @@ import {
 	RunsTable,
 	SchemaForm,
 	SettingsLayout,
+	StatusBadge,
 	useAsyncAction,
 } from "mantine-blocks";
 import {
@@ -63,7 +70,7 @@ import {
 	WebhooksTable,
 } from "mantine-saas-kit";
 import { useState } from "react";
-import { Route, Routes, useLocation } from "react-router";
+import { Link, Route, Routes, useLocation } from "react-router";
 import {
 	api,
 	cancellationReasons,
@@ -95,19 +102,47 @@ function Usage() {
 
 	return (
 		<AsyncState query={[usage, subscription]}>
-			{([used, current]) => (
+			{usage.data && subscription.data && (
 				<SimpleGrid cols={{ base: 1, sm: 2 }}>
-					<UsageMeter label="Seats" used={used.seats} limit={current.seats} />
+					<UsageMeter label="Seats" used={usage.data.seats} limit={subscription.data.seats} warnAt={1} />
 					<UsageMeter
 						label="Events this month"
 						description="Counts again on the 1st"
-						used={used.events}
-						limit={limitsOf(current.plan).events}
+						used={usage.data.events}
+						limit={limitsOf(subscription.data.plan).events}
 						compact
 					/>
 				</SimpleGrid>
 			)}
 		</AsyncState>
+	);
+}
+
+const headlines = [
+	{ key: "signups", label: "Signups", icon: <IconUserPlus /> },
+	{ key: "activeUsers", label: "Active users", icon: <IconActivity /> },
+	{ key: "sessions", label: "Sessions", icon: <IconClick /> },
+] as const;
+
+function Headlines() {
+	const numbers = useQuery({ queryKey: ["headlines"], queryFn: api.analytics.headlines });
+
+	return (
+		<SimpleGrid cols={{ base: 1, sm: 3 }}>
+			{headlines.map(({ key, label, icon }) => (
+				<MetricCard
+					key={key}
+					label={label}
+					icon={icon}
+					data={numbers.data?.[key].value}
+					previous={numbers.data?.[key].previous}
+					deltaLabel="vs last month"
+					loading={numbers.isPending}
+					error={numbers.error}
+					onRetry={() => numbers.refetch()}
+				/>
+			))}
+		</SimpleGrid>
 	);
 }
 
@@ -118,7 +153,12 @@ export function OverviewPage() {
 	const invites = useQuery({ queryKey: ["invites"], queryFn: api.members.invites });
 	const domains = useQuery({ queryKey: ["domains"], queryFn: api.access.domains });
 	const keys = useQuery({ queryKey: ["api-keys"], queryFn: api.developers.apiKeys });
-	const sso = useQuery({ queryKey: ["sso"], queryFn: api.access.sso });
+	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
+	const sso = useQuery({
+		queryKey: ["sso"],
+		queryFn: api.access.sso,
+		enabled: subscription.data?.plan === "business",
+	});
 	const dismissed = useQuery({ queryKey: ["checklist"], queryFn: api.workspaces.checklistDismissed });
 
 	return (
@@ -150,6 +190,7 @@ export function OverviewPage() {
 					link="https://app.northwind.dev/overview"
 				/>
 			</PageHeader>
+			<Headlines />
 			{dismissed.data === false && (
 				<OnboardingChecklist
 					title="Set up your workspace"
@@ -174,13 +215,9 @@ export function OverviewPage() {
 							done: (keys.data?.length ?? 0) > 0,
 							href: `${base}/settings/api-keys`,
 						},
-						{
-							id: "sso",
-							label: "Set up single sign-on",
-							description: "On the Business plan.",
-							done: sso.data != null,
-							href: `${base}/settings/sso`,
-						},
+						...(subscription.data?.plan === "business"
+							? [{ id: "sso", label: "Set up single sign-on", done: sso.data != null, href: `${base}/settings/sso` }]
+							: []),
 					]}
 					onDismiss={async () => {
 						await api.workspaces.dismissChecklist();
@@ -190,9 +227,26 @@ export function OverviewPage() {
 			<Panel title="Usage">
 				<Usage />
 			</Panel>
-			<Panel title="Latest jobs" bodyPadding={0}>
+			<Panel
+				title="Latest jobs"
+				bodyPadding={0}
+				actions={
+					<Anchor size="sm" renderRoot={(props) => <Link {...props} to={`${base}/jobs`} />}>
+						View all
+					</Anchor>
+				}
+			>
 				<AsyncState query={runs}>
-					<RunsTable runs={runs.data?.slice(0, 3) ?? []} />
+					<RunsTable
+						runs={runs.data?.slice(0, 3) ?? []}
+						renderDetails={(run) => <Attempts runId={run.id} />}
+						onRetry={async (run) => {
+							await api.jobs.retry(run.id);
+						}}
+						onCancel={async (run) => {
+							await api.jobs.cancel(run.id);
+						}}
+					/>
 				</AsyncState>
 			</Panel>
 		</Stack>
@@ -264,6 +318,12 @@ function MembersPage() {
 					onRemove={async (member) => {
 						await api.members.remove(member.id);
 					}}
+					onSuspend={async (member) => {
+						await api.members.suspend(member.id);
+					}}
+					onReactivate={async (member) => {
+						await api.members.reactivate(member.id);
+					}}
 					onResetMfa={async (member) => {
 						await api.members.resetMfa(member.id);
 					}}
@@ -278,7 +338,7 @@ function MembersPage() {
 }
 
 function previewChange(
-	current: { plan: string; interval: string; renewsAt: Date },
+	current: { plan: string; interval: string; renewsAt: Date; seats: number },
 	chosen: PricingPlan,
 	interval = current.interval,
 ): PlanChangePreview {
@@ -300,7 +360,7 @@ function previewChange(
 			...(kept > 0 ? [{ label: "Kept as credit for your next invoices", amount: kept }] : []),
 		],
 		dueToday: Math.max(0, credit + charge),
-		nextRenewal: { amount: to, renewsAt: current.renewsAt },
+		nextRenewal: { amount: to + current.seats * seatPriceOf(chosen.id, interval), renewsAt: current.renewsAt },
 	};
 }
 
@@ -342,7 +402,6 @@ function BillingPage() {
 						status={current.status}
 						statusLabels={subscriptionStatuses}
 						price={{ amount: priceOf(plan.id, current.interval), interval: current.interval }}
-						renewsAt={current.renewsAt}
 						nextInvoice={{
 							amount: priceOf(plan.id, current.interval) + current.seats * seatPriceOf(plan.id, current.interval),
 							dueAt: current.renewsAt,
@@ -353,7 +412,14 @@ function BillingPage() {
 							await api.billing.updatePaymentMethod();
 						}}
 					>
-						<Usage />
+						<Stack gap="lg">
+							<Text size="sm" c="dimmed">
+								{plan.name} <MoneyText value={priceOf(plan.id, current.interval)} /> +{" "}
+								<NumberText value={current.seats} forms={{ one: "seat", other: "seats" }} /> ×{" "}
+								<MoneyText value={seatPriceOf(plan.id, current.interval)} />
+							</Text>
+							<Usage />
+						</Stack>
 					</BillingOverview>
 				)}
 			</AsyncState>
@@ -394,6 +460,7 @@ function BillingPage() {
 					<CancelSubscription
 						reasons={cancellationReasons}
 						endsAt={current.renewsAt}
+						continueLabel="Continue cancelling"
 						offer={({ reason }) =>
 							reason === "price" && current.interval === "month"
 								? {
@@ -450,6 +517,8 @@ function Seats({ plan, interval, defaultSeats }: { plan: string; interval: strin
 				max={limitsOf(plan).seats ?? undefined}
 				pricePerSeat={seatPriceOf(plan, interval)}
 				interval={interval}
+				label={null}
+				aria-label="Seats"
 				error={failure}
 				maw={320}
 			/>
@@ -466,8 +535,25 @@ function RolesPage() {
 
 	return (
 		<Stack gap="lg">
-			<PageHeader title="Roles" description="What each role can do in the workspace">
-				{allowed && (
+			<PageHeader title="Roles" description="What each role can do in the workspace" />
+			<AsyncState query={[roles, grants, subscription]}>
+				<PermissionMatrix
+					roles={(roles.data ?? []).map((role) =>
+						role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
+					)}
+					permissions={permissions}
+					value={grants.data}
+					readOnly={!allowed}
+					onChange={async (value) => {
+						await api.roles.setGrants(value);
+					}}
+				/>
+				<UpgradeGate
+					allowed={allowed}
+					plan="Business"
+					upgradeHref={`${base}/settings/billing`}
+					description="Change what each role can do, and create roles of your own, such as Billing manager."
+				>
 					<RoleEditor
 						mode="create"
 						permissions={permissions}
@@ -476,23 +562,7 @@ function RolesPage() {
 							await api.roles.create(role);
 						}}
 					/>
-				)}
-			</PageHeader>
-			<AsyncState query={[roles, grants, subscription]}>
-				{([allRoles, granted]) => (
-					<UpgradeGate allowed={allowed} plan="Business" upgradeHref={`${base}/settings/billing`} withPreview>
-						<PermissionMatrix
-							roles={allRoles.map((role) =>
-								role.value === "owner" ? { ...role, disabledReason: "The owner can do everything" } : role,
-							)}
-							permissions={permissions}
-							value={granted}
-							onChange={async (value) => {
-								await api.roles.setGrants(value);
-							}}
-						/>
-					</UpgradeGate>
-				)}
+				</UpgradeGate>
 			</AsyncState>
 		</Stack>
 	);
@@ -506,66 +576,61 @@ function GeneralPage() {
 	return (
 		<Stack gap="lg">
 			<PageHeader title="General" description="The workspace's name, and how its records are shared" />
-			<AsyncState query={[workspaces, current]}>
-				{([all, id]) => {
+			<AsyncState query={[workspaces, current, sharing]}>
+				{([all, id, shared]) => {
 					const workspace = all.find((candidate) => candidate.id === id);
 
 					return (
 						workspace && (
-							<Panel title="Workspace">
-								<SchemaForm
-									key={workspace.id}
-									fields={[{ name: "name", label: "Name", type: "text", required: true }]}
-									defaultValues={{ name: workspace.name }}
-									onSubmit={async ({ name }) => {
-										await api.workspaces.rename(String(name));
-									}}
-								/>
-							</Panel>
+							<SchemaForm
+								key={workspace.id}
+								fields={[
+									{ name: "name", label: "Name", type: "text", required: true },
+									{
+										name: "sharers",
+										label: "Who can share",
+										type: "enum",
+										required: true,
+										options: [
+											{ value: "members", label: "Every member" },
+											{ value: "admins", label: "Admins only" },
+										],
+									},
+									{
+										name: "publicLinks",
+										label: "Public links",
+										type: "boolean",
+										description: "Anyone on the internet with the link can open a record shared this way.",
+									},
+									{
+										name: "defaultAccess",
+										label: "Access to new records",
+										type: "enum",
+										required: true,
+										description: "Who can open a new record until someone shares it further.",
+										options: [
+											{ value: "restricted", label: "Only the people it's shared with" },
+											{ value: "workspace", label: "Everyone in the workspace" },
+											{ value: "link", label: "Anyone with the link" },
+										],
+									},
+								]}
+								sections={[
+									{ title: "Workspace", fields: ["name"] },
+									{ title: "Sharing", fields: ["sharers", "publicLinks", "defaultAccess"] },
+								]}
+								defaultValues={{ name: workspace.name, ...shared }}
+								onSubmit={async ({ name, ...settings }) => {
+									await Promise.all([
+										api.workspaces.rename(String(name)),
+										api.access.saveSharing(settings as SharingSettings),
+									]);
+								}}
+							/>
 						)
 					);
 				}}
 			</AsyncState>
-			<Panel title="Sharing">
-				<AsyncState query={sharing}>
-					<SchemaForm
-						fields={[
-							{
-								name: "sharers",
-								label: "Who can share",
-								type: "enum",
-								required: true,
-								options: [
-									{ value: "members", label: "Every member" },
-									{ value: "admins", label: "Admins only" },
-								],
-							},
-							{
-								name: "publicLinks",
-								label: "Public links",
-								type: "boolean",
-								description: "Anyone on the internet with the link can open a record shared this way.",
-							},
-							{
-								name: "defaultAccess",
-								label: "Access to new records",
-								type: "enum",
-								required: true,
-								description: "Who can open a new record until someone shares it further.",
-								options: [
-									{ value: "restricted", label: "Only the people it's shared with" },
-									{ value: "workspace", label: "Everyone in the workspace" },
-									{ value: "link", label: "Anyone with the link" },
-								],
-							},
-						]}
-						defaultValues={sharing.data}
-						onSubmit={async (values) => {
-							await api.access.saveSharing(values as unknown as SharingSettings);
-						}}
-					/>
-				</AsyncState>
-			</Panel>
 		</Stack>
 	);
 }
@@ -757,8 +822,11 @@ function NotificationsPage() {
 	);
 }
 
+const mfaColors = { on: "success", off: "warning" };
+
 function SecurityPage() {
 	const [showingCodes, setShowingCodes] = useState(false);
+	const [turningOff, setTurningOff] = useState(false);
 
 	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
 	const mfa = useQuery({ queryKey: ["mfa"], queryFn: api.security.mfa });
@@ -783,18 +851,26 @@ function SecurityPage() {
 				title="Two-factor authentication"
 				actions={
 					mfa.data?.enabled ? (
-						<ConfirmAction
-							label="Turn off two-factor authentication"
-							consequence="Signing in will only ask for your password."
-							tone="danger"
-							onConfirm={async () => {
-								await api.security.disable();
-							}}
-						>
-							<Button variant="light" color="danger">
-								Turn off
-							</Button>
-						</ConfirmAction>
+						<>
+							<ReauthModal
+								email={session.data?.email}
+								methods={["password", "code"]}
+								onSubmit={(values) => api.auth.reauth(values)}
+								onConfirmed={() => setTurningOff(true)}
+							>
+								<Button variant="default">Turn off</Button>
+							</ReauthModal>
+							<ConfirmAction
+								opened={turningOff}
+								onClose={() => setTurningOff(false)}
+								label="Turn off two-factor authentication"
+								consequence="Signing in will only ask for your password."
+								tone="danger"
+								onConfirm={async () => {
+									await api.security.disable();
+								}}
+							/>
+						</>
 					) : (
 						setup.data && (
 							<MfaSetup
@@ -813,9 +889,12 @@ function SecurityPage() {
 				<AsyncState query={mfa}>
 					{mfa.data?.enabled ? (
 						<Stack gap="md" align="flex-start">
-							<Text size="sm" c="dimmed">
-								On. Signing in also asks for a code from your authenticator app.
-							</Text>
+							<Group gap="xs">
+								<StatusBadge value="on" colors={mfaColors}>
+									On
+								</StatusBadge>
+								<Text size="sm">Signing in also asks for a code from your authenticator app.</Text>
+							</Group>
 							{showingCodes ? (
 								<AsyncState query={codes}>
 									{(generated) => (
@@ -840,9 +919,12 @@ function SecurityPage() {
 							)}
 						</Stack>
 					) : (
-						<Text size="sm" c="dimmed">
-							Off. Signing in only asks for your password.
-						</Text>
+						<Group gap="xs">
+							<StatusBadge value="off" colors={mfaColors}>
+								Off
+							</StatusBadge>
+							<Text size="sm">Signing in only asks for your password.</Text>
+						</Group>
 					)}
 				</AsyncState>
 			</Panel>
@@ -997,44 +1079,42 @@ function WebhooksPage() {
 	);
 }
 
+export const settingsSections = [
+	{
+		label: "Workspace",
+		items: [
+			{ label: "General", href: `${base}/settings/general`, icon: <IconBuilding /> },
+			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers /> },
+			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield /> },
+			{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey /> },
+			{ label: "Network", href: `${base}/settings/network`, icon: <IconNetwork /> },
+			{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard /> },
+		],
+	},
+	{
+		label: "Account",
+		items: [
+			{ label: "Profile", href: `${base}/settings/profile`, icon: <IconUser /> },
+			{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock /> },
+			{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell /> },
+		],
+	},
+	{
+		label: "Developers",
+		items: [
+			{ label: "API keys", href: `${base}/settings/api-keys`, icon: <IconCode /> },
+			{ label: "Webhooks", href: `${base}/settings/webhooks`, icon: <IconWebhook /> },
+		],
+	},
+];
+
 export function SettingsPages() {
 	const { pathname } = useLocation();
 
 	return (
-		<SettingsLayout
-			sections={[
-				{
-					label: "Workspace",
-					items: [
-						{ label: "General", href: `${base}/settings/general`, icon: <IconBuilding /> },
-						{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers /> },
-						{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield /> },
-						{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey /> },
-						{ label: "Network", href: `${base}/settings/network`, icon: <IconNetwork /> },
-						{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard /> },
-					],
-				},
-				{
-					label: "Account",
-					items: [
-						{ label: "Profile", href: `${base}/settings/profile`, icon: <IconUser /> },
-						{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock /> },
-						{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell /> },
-					],
-				},
-				{
-					label: "Developers",
-					items: [
-						{ label: "API keys", href: `${base}/settings/api-keys`, icon: <IconCode /> },
-						{ label: "Webhooks", href: `${base}/settings/webhooks`, icon: <IconWebhook /> },
-					],
-				},
-			]}
-			currentPath={pathname}
-			backHref={`${base}/settings`}
-			p="lg"
-		>
+		<SettingsLayout sections={settingsSections} currentPath={pathname} backHref={`${base}/settings`} p="lg">
 			<Routes>
+				<Route index element={<GeneralPage />} />
 				<Route path="general" element={<GeneralPage />} />
 				<Route path="members" element={<MembersPage />} />
 				<Route path="roles" element={<RolesPage />} />

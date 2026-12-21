@@ -1,7 +1,16 @@
 import { Stack } from "@mantine/core";
 import { PageHeader } from "mantine-blocks";
-import { CreateBase, type CreateBaseProps, type RaRecord, useCreateContext, useResourceDefinition } from "ra-core";
+import {
+	CreateBase,
+	type CreateBaseProps,
+	type RaRecord,
+	useCreateContext,
+	useResourceContext,
+	useResourceDefinition,
+} from "ra-core";
 import type { ReactNode } from "react";
+import { useListLink } from "./pageActions";
+import { useSaved } from "./resourceActions";
 import { toRecord } from "./routes";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -29,22 +38,25 @@ export function Create<RecordType extends Omit<RaRecord, "id"> = any>({
 	...props
 }: CreateProps<RecordType>) {
 	const { hasShow, hasEdit } = useResourceDefinition(props);
-
+	const resource = useResourceContext(props) ?? "";
 	const page = pageAfterSaving(hasShow, hasEdit);
+	const target = redirect ?? (page === "list" ? "list" : toRecord(page));
+	const onSuccess = useSaved(resource, "created", target, props.mutationMode);
 
 	return (
-		<CreateBase<RecordType> redirect={redirect ?? (page === "list" ? "list" : toRecord(page))} {...props}>
+		<CreateBase<RecordType> redirect={target} {...props} mutationOptions={{ onSuccess, ...props.mutationOptions }}>
 			<CreateView title={title}>{children}</CreateView>
 		</CreateBase>
 	);
 }
 
 function CreateView({ title, children }: Pick<CreateProps, "title" | "children">) {
-	const { defaultTitle } = useCreateContext();
+	const { defaultTitle, resource } = useCreateContext();
+	const back = useListLink(resource);
 
 	return (
 		<Stack>
-			<PageHeader title={title ?? defaultTitle} />
+			<PageHeader back={back} title={title ?? defaultTitle} />
 			{children}
 		</Stack>
 	);

@@ -57,6 +57,7 @@ import {
 	CurrencySelect,
 	Dashboard,
 	DateFilter,
+	DetailPage,
 	DevTools,
 	DiffView,
 	DurationInput,
@@ -840,6 +841,30 @@ const componentPreviews: Record<string, ReactNode> = {
 					{ id: "preview-send", label: "Send statement", icon: <IconSend size="1em" />, run: noop },
 				]}
 			/>
+		</Zoom>
+	),
+	DetailPage: (
+		<Zoom factor={0.45}>
+			<DetailPage
+				w={880}
+				back={{ label: "Customers", href: "#customers" }}
+				title="Acme Logistics"
+				status={<StatusBadge namespace="customer" value="active" />}
+				actions={[{ id: "preview-detail-send", label: "Send statement", icon: <IconSend size="1em" />, run: noop }]}
+				aside={
+					<RecordDetails>
+						<RecordDetails.Item label="Plan">Team</RecordDetails.Item>
+						<RecordDetails.Item label="Seats">12</RecordDetails.Item>
+						<RecordDetails.Item label="Country">France</RecordDetails.Item>
+					</RecordDetails>
+				}
+			>
+				<Panel title="Invoices">
+					<Text size="sm" c="dimmed">
+						Three invoices, all paid
+					</Text>
+				</Panel>
+			</DetailPage>
 		</Zoom>
 	),
 	SystemBanner: (

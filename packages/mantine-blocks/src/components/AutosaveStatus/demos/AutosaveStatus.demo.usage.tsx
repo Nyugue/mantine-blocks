@@ -36,6 +36,7 @@ function Demo() {
 
       <TextInput label="Title" {...form.getInputProps("title")} />
       <Textarea label="Notes" autosize minRows={4} {...form.getInputProps("notes")} />
+      {autosave.leaveModal}
     </Stack>
   );
 }
@@ -70,6 +71,7 @@ function Demo() {
 
 			<TextInput label="Title" {...form.getInputProps("title")} />
 			<Textarea label="Notes" autosize minRows={4} {...form.getInputProps("notes")} />
+			{autosave.leaveModal}
 		</Stack>
 	);
 }

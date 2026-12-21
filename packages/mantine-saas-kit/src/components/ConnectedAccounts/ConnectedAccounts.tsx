@@ -144,7 +144,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 						await onDisconnect(account);
 					}}
 				>
-					<Button size="xs" variant="default" aria-label={disconnectTitle(provider.label)} disabled={pending}>
+					<Button variant="default" aria-label={disconnectTitle(provider.label)} disabled={pending}>
 						{disconnectLabel}
 					</Button>
 				</ConfirmAction>
@@ -154,7 +154,6 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 		if (!account && onConnect) {
 			return (
 				<Button
-					size="xs"
 					variant="default"
 					aria-label={connectProviderLabel(provider.label)}
 					loading={pending && connecting === provider.value}

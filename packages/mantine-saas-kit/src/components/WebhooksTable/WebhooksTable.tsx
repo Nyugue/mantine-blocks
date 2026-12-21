@@ -66,7 +66,7 @@ export type WebhooksTableProps = Omit<TableBlockProps<WebhookEndpoint>, "onToggl
 	allEventsLabel?: string;
 	/** The most event types a row shows, fewer when they don't fit, before it counts the rest @default 3 */
 	maxEvents?: number;
-	/** Names the button that shows the rest @default (count, formatted) => `${formatted} more events` */
+	/** Names the button that shows the rest @default (count, formatted) => `${formatted} more ${count === 1 ? "event" : "events"}` */
 	moreEventsLabel?: (count: number, formatted: string) => string;
 	/** @default "Last delivery" */
 	lastDeliveryLabel?: string;
@@ -95,7 +95,7 @@ const defaultProps = {
 	eventsLabel: "Events",
 	allEventsLabel: "All events",
 	maxEvents: 3,
-	moreEventsLabel: (_count: number, formatted: string) => `${formatted} more events`,
+	moreEventsLabel: (count: number, formatted: string) => `${formatted} more ${count === 1 ? "event" : "events"}`,
 	lastDeliveryLabel: "Last delivery",
 	neverLabel: "Never",
 	enabledLabel: "Enabled",

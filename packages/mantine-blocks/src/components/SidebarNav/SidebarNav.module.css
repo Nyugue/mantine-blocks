@@ -21,6 +21,10 @@
 	@mixin hover {
 		color: var(--mantine-color-text);
 	}
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
 }
 
 .chevron {
@@ -39,6 +43,10 @@
 	--nl-color: var(--mantine-color-text);
 
 	border-radius: var(--mantine-radius-default);
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
 
 	/* A finger needs a taller row than a pointer */
 	@media (pointer: coarse) {

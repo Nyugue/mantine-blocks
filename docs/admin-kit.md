@@ -115,11 +115,13 @@ export function App() {
 
 `Admin` gives each resource its routes, an entry in the sidebar, and three pages:
 
-- a list, with a column per field, a search, a filter for each `filterable` field, and a button to create a record. Selecting rows opens a bar that deletes them or runs the resource's actions on them;
-- a page per record: its title, status and actions in the header beside Edit and Delete, its other fields, then the records of other resources that point to it, such as a customer's orders;
-- forms to create and edit a record, with an input per field, checked against `required` and its type's rules.
+- a list, with a column per field, a search, a filter for each `filterable` field, tabs of saved views, and a button to create a record. Selecting rows opens a bar that deletes them or runs the resource's actions on them;
+- a page per record: its title, status and actions in the header beside Edit and Delete, under a link back to the list; a tab for each resource whose records point to it, such as a customer's orders; and beside them its other fields, by section, whose values edit in place;
+- forms to create and edit a record, by section, with an input per field, checked against `required` and its type's rules. The edit form leads back to the record's page, and the create form to the list.
 
-A save, a delete or an action's `update`, on one record or several, can be undone from its message for a few seconds.
+Changes save at once, with no message: the page shows the new values while they're sent, and takes a failed change back, with its error. A value edited in place on a record's page saves the same way, where the resource has an edit form that `canAccess` allows, and shows its error under it. Delete asks first, as does an action with a `confirm`, whose question then stays open until the server agrees, or shows its error. `Create`, `Edit` and `useBulkDeleteAction` take `mutationMode: "undoable"` for a message that offers to undo instead.
+
+A list's saved views keep its search, filters, sort, page size and columns under a name. They're kept with its column layout in `BlocksProvider`'s preferences, under `mantine-admin-kit.list.<resource>`, while the list in use stays in ra-core's store, which signing out empties.
 
 The sidebar's search, or <kbd>⌘</kbd> <kbd>K</kbd>, opens a command palette. It goes to a resource's list, runs the actions of the page you're on, and finds records in every resource with a record page, through each one's `q` filter. A pasted id opens its record, through `getOne` on each resource whose `idPattern` it matches, or through `ResourcePalette`'s `resolveId` when you pass `<Layout search={<ResourcePalette resolveId={…} />} />`.
 
@@ -139,23 +141,25 @@ A record's page is at `/<resource>/<id>`, and its edit form at `/<resource>/<id>
 | `icon`                           | Its icon in the sidebar, the command palette and its metrics, an element such as `<IconUsers size={18} />`                                                                  |
 | `sort`                           | The order its list starts in, such as `{ field: "date", order: "DESC" }`, and its records on other records' pages                                                           |
 | `columns`                        | The fields its list shows, in order: every field by default                                                                                                                 |
-| `form`                           | The fields its forms edit, in one group, or groups of them, each with a `title`, a `description` and its `fields`: every field whose type has an input by default           |
+| `sections`                       | Groups of its fields, each with a `title`, a `description` and its `fields`, for its record page's side column and its forms: one group of every field by default           |
 | `actions`                        | Its record page's buttons, by name, the last one filled                                                                                                                     |
 | `collectionActions`              | Its list page's buttons for the whole collection rather than its records, by name, before Create: each a `run({ dataProvider, values })` or an `href`                       |
 | `list`, `show`, `edit`, `create` | A page of your own in place of the built one, or `false` for none                                                                                                           |
 | `delete`                         | `false` hides Delete on its record page and in its list's selection bar                                                                                                     |
 
-An action has a `label`, and may have an `icon` element such as `<IconX size="1em" />`, a `tone`, a `confirm` consequence that asks first and a `disabledReason`, the last two as functions of the record. It can ask for values first, in a dialog: `fields` takes the names of the resource's fields, which start from the record's values, or fields of its own, which start from `defaultValues`. It does one of three things:
+A field that only the system or an action changes, such as an order's total, is `disabled`: its record page and its edit form show it without letting it change, and its create form leaves it out.
+
+An action has a `label`, and may have an `icon` element such as `<IconX size="1em" />` and a `tone`. Its `confirm`, a consequence or a function of the record that gives one, asks first, and `cancelLabel` names the button that doesn't run it, such as "Keep order". Its `hidden(record)` leaves it out where it doesn't apply, and `disabledReason(record)` shows it unavailable, with why. It can ask for values first, in a dialog: `fields` takes the names of the resource's fields, which start from the record's values, or fields of its own, which start from `defaultValues`. It does one of three things:
 
 - `update`: the changes to save to the record, or a function of the record and the values that gives them
 - `run(record, { dataProvider, values })`: code of your own, which may be async, after which the page loads again
 - `href(record)`: a link, with a `target` if needed
 
-Once it's done, an `update` shows its `successMessage`, by default `resources.<name>.notifications.updated` from the `i18nProvider`, else ra-core's `ra.notification.updated`, and a `run` shows its `successMessage` if it has one.
+Once it's done, an action shows its `successMessage` if it has one.
 
 With an `authProvider` that has `canAccess`, an action shows only where `canAccess({ action, resource, record })` allows it, with the action's name as `action`, as Create, Edit and Delete do with theirs.
 
-The first two also show in the bar of rows selected in the list, where they apply to each record they're available for and ask for their values once. A field named there starts from the value the records share, and a `confirm` that gives each record its own text asks ra-core's `ra.message.bulk_update_content` question. An `update` object saves them in one `updateMany`, which can be undone, while an `update` function saves them one by one, straight away.
+The first two also show in the bar of rows selected in the list, where they apply to each record they're available for and ask for their values once. The question starts with how many, such as "Applies to the 2 selected orders." or "Applies to 1 of the 2 selected orders." A field named there starts from the value the records share, and a `confirm` that gives each record its own text asks ra-core's `ra.message.bulk_update_content` question. An `update` object saves them in one `updateMany`, and an `update` function one by one.
 
 ```tsx
 restock: {
@@ -237,7 +241,7 @@ With an `authProvider`, `Admin` signs people in at `/login` with an email and a 
 
 ## Pages of your own
 
-A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, with the built pages' defaults: `List` starts in the definition's `sort` with 25 rows a page, and `Edit` and `Create` go to the record page once saved. `DataTable`, `ReferenceField`, `SimpleForm`, `TabbedForm` and `TabbedShowLayout` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition. `ResourceDetailPage` is the built record page, with `Show`'s props, and its children go between the record's fields and its related records:
+A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, with the built pages' defaults: `List` starts in the definition's `sort` with 25 rows a page, and `Edit` and `Create` go to the record page once saved. `DataTable`, `ReferenceField`, `SimpleForm`, `TabbedForm` and `TabbedShowLayout` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition. `ResourceDetails` shows the definition's `fields`, by name, or all of them but those it `omit`s. `ResourceDetailPage` is the built record page, with `Show`'s props, and its children go in its main column, before its related records:
 
 ```tsx
 import { Panel } from "mantine-blocks";
@@ -281,7 +285,9 @@ function OrderEdit() {
 const orders = defineResource<Order>({ name: "orders", fields, list: OrderList, show: OrderShow, edit: OrderEdit });
 ```
 
-`DataTable`'s `bulkActions` are the actions of the bar that opens when rows are selected, as [`SelectionBar`](blocks/SelectionBar) takes them: Delete by default, and on a `ResourceTable` the definition's actions too, unless it has `delete: false`. `bulkActionButtons`, as in react-admin, puts buttons of your own in their place, and `useBulkDeleteAction()` gives Delete back to `bulkActions`, asking first under a `mutationMode` other than undoable. On a `ResourceTable` the buttons come after its actions, and `false` leaves the rows without checkboxes, as the built record pages do for their lists of related records.
+A record page's `actions` function gets the record and the built actions, so a page of your own adds to them, such as `(order, actions) => [...actions, link]`, rather than replacing them.
+
+`DataTable`'s `bulkActions` are the actions of the bar that opens when rows are selected, as [`SelectionBar`](blocks/SelectionBar) takes them: Delete by default, and on a `ResourceTable` the definition's actions too, unless it has `delete: false`. `bulkActionButtons`, as in react-admin, puts buttons of your own in their place, and `useBulkDeleteAction()` gives Delete back to `bulkActions`, asking first unless given `mutationMode: "undoable"`. On a `ResourceTable` the buttons come after its actions, and `false` leaves the rows without checkboxes, as the built record pages do for their lists of related records.
 
 ## Layout
 

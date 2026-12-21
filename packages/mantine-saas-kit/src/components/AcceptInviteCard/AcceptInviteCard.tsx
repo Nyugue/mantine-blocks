@@ -69,7 +69,7 @@ export interface AcceptInviteCardProps
 	declineLabel?: string;
 	/** @default "This invitation has expired. Ask for a new one." */
 	expiredMessage?: ReactNode;
-	/** Toast once the invitation is accepted @default (workspace) => `You joined ${workspace}.` */
+	/** A toast once the invitation is accepted */
 	successMessage?: (workspace: string) => ReactNode;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
@@ -89,7 +89,6 @@ const defaultProps = {
 	acceptLabel: "Accept the invitation",
 	declineLabel: "Decline",
 	expiredMessage: "This invitation has expired. Ask for a new one.",
-	successMessage: (workspace: string) => `You joined ${workspace}.`,
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<AcceptInviteCardProps>;
 
@@ -147,7 +146,7 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 	const accept = () =>
 		run(async () => {
 			await onAccept();
-			const message = successMessage(workspace.name);
+			const message = successMessage?.(workspace.name);
 
 			if (message) {
 				notifications.show({ color: "success", message }, toasts);

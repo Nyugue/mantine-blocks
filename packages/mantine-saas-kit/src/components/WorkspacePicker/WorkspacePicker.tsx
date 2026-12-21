@@ -37,7 +37,7 @@ export type WorkspacePickerStylesNames =
 export interface WorkspacePickerProps
 	extends BoxProps,
 		StylesApiProps<WorkspacePickerFactory>,
-		ElementProps<"form", "onSubmit" | "title"> {
+		ElementProps<"form", "onSubmit" | "title" | "name"> {
 	/** The workspaces the user belongs to, each a row */
 	workspaces: Workspace[];
 	/** Opens the picked workspace's id. It may be async: its row shows a loader, the others wait, and the card shows the error if it throws. */
@@ -48,6 +48,8 @@ export interface WorkspacePickerProps
 	onCreate?: () => void;
 	/** The account that is signed in */
 	email?: string;
+	/** The signed-in user's name, shown over `email` and in the avatar's initials */
+	name?: string;
 	/** Adds a link to sign out and use another account. It may be async: the rows wait and the card shows the error if it throws. */
 	onSignOut?: () => unknown;
 	/** @default "Pick a workspace" */
@@ -84,6 +86,7 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 		createHref,
 		onCreate,
 		email,
+		name,
 		onSignOut,
 		title,
 		description,
@@ -116,6 +119,7 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 	const { linkComponent: Link } = useBlocksSettings();
 	const { pending, failure, key, run } = useAsyncAction<string>(errorMessage);
 	const picking = pending ? key : undefined;
+	const account = name ?? email;
 
 	const pick = (id: string) => {
 		if (!pending) {
@@ -184,9 +188,9 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 				)}
 			</Stack>
 
-			{(email || onSignOut) && (
-				<Group justify={email ? "space-between" : "center"} gap="xs" {...getStyles("account")}>
-					{email && <UserChip user={{ name: email }} />}
+			{(account || onSignOut) && (
+				<Group justify={account ? "space-between" : "center"} gap="xs" {...getStyles("account")}>
+					{account && <UserChip user={{ name: account, email }} withEmail={account !== email} />}
 					{onSignOut && (
 						<Anchor
 							component="button"

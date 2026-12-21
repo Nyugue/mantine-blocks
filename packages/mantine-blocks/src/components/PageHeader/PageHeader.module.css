@@ -5,6 +5,13 @@
 	gap: var(--mantine-spacing-xs);
 }
 
+.back {
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	gap: calc(var(--mantine-spacing-xs) / 2);
+}
+
 .row {
 	display: grid;
 	grid-template-columns: minmax(0, max-content) 1fr;
@@ -58,6 +65,15 @@
 		grid-template-areas:
 			"heading"
 			"actions";
+	}
+
+	.row .heading {
+		flex-wrap: wrap;
+	}
+
+	.heading .description {
+		flex-basis: 100%;
+		white-space: normal;
 	}
 }
 

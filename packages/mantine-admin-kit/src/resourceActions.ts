@@ -1,9 +1,13 @@
 import type { FieldDefinition } from "mantine-blocks";
 import {
+	type MutationMode,
 	type RaRecord,
+	type RedirectionSideEffect,
 	useDataProvider,
+	useGetRecordRepresentation,
 	useGetResourceLabel,
 	useNotify,
+	useRedirect,
 	useRefresh,
 	useTranslate,
 	useTranslateLabel,
@@ -11,8 +15,8 @@ import {
 	useUpdateMany,
 } from "ra-core";
 import { useCallback } from "react";
-import { definedField, type ResourceAction, type ResourceDefinition } from "./defineResource";
-import { valueAt } from "./record";
+import { definedField, type ResourceAction, type ResourceDefinition, useResourceName } from "./defineResource";
+import { representationText, valueAt } from "./record";
 
 export type ResourceCommand = Exclude<ResourceAction, { href: unknown }>;
 
@@ -39,34 +43,79 @@ const startValues = (action: ResourceCommand, record: RaRecord) => ({
 	...(typeof action.defaultValues === "function" ? action.defaultValues(record) : action.defaultValues),
 });
 
+const doneMessages = {
+	created: "Created %{name} %{recordRepresentation} |||| Created %{smart_count} %{name}",
+	updated: "Updated %{name} %{recordRepresentation} |||| Updated %{smart_count} %{name}",
+	deleted: "Deleted %{name} %{recordRepresentation} |||| Deleted %{smart_count} %{name}",
+};
+
+export function useNotifyDone(resource: string) {
+	const notify = useNotify();
+	const translate = useTranslate();
+	const resourceName = useResourceName();
+	const getRecordRepresentation = useGetRecordRepresentation(resource);
+
+	return useCallback(
+		(event: keyof typeof doneMessages, records: RaRecord[], message?: string) => {
+			const [only] = records;
+			const representation = only && getRecordRepresentation(only);
+			const args = {
+				smart_count: records.length,
+				name: resourceName(resource, records.length),
+				recordRepresentation: representationText(representation, `#${only?.id}`),
+			};
+
+			notify(message ?? `resources.${resource}.notifications.${event}`, {
+				type: "info",
+				messageArgs: message
+					? args
+					: { ...args, _: translate(`mantine-admin-kit.notification.${event}`, { ...args, _: doneMessages[event] }) },
+				undoable: true,
+			});
+		},
+		[notify, translate, resourceName, getRecordRepresentation, resource],
+	);
+}
+
+export function useSaved(
+	resource: string,
+	event: "created" | "updated",
+	redirect: RedirectionSideEffect,
+	mutationMode: MutationMode | undefined,
+) {
+	const notifyDone = useNotifyDone(resource);
+	const redirectTo = useRedirect();
+
+	return (data: RaRecord) => {
+		if (mutationMode === "undoable") {
+			notifyDone(event, [data]);
+		}
+
+		redirectTo(redirect, resource, data.id, data);
+	};
+}
+
 function useRunAction(definition: ResourceDefinition) {
 	const dataProvider = useDataProvider();
 	const [update] = useUpdate();
 	const [updateMany] = useUpdateMany();
 	const notify = useNotify();
 	const refresh = useRefresh();
-	const translate = useTranslate();
 
-	return async (action: ResourceCommand, records: RaRecord[], values: Record<string, unknown>) => {
-		const smart_count = records.length;
-		const done = (undoable: boolean) =>
-			notify(action.successMessage ?? `resources.${definition.name}.notifications.updated`, {
-				type: "info",
-				messageArgs: action.successMessage
-					? { smart_count }
-					: { smart_count, _: translate("ra.notification.updated", { smart_count }) },
-				undoable,
-			});
-		const undoably = {
-			mutationMode: "undoable",
-			onSuccess: () => done(true),
+	return async (action: ResourceCommand, records: RaRecord[], values: Record<string, unknown>, confirmed: boolean) => {
+		const optimistically = {
+			mutationMode: "optimistic",
 			onError: (error: unknown) =>
 				notify(
 					typeof error === "string" ? error : (error as Error | undefined)?.message || "ra.notification.http_error",
 					{ type: "error" },
 				),
 		} as const;
-		const save = (record: RaRecord, options: Parameters<typeof update>[2]) =>
+
+		const now = { mutationMode: "pessimistic", returnPromise: true } as const;
+		const options = confirmed ? now : optimistically;
+
+		const save = (record: RaRecord) =>
 			update(
 				definition.name,
 				{
@@ -76,7 +125,6 @@ function useRunAction(definition: ResourceDefinition) {
 				},
 				options,
 			);
-		const [only] = records;
 
 		if (action.run) {
 			for (const record of records) {
@@ -84,20 +132,16 @@ function useRunAction(definition: ResourceDefinition) {
 			}
 
 			refresh();
-
-			if (action.successMessage) {
-				done(false);
-			}
-		} else if (only && records.length === 1) {
-			await save(only, undoably);
-		} else if (typeof action.update === "function") {
+		} else if (records.length === 1 || typeof action.update === "function") {
 			for (const record of records) {
-				await save(record, { mutationMode: "pessimistic", returnPromise: true });
+				await save(record);
 			}
-
-			done(false);
 		} else {
-			await updateMany(definition.name, { ids: records.map(({ id }) => id), data: action.update }, undoably);
+			await updateMany(definition.name, { ids: records.map(({ id }) => id), data: action.update }, options);
+		}
+
+		if (action.successMessage) {
+			notify(action.successMessage, { type: "info", messageArgs: { smart_count: records.length } });
 		}
 	};
 }
@@ -123,18 +167,20 @@ export function useActionForm(definition: ResourceDefinition) {
 				typeof action.confirm === "function" ? action.confirm(record) : action.confirm,
 			);
 			const fields = actionFields(action);
+			const confirm =
+				new Set(confirms).size > 1
+					? translate("ra.message.bulk_update_content", {
+							name: getResourceLabel(definition.name, 1),
+							smart_count: records.length,
+						})
+					: confirms[0];
 
 			return {
-				confirm:
-					new Set(confirms).size > 1
-						? translate("ra.message.bulk_update_content", {
-								name: getResourceLabel(definition.name, 1),
-								smart_count: records.length,
-							})
-						: confirms[0],
+				confirm,
+				cancelLabel: action.cancelLabel,
 				fields,
 				defaultValues: fields && agreed(records.map((record) => startValues(action, record))),
-				run: (values: Record<string, unknown>) => runAction(action, records, values),
+				run: (values: Record<string, unknown>) => runAction(action, records, values, confirm !== undefined),
 			};
 		},
 		[actionFields, runAction, translate, getResourceLabel, definition.name],

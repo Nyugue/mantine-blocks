@@ -41,6 +41,7 @@ function Demo() {
 				setMessage(`Opened ${workspaces.find((workspace) => workspace.id === id)?.name}`);
 			}}
 			createHref="#create-workspace"
+			name="Ada Moreau"
 			email="ada@northwind.dev"
 			onSignOut={async () => {
 				await wait();
@@ -91,6 +92,7 @@ function Demo() {
         setMessage(\`Opened \${workspaces.find((workspace) => workspace.id === id)?.name}\`);
       }}
       createHref="#create-workspace"
+      name="Ada Moreau"
       email="ada@northwind.dev"
       onSignOut={async () => {
         await wait();

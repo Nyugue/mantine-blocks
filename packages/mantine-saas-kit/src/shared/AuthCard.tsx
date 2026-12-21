@@ -13,6 +13,21 @@ interface AuthCardProps extends PaperProps {
 	children: ReactNode;
 }
 
+interface AuthErrorProps {
+	getStyles: (selector: "error") => { className: string; style: CSSProperties };
+	failure?: ReactNode;
+}
+
+export function AuthError({ getStyles, failure }: AuthErrorProps) {
+	return (
+		failure && (
+			<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
+				{failure}
+			</Alert>
+		)
+	);
+}
+
 export function AuthCard({ getStyles, title, description, failure, onSubmit, children, ...others }: AuthCardProps) {
 	const content = (
 		<Stack gap="md" {...getStyles("inner")}>
@@ -27,11 +42,7 @@ export function AuthCard({ getStyles, title, description, failure, onSubmit, chi
 				)}
 			</div>
 
-			{failure && (
-				<Alert color="danger" variant="light" role="alert" {...getStyles("error")}>
-					{failure}
-				</Alert>
-			)}
+			<AuthError getStyles={getStyles} failure={failure} />
 
 			{children}
 		</Stack>

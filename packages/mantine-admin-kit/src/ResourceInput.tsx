@@ -1,6 +1,7 @@
 import { Box } from "@mantine/core";
 import { type FieldDefinition, FieldInput, fieldError, useFieldTypes } from "mantine-blocks";
 import { useInput, useResourceContext, useTranslateLabel, ValidationError, type ValidationErrorMessage } from "ra-core";
+import { createContext, use } from "react";
 import { useWatch } from "react-hook-form";
 import { definedField, useDefinition } from "./defineResource";
 
@@ -14,6 +15,8 @@ export function ResourceInput({ source }: ResourceInputProps) {
 }
 
 const same = (value: unknown) => value;
+
+export const FocusFieldContext = createContext((element: HTMLElement) => element.focus());
 
 const messages: { requiredError: ValidationErrorMessage; invalidError: ValidationErrorMessage } = {
 	requiredError: "ra.validation.required",
@@ -34,6 +37,7 @@ function BoundInput({ field }: { field: FieldDefinition }) {
 	const fieldType = useFieldTypes();
 	const resource = useResourceContext();
 	const translateLabel = useTranslateLabel();
+	const focusField = use(FocusFieldContext);
 	const { field: input, fieldState } = useInput({
 		source: field.name,
 		format: same,
@@ -48,7 +52,17 @@ function BoundInput({ field }: { field: FieldDefinition }) {
 	return (
 		<Box
 			ref={(node: HTMLDivElement | null) =>
-				input.ref(node && { focus: () => node.querySelector<HTMLElement>("input, textarea, button")?.focus() })
+				input.ref(
+					node && {
+						focus: () => {
+							const target = node.querySelector<HTMLElement>("input, textarea, button");
+
+							if (target) {
+								focusField(target);
+							}
+						},
+					},
+				)
 			}
 		>
 			<FieldInput

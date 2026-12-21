@@ -72,6 +72,14 @@ function Demo() {
 				await wait();
 				change(member.id, { mfa: false });
 			}}
+			onSuspend={async (member) => {
+				await wait();
+				change(member.id, { status: "suspended" });
+			}}
+			onReactivate={async (member) => {
+				await wait();
+				change(member.id, { status: "active" });
+			}}
 			onResendInvite={wait}
 			onRemove={async (member) => {
 				await wait();
@@ -158,6 +166,14 @@ function Demo() {
       onResetMfa={async (member) => {
         await wait();
         change(member.id, { mfa: false });
+      }}
+      onSuspend={async (member) => {
+        await wait();
+        change(member.id, { status: "suspended" });
+      }}
+      onReactivate={async (member) => {
+        await wait();
+        change(member.id, { status: "active" });
       }}
       onResendInvite={wait}
       onRemove={async (member) => {

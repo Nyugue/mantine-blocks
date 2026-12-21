@@ -77,6 +77,31 @@
 	overflow-wrap: anywhere;
 }
 
+.cardSelect {
+	display: flex;
+
+	@media (pointer: coarse) {
+		padding: 0.75rem;
+		margin: -0.75rem;
+	}
+}
+
+@media (pointer: coarse) {
+	:is(.cardHeading, .cardField) :is(a, [data-underline]) {
+		position: relative;
+
+		&::before {
+			content: "";
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: max(100%, 2.75rem);
+			height: max(100%, 2.75rem);
+			transform: translate(-50%, -50%);
+		}
+	}
+}
+
 .table thead th {
 	color: var(--mantine-color-dimmed);
 	font-weight: 500;
@@ -93,23 +118,29 @@
 	border-end-end-radius: var(--mantine-radius-default);
 }
 
-/* The row opens on click, so its links read as text until pointed at */
+/* The row opens on click, so its links keep the text's colour, underlined in the dimmed one until pointed at */
 .table tbody a {
 	color: var(--mantine-color-text);
 }
 
-/* Checkboxes show on the row in hand, then on every row once one is picked; a finger can't hover, so it sees them all */
+.table tbody [data-underline="hover"] {
+	text-decoration-line: underline;
+	text-decoration-color: var(--mantine-color-dimmed);
+
+	@mixin hover {
+		text-decoration-color: currentColor;
+	}
+}
+
+/* A row's checkbox shows faintly until the row is in hand, then on every row once one is picked; a finger can't hover, so it sees them all */
 @media (hover: hover) {
 	.table:not(:has(tbody input:checked)) {
-		& :is(:global(.mantine-datatable-header-selector-cell), :global(.mantine-datatable-row-selector-cell)) > * {
-			opacity: 0;
+		& :global(.mantine-datatable-row-selector-cell) > * {
+			opacity: 0.5;
 			transition: opacity 100ms;
 		}
 
-		&
-			tr:is(:hover, :focus-within)
-			:is(:global(.mantine-datatable-header-selector-cell), :global(.mantine-datatable-row-selector-cell))
-			> * {
+		& tr:is(:hover, :focus-within) :global(.mantine-datatable-row-selector-cell) > * {
 			opacity: 1;
 		}
 	}
@@ -148,4 +179,21 @@
 
 .cardGroup {
 	padding-top: var(--mantine-spacing-xs);
+}
+
+[data-edge-to-edge] .sort {
+	padding: var(--mantine-spacing-sm) var(--mantine-spacing-sm) 0;
+}
+
+[data-edge-to-edge] .cards {
+	gap: 0;
+
+	& > * {
+		border-width: 0;
+		border-radius: 0;
+	}
+
+	& > :not(:first-child) {
+		border-top-width: 1px;
+	}
 }

@@ -225,7 +225,6 @@ function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
 					{onVerify && (
 						<Group>
 							<Button
-								size="xs"
 								variant="default"
 								aria-label={verifyDomainLabel(domain.domain)}
 								loading={verification.pending}

@@ -53,23 +53,36 @@ export interface ActionForm {
 	defaultValues?: Record<string, unknown>;
 	/** Offers to start again with empty fields once `run` succeeds, for adding several in a row */
 	withCreateMore?: boolean;
+	/** The confirmation's button that closes it without running, such as "Keep order" @default "Cancel" */
+	cancelLabel?: string;
 }
 
 export const asks = (action: { confirm?: ReactNode; fields?: FieldDefinition[] }) =>
 	action.confirm !== undefined || action.fields !== undefined;
 
 export const confirmProps = (
-	action: Partial<ActionForm> & { label: string; tone?: Tone; confirm?: ReactNode },
+	action: Partial<ActionForm> & { label: string; title?: ReactNode; tone?: Tone; confirm?: ReactNode },
 ): Pick<
 	ConfirmActionProps,
-	"label" | "consequence" | "fields" | "schema" | "defaultValues" | "withCreateMore" | "tone" | "onConfirm"
+	| "label"
+	| "title"
+	| "consequence"
+	| "fields"
+	| "schema"
+	| "defaultValues"
+	| "withCreateMore"
+	| "cancelLabel"
+	| "tone"
+	| "onConfirm"
 > => ({
 	label: action.label,
+	title: action.title,
 	consequence: action.confirm,
 	fields: action.fields,
 	schema: action.schema,
 	defaultValues: action.defaultValues,
 	withCreateMore: action.withCreateMore,
+	cancelLabel: action.cancelLabel,
 	tone: action.tone,
 	onConfirm: async ({ values }) => {
 		await action.run?.(values);

@@ -39,11 +39,11 @@ export function ProductCreate() {
 		<Create>
 			<Panel>
 				<TabbedForm defaultValues={{ sales: 0 }}>
-					<TabbedForm.Tab label="Image">
-						<ImageInputs />
-					</TabbedForm.Tab>
-					<TabbedForm.Tab label="Details" path="details">
+					<TabbedForm.Tab label="Details">
 						<DetailInputs />
+					</TabbedForm.Tab>
+					<TabbedForm.Tab label="Image" path="image">
+						<ImageInputs />
 					</TabbedForm.Tab>
 					<TabbedForm.Tab label="Description" path="description">
 						<ResourceInput source="description" />

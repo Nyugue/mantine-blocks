@@ -22,6 +22,7 @@ const firstNotifications: InboxNotification[] = [
   {
     id: 2,
     actor: { name: "Nightly export", type: "system" },
+    tone: "danger",
     title: "The nightly export failed",
     body: "The storage bucket refused the upload",
     createdAt: new Date(now - 6 * 60 * minute),
@@ -101,6 +102,7 @@ const firstNotifications: InboxNotification[] = [
 	{
 		id: 2,
 		actor: { name: "Nightly export", type: "system" },
+		tone: "danger",
 		title: "The nightly export failed",
 		body: "The storage bucket refused the upload",
 		createdAt: new Date(now - 6 * 60 * minute),

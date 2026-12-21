@@ -11,13 +11,13 @@ import {
 	InfinitePaginationContext,
 	type RaRecord,
 	RecordContextProvider,
-	useGetResourceLabel,
 	useListContext,
 	useTranslate,
 	useTranslateLabel,
 } from "ra-core";
-import { Children, type ComponentType, isValidElement, type ReactNode, use } from "react";
+import { Children, type ComponentType, createContext, isValidElement, type ReactNode, use } from "react";
 import { useBulkDeleteAction } from "./bulkActions";
+import { useResourceName } from "./defineResource";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export type DataTableColProps<RecordType extends RaRecord = any> = Omit<
@@ -67,6 +67,8 @@ export type DataTableProps<RecordType extends RaRecord = any> = Omit<
 	bulkActionButtons?: ReactNode | false;
 };
 
+export const ListStorageKeyContext = createContext<string | undefined>(undefined);
+
 const selectAllLimit = 250;
 const smallestPage = 10;
 const pageSizes = [smallestPage, 25, 50, 100];
@@ -99,7 +101,8 @@ export function DataTable<RecordType extends RaRecord = any>({
 	const infinite = use(InfinitePaginationContext);
 	const translate = useTranslate();
 	const translateLabel = useTranslateLabel();
-	const getResourceLabel = useGetResourceLabel();
+	const resourceName = useResourceName();
+	const storageKey = use(ListStorageKeyContext);
 
 	useDashboardRefresh(refetch);
 
@@ -135,6 +138,7 @@ export function DataTable<RecordType extends RaRecord = any>({
 				records={records}
 				fetching={isPending || isPlaceholderData}
 				columns={columns}
+				storageKey={storageKey}
 				{...(infinite && {
 					hasMore: infinite.hasNextPage,
 					onLoadMore: () => infinite.fetchNextPage(),
@@ -161,10 +165,17 @@ export function DataTable<RecordType extends RaRecord = any>({
 				onSortStatusChange={({ columnAccessor, direction }) =>
 					setSort({ field: String(columnAccessor), order: direction === "desc" ? "DESC" : "ASC" })
 				}
-				noRecordsText={translate(
-					Object.keys(filterValues ?? {}).length > 0 ? "ra.navigation.no_filtered_results" : "ra.navigation.no_results",
-					{ name: getResourceLabel(resource, 0) },
-				)}
+				noRecordsText={
+					Object.keys(filterValues ?? {}).length > 0
+						? translate("mantine-admin-kit.navigation.no_filtered_results", {
+								name: resourceName(resource, 0),
+								_: "No %{name} match these filters",
+							})
+						: translate("mantine-admin-kit.navigation.no_results", {
+								name: resourceName(resource, 0),
+								_: "No %{name} yet",
+							})
+				}
 				{...(bulkActionButtons !== false && {
 					selectedRecords: selectedIds.map(
 						(id) => records.find((record) => record.id === id) ?? ({ id } as RecordType),

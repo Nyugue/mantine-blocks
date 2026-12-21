@@ -12,7 +12,7 @@ import {
 	useStyles,
 } from "@mantine/core";
 import type { ReactNode } from "react";
-import { useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
+import { type LeaveMessages, leaveDefaults, useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 
 export type SaveBarStylesNames = "root" | "label" | "divider";
 
@@ -21,8 +21,9 @@ export interface SaveBarProps
 			ActionBarProps,
 			"opened" | "onClose" | "children" | "classNames" | "styles" | "vars" | "unstyled" | "attributes"
 		>,
+		LeaveMessages,
 		StylesApiProps<SaveBarFactory> {
-	/** Whether the values differ from the saved ones, such as `form.useDirty()`. Closing or reloading the page asks first while it's true. */
+	/** Whether the values differ from the saved ones, such as `form.useDirty()`. Closing or reloading the page, or leaving it through the provider's `blockerComponent`, asks first while it's true. */
 	dirty: boolean;
 	/** While the save runs, such as `form.submitting`. Shows Save as loading. */
 	saving?: boolean;
@@ -48,6 +49,7 @@ const defaultProps = {
 	dirtyLabel: "Unsaved changes",
 	discardLabel: "Discard",
 	saveLabel: "Save",
+	...leaveDefaults,
 } satisfies Partial<SaveBarProps>;
 
 export const SaveBar = factory<SaveBarFactory>((_props) => {
@@ -62,6 +64,9 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 		dirtyLabel,
 		discardLabel,
 		saveLabel,
+		leaveMessage,
+		leaveLabel,
+		stayLabel,
 		classNames,
 		className,
 		style,
@@ -85,7 +90,7 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 		vars,
 	});
 
-	useUnsavedChangesGuard(dirty);
+	const { leaveModal } = useUnsavedChangesGuard(dirty, leaveMessage, { leaveLabel, stayLabel });
 
 	const failed = Boolean(error);
 	const opened = dirty || saving === true || failed;
@@ -112,7 +117,8 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 					{saveLabel}
 				</Button>
 			</ActionBar>
-			{opened && <Box aria-hidden h={rem(80)} />}
+			<Box aria-hidden h={rem(80)} />
+			{!saving && leaveModal}
 		</>
 	);
 });

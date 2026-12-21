@@ -1,10 +1,10 @@
 import { useDebouncedCallback } from "@mantine/hooks";
 import { useCallback, useRef, useState } from "react";
-import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
+import { type LeaveMessages, useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
 export type AutosaveState = "idle" | "saving" | "saved" | "failed";
 
-export interface UseAutosaveOptions {
+export interface UseAutosaveOptions extends LeaveMessages {
 	/** How long typing pauses before a save, in milliseconds @default 1000 */
 	delay?: number;
 }
@@ -19,14 +19,17 @@ interface Queue<Values> {
 export function useAutosave<Values>(
 	/** Saves the values, and may be async: the status waits for it, and shows its error if it throws */
 	save: (values: Values) => unknown,
-	{ delay = 1000 }: UseAutosaveOptions = {},
+	{ delay = 1000, leaveMessage, leaveLabel, stayLabel }: UseAutosaveOptions = {},
 ) {
 	const [status, setStatus] = useState<AutosaveState>("idle");
 	const [error, setError] = useState<string | null>(null);
 
 	const queue = useRef<Queue<Values>>({ waiting: false, running: false });
 
-	useUnsavedChangesGuard(status === "saving" || status === "failed");
+	const { leaveModal } = useUnsavedChangesGuard(status === "saving" || status === "failed", leaveMessage, {
+		leaveLabel,
+		stayLabel,
+	});
 
 	const run = async () => {
 		const current = queue.current;
@@ -101,5 +104,7 @@ export function useAutosave<Values>(
 		retry,
 		/** Saves the waiting change at once, such as before leaving */
 		flush,
+		/** Render it with the form: while a change isn't saved, it asks in a modal before the app navigates away, through the provider's `blockerComponent` */
+		leaveModal,
 	};
 }

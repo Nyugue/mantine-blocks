@@ -50,7 +50,7 @@ export interface OnboardingChecklistProps
 	description?: ReactNode;
 	/** Adds a close button, which calls this. Hiding the card is the app's. It may be async: the button waits, and the card shows the error if it throws. */
 	onDismiss?: () => unknown;
-	/** Shown over the steps once all of them are done */
+	/** Shown over the steps once all of them are done. Without it, the checklist renders nothing then. */
 	completedMessage?: ReactNode;
 	/** Beside the bar, from the steps done and their number @default (done, total) => `${done} of ${total} done` */
 	progressLabel?: (done: number, total: number) => string;
@@ -139,6 +139,11 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 	const total = steps.length;
 	const done = steps.filter((step) => step.done).length;
 	const progress = progressLabel(done, total);
+	const complete = total > 0 && done === total;
+
+	if (complete && !completedMessage) {
+		return null;
+	}
 
 	return (
 		<Panel
@@ -162,7 +167,7 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 					</Text>
 				</Group>
 
-				{completedMessage && total > 0 && done === total && (
+				{complete && (
 					<Text size="sm" {...getStyles("completed")}>
 						{completedMessage}
 					</Text>

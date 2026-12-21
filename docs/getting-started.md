@@ -10,28 +10,27 @@ Install each from its page. All take the theme and the settings below: the block
 
 `BlocksProvider` builds its Mantine theme with `createTheme(defaultTheme, override)`. `defaultTheme` takes a handful of design options, where a Mantine theme would need palettes of 10 shades and settings on each component:
 
-| Option           | Effect                                                                                                                                                                                                                                                                              |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hues`           | One colour per name, each turned into a 10-shade palette. It uses `MANTINE_HUES`, Mantine's default colours, by default. Mantine blocks also exposes other palettes like `SHADCN_HUES`, `CATPPUCCIN_HUES`, `NORD_HUES`, `DRACULA_HUES`, `GRUVBOX_HUES`, or you can define your own. |
-| `primaryColor`   | The hue of Mantine's primary colour. `blue` by default                                                                                                                                                                                                                              |
-| `neutralColor`   | The hue that tints the gray and dark palettes, never more strongly than a slate gray. `gray` by default                                                                                                                                                                             |
-| `accentColor`    | The hue of links                                                                                                                                                                                                                                                                    |
-| `pageBackground` | One colour, with the dark scheme's derived from it, or `{ light, dark }`                                                                                                                                                                                                            |
-| `borderColor`    | One colour, with the dark scheme's derived from it, or `{ light, dark }`                                                                                                                                                                                                            |
-| `density`        | `compact`, `default` or `comfortable`: the size of controls and the spacing                                                                                                                                                                                                         |
-| `cornerRadius`   | Mantine's default radius                                                                                                                                                                                                                                                            |
-| `buttonShadow`   | CSS `box-shadow` for buttons                                                                                                                                                                                                                                                        |
-| `cardShadow`     | CSS `box-shadow` for cards                                                                                                                                                                                                                                                          |
-| `tones`          | The hue of each status tone: `neutral`, `info`, `success`, `warning` and `danger`                                                                                                                                                                                                   |
+| Option           | Effect                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `hues`           | Colours added to the theme's, shadcn/ui's, or replacing one by its name, each turned into a 10-shade palette |
+| `primaryColor`   | The hue of Mantine's primary colour. `blue` by default                                                       |
+| `neutralColor`   | The hue that tints the gray and dark palettes, never more strongly than a slate gray. `gray` by default      |
+| `accentColor`    | The hue of links                                                                                             |
+| `pageBackground` | One colour, with the dark scheme's derived from it, or `{ light, dark }`                                     |
+| `borderColor`    | One colour, with the dark scheme's derived from it, or `{ light, dark }`                                     |
+| `density`        | `compact`, `default` or `comfortable`: the size of controls and the spacing                                  |
+| `cornerRadius`   | Mantine's default radius                                                                                     |
+| `buttonShadow`   | CSS `box-shadow` for buttons                                                                                 |
+| `cardShadow`     | CSS `box-shadow` for cards                                                                                   |
+| `tones`          | The hue of each status tone: `neutral`, `info`, `success`, `warning` and `danger`                            |
 
 ```tsx
-import { BlocksProvider, NORD_HUES } from "mantine-blocks";
+import { BlocksProvider } from "mantine-blocks";
 
 export function App() {
 	return (
 		<BlocksProvider
 			defaultTheme={{
-				hues: NORD_HUES,
 				primaryColor: "teal",
 				neutralColor: "blue",
 				density: "compact",
@@ -44,12 +43,10 @@ export function App() {
 }
 ```
 
-Your own `hues` should name every Mantine colour and can add more, such as a brand colour:
+`hues` adds a colour, such as a brand colour, or replaces one of the theme's by its name:
 
 ```tsx
-const hues = { ...MANTINE_HUES, brand: "#6d28d9" };
-
-<BlocksProvider defaultTheme={{ hues, primaryColor: "brand" }}>{/* Your app */}</BlocksProvider>;
+<BlocksProvider defaultTheme={{ hues: { brand: "#6d28d9" }, primaryColor: "brand" }}>{/* Your app */}</BlocksProvider>;
 ```
 
 Everything else Mantine's theme can do goes in `override` : fonts, headings, breakpoints, component defaults and styles.
@@ -78,18 +75,19 @@ setTheme((current) => ({ ...current, density: "compact" }));
 
 ## Provider settings
 
-Besides Mantine's provider props, `BlocksProvider` takes the theme options and the settings that blocks read. `Admin` takes them too, except `linkComponent`: its links go through ra-core's router.
+Besides Mantine's provider props, `BlocksProvider` takes the theme options and the settings that blocks read. `Admin` takes them too, except `linkComponent` and `blockerComponent`: its links and its unsaved-changes warning go through ra-core's router.
 
-| Prop                   | Effect                                                                       |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `defaultTheme`         | The [theme options](#theming) it starts with, which `useBlocksTheme` changes |
-| `override`             | Mantine theme settings, merged over the blocks' theme                        |
-| `cssVariablesResolver` | CSS variables of your own, set after the blocks' variables so yours win      |
-| `linkComponent`        | Renders the blocks' [links](#links), `"a"` by default                        |
-| `statuses`             | The colour of each [status](#statuses), by namespace                         |
-| `fieldTypes`           | Field types to add or replace, as [Fields](fields) shows                     |
-| `defaultFormats`       | The [formats](#formats) it starts with, which `useFormatSettings` changes    |
-| `stores`               | [Stores](#stores) of your own in place of the blocks'                        |
+| Prop                   | Effect                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `defaultTheme`         | The [theme options](#theming) it starts with, which `useBlocksTheme` changes                                       |
+| `override`             | Mantine theme settings, merged over the blocks' theme                                                              |
+| `cssVariablesResolver` | CSS variables of your own, set after the blocks' variables so yours win                                            |
+| `linkComponent`        | Renders the blocks' [links](#links), `"a"` by default                                                              |
+| `blockerComponent`     | Asks before the app leaves a form with unsaved changes, such as `RouterBlocker` from `mantine-blocks/react-router` |
+| `statuses`             | The colour of each [status](#statuses), by namespace                                                               |
+| `fieldTypes`           | Field types to add or replace, as [Fields](fields) shows                                                           |
+| `defaultFormats`       | The [formats](#formats) it starts with, which `useFormatSettings` changes                                          |
+| `stores`               | [Stores](#stores) of your own in place of the blocks'                                                              |
 
 ### Links
 
@@ -110,7 +108,7 @@ These blocks render their links through it:
 
 - `SidebarNav` items, and so those of `AppFrame` and `SettingsLayout`, with `SettingsLayout`'s back link
 - `CommandPalette` places
-- `PageHeader` tabs and link actions
+- `PageHeader` back link, tabs and link actions, and so `DetailPage`'s
 - `RecordTable` columns and row actions with an `href`
 - `MetricCard` with an `href`
 - the SaaS kit's sign-in cards and `MfaChallengeCard`, for their links to the other sign-in pages

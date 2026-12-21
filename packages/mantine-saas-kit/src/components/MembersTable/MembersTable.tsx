@@ -1,5 +1,13 @@
 import { type Factory, factory, Group, Loader, Select, Text, useProps } from "@mantine/core";
-import { IconMail, IconShieldCheck, IconShieldOff, IconUserMinus, IconX } from "@tabler/icons-react";
+import {
+	IconMail,
+	IconShieldCheck,
+	IconShieldOff,
+	IconUserCheck,
+	IconUserMinus,
+	IconUserPause,
+	IconX,
+} from "@tabler/icons-react";
 import type { ActionAccess } from "mantine-blocks";
 import {
 	accessTo,
@@ -18,9 +26,19 @@ import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../..
 import { saasStatuses } from "../../shared/statuses";
 import type { TableBlockProps } from "../../shared/tableProps";
 
-export type MemberAction = "roleChange" | "resendInvite" | "revokeInvite" | "resetMfa" | "remove";
+export type MemberAction =
+	| "roleChange"
+	| "resendInvite"
+	| "revokeInvite"
+	| "resetMfa"
+	| "suspend"
+	| "reactivate"
+	| "remove";
 
-export type MembersTableProps = Omit<TableBlockProps<WorkspaceMember>, "renderDetails" | "detailsTitle"> & {
+export type MembersTableProps = Omit<
+	TableBlockProps<WorkspaceMember>,
+	"renderDetails" | "detailsTitle" | "inlineRowActions" | "onSuspend"
+> & {
 	members: WorkspaceMember[];
 	/** Listed after the members, as invited */
 	invites?: WorkspaceInvite[];
@@ -35,8 +53,14 @@ export type MembersTableProps = Omit<TableBlockProps<WorkspaceMember>, "renderDe
 	onRevokeInvite?: (invite: WorkspaceInvite) => unknown;
 	/** Adds a menu item to members with two-factor on, which asks first and may be async */
 	onResetMfa?: (member: WorkspaceMember) => unknown;
+	/** Adds a menu item to active members, which asks first and may be async */
+	onSuspend?: (member: WorkspaceMember) => unknown;
+	/** Adds a menu item to suspended members, which may be async */
+	onReactivate?: (member: WorkspaceMember) => unknown;
 	/** Adds a menu item to other members, which asks first and may be async */
 	onRemove?: (member: WorkspaceMember) => unknown;
+	/** How many actions a row shows as buttons. When a row on the page has more, every row shows one menu of all its actions. @default 1 */
+	inlineRowActions?: number;
 	/** Whether the user may take the actions it has handlers for, for all of them or each action and member or invite */
 	access?: ActionAccess | ((action: MemberAction, subject: WorkspaceMember | WorkspaceInvite) => ActionAccess);
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "member" */
@@ -73,6 +97,12 @@ export type MembersTableProps = Omit<TableBlockProps<WorkspaceMember>, "renderDe
 	resetMfaLabel?: (name: string) => string;
 	/** @default "They set it up again the next time they sign in." */
 	resetMfaConsequence?: ReactNode;
+	/** @default (name) => `Suspend ${name}` */
+	suspendLabel?: (name: string) => string;
+	/** @default (name) => `${name} loses access until someone reactivates them.` */
+	suspendConsequence?: (name: string) => ReactNode;
+	/** @default (name) => `Reactivate ${name}` */
+	reactivateLabel?: (name: string) => string;
 	/** @default (name) => `Remove ${name} from the workspace` */
 	removeLabel?: (name: string) => string;
 	/** @default (name) => `${name} loses access straight away.` */
@@ -89,6 +119,7 @@ export type MembersTableFactory = Factory<{
 }>;
 
 const defaultProps = {
+	inlineRowActions: 1,
 	statusNamespace: "member",
 	statusLabels: { active: "Active", invited: "Invited", suspended: "Suspended" },
 	memberLabel: "Member",
@@ -106,6 +137,9 @@ const defaultProps = {
 	revokeInviteConsequence: "The link in the email stops working. You can invite them again later.",
 	resetMfaLabel: (name: string) => `Reset two-factor of ${name}`,
 	resetMfaConsequence: "They set it up again the next time they sign in.",
+	suspendLabel: (name: string) => `Suspend ${name}`,
+	suspendConsequence: (name: string) => `${name} loses access until someone reactivates them.`,
+	reactivateLabel: (name: string) => `Reactivate ${name}`,
 	removeLabel: (name: string) => `Remove ${name} from the workspace`,
 	removeConsequence: (name: string) => `${name} loses access straight away.`,
 	errorMessage: "That didn't work. Try again.",
@@ -161,6 +195,8 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		onResendInvite,
 		onRevokeInvite,
 		onResetMfa,
+		onSuspend,
+		onReactivate,
 		onRemove,
 		access,
 		statusNamespace,
@@ -180,6 +216,9 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		revokeInviteConsequence,
 		resetMfaLabel,
 		resetMfaConsequence,
+		suspendLabel,
+		suspendConsequence,
+		reactivateLabel,
 		removeLabel,
 		removeConsequence,
 		errorMessage,
@@ -245,6 +284,21 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					icon: <IconShieldOff size="1em" aria-hidden />,
 					confirm: resetMfaConsequence,
 					run: () => onResetMfa(member),
+				}),
+			member.status === "active" &&
+				onSuspend &&
+				gatedAction(access, "suspend", member, {
+					label: suspendLabel(name),
+					icon: <IconUserPause size="1em" aria-hidden />,
+					confirm: suspendConsequence(name),
+					run: () => onSuspend(member),
+				}),
+			member.status === "suspended" &&
+				onReactivate &&
+				gatedAction(access, "reactivate", member, {
+					label: reactivateLabel(name),
+					icon: <IconUserCheck size="1em" aria-hidden />,
+					run: () => onReactivate(member),
 				}),
 			onRemove &&
 				gatedAction(access, "remove", member, {

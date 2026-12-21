@@ -10,7 +10,7 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconPencil } from "@tabler/icons-react";
-import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useId, useOptimistic, useRef, useState, useTransition } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { TextDisplay, useFieldTypes } from "../../shared/fieldTypes";
 import { AutosaveStatus } from "../AutosaveStatus/AutosaveStatus";
@@ -26,7 +26,7 @@ export interface InlineEditProps<Value = unknown>
 	field: FieldDefinition;
 	/** The saved value */
 	value: Value;
-	/** Saves a new value. The input stays open while it runs, and shows the error if it throws. */
+	/** Saves a new value, which shows at once. The input opens again with the error if it throws. */
 	onSave(value: Value): unknown;
 	/** Replaces the display, such as a heading for a title */
 	children?: ReactNode;
@@ -89,6 +89,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 	const [draft, setDraft] = useState<unknown>(value);
 	const [failure, setFailure] = useState<{ message: string | null } | null>(null);
 	const [pending, startTransition] = useTransition();
+	const [shown, show] = useOptimistic(value);
 
 	const id = useId();
 	const refocus = useRef<Refocus>(null);
@@ -98,7 +99,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 	useEffect(() => {
 		const target = refocus.current;
 
-		if (!target || pending) {
+		if (!target) {
 			return;
 		}
 
@@ -117,7 +118,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 		if (target === "open") {
 			control?.click();
 		}
-	}, [editing, pending]);
+	}, [editing]);
 
 	const open = () => {
 		setDraft(value);
@@ -137,12 +138,14 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 			return;
 		}
 
+		close(fromKeyboard);
+
 		if (Object.is(next, value)) {
-			return close(fromKeyboard);
+			return;
 		}
 
 		startTransition(async () => {
-			setFailure(null);
+			show(next as Value);
 
 			try {
 				await onSave(next as Value);
@@ -151,19 +154,17 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 
 				startTransition(() => {
 					refocus.current = fromKeyboard ? "input" : null;
+					setDraft(next);
 					setFailure({ message });
+					setEditing(true);
 				});
-
-				return;
 			}
-
-			startTransition(() => close(fromKeyboard));
 		});
 	};
 
 	const display = (
 		<div {...getStyles("value")} id={`${id}-value`}>
-			{children ?? <Display value={value} field={field} />}
+			{children ?? <Display value={shown} field={field} />}
 		</div>
 	);
 
@@ -234,11 +235,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 						}
 					}}
 				/>
-				<AutosaveStatus
-					status={pending ? "saving" : settled}
-					error={failure?.message}
-					onRetry={() => commit(draft, true)}
-				/>
+				<AutosaveStatus status={settled} error={failure?.message} onRetry={() => commit(draft, true)} />
 			</fieldset>
 		);
 	};

@@ -30,7 +30,7 @@ With `metrics`, the dashboard adds the toolbar and a `MetricCard` per metric. Ea
 | ----------------- | ------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `chartsProps`     | `SimpleGridProps`              |                                  | Props of the grid of charts, such as `cols`                                                                       |
 | `defaultValue`    | `FilterState`                  |                                  | Where the filters start, and what Reset goes back to                                                              |
-| `deltaLabel`      | `string`                       |                                  | After a number's change, such as "vs last month" for a dashboard without a period filter                          |
+| `deltaLabel`      | `string`                       | `"vs previous period"`           | After the change a metric's `compare` shows, such as "vs last month" for a dashboard without a period filter      |
 | `errorMessage`    | `React.ReactNode`              | `"Couldn't refresh. Try again."` | Shown when a refresh throws something other than an Error                                                         |
 | `fields`          | `FieldDefinition[]`            |                                  | The fields its filters can target                                                                                 |
 | `metrics`         | `DashboardMetric[]`            |                                  | A `MetricCard` each, under a toolbar the dashboard adds: the numbers in a row, then the charts, then the children |

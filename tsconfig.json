@@ -19,6 +19,7 @@
 		"rootDirs": [".", "./.react-router/types"],
 		"paths": {
 			"mantine-blocks": ["./packages/mantine-blocks/src/index.ts"],
+			"mantine-blocks/react-router": ["./packages/mantine-blocks/src/react-router/index.ts"],
 			"mantine-admin-kit": ["./packages/mantine-admin-kit/src/index.ts"],
 			"mantine-saas-kit": ["./packages/mantine-saas-kit/src/index.ts"]
 		}

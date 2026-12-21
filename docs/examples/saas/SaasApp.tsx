@@ -1,7 +1,17 @@
-import { Anchor, Center, Image, Loader, Text } from "@mantine/core";
+import { Anchor, Center, Loader, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconInbox, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppFrame, BlocksProvider, DevTools, type Run, RunsTable, SystemBanner, UserMenu } from "mantine-blocks";
+import {
+	AppFrame,
+	BlocksProvider,
+	CommandPalette,
+	DevTools,
+	type Run,
+	RunsTable,
+	SystemBanner,
+	UserMenu,
+} from "mantine-blocks";
+import { RouterBlocker } from "mantine-blocks/react-router";
 import { PaymentFailedBanner, SignInSplit, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
@@ -15,10 +25,11 @@ import {
 	SignUpPage,
 	TwoFactorPage,
 	WorkspacesPage,
+	withLogos,
 } from "./auth";
 import { base } from "./base";
 import { InboxPage } from "./inbox";
-import { JobsPage, OverviewPage, SettingsPages } from "./pages";
+import { JobsPage, OverviewPage, SettingsPages, settingsSections } from "./pages";
 
 export function meta() {
 	return [{ title: "SaaS example | Mantine blocks" }];
@@ -47,7 +58,6 @@ function AuthLayout() {
 					Northwind Analytics
 				</Text>
 			}
-			aside={<Image src={`${import.meta.env.BASE_URL}mountains.jpg`} alt="" pos="absolute" inset={0} h="100%" />}
 			footer={authPages.map((page) => (
 				<Anchor
 					key={page.to}
@@ -64,13 +74,15 @@ function AuthLayout() {
 	);
 }
 
+const settingsPlaces = { label: "Settings", items: settingsSections.flatMap((section) => section.items) };
+
 function AppLayout() {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const session = useQuery({ queryKey: ["session"], queryFn: api.auth.session });
 	const workspace = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
-	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
+	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list, select: withLogos });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const unread = useQuery({ queryKey: ["inbox", "unread"], queryFn: api.inbox.unreadCount });
 	const runs = useQuery({
@@ -80,6 +92,21 @@ function AppLayout() {
 	});
 
 	const running = runs.data?.filter((run) => run.status === "running" || run.status === "queued").length;
+
+	const sections = [
+		{
+			items: [
+				{ label: "Overview", href: base, icon: <IconChartBar /> },
+				{
+					label: "Inbox",
+					href: `${base}/inbox`,
+					icon: <IconInbox />,
+					badge: unread.data || undefined,
+				},
+				{ label: "Jobs", href: `${base}/jobs`, icon: <IconBriefcase /> },
+			],
+		},
+	];
 
 	if (session.isPending) {
 		return (
@@ -96,20 +123,7 @@ function AppLayout() {
 	return (
 		<AppFrame
 			title="Northwind Analytics"
-			sections={[
-				{
-					items: [
-						{ label: "Overview", href: base, icon: <IconChartBar /> },
-						{
-							label: "Inbox",
-							href: `${base}/inbox`,
-							icon: <IconInbox />,
-							badge: unread.data || undefined,
-						},
-						{ label: "Jobs", href: `${base}/jobs`, icon: <IconBriefcase /> },
-					],
-				},
-			]}
+			sections={sections}
 			bottomSections={[
 				{
 					items: [
@@ -122,9 +136,13 @@ function AppLayout() {
 					],
 				},
 			]}
+			search={<CommandPalette navigation={[...sections, settingsPlaces]} />}
 			currentPath={pathname}
 			devTools={
 				<DevTools
+					label={
+						running ? `Developer tools: ${running} ${running === 1 ? "job" : "jobs"} running or queued` : undefined
+					}
 					panels={[
 						{
 							label: "Jobs",
@@ -185,6 +203,7 @@ export default function SaasApp() {
 			defaultTheme={{ primaryColor: "teal" }}
 			defaultFormats={defaultFormats}
 			linkComponent={Link}
+			blockerComponent={RouterBlocker}
 			codeHighlightAdapter={shikiAdapter}
 		>
 			<NuqsAdapter>

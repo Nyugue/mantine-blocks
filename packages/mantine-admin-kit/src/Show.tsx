@@ -1,5 +1,5 @@
 import { Skeleton, Stack } from "@mantine/core";
-import { type FieldDefinition, FieldValue, type PageAction, PageHeader } from "mantine-blocks";
+import { DetailPage, type FieldDefinition, FieldValue, type PageAction, PageHeader } from "mantine-blocks";
 import {
 	type RaRecord,
 	ShowBase,
@@ -11,7 +11,7 @@ import {
 import type { ReactNode } from "react";
 import { useDefinitionOf } from "./defineResource";
 import { PageFavorite } from "./favorites";
-import { useRecordActions } from "./pageActions";
+import { useListLink, useRecordActions } from "./pageActions";
 import { useRecordPage } from "./recent";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -20,8 +20,8 @@ export interface ShowProps<RecordType extends RaRecord = any> extends Omit<ShowB
 	title?: ReactNode;
 	/** Beside the title, with the record in context, such as a `StatusBadge` @default the definition's `status` field */
 	status?: ReactNode;
-	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action @default Delete, Edit and the definition's `actions`, or Edit alone without a definition */
-	actions?: PageAction[] | ((record: RecordType) => PageAction[]);
+	/** The header's buttons and links, or a function of the record and the built ones that gives them, so a page adds to them, the last one as the page's main action @default Delete, Edit and the definition's `actions`, or Edit alone without a definition */
+	actions?: PageAction[] | ((record: RecordType, actions: PageAction[]) => PageAction[]);
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -45,13 +45,15 @@ export function ShowView<RecordType extends RaRecord>({
 	title,
 	status,
 	actions,
+	aside,
 	children,
-}: Pick<ShowProps<RecordType>, "title" | "status" | "actions" | "children">) {
+}: Pick<ShowProps<RecordType>, "title" | "status" | "actions" | "children"> & { aside?: ReactNode }) {
 	const { record, resource } = useShowContext<RecordType>();
 	const getRecordRepresentation = useGetRecordRepresentation(resource);
 	const definition = useDefinitionOf(resource);
 	const recordActions = useRecordActions("show", actions);
 	const page = useRecordPage(resource, record);
+	const back = useListLink(resource);
 
 	if (!record) {
 		return <PageSkeleton />;
@@ -61,19 +63,20 @@ export function ShowView<RecordType extends RaRecord>({
 	const statusField = definition?.fields.find(({ name }) => name === definition.status);
 
 	return (
-		<Stack>
-			<PageHeader
-				title={heading}
-				status={
-					<>
-						{status === undefined && statusField ? <RecordValue field={statusField} /> : status}
-						{page && <PageFavorite {...page} />}
-					</>
-				}
-				actions={recordActions}
-			/>
+		<DetailPage
+			back={back}
+			title={heading}
+			status={
+				<>
+					{status === undefined && statusField ? <RecordValue field={statusField} /> : status}
+					{page && <PageFavorite {...page} />}
+				</>
+			}
+			actions={recordActions}
+			aside={aside}
+		>
 			{children}
-		</Stack>
+		</DetailPage>
 	);
 }
 

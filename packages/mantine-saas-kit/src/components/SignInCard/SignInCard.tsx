@@ -17,7 +17,7 @@ import { IconMail } from "@tabler/icons-react";
 import { isEmail, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { AuthCard } from "../../shared/AuthCard";
+import { AuthCard, AuthError } from "../../shared/AuthCard";
 import { CheckEmailStep, checkEmailDefaults } from "../../shared/CheckEmailStep";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
 
@@ -205,7 +205,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 
 	const method = chosen !== null && methods.includes(chosen) ? chosen : (methods[0] ?? "password");
 	const other = methods.find((candidate) => candidate !== method);
-	const failure = action.failure ?? error;
+	const failure = <AuthError getStyles={getStyles} failure={action.failure ?? error} />;
 	const pending = action.pending;
 
 	if (sentTo !== null) {
@@ -260,14 +260,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 	};
 
 	return (
-		<AuthCard
-			getStyles={getStyles}
-			title={title}
-			description={description}
-			failure={failure}
-			onSubmit={submit}
-			{...others}
-		>
+		<AuthCard getStyles={getStyles} title={title} description={description} onSubmit={submit} {...others}>
 			{providers && onProvider && (
 				<ProviderButtons
 					providers={providers}
@@ -277,6 +270,8 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 					onPick={(picked) => action.run(() => onProvider(picked), picked)}
 				/>
 			)}
+
+			{!onSubmit && failure}
 
 			{providers && onProvider && onSubmit && <Divider label={orLabel} labelPosition="center" />}
 
@@ -301,6 +296,29 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 							value={password}
 							onChange={(event) => setPassword(event.currentTarget.value)}
 							error={problem === "password" && missingPasswordMessage}
+							styles={
+								forgotPasswordHref
+									? {
+											root: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "baseline" },
+											wrapper: { gridColumn: "1 / -1" },
+											error: { gridColumn: "1 / -1" },
+										}
+									: undefined
+							}
+							inputContainer={(input) => (
+								<>
+									{input}
+									{forgotPasswordHref && (
+										<Anchor
+											size="sm"
+											style={{ gridRow: 1, gridColumn: 2 }}
+											renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}
+										>
+											{forgotPasswordLabel}
+										</Anchor>
+									)}
+								</>
+							)}
 						/>
 					)}
 
@@ -316,18 +334,13 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 						{method === "link" ? sendLinkLabel : submitLabel}
 					</Button>
 
-					{(other || (method === "password" && forgotPasswordHref)) && (
+					{failure}
+
+					{other && (
 						<Stack gap="xs" align="center">
-							{other && (
-								<Anchor component="button" type="button" size="sm" disabled={pending} onClick={() => setChosen(other)}>
-									{other === "link" ? useLinkLabel : usePasswordLabel}
-								</Anchor>
-							)}
-							{method === "password" && forgotPasswordHref && (
-								<Anchor size="sm" renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}>
-									{forgotPasswordLabel}
-								</Anchor>
-							)}
+							<Anchor component="button" type="button" size="sm" disabled={pending} onClick={() => setChosen(other)}>
+								{other === "link" ? useLinkLabel : usePasswordLabel}
+							</Anchor>
 						</Stack>
 					)}
 				</>

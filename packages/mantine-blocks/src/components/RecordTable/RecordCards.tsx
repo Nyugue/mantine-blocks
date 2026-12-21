@@ -1,5 +1,17 @@
-import { Box, Checkbox, Collapse, Group, LoadingOverlay, Pagination, Paper, Skeleton, Text } from "@mantine/core";
-import type { DataTableColumn } from "mantine-datatable";
+import {
+	Box,
+	Checkbox,
+	Collapse,
+	Group,
+	LoadingOverlay,
+	Pagination,
+	Paper,
+	Select,
+	Skeleton,
+	Text,
+} from "@mantine/core";
+import { IconSortAscending, IconSortDescending } from "@tabler/icons-react";
+import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
 import { Fragment, type MouseEvent, type ReactNode, type Ref, useState } from "react";
 import type { RecordId } from "../../shared/record";
 import classes from "./RecordTable.module.css";
@@ -11,6 +23,9 @@ export interface CardsTableProps<Row> {
 	onPageChange?: (page: number) => void;
 	totalRecords?: number;
 	recordsPerPage?: number;
+	getPaginationControlProps?: (control: "first" | "last" | "previous" | "next") => Record<string, unknown>;
+	sortStatus?: DataTableSortStatus<Row>;
+	onSortStatusChange?: (status: DataTableSortStatus<Row>) => void;
 	selectedRecords?: Row[];
 	onSelectedRecordsChange?: (records: Row[]) => void;
 	isRecordSelectable?: (record: Row, index: number) => boolean;
@@ -40,12 +55,25 @@ interface RecordCardsProps<Row> {
 	/** Leaves a card out, in a folded group */
 	hidden?: (record: Row) => boolean;
 	noRecordsText: ReactNode;
+	sortLabel: string;
 	onRowClick?: (click: { record: Row; index: number; event: MouseEvent }) => void;
 	/** Measures the cards, to switch back to the table once they're wide enough */
 	rootRef?: Ref<HTMLDivElement>;
 }
 
 const placeholders = [0, 1, 2];
+
+const paginationControlProps = (control: string) => {
+	if (control === "previous") {
+		return { "aria-label": "Previous page" };
+	}
+
+	if (control === "next") {
+		return { "aria-label": "Next page" };
+	}
+
+	return {};
+};
 
 export const interactive =
 	"a, button, input, select, textarea, label, [role='button'], [role='combobox'], [role='switch']";
@@ -62,6 +90,7 @@ export function RecordCards<Row>({
 	groupHeader,
 	hidden,
 	noRecordsText,
+	sortLabel,
 	onRowClick,
 	rootRef,
 }: RecordCardsProps<Row>) {
@@ -73,6 +102,9 @@ export function RecordCards<Row>({
 		onPageChange,
 		totalRecords,
 		recordsPerPage,
+		getPaginationControlProps = paginationControlProps,
+		sortStatus,
+		onSortStatusChange,
 		selectedRecords = [],
 		onSelectedRecordsChange,
 		isRecordSelectable,
@@ -89,9 +121,42 @@ export function RecordCards<Row>({
 	const heading = titled.find((column) => column.accessor === headingAccessor) ?? titled[0];
 	const fields = titled.filter((column) => column !== heading);
 	const controls = shown.filter((column) => typeof column.title !== "string");
+	const sortable = titled.filter((column) => column.sortable);
 	const pages = totalRecords && recordsPerPage ? Math.ceil(totalRecords / recordsPerPage) : 0;
 	const selected = new Set(selectedRecords.map(idOf));
 	const expanded = rowExpansion?.expanded?.recordIds ?? opened;
+
+	const sort = (accessor: string) => {
+		const column = sortable.find((candidate) => String(candidate.accessor) === accessor);
+		const same = sortStatus !== undefined && String(sortStatus.columnAccessor) === accessor;
+		const reversed = sortStatus?.direction === "asc" ? "desc" : "asc";
+
+		onSortStatusChange?.({
+			sortKey: column?.sortKey,
+			columnAccessor: accessor,
+			direction: same ? reversed : (sortStatus?.direction ?? "asc"),
+		});
+	};
+
+	const sortSelect = onSortStatusChange && sortable.length > 0 && (
+		<Select
+			label={sortLabel}
+			data={sortable.map((column) => ({ value: String(column.accessor), label: String(column.title) }))}
+			value={sortStatus ? String(sortStatus.columnAccessor) : null}
+			allowDeselect={false}
+			leftSection={
+				sortStatus?.direction === "desc" ? (
+					<IconSortDescending size="1rem" aria-hidden />
+				) : (
+					<IconSortAscending size="1rem" aria-hidden />
+				)
+			}
+			onOptionSubmit={sort}
+			wrapperProps={{ "data-report-hidden": true }}
+			className={classes.sort}
+			mb="xs"
+		/>
+	);
 
 	const toggle = (id: unknown) => {
 		const next = expanded.includes(id) ? expanded.filter((other) => other !== id) : [...expanded, id];
@@ -131,6 +196,7 @@ export function RecordCards<Row>({
 	return (
 		<Box ref={rootRef} className={className} pos="relative">
 			<LoadingOverlay visible={Boolean(fetching)} />
+			{sortSelect}
 			<ul className={classes.cards}>
 				{records.map((record, index) => {
 					const id = idOf(record);
@@ -164,20 +230,23 @@ export function RecordCards<Row>({
 								>
 									<Group gap="sm" wrap="nowrap">
 										{onSelectedRecordsChange && (
-											<Checkbox
-												aria-label="Select record"
-												checked={selected.has(id)}
-												disabled={isRecordSelectable ? !isRecordSelectable(record, index) : false}
-												onChange={(event) =>
-													onSelectedRecordsChange(
-														event.currentTarget.checked
-															? [...selectedRecords, record]
-															: selectedRecords.filter((other) => idOf(other) !== id),
-													)
-												}
-												{...selectionCheckboxProps}
-												{...getRecordSelectionCheckboxProps?.(record, index)}
-											/>
+											// biome-ignore lint/a11y/noLabelWithoutControl: the Checkbox inside renders the input
+											<label className={classes.cardSelect}>
+												<Checkbox
+													aria-label="Select record"
+													checked={selected.has(id)}
+													disabled={isRecordSelectable ? !isRecordSelectable(record, index) : false}
+													onChange={(event) =>
+														onSelectedRecordsChange(
+															event.currentTarget.checked
+																? [...selectedRecords, record]
+																: selectedRecords.filter((other) => idOf(other) !== id),
+														)
+													}
+													{...selectionCheckboxProps}
+													{...getRecordSelectionCheckboxProps?.(record, index)}
+												/>
+											</label>
 										)}
 										<div className={classes.cardHeading}>
 											{renderCard ? renderCard(record) : heading && cellOf(heading, record, index)}
@@ -213,7 +282,13 @@ export function RecordCards<Row>({
 
 			{pages > 1 && page !== undefined && (
 				<Group justify="center" mt="md">
-					<Pagination total={pages} value={page} onChange={onPageChange} size="sm" />
+					<Pagination
+						total={pages}
+						value={page}
+						onChange={onPageChange}
+						getControlProps={getPaginationControlProps}
+						size="sm"
+					/>
 				</Group>
 			)}
 		</Box>

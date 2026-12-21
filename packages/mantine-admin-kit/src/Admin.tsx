@@ -47,7 +47,7 @@ const defaultI18nProvider = polyglotI18nProvider(() => englishMessages, "en", [{
 const defaultStore = localStorageStore();
 
 export type AdminProps = Omit<CoreAdminProps, "layout"> &
-	Omit<BlocksProviderProps, "children" | "linkComponent"> & {
+	Omit<BlocksProviderProps, "children" | "linkComponent" | "blockerComponent"> & {
 		/** Your resources, from `defineResource`: each gets its routes, its sidebar entry, its list, its record page and its forms */
 		resources?: ResourceDefinition[];
 		/** The frame around the pages: a component, as ra-core takes it, or an element such as `<Layout banner={…} />` @default Layout */

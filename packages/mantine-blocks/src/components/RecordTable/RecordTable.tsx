@@ -117,7 +117,7 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	columns: RecordTableColumn<Row>[];
 	/** A row's buttons, each `{ label, icon, tone, run, confirm, fields, undo, doneMessage, href, target, download, fileName, disabledReason }`. `run` may be async, `confirm` asks first with that consequence, and `fields` ask for values, which `run` gets. `undo` runs at once and offers to undo instead. `download` saves a file, or what a function fetches. Their column shows while a row has one, and stays in view when the table scrolls sideways. Right-clicking a row opens them as a menu, and the command palette lists those of the row last focused. */
 	rowActions?: (record: Row) => (RowAction | false | null | undefined)[];
-	/** How many actions a row shows as buttons. When a row on the page has more, every row shows one menu of all its actions. @default 3 */
+	/** How many actions a row shows as buttons. When a row on the page has more, or the table shows cards, every row shows one menu of all its actions. @default 3 */
 	inlineRowActions?: number;
 	/** Accessible name of the actions column @default "Actions" */
 	actionsLabel?: string;
@@ -135,8 +135,10 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	renderDetails?: (record: Row) => ReactNode;
 	/** Heads the drawer @default the first column's value */
 	detailsTitle?: (record: Row) => ReactNode;
-	/** Lists the records as cards while the table is narrower than this breakpoint, as its columns hide: the first column heads each card and the others follow as labelled values, with the table's selection, actions, details, expansion and pages. `false` keeps the table. @default "xs" */
+	/** Lists the records as cards while the table is narrower than this breakpoint, as its columns hide: the first column heads each card and the others follow as labelled values, with the table's selection, sort, actions, details, expansion and pages. `false` keeps the table. @default "xs" */
 	cardBreakpoint?: MantineBreakpoint | false;
+	/** Labels the select above the cards that sorts them by a sortable column, or reverses the sort when picked again @default "Sort by" */
+	sortLabel?: string;
 	/** A card's content, in place of its columns */
 	renderCard?: (record: Row) => ReactNode;
 	/** Groups the page's records by this column's values, under a header with their count that folds them: an enum's in the order of its `options`, others in the order they come */
@@ -166,6 +168,7 @@ const defaultProps = {
 	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
 	cardBreakpoint: "xs",
+	sortLabel: "Sort by",
 	actionsLabel: "Actions",
 	moreActionsLabel: "More actions",
 	undoLabel: "Undo",
@@ -427,6 +430,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		renderDetails,
 		detailsTitle,
 		cardBreakpoint,
+		sortLabel,
 		renderCard,
 		groupBy,
 		hasMore,
@@ -482,7 +486,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const actions = new Map(rows.map((record) => [record, rowActions?.(record).filter(isAction).map(undoable) ?? []]));
 	const counts = [...actions.values()].map((list) => list.length);
 	const withActions = counts.some((count) => count > 0);
-	const folded = counts.some((count) => count > inlineRowActions);
+	const folded = cards || counts.some((count) => count > inlineRowActions);
 
 	const keyOf = (record: Row, action: RowAction) => `${idOf(record)}:${action.label}`;
 	const pendingOf = (record: Row, action: RowAction) => pending && runKey === keyOf(record, action);
@@ -911,6 +915,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			groupHeader={groupBy === undefined ? undefined : groupHeader}
 			hidden={hidden}
 			noRecordsText={noRecordsText ?? "No records"}
+			sortLabel={sortLabel}
 			onRowClick={onRowClick}
 			rootRef={cardsRef}
 		/>

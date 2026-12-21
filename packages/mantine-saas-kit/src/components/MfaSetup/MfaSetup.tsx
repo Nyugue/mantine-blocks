@@ -73,7 +73,7 @@ export interface MfaSetupProps extends DialogStateProps, StylesApiProps<MfaSetup
 	cancelLabel?: string;
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
-	/** A toast once the code is accepted, none when empty @default "Two-factor authentication is on." */
+	/** A toast once the code is accepted */
 	successMessage?: ReactNode;
 	/** Shown when `onVerify` throws something other than an Error @default "That code didn't work. Try again." */
 	errorMessage?: ReactNode;
@@ -99,7 +99,6 @@ const defaultProps = {
 	verifyLabel: "Verify",
 	cancelLabel: "Cancel",
 	closeLabel: "Close",
-	successMessage: "Two-factor authentication is on.",
 	errorMessage: "That code didn't work. Try again.",
 } satisfies Partial<MfaSetupProps>;
 

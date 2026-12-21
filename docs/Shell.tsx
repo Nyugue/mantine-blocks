@@ -18,6 +18,7 @@ import { useDisclosure } from "@mantine/hooks";
 import { Spotlight, spotlight } from "@mantine/spotlight";
 import { IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
 import { BlocksProvider, createFavoritesStore, ShortcutHint, SidebarNav, type Statuses } from "mantine-blocks";
+import { RouterBlocker } from "mantine-blocks/react-router";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import { flushSync } from "react-dom";
 import { Link, Outlet, useLocation, useNavigate } from "react-router";
@@ -203,6 +204,7 @@ export default function Shell() {
 			statuses={statuses}
 			defaultFormats={defaultFormats}
 			linkComponent={Link}
+			blockerComponent={RouterBlocker}
 			codeHighlightAdapter={shikiAdapter}
 			stores={demoStores}
 		>

@@ -58,7 +58,7 @@ export interface FieldDefinition {
 	description?: string;
 	/** In its empty input in a form */
 	placeholder?: string;
-	/** A form shows it without letting it change */
+	/** A form shows it without letting it change, and `RecordDetails` doesn't edit it in place */
 	disabled?: boolean;
 	/** The lowest number or the earliest date its input takes */
 	min?: number | string | Date;

@@ -16,6 +16,7 @@ import {
 	QueryClientProvider,
 } from "@tanstack/react-query";
 import {
+	type ComponentType,
 	createContext,
 	type Dispatch,
 	type ElementType,
@@ -38,8 +39,7 @@ import {
 	PreferencesContext,
 	useSettingsPreference,
 } from "../shared/stores";
-import { createTheme, cssVariablesResolver, type Hues, type ThemeOptions } from "./createTheme";
-import type { MANTINE_HUES } from "./palettes/mantine";
+import { createTheme, cssVariablesResolver, type ThemeOptions } from "./createTheme";
 
 /** The colour of each status, a tone or any theme colour, by namespace: a map such as `{ invoice: { paid: "success", draft: "gray" } }`, or a function for colours that follow a rule */
 export type Statuses = Record<
@@ -80,21 +80,33 @@ const withOwnVariables =
 		};
 	};
 
+export interface BlockerProps {
+	/** The question the modal asks */
+	message: string;
+	/** The button that leaves without saving */
+	leaveLabel: string;
+	/** The button that stays on the form */
+	stayLabel: string;
+}
+
+const noBlocker = () => null;
+
 const BlocksSettingsContext = createContext({
 	linkComponent: "a" as ElementType,
+	blockerComponent: noBlocker as ComponentType<BlockerProps>,
 	statuses: noStatuses,
 	fieldTypes: noFieldTypes,
 	chartTypes: noChartTypes,
 	formats: [{ currency: "EUR" }, () => {}] as FormatState,
 });
 
-type ThemeState<H extends Hues<H>> = [ThemeOptions<H>, Dispatch<SetStateAction<ThemeOptions<H>>>];
+type ThemeState<H extends Record<string, string>> = [ThemeOptions<H>, Dispatch<SetStateAction<ThemeOptions<H>>>];
 
 const NestedContext = createContext(false);
 
 const BlocksThemeContext = createContext<ThemeState<Record<string, string>>>([{}, () => {}]);
 
-export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
+export interface BlocksProviderProps<H extends Record<string, string> = Record<never, string>>
 	extends Omit<MantineProviderProps, "theme"> {
 	/** The theme options until `useBlocksTheme` changes them, which the preferences then remember */
 	defaultTheme?: ThemeOptions<H>;
@@ -110,6 +122,8 @@ export interface BlocksProviderProps<H extends Hues<H> = typeof MANTINE_HUES>
 	codeHighlightAdapter?: CodeHighlightAdapter;
 	/** Renders links, such as your router's `Link` as it is: it gets the address as both `href` and `to` @default "a" */
 	linkComponent?: ElementType;
+	/** Asks in a modal before the app navigates away from a form with unsaved changes, such as `RouterBlocker` from `mantine-blocks/react-router`. Without it, only closing the tab warns. */
+	blockerComponent?: ComponentType<BlockerProps>;
 	statuses?: Statuses;
 	/** Field types of your own, or a built-in one replaced, which filter hosts, tables and forms pick from */
 	fieldTypes?: Record<string, FieldTypeDefinition>;
@@ -158,12 +172,13 @@ export function createQueryClient(config: QueryClientConfig = {}) {
 	return client;
 }
 
-export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
+export function BlocksProvider<H extends Record<string, string> = Record<never, string>>({
 	defaultTheme = {},
 	override,
 	cssVariablesResolver: ownVariables,
 	codeHighlightAdapter,
 	linkComponent = "a",
+	blockerComponent = noBlocker,
 	statuses = noStatuses,
 	fieldTypes = noFieldTypes,
 	chartTypes = noChartTypes,
@@ -207,8 +222,15 @@ export function BlocksProvider<H extends Hues<H> = typeof MANTINE_HUES>({
 	const shortcuts = stores?.shortcuts ?? ownShortcuts;
 	const actions = stores?.actions ?? ownActions;
 	const settings = useMemo(
-		() => ({ linkComponent: link, statuses, fieldTypes, chartTypes, formats: [formats, setFormats] as FormatState }),
-		[link, statuses, fieldTypes, chartTypes, formats, setFormats],
+		() => ({
+			linkComponent: link,
+			blockerComponent,
+			statuses,
+			fieldTypes,
+			chartTypes,
+			formats: [formats, setFormats] as FormatState,
+		}),
+		[link, blockerComponent, statuses, fieldTypes, chartTypes, formats, setFormats],
 	);
 
 	return (
@@ -273,6 +295,6 @@ export function useFormatSettings() {
 	);
 }
 
-export function useBlocksTheme<H extends Hues<H> = typeof MANTINE_HUES>() {
+export function useBlocksTheme<H extends Record<string, string> = Record<never, string>>() {
 	return useContext(BlocksThemeContext) as unknown as ThemeState<H>;
 }

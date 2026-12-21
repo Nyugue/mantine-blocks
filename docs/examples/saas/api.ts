@@ -114,10 +114,10 @@ export const plans: PricingPlan[] = [
 		id: "starter",
 		name: "Starter",
 		price: { month: 1900, year: 1500 },
-		period: "per month",
+		period: "per month, plus €5 a seat",
 		description: "For a first dashboard",
 		features: [
-			"3 seats",
+			"Up to 3 seats",
 			"100,000 events a month",
 			"30 days of history",
 			{ label: "Scheduled reports", included: false },
@@ -127,9 +127,9 @@ export const plans: PricingPlan[] = [
 		id: "pro",
 		name: "Pro",
 		price: { month: 4900, year: 3900 },
-		period: "per month",
+		period: "per month, plus €9 a seat",
 		description: "For a team that reports every week",
-		features: ["10 seats", "1M events a month", "A year of history", "Scheduled reports"],
+		features: ["Up to 10 seats", "1M events a month", "A year of history", "Scheduled reports"],
 		featured: true,
 		badge: "Most popular",
 	},
@@ -137,7 +137,7 @@ export const plans: PricingPlan[] = [
 		id: "business",
 		name: "Business",
 		price: { month: 14900, year: 11900 },
-		period: "per month",
+		period: "per month, plus €12 a seat",
 		description: "For several teams, with single sign-on",
 		features: ["Unlimited seats", "10M events a month", "Unlimited history", "Single sign-on"],
 	},
@@ -258,7 +258,7 @@ const db = {
 			id: 48 - index,
 			number: `INV-2026-00${48 - index}`,
 			issuedAt: new Date(now - (18 + 30 * index) * day),
-			amount: index < 2 ? 4900 : 1900,
+			amount: index === 0 ? 4900 + 6 * 900 : 1900 + 3 * 500,
 			currency: "EUR",
 			status: "paid",
 		}),
@@ -325,7 +325,7 @@ const db = {
 			browser: "Edge",
 			location: "Brussels, Belgium",
 			ip: "81.240.2.77",
-			lastActiveAt: new Date(now - 9 * day),
+			lastActiveAt: new Date(now - 20 * 3_600_000),
 		},
 	],
 	apiKeys: [
@@ -342,7 +342,7 @@ const db = {
 			name: "Finance export",
 			hint: "nw_live_…c2d9",
 			scopes: { exports: "read", billing: "read" },
-			createdAt: new Date(now - 30 * day),
+			createdAt: new Date(now - 35 * day),
 			lastUsedAt: null,
 		},
 	] satisfies ApiKey[] as ApiKey[],
@@ -361,13 +361,14 @@ const db = {
 			url: "https://erp.northwind.dev/billing",
 			events: ["invoice.paid"],
 			enabled: true,
-			lastDeliveryAt: new Date(now - 2 * day),
+			lastDeliveryAt: new Date(now - 18 * day + 20 * 60_000),
 			lastStatus: "failed",
 		},
 	] satisfies WebhookEndpoint[] as WebhookEndpoint[],
 	deliveries: [
 		{
 			id: "dlv_3",
+			endpoint: "Slack alerts",
 			event: "report.ready",
 			status: "succeeded",
 			responseStatus: 200,
@@ -378,18 +379,8 @@ const db = {
 			response: { ok: true },
 		},
 		{
-			id: "dlv_2",
-			event: "invoice.payment_failed",
-			status: "failed",
-			responseStatus: 500,
-			duration: 3012,
-			attempt: 3,
-			sentAt: new Date(now - 2 * day),
-			request: { type: "invoice.payment_failed", invoice: { number: "INV-2026-0045" } },
-			response: { error: "Internal Server Error" },
-		},
-		{
 			id: "dlv_1",
+			endpoint: "Slack alerts",
 			event: "report.ready",
 			status: "succeeded",
 			responseStatus: 200,
@@ -398,6 +389,18 @@ const db = {
 			sentAt: new Date(now - 7 * day),
 			request: { type: "report.ready", report: { id: "rep_80", name: "Weekly signups" } },
 			response: { ok: true },
+		},
+		{
+			id: "dlv_2",
+			endpoint: "erp.northwind.dev",
+			event: "invoice.paid",
+			status: "failed",
+			responseStatus: 500,
+			duration: 3012,
+			attempt: 3,
+			sentAt: new Date(now - 18 * day + 20 * 60_000),
+			request: { type: "invoice.paid", invoice: { number: "INV-2026-0048" } },
+			response: { error: "Internal Server Error" },
 		},
 	] satisfies WebhookDelivery[] as WebhookDelivery[],
 	inbox: [
@@ -410,16 +413,9 @@ const db = {
 			href: base,
 		},
 		{
-			id: "ntf_13",
-			actor: { name: "Chloé Martin" },
-			title: "Chloé Martin mentioned you on the Overview",
-			body: "The drop in March is the pricing change, right?",
-			createdAt: new Date(now - 2 * 3_600_000),
-			href: base,
-		},
-		{
 			id: "ntf_12",
 			actor: { name: "Nightly export", type: "system" },
+			tone: "danger",
 			title: "The nightly export failed",
 			body: "The storage bucket refused the upload, three times",
 			createdAt: new Date(now - 6 * 3_600_000),
@@ -428,6 +424,7 @@ const db = {
 		{
 			id: "ntf_11",
 			actor: { name: "Northwind Analytics", type: "system" },
+			tone: "warning",
 			title: "A new device signed in to your account",
 			body: "Edge on Windows, in Brussels, Belgium",
 			createdAt: new Date(now - 20 * 3_600_000),
@@ -435,20 +432,12 @@ const db = {
 		},
 		{
 			id: "ntf_10",
-			actor: { name: "Emma Laurent" },
-			title: "Emma Laurent accepted your invite",
+			actor: { name: "Bruno Silva" },
+			title: "Bruno Silva invited emma@northwind.dev",
+			body: "As a member. The invite is still open.",
 			createdAt: new Date(now - day - 3 * 3_600_000),
 			read: true,
 			href: `${base}/settings/members`,
-		},
-		{
-			id: "ntf_9",
-			actor: { name: "Slack alerts", type: "system" },
-			title: "Slack alerts stopped answering",
-			body: "Three deliveries in a row came back with a 500",
-			createdAt: new Date(now - 2 * day),
-			read: true,
-			href: `${base}/settings/webhooks`,
 		},
 		{
 			id: "ntf_8",
@@ -459,17 +448,9 @@ const db = {
 			href: `${base}/settings/members`,
 		},
 		{
-			id: "ntf_7",
-			actor: { name: "Weekly signups", type: "system" },
-			title: "Weekly signups is ready",
-			body: "1,284 signups, up 9% on the week before",
-			createdAt: new Date(now - 4 * day),
-			read: true,
-			href: base,
-		},
-		{
 			id: "ntf_6",
 			actor: { name: "Finance export", type: "api_key" },
+			tone: "warning",
 			title: "The Finance export key wasn't used for 30 days",
 			body: "Revoke it if nothing needs it any more.",
 			createdAt: new Date(now - 5 * day),
@@ -477,13 +458,14 @@ const db = {
 			href: `${base}/settings/api-keys`,
 		},
 		{
-			id: "ntf_5",
-			actor: { name: "Chloé Martin" },
-			title: "Chloé Martin commented on Usage",
-			body: "Events will pass the limit around the 24th at this rate.",
-			createdAt: new Date(now - 8 * day),
+			id: "ntf_7",
+			actor: { name: "Weekly signups report", type: "system" },
+			tone: "success",
+			title: "Weekly signups is ready",
+			body: "1,284 signups, up 9% on the week before",
+			createdAt: new Date(now - 7 * day + 64_000),
 			read: true,
-			href: base,
+			href: `${base}/jobs`,
 		},
 		{
 			id: "ntf_4",
@@ -494,8 +476,19 @@ const db = {
 			href: `${base}/settings/members`,
 		},
 		{
+			id: "ntf_9",
+			actor: { name: "Webhooks", type: "system" },
+			tone: "danger",
+			title: "erp.northwind.dev stopped answering",
+			body: "Three tries of invoice.paid came back with a 500",
+			createdAt: new Date(now - 18 * day + 30 * 60_000),
+			read: true,
+			href: `${base}/settings/webhooks`,
+		},
+		{
 			id: "ntf_3",
 			actor: { name: "Northwind Analytics", type: "system" },
+			tone: "success",
 			title: "Invoice INV-2026-0048 was paid",
 			createdAt: new Date(now - 18 * day),
 			read: true,
@@ -504,6 +497,7 @@ const db = {
 		{
 			id: "ntf_2",
 			actor: { name: "Northwind Analytics", type: "system" },
+			tone: "info",
 			title: "The workspace moved to the Pro plan",
 			createdAt: new Date(now - 25 * day),
 			read: true,
@@ -539,6 +533,14 @@ const db = {
 			duration: 38_500,
 		},
 		{ id: "run_2", name: "Usage rollup", status: "queued", attempt: 1 },
+		{
+			id: "run_1",
+			name: "Weekly signups report",
+			status: "succeeded",
+			attempt: 1,
+			startedAt: new Date(now - 7 * day),
+			duration: 64_000,
+		},
 	] satisfies Run[] as Run[],
 	attempts: {
 		run_5: [{ number: 1, status: "running", startedAt: new Date(now - 90_000) }],
@@ -566,6 +568,7 @@ const db = {
 			},
 		],
 		run_3: [{ number: 1, status: "succeeded", startedAt: new Date(now - 30 * 3_600_000), duration: 38_500 }],
+		run_1: [{ number: 1, status: "succeeded", startedAt: new Date(now - 7 * day), duration: 64_000 }],
 	} as Record<string, RunAttempt[]>,
 };
 
@@ -585,6 +588,11 @@ const accountKey = "northwind:account";
 const enterSession = () => {
 	signedIn = true;
 	sessionStorage.setItem(accountKey, user.email);
+};
+
+const patchMember = async (id: string | number, patch: Partial<WorkspaceMember>) => {
+	await wait();
+	db.members = db.members.map((member) => (member.id === id ? { ...member, ...patch } : member));
 };
 
 const currentSubscription = () => {
@@ -825,18 +833,14 @@ export const api = {
 			await wait();
 			db.invites.push(...emails.map((email) => ({ id: `inv_${nextId++}`, email, role })));
 		},
-		changeRole: async (id: string | number, role: string) => {
-			await wait();
-			db.members = db.members.map((member) => (member.id === id ? { ...member, role } : member));
-		},
+		changeRole: (id: string | number, role: string) => patchMember(id, { role }),
 		remove: async (id: string | number) => {
 			await wait();
 			db.members = db.members.filter((member) => member.id !== id);
 		},
-		resetMfa: async (id: string | number) => {
-			await wait();
-			db.members = db.members.map((member) => (member.id === id ? { ...member, mfa: false } : member));
-		},
+		suspend: (id: string | number) => patchMember(id, { status: "suspended" }),
+		reactivate: (id: string | number) => patchMember(id, { status: "active" }),
+		resetMfa: (id: string | number) => patchMember(id, { mfa: false }),
 		revokeInvite: async (id: string | number) => {
 			await wait();
 			db.invites = db.invites.filter((invite) => invite.id !== id);
@@ -1051,6 +1055,17 @@ export const api = {
 		readAll: async () => {
 			await wait();
 			db.inbox = db.inbox.map((notification) => ({ ...notification, read: true }));
+		},
+	},
+	analytics: {
+		headlines: async () => {
+			await wait(300);
+
+			return {
+				signups: { value: 5312, previous: 4874 },
+				activeUsers: { value: 2846, previous: 2935 },
+				sessions: { value: 41_230, previous: 36_980 },
+			};
 		},
 	},
 	jobs: {

@@ -22,7 +22,7 @@ interface SecretDialogProps {
 	doneLabel: string;
 	pending: boolean;
 	failure: ReactNode;
-	canCreate: boolean;
+	canCreate?: boolean;
 	onCreate: () => void;
 	getStyles: (selector: "body" | "error" | "warning" | "actions") => { className: string; style: CSSProperties };
 	children: ReactNode;
@@ -47,7 +47,7 @@ export function SecretDialog({
 	doneLabel,
 	pending,
 	failure,
-	canCreate,
+	canCreate = true,
 	onCreate,
 	getStyles,
 	children,
@@ -73,6 +73,7 @@ export function SecretDialog({
 			withCloseButton={!locked}
 			pending={pending}
 			title={secret === null ? title : createdTitle}
+			triggerLabel={title}
 			closeLabel={closeLabel}
 			cancelLabel={secret === null ? cancelLabel : undefined}
 			actions={

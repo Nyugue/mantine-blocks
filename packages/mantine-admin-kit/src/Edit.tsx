@@ -6,12 +6,14 @@ import {
 	type RaRecord,
 	useEditContext,
 	useGetRecordRepresentation,
+	useResourceContext,
 	useResourceDefinition,
 } from "ra-core";
 import type { ReactNode } from "react";
 import { PageFavorite } from "./favorites";
-import { useRecordActions } from "./pageActions";
+import { useListLink, useRecordActions } from "./pageActions";
 import { useRecordPage } from "./recent";
+import { useSaved } from "./resourceActions";
 import { toRecord } from "./routes";
 import { PageSkeleton } from "./Show";
 
@@ -19,10 +21,12 @@ import { PageSkeleton } from "./Show";
 export interface EditProps<RecordType extends RaRecord = any> extends Omit<EditBaseProps<RecordType>, "render"> {
 	/** @default the record's `recordRepresentation` */
 	title?: ReactNode;
-	/** The header's buttons and links, or a function of the record that gives them, the last one as the page's main action @default Delete and the definition's `actions`, when the resource has no show page */
-	actions?: PageAction[] | ((record: RecordType) => PageAction[]);
+	/** The header's buttons and links, or a function of the record and the built ones that gives them, so a page adds to them, the last one as the page's main action @default Delete and the definition's `actions`, when the resource has no show page */
+	actions?: PageAction[] | ((record: RecordType, actions: PageAction[]) => PageAction[]);
 	/** Where it goes once saved @default the record page, else the list */
 	redirect?: EditBaseProps<RecordType>["redirect"];
+	/** How it saves: "optimistic" shows the change at once, "undoable" also offers to undo it, "pessimistic" waits for the server @default "optimistic" */
+	mutationMode?: EditBaseProps<RecordType>["mutationMode"];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -30,13 +34,22 @@ export function Edit<RecordType extends RaRecord = any>({
 	title,
 	actions,
 	redirect,
+	mutationMode = "optimistic",
 	children,
 	...props
 }: EditProps<RecordType>) {
 	const { hasShow } = useResourceDefinition(props);
+	const resource = useResourceContext(props) ?? "";
+	const target = redirect ?? (hasShow ? toRecord("show") : "list");
+	const onSuccess = useSaved(resource, "updated", target, mutationMode);
 
 	return (
-		<EditBase<RecordType> redirect={redirect ?? (hasShow ? toRecord("show") : "list")} {...props}>
+		<EditBase<RecordType>
+			redirect={target}
+			mutationMode={mutationMode}
+			{...props}
+			mutationOptions={{ onSuccess, ...props.mutationOptions }}
+		>
 			<EditView<RecordType> title={title} actions={actions}>
 				{children}
 			</EditView>
@@ -50,9 +63,11 @@ function EditView<RecordType extends RaRecord>({
 	children,
 }: Pick<EditProps<RecordType>, "title" | "actions" | "children">) {
 	const { record, resource } = useEditContext<RecordType>();
+	const { hasShow } = useResourceDefinition({ resource });
 	const getRecordRepresentation = useGetRecordRepresentation(resource);
 	const recordActions = useRecordActions("edit", actions);
 	const page = useRecordPage(resource, record);
+	const list = useListLink(resource);
 
 	if (!record) {
 		return <PageSkeleton />;
@@ -61,6 +76,7 @@ function EditView<RecordType extends RaRecord>({
 	return (
 		<Stack>
 			<PageHeader
+				back={hasShow ? page : list}
 				title={title ?? getRecordRepresentation(record)}
 				status={page && <PageFavorite {...page} />}
 				actions={recordActions}
