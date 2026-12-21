@@ -50,6 +50,9 @@ function Demo() {
 				{ label: "Activity", href: "#acme/activity" },
 			]}
 			currentPath="#acme"
+			recordPosition={{ index: 11, total: 48 }}
+			previousHref="#globex"
+			nextHref="#initech"
 		/>
 	);
 }
@@ -103,6 +106,9 @@ function Demo() {
         { label: "Activity", href: "/customers/acme/activity" },
       ]}
       currentPath={location.pathname}
+      recordPosition={{ index: 11, total: 48 }}
+      previousHref="/customers/globex"
+      nextHref="/customers/initech"
     />
   );
 }

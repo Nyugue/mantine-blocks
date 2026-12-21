@@ -1,23 +1,26 @@
 import {
-	ActionIcon,
 	Box,
 	type BoxProps,
+	Button,
+	Collapse,
+	DataList,
 	type Factory,
 	factory,
+	type GetStylesApi,
 	type MantineColor,
-	Popover,
 	type StylesApiProps,
 	Text,
 	Timeline,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconInfoCircle, IconPoint } from "@tabler/icons-react";
-import type { CSSProperties, ReactNode } from "react";
+import { useDisclosure } from "@mantine/hooks";
+import { IconChevronDown, IconPoint } from "@tabler/icons-react";
+import { type CSSProperties, type ReactNode, useId } from "react";
 import type { FieldDefinition } from "../../core/filters";
-import { type DateLike, formatNumber } from "../../core/format";
+import { type DateLike, emptyValue, formatNumber } from "../../core/format";
 import { useFormatSettings } from "../../theme/BlocksProvider";
-import { type DiffChange, DiffView } from "../DiffView/DiffView";
+import { type DiffChange, plainText, useChangeRows } from "../DiffView/DiffView";
 import { InfiniteFeed, type InfiniteFeedProps } from "../InfiniteFeed/InfiniteFeed";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
 import type { UserChipUser } from "../UserChip/UserChip";
@@ -36,11 +39,20 @@ export interface ActivityItem {
 	tone?: MantineColor;
 	/** A note, shown under the line */
 	body?: ReactNode;
-	/** Shown in a DiffView, from a button after the title */
+	/** Listed under the title from a button after it, each as its field, the value before struck through, then the value after */
 	changes?: DiffChange[];
 }
 
-export type ActivityTimelineStylesNames = "root" | "list" | "item" | "bullet" | "title" | "actor" | "changes" | "body";
+export type ActivityTimelineStylesNames =
+	| "root"
+	| "list"
+	| "item"
+	| "bullet"
+	| "title"
+	| "actor"
+	| "changes"
+	| "changeList"
+	| "body";
 
 export interface ActivityTimelineProps
 	extends Pick<
@@ -57,8 +69,10 @@ export interface ActivityTimelineProps
 	groupByDay?: boolean;
 	/** Draws an item beside its bullet, in place of the actor, the title, the time and the body */
 	renderItem?: (item: ActivityItem) => ReactNode;
-	/** Accessible name of the button that shows the changes @default (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` */
+	/** The button that shows an item's changes @default (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` */
 	showChangesLabel?: (count: number, formatted: string) => string;
+	/** The button that hides them again @default (count) => count === 1 ? "Hide the change" : "Hide the changes" */
+	hideChangesLabel?: (count: number, formatted: string) => string;
 }
 
 export type ActivityTimelineFactory = Factory<{
@@ -69,31 +83,107 @@ export type ActivityTimelineFactory = Factory<{
 const defaultProps = {
 	showChangesLabel: (count: number, formatted: string) =>
 		count === 1 ? "Show the change" : `Show ${formatted} changes`,
+	hideChangesLabel: (count: number) => (count === 1 ? "Hide the change" : "Hide the changes"),
 } satisfies Partial<ActivityTimelineProps>;
 
-function Changes({
+function ChangeValue({ value, render }: { value: unknown; render?: (value: unknown) => ReactNode }) {
+	if (value == null || value === "") {
+		return emptyValue;
+	}
+
+	return render ? render(value) : plainText(value);
+}
+
+function ChangeList({
 	changes,
 	fields,
-	label,
-	...button
+	...others
 }: {
 	changes: DiffChange[];
 	fields?: FieldDefinition[];
-	label: string;
+	id: string;
 	className: string;
 	style: CSSProperties;
 }) {
+	const rows = useChangeRows(changes, fields);
+
 	return (
-		<Popover position="bottom-start" shadow="md" withArrow>
-			<Popover.Target>
-				<ActionIcon variant="subtle" color="neutral" size="xs" aria-label={label} {...button}>
-					<IconInfoCircle size="1em" aria-hidden />
-				</ActionIcon>
-			</Popover.Target>
-			<Popover.Dropdown>
-				<DiffView changes={changes} fields={fields} />
-			</Popover.Dropdown>
-		</Popover>
+		<DataList size="sm" gap={4} {...others}>
+			{rows.map((row) => (
+				<DataList.Item key={row.field}>
+					<DataList.ItemLabel c="dimmed">{row.label}</DataList.ItemLabel>
+					<DataList.ItemValue miw={0} style={{ overflowWrap: "anywhere" }}>
+						{row.before != null && row.before !== "" && (
+							<>
+								<Box component="s" c="dimmed" opacity={0.7}>
+									<ChangeValue value={row.before} render={row.render} />
+								</Box>{" "}
+								→{" "}
+							</>
+						)}
+						<ChangeValue value={row.after} render={row.render} />
+					</DataList.ItemValue>
+				</DataList.Item>
+			))}
+		</DataList>
+	);
+}
+
+interface EntryProps {
+	item: ActivityItem;
+	fields?: FieldDefinition[];
+	showChangesLabel: NonNullable<ActivityTimelineProps["showChangesLabel"]>;
+	hideChangesLabel: NonNullable<ActivityTimelineProps["hideChangesLabel"]>;
+	getStyles: GetStylesApi<ActivityTimelineFactory>;
+}
+
+function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: EntryProps) {
+	const [opened, { toggle }] = useDisclosure(false);
+
+	const listId = useId();
+
+	const [{ locale }] = useFormatSettings();
+
+	const count = item.changes?.length ?? 0;
+	const formatted = formatNumber(count, { locale });
+
+	return (
+		<>
+			<Text size="sm" c="dimmed" {...getStyles("title")}>
+				{item.actor && (
+					<>
+						<Text span inherit c="var(--mantine-color-text)" fw={500} {...getStyles("actor")}>
+							{item.actor.name}
+						</Text>{" "}
+					</>
+				)}
+				{item.title} · <RelativeTime value={item.at} />
+				{count > 0 && (
+					<Button
+						variant="subtle"
+						color="neutral"
+						size="compact-xs"
+						aria-expanded={opened}
+						aria-controls={listId}
+						rightSection={<IconChevronDown size="1em" aria-hidden style={{ rotate: opened ? "180deg" : undefined }} />}
+						onClick={toggle}
+						{...getStyles("changes")}
+					>
+						{opened ? hideChangesLabel(count, formatted) : showChangesLabel(count, formatted)}
+					</Button>
+				)}
+			</Text>
+			{item.changes && count > 0 && (
+				<Collapse expanded={opened}>
+					<ChangeList id={listId} changes={item.changes} fields={fields} {...getStyles("changeList")} />
+				</Collapse>
+			)}
+			{item.body && (
+				<Text size="sm" {...getStyles("body")}>
+					{item.body}
+				</Text>
+			)}
+		</>
 	);
 }
 
@@ -107,6 +197,7 @@ export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 		groupByDay,
 		renderItem,
 		showChangesLabel,
+		hideChangesLabel,
 		classNames,
 		className,
 		style,
@@ -128,8 +219,6 @@ export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 		attributes,
 		vars,
 	});
-
-	const [{ locale }] = useFormatSettings();
 
 	return (
 		<InfiniteFeed
@@ -156,34 +245,13 @@ export const ActivityTimeline = factory<ActivityTimelineFactory>((_props) => {
 							{renderItem ? (
 								renderItem(item)
 							) : (
-								<>
-									<Text size="sm" c="dimmed" {...getStyles("title")}>
-										{item.actor && (
-											<>
-												<Text span inherit c="var(--mantine-color-text)" fw={500} {...getStyles("actor")}>
-													{item.actor.name}
-												</Text>{" "}
-											</>
-										)}
-										{item.title}
-										{item.changes && item.changes.length > 0 ? (
-											<Changes
-												changes={item.changes}
-												fields={fields}
-												label={showChangesLabel(item.changes.length, formatNumber(item.changes.length, { locale }))}
-												{...getStyles("changes")}
-											/>
-										) : (
-											" "
-										)}
-										· <RelativeTime value={item.at} />
-									</Text>
-									{item.body && (
-										<Text size="sm" {...getStyles("body")}>
-											{item.body}
-										</Text>
-									)}
-								</>
+								<Entry
+									item={item}
+									fields={fields}
+									showChangesLabel={showChangesLabel}
+									hideChangesLabel={hideChangesLabel}
+									getStyles={getStyles}
+								/>
 							)}
 						</Timeline.Item>
 					))}

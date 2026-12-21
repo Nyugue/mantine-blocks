@@ -10,7 +10,7 @@ const fields = [{ name: "labels", label: "Labels", type: "tags" }];
 
 ## Display
 
-Its labels, as pills.
+Its labels, as pills: those that fit on one line, then "+N" naming the rest in a tooltip.
 
 <!-- demo:display -->
 

@@ -1,6 +1,6 @@
 # ActivityTimeline
 
-<!-- description: One record's story for the people working on it: who did what and how long ago, newest first, with each change behind a button. For an investigation across records, see AuditLog -->
+<!-- description: One record's story for the people working on it: who did what and how long ago, newest first, with the changes an item made opening under it. For an investigation across records, see AuditLog -->
 
 ```tsx
 import { ActivityTimeline } from "mantine-blocks";
@@ -27,12 +27,13 @@ import { ActivityTimeline } from "mantine-blocks";
 | `fields`           | `FieldDefinition[]`                            |                                                                                           | The fields that name the items' `changes` and show their values                                                                         |
 | `groupByDay`       | `boolean`                                      |                                                                                           | Groups the items under "Today", "Yesterday" or the date                                                                                 |
 | `hasMore`          | `boolean`                                      |                                                                                           | More items come after these                                                                                                             |
+| `hideChangesLabel` | `(count: number, formatted: string) => string` | `(count) => count === 1 ? "Hide the change" : "Hide the changes"`                         | The button that hides them again                                                                                                        |
 | `items`            | `ActivityItem[]`                               | required                                                                                  | Newest first                                                                                                                            |
 | `loadingLabel`     | `string`                                       | `"Loading"`                                                                               |                                                                                                                                         |
 | `loadMoreLabel`    | `string`                                       | `"Load more"`                                                                             |                                                                                                                                         |
 | `onLoadMore`       | `() => unknown`                                |                                                                                           | Loads the next items when the end of the feed scrolls into view, or from its button. It may be async, and shows the error if it throws. |
 | `renderItem`       | `(item: ActivityItem) => ReactNode`            |                                                                                           | Draws an item beside its bullet, in place of the actor, the title, the time and the body                                                |
-| `showChangesLabel` | `(count: number, formatted: string) => string` | `` (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` `` | Accessible name of the button that shows the changes                                                                                    |
+| `showChangesLabel` | `(count: number, formatted: string) => string` | `` (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` `` | The button that shows an item's changes                                                                                                 |
 
 <!-- props:end -->
 

@@ -5,7 +5,16 @@ const code = `
 import { type Run, RunsTable } from "mantine-blocks";
 
 const runs: Run[] = [
-	{ id: "run_4", name: "Send reminders", status: "running", attempt: 1, maxAttempts: 3, startedAt: "2026-12-07T09:14:00Z" },
+	{ id: "run_5", name: "Send reminders", status: "running", attempt: 1, maxAttempts: 3, startedAt: "2026-12-07T09:14:00Z", progress: 64 },
+	{
+		id: "run_4",
+		name: "Export customers",
+		status: "succeeded",
+		attempt: 1,
+		startedAt: "2026-12-07T09:10:00Z",
+		duration: 12_300,
+		fileUrl: "https://example.com/exports/customers.csv",
+	},
 	{
 		id: "run_3",
 		name: "Export invoices",
@@ -33,12 +42,22 @@ function Demo() {
 
 const runs: Run[] = [
 	{
-		id: "run_4",
+		id: "run_5",
 		name: "Send reminders",
 		status: "running",
 		attempt: 1,
 		maxAttempts: 3,
 		startedAt: "2026-12-07T09:14:00Z",
+		progress: 64,
+	},
+	{
+		id: "run_4",
+		name: "Export customers",
+		status: "succeeded",
+		attempt: 1,
+		startedAt: "2026-12-07T09:10:00Z",
+		duration: 12_300,
+		fileUrl: "https://example.com/exports/customers.csv",
 	},
 	{
 		id: "run_3",

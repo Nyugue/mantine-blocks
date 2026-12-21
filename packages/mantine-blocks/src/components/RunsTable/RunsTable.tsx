@@ -1,8 +1,9 @@
-import { type Factory, factory, Text, Tooltip, useProps, VisuallyHidden } from "@mantine/core";
-import { IconBan, IconRefresh } from "@tabler/icons-react";
+import { type Factory, factory, Group, Progress, Text, Tooltip, useProps, VisuallyHidden } from "@mantine/core";
+import { IconBan, IconDownload, IconRefresh } from "@tabler/icons-react";
 import type { ReactNode } from "react";
-import { type DateLike, emptyValue, formatElapsed, formatNumber, tabularStyle } from "../../core/format";
+import { type DateLike, emptyValue, formatElapsed, formatNumber, formatPercent, tabularStyle } from "../../core/format";
 import { useNow } from "../../hooks/useNow";
+import { useStatusColor } from "../../hooks/useStatusColor";
 import { type ActionAccess, accessTo } from "../../shared/access";
 import { runColors } from "../../shared/runColors";
 import { useFormatSettings } from "../../theme/BlocksProvider";
@@ -23,6 +24,10 @@ export interface Run {
 	duration?: number | null;
 	/** Why it failed, shown when its status is hovered or focused */
 	error?: string | null;
+	/** From 0 to 100 while it runs, which adds a progress bar beside its status */
+	progress?: number;
+	/** The file it made, such as an export, which adds a link to download it */
+	fileUrl?: string;
 }
 
 export type RunsTableProps = Omit<RecordTableProps<Run>, "columns" | "records" | "rowActions" | "idAccessor"> & {
@@ -59,6 +64,8 @@ export type RunsTableProps = Omit<RecordTableProps<Run>, "columns" | "records" |
 	startedLabel?: string;
 	/** @default "Duration" */
 	durationLabel?: string;
+	/** @default (name) => `Download ${name}` */
+	downloadLabel?: (name: string) => string;
 	/** @default (name) => `Retry ${name}` */
 	retryLabel?: (name: string) => string;
 	/** @default (name) => `Cancel ${name}` */
@@ -83,6 +90,7 @@ const defaultProps = {
 	attemptOfLabel: (attempt: string, maxAttempts: string) => `${attempt} / ${maxAttempts}`,
 	startedLabel: "Started",
 	durationLabel: "Duration",
+	downloadLabel: (name: string) => `Download ${name}`,
 	retryLabel: (name: string) => `Retry ${name}`,
 	cancelLabel: (name: string) => `Cancel ${name}`,
 	cancelConsequence: "It stops where it is and won't be retried.",
@@ -117,6 +125,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 		attemptOfLabel,
 		startedLabel,
 		durationLabel,
+		downloadLabel,
 		retryLabel,
 		cancelLabel,
 		cancelConsequence,
@@ -126,6 +135,8 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 	} = useProps("RunsTable", defaultProps, _props);
 
 	const [{ locale }] = useFormatSettings();
+	const colorOf = useStatusColor(statusNamespace, runColors);
+
 	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
 		value,
 		label,
@@ -158,7 +169,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 							</StatusBadge>
 						);
 
-						return run.error ? (
+						const status = run.error ? (
 							<>
 								<Tooltip label={run.error} multiline maw={320} events={{ hover: true, focus: true, touch: true }}>
 									{badge}
@@ -167,6 +178,20 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 							</>
 						) : (
 							badge
+						);
+
+						if (run.progress === undefined || !runningStatuses.includes(run.status)) {
+							return status;
+						}
+
+						return (
+							<Group gap="xs" wrap="nowrap">
+								{status}
+								<Progress value={run.progress} color={colorOf(run.status)} size="sm" w={64} aria-hidden />
+								<Text size="xs" c="dimmed" style={tabularStyle}>
+									{formatPercent(run.progress / 100, { locale, decimals: 0 })}
+								</Text>
+							</Group>
 						);
 					},
 				},
@@ -213,6 +238,12 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 				...extraColumns,
 			]}
 			rowActions={(run) => [
+				run.fileUrl !== undefined && {
+					label: downloadLabel(run.name),
+					icon: <IconDownload size="1em" aria-hidden />,
+					href: run.fileUrl,
+					target: "_blank",
+				},
 				onRetry &&
 					retryStatuses.includes(run.status) &&
 					gated("retry", run, {

@@ -15,13 +15,15 @@ import {
 	Text,
 	Title,
 	type TitleOrder,
+	Tooltip,
 	UnstyledButton,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconArrowLeft, IconDots } from "@tabler/icons-react";
-import { Fragment, type ReactNode, use, useState, useTransition } from "react";
+import { IconArrowLeft, IconChevronDown, IconChevronUp, IconDots } from "@tabler/icons-react";
+import { Fragment, type ReactNode, use, useId, useState, useTransition } from "react";
 import { useRegisterActions, useRegisteredActions } from "../../hooks/useActions";
+import { useShortcut } from "../../hooks/useShortcut";
 import {
 	type Action,
 	type ActionForm,
@@ -34,11 +36,13 @@ import {
 import { useMutate } from "../../shared/asyncAction";
 import { Count } from "../../shared/Count";
 import { linkRoot } from "../../shared/linkRoot";
+import { defaultPositionLabel, formatPosition, type PositionLabel } from "../../shared/positionLabel";
 import { type Undoable, useUndoable } from "../../shared/undo";
-import { useBlocksSettings } from "../../theme/BlocksProvider";
+import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import type { Tone } from "../../theme/createTheme";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate, type PermissionGateProps } from "../PermissionGate/PermissionGate";
+import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import { currentItem } from "../SidebarNav/SidebarNav";
 import classes from "./PageHeader.module.css";
 
@@ -79,7 +83,9 @@ export type PageHeaderStylesNames =
 	| "actions"
 	| "description"
 	| "tabs"
-	| "tab";
+	| "tab"
+	| "position"
+	| "step";
 
 export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFactory>, ElementProps<"div", "title"> {
 	title: ReactNode;
@@ -97,6 +103,12 @@ export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFact
 	tabs?: PageTab[];
 	/** The current path, whose tab is marked current, as in `SidebarNav` */
 	currentPath?: string;
+	/** The record, from 0, among the ones the arrows step through, such as its list's matches */
+	recordPosition?: { index: number; total: number };
+	/** Adds an arrow to the record before and the `k` key, through the provider's `linkComponent` */
+	previousHref?: string;
+	/** Adds an arrow to the record after and the `j` key */
+	nextHref?: string;
 	/** @default 1 */
 	order?: TitleOrder;
 	/** Accessible name of the menu of actions that don't fit @default "More actions" */
@@ -107,6 +119,12 @@ export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFact
 	undoLabel?: string;
 	/** Shown when an action throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	/** @default "Previous" */
+	previousLabel?: string;
+	/** @default "Next" */
+	nextLabel?: string;
+	/** @default (position, total, formattedPosition, formattedTotal) => `${formattedPosition} of ${formattedTotal}` */
+	positionLabel?: PositionLabel;
 }
 
 export type PageHeaderFactory = Factory<{
@@ -121,6 +139,9 @@ const defaultProps = {
 	tabsLabel: "Sections",
 	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
+	previousLabel: "Previous",
+	nextLabel: "Next",
+	positionLabel: defaultPositionLabel,
 } satisfies Partial<PageHeaderProps>;
 
 const noActions: PageAction[] = [];
@@ -138,11 +159,17 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		children,
 		tabs,
 		currentPath,
+		recordPosition,
+		previousHref,
+		nextHref,
 		order,
 		moreLabel,
 		tabsLabel,
 		undoLabel,
 		errorMessage,
+		previousLabel,
+		nextLabel,
+		positionLabel,
 		classNames,
 		className,
 		style,
@@ -172,7 +199,11 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const [confirmOpened, setConfirmOpened] = useState(false);
 	const [pending, startTransition] = useTransition();
 
+	const previousId = useId();
+	const nextId = useId();
+
 	const { linkComponent: Link } = useBlocksSettings();
+	const [{ locale }] = useFormatSettings();
 	const store = use(ActionStoreContext);
 	const registry = useRegisteredActions();
 	const undoable = useUndoable({ undoLabel, errorMessage });
@@ -180,6 +211,8 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 
 	const actions = pageActions.map(undoable);
 	const currentTab = tabs && currentItem([{ items: tabs }], currentPath);
+	const titleGroup = typeof title === "string" ? title : undefined;
+	const stepping = previousHref !== undefined || nextHref !== undefined;
 
 	const attempt = async ({ run }: PageAction) => {
 		setFailure(null);
@@ -202,7 +235,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	};
 
 	const registered = actions.map((action): Action => {
-		const group = action.group ?? (typeof title === "string" ? title : undefined);
+		const group = action.group ?? titleGroup;
 
 		return action.href === undefined
 			? { ...action, group, run: () => (asks(action) ? confirm(action) : attempt(action)) }
@@ -210,6 +243,15 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	});
 
 	useRegisterActions(registered);
+	// The keys follow the arrow's link, so the app's router handles them as a click
+	useShortcut(previousHref === undefined ? null : "k", () => document.getElementById(previousId)?.click(), {
+		description: previousLabel,
+		group: titleGroup,
+	});
+	useShortcut(nextHref === undefined ? null : "j", () => document.getElementById(nextId)?.click(), {
+		description: nextLabel,
+		group: titleGroup,
+	});
 
 	const running = (action: PageAction) => registry.running.has(action.id) || (pending && started === action.id);
 
@@ -281,6 +323,31 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		</Box>
 	);
 
+	const arrow = (id: string, label: string, keys: "j" | "k", href: string | undefined, icon: ReactNode) => (
+		<Tooltip
+			label={
+				<Group gap="xs" wrap="nowrap">
+					{label}
+					<ShortcutHint keys={keys} />
+				</Group>
+			}
+			withArrow
+		>
+			<ActionIcon
+				id={id}
+				variant="subtle"
+				color="neutral"
+				aria-label={label}
+				aria-disabled={href === undefined || undefined}
+				data-disabled={href === undefined || undefined}
+				renderRoot={href === undefined ? undefined : linkRoot(Link, { href })}
+				{...getStyles("step")}
+			>
+				{icon}
+			</ActionIcon>
+		</Tooltip>
+	);
+
 	const main = actions.at(-1);
 	const secondary = actions.slice(0, -1);
 
@@ -306,7 +373,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 					)}
 				</Group>
 
-				{(main || children) && (
+				{(main || children || stepping || recordPosition) && (
 					<Group gap="xs" wrap="nowrap" {...getStyles("actions")}>
 						<OverflowList<PageAction>
 							data={secondary}
@@ -319,6 +386,17 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 						/>
 						{children}
 						{main && button(main, true)}
+						{recordPosition && (
+							<Text size="xs" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
+								{formatPosition(recordPosition, positionLabel, locale)}
+							</Text>
+						)}
+						{stepping && (
+							<Group gap={0} wrap="nowrap">
+								{arrow(previousId, previousLabel, "k", previousHref, <IconChevronUp size="1em" aria-hidden />)}
+								{arrow(nextId, nextLabel, "j", nextHref, <IconChevronDown size="1em" aria-hidden />)}
+							</Group>
+						)}
 					</Group>
 				)}
 			</div>

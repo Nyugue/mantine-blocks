@@ -10,15 +10,18 @@ import {
 	JsonInput,
 	MultiSelect,
 	NumberInput,
+	OverflowList,
 	PhoneInput,
 	Select,
 	TagsInput,
 	Textarea,
 	TextInput,
+	Tooltip,
 	useProps,
+	VisuallyHidden,
 } from "@mantine/core";
 import { TimePicker } from "@mantine/dates";
-import { type ComponentType, type ReactNode, useCallback, useState } from "react";
+import { type ComponentType, type ReactElement, type ReactNode, useCallback, useState } from "react";
 import { AddressFilter } from "../components/AddressFilter/AddressFilter";
 import { AddressInput, type AddressValue } from "../components/AddressInput/AddressInput";
 import { BooleanFilter } from "../components/BooleanFilter/BooleanFilter";
@@ -131,6 +134,36 @@ function MoneyDisplay({ value, field }: FieldDisplayProps) {
 	return <MoneyText value={typeof value === "number" ? value : null} currency={field.currency} size="sm" />;
 }
 
+interface BadgeListProps {
+	values: string[];
+	labelOf: (value: string) => string;
+	renderBadge: (value: string) => ReactElement;
+}
+
+// The badges that fit on one line, then "+N" for the rest, which it names in a tooltip and to screen readers
+function BadgeList({ values, labelOf, renderBadge }: BadgeListProps) {
+	return (
+		<OverflowList
+			data={values}
+			gap={4}
+			minVisibleItems={1}
+			renderItem={renderBadge}
+			renderOverflow={(hidden) => {
+				const names = hidden.map(labelOf).join(", ");
+
+				return (
+					<Tooltip label={names} multiline maw={280}>
+						<Badge variant="light" color="neutral" style={{ flexShrink: 0 }}>
+							+{hidden.length}
+							<VisuallyHidden>: {names}</VisuallyHidden>
+						</Badge>
+					</Tooltip>
+				);
+			}}
+		/>
+	);
+}
+
 export function OptionDisplay({ value, field }: FieldDisplayProps) {
 	const values = (Array.isArray(value) ? value : [value]).filter((item) => !blank(item)).map(String);
 	const labelOf = (item: string) =>
@@ -143,17 +176,19 @@ export function OptionDisplay({ value, field }: FieldDisplayProps) {
 	}
 
 	if (statusNamespace === undefined && !field.options?.some((option) => option.color)) {
-		return values.map(labelOf).join(", ");
+		return <TruncatedText value={values.map(labelOf).join(", ")} size="sm" />;
 	}
 
 	return (
-		<Group gap={4} wrap="nowrap" miw="max-content">
-			{values.map((item) => (
-				<StatusBadge key={item} namespace={statusNamespace} colors={colors} value={item}>
+		<BadgeList
+			values={values}
+			labelOf={labelOf}
+			renderBadge={(item) => (
+				<StatusBadge namespace={statusNamespace} colors={colors} value={item}>
 					{labelOf(item)}
 				</StatusBadge>
-			))}
-		</Group>
+			)}
+		/>
 	);
 }
 
@@ -461,13 +496,15 @@ function TagsDisplay({ value }: FieldDisplayProps) {
 	}
 
 	return (
-		<Group gap={4} wrap="nowrap" miw="max-content">
-			{tags.map((tag) => (
-				<Badge key={tag} variant="light" color="neutral">
+		<BadgeList
+			values={tags}
+			labelOf={(tag) => tag}
+			renderBadge={(tag) => (
+				<Badge variant="light" color="neutral">
 					{tag}
 				</Badge>
-			))}
-		</Group>
+			)}
+		/>
 	);
 }
 

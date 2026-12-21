@@ -6,6 +6,7 @@ import {
 	type ShowBaseProps,
 	useFieldValue,
 	useGetRecordRepresentation,
+	usePrevNextController,
 	useShowContext,
 } from "ra-core";
 import type { ReactNode } from "react";
@@ -54,6 +55,11 @@ export function ShowView<RecordType extends RaRecord>({
 	const recordActions = useRecordActions("show", actions);
 	const page = useRecordPage(resource, record);
 	const back = useListLink(resource);
+	const steps = usePrevNextController({
+		linkType: "show",
+		sort: definition?.sort,
+		queryOptions: { enabled: back !== undefined },
+	});
 
 	if (!record) {
 		return <PageSkeleton />;
@@ -73,6 +79,11 @@ export function ShowView<RecordType extends RaRecord>({
 				</>
 			}
 			actions={recordActions}
+			recordPosition={
+				steps.index === undefined || steps.total === undefined ? undefined : { index: steps.index, total: steps.total }
+			}
+			previousHref={steps.hasPrev ? steps.prevPath : undefined}
+			nextHref={steps.hasNext ? steps.nextPath : undefined}
 			aside={aside}
 		>
 			{children}

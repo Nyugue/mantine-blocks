@@ -10,7 +10,7 @@ const fields = [{ name: "channels", label: "Channels", type: "multienum", option
 
 ## Display
 
-The options' labels, or with a `statusNamespace`, `StatusBadge`s.
+The options' labels, or with a `statusNamespace` or colours, `StatusBadge`s: those that fit on one line, then "+N" naming the rest in a tooltip.
 
 <!-- demo:display -->
 

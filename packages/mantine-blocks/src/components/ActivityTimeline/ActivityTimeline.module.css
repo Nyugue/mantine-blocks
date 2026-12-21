@@ -11,8 +11,12 @@
 }
 
 .changes {
-	margin-inline: calc(var(--mantine-spacing-xs) / 2);
+	margin-inline-start: calc(var(--mantine-spacing-xs) / 2);
 	vertical-align: middle;
+}
+
+.changeList {
+	margin-top: calc(var(--mantine-spacing-xs) / 2);
 }
 
 .body {

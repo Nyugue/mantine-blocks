@@ -70,22 +70,11 @@ function rows(changes: (DiffChange & { label: string })[]) {
 	});
 }
 
-const plainText = (content: unknown) => (typeof content === "object" ? JSON.stringify(content) : String(content));
+export const plainText = (content: unknown) =>
+	typeof content === "object" ? JSON.stringify(content) : String(content);
 
-export const DiffView = factory<DiffViewFactory>((_props) => {
-	"use memo";
-
-	const {
-		changes,
-		fields,
-		fieldLabel: fieldHeading,
-		beforeLabel,
-		afterLabel,
-		showAllLabel,
-		showLessLabel,
-		...others
-	} = useProps("DiffView", defaultProps, _props);
-
+/** Each change named and drawn as its field in `fields` shows it, with a changed object split into its changed keys */
+export function useChangeRows(changes: DiffChange[], fields: FieldDefinition[] | undefined) {
 	const fieldType = useFieldTypes();
 
 	const named = changes.map((change) => {
@@ -102,6 +91,25 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 			render: change.render ?? shown,
 		};
 	});
+
+	return rows(named);
+}
+
+export const DiffView = factory<DiffViewFactory>((_props) => {
+	"use memo";
+
+	const {
+		changes,
+		fields,
+		fieldLabel: fieldHeading,
+		beforeLabel,
+		afterLabel,
+		showAllLabel,
+		showLessLabel,
+		...others
+	} = useProps("DiffView", defaultProps, _props);
+
+	const changeRows = useChangeRows(changes, fields);
 
 	const renderValue = (content: unknown, render: DiffChange["render"], kind: "before" | "after") => {
 		if (content == null || content === "") {
@@ -146,7 +154,7 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 				</Table.Tr>
 			</Table.Thead>
 			<Table.Tbody>
-				{rows(named).map((row) => (
+				{changeRows.map((row) => (
 					<Table.Tr key={row.field}>
 						<Table.Td>
 							<Text size="sm" c="dimmed">

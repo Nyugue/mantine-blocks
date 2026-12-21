@@ -25,11 +25,17 @@ export interface DetailPageProps
 			| "actions"
 			| "tabs"
 			| "currentPath"
+			| "recordPosition"
+			| "previousHref"
+			| "nextHref"
 			| "order"
 			| "moreLabel"
 			| "tabsLabel"
 			| "undoLabel"
 			| "errorMessage"
+			| "previousLabel"
+			| "nextLabel"
+			| "positionLabel"
 		>,
 		StylesApiProps<DetailPageFactory>,
 		ElementProps<"div", "title" | "children"> {
@@ -59,11 +65,17 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 		actions,
 		tabs,
 		currentPath,
+		recordPosition,
+		previousHref,
+		nextHref,
 		order,
 		moreLabel,
 		tabsLabel,
 		undoLabel,
 		errorMessage,
+		previousLabel,
+		nextLabel,
+		positionLabel,
 		headerChildren,
 		children,
 		aside,
@@ -100,11 +112,17 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 				actions={actions}
 				tabs={tabs}
 				currentPath={currentPath}
+				recordPosition={recordPosition}
+				previousHref={previousHref}
+				nextHref={nextHref}
 				order={order}
 				moreLabel={moreLabel}
 				tabsLabel={tabsLabel}
 				undoLabel={undoLabel}
 				errorMessage={errorMessage}
+				previousLabel={previousLabel}
+				nextLabel={nextLabel}
+				positionLabel={positionLabel}
 				{...getStyles("header")}
 			>
 				{headerChildren}

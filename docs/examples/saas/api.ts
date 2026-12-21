@@ -513,7 +513,14 @@ const db = {
 		},
 	] satisfies InboxNotification[] as InboxNotification[],
 	runs: [
-		{ id: "run_5", name: "Weekly signups report", status: "running", attempt: 1, startedAt: new Date(now - 90_000) },
+		{
+			id: "run_5",
+			name: "Weekly signups report",
+			status: "running",
+			attempt: 1,
+			startedAt: new Date(now - 90_000),
+			progress: 40,
+		},
 		{
 			id: "run_4",
 			name: "Nightly export",
