@@ -20,7 +20,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconBuilding, IconCheck, IconLink, IconLock, IconWorld, IconX } from "@tabler/icons-react";
+import { IconBuilding, IconCheck, IconLink, IconLock, IconShare, IconWorld, IconX } from "@tabler/icons-react";
 import {
 	type DialogStateProps,
 	Locked,
@@ -58,7 +58,7 @@ export interface ShareLevel {
 export type GeneralAccess = "restricted" | "workspace" | "link";
 
 export interface ShareDialogProps extends DialogStateProps, StylesApiProps<ShareDialogFactory> {
-	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled with the title opens it. */
+	/** The trigger, usually a button, which opens the dialog on click. Without one, and without `opened`, a button labelled `triggerLabel` opens it. */
 	children?: ReactElement<{ onClick?: (event: MouseEvent) => void }>;
 	/** Who has access, each at one of the levels */
 	people: SharePerson[];
@@ -114,6 +114,8 @@ export interface ShareDialogProps extends DialogStateProps, StylesApiProps<Share
 	doneLabel?: string;
 	/** Accessible name of the close button @default "Close" */
 	closeLabel?: string;
+	/** Labels the button that opens the dialog when it has no trigger of its own @default "Share" */
+	triggerLabel?: string;
 	/** Shown when a change throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -142,6 +144,7 @@ const defaultProps = {
 	linkCopiedLabel: "Link copied",
 	doneLabel: "Done",
 	closeLabel: "Close",
+	triggerLabel: "Share",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<ShareDialogProps>;
 
@@ -266,6 +269,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 		linkCopiedLabel,
 		doneLabel,
 		closeLabel,
+		triggerLabel,
 		errorMessage,
 		opened: openedProp,
 		onOpen,
@@ -368,6 +372,8 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 		<DialogFrame
 			trigger={children}
 			withDefaultTrigger={openedProp === undefined}
+			triggerIcon={<IconShare />}
+			triggerLabel={triggerLabel}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

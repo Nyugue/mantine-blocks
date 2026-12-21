@@ -1,4 +1,5 @@
 import { type Factory, factory, Input, type StylesApiProps, TextInput, useProps, useStyles } from "@mantine/core";
+import { IconPlus } from "@tabler/icons-react";
 import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useState } from "react";
 import type { ApiScope, ApiScopesValue } from "../../shared/apiKeys";
@@ -148,6 +149,7 @@ export const CreateApiKey = factory<CreateApiKeyFactory>((_props) => {
 		<SecretDialog
 			trigger={children}
 			withDefaultTrigger={openedProp === undefined}
+			triggerIcon={<IconPlus />}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

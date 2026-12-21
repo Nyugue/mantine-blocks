@@ -1,6 +1,5 @@
 import { Button, Group } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { IconPlus } from "@tabler/icons-react";
 import type { PermissionMatrixPermission } from "../../PermissionMatrix/PermissionMatrix";
 import { type RoleDraft, RoleEditor } from "../RoleEditor";
 
@@ -38,9 +37,7 @@ const save = async (role: RoleDraft) => {
 function Demo() {
 	return (
 		<Group justify="center">
-			<RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSubmit={save}>
-				<Button leftSection={<IconPlus size="1em" />}>New role</Button>
-			</RoleEditor>
+			<RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSubmit={save} />
 			<RoleEditor
 				mode="edit"
 				permissions={permissions}
@@ -56,7 +53,6 @@ function Demo() {
 
 const code = `
 import { Button, Group } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
 import { type PermissionMatrixPermission, type RoleDraft, RoleEditor } from "mantine-saas-kit";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
@@ -87,9 +83,7 @@ const save = async (role: RoleDraft) => {
 function Demo() {
   return (
     <Group justify="center">
-      <RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSubmit={save}>
-        <Button leftSection={<IconPlus size="1em" />}>New role</Button>
-      </RoleEditor>
+      <RoleEditor mode="create" permissions={permissions} existingNames={existingNames} onSubmit={save} />
       <RoleEditor
         mode="edit"
         permissions={permissions}

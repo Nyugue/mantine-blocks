@@ -1,9 +1,7 @@
-import { Button } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { CreateWebhook } from "../CreateWebhook";
 
 const code = `
-import { Button } from "@mantine/core";
 import { CreateWebhook } from "mantine-saas-kit";
 
 const eventTypes = [
@@ -21,9 +19,7 @@ function Demo() {
 
 				return { secret: "whsec_8f2KqLmN0pQrStUv51Hx" };
 			}}
-		>
-			<Button>Add endpoint</Button>
-		</CreateWebhook>
+		/>
 	);
 }
 `;
@@ -43,9 +39,7 @@ function Demo() {
 
 				return { secret: "whsec_8f2KqLmN0pQrStUv51Hx" };
 			}}
-		>
-			<Button>Add endpoint</Button>
-		</CreateWebhook>
+		/>
 	);
 }
 

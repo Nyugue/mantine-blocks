@@ -9,6 +9,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
+import { IconPlus } from "@tabler/icons-react";
 import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useState } from "react";
 import { SecretDialog } from "../../shared/SecretDialog";
@@ -169,6 +170,7 @@ export const CreateWebhook = factory<CreateWebhookFactory>((_props) => {
 		<SecretDialog
 			trigger={children}
 			withDefaultTrigger={openedProp === undefined}
+			triggerIcon={<IconPlus />}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

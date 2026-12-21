@@ -1,6 +1,5 @@
-import { Button, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { IconPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import type { ApiScope } from "../../../shared/apiKeys";
 import { CreateApiKey } from "../CreateApiKey";
@@ -26,9 +25,7 @@ function Demo() {
 
 					return { secret: "trk_live_4f9a1c7e2b8d6035a9e1f4c2" };
 				}}
-			>
-				<Button leftSection={<IconPlus size="1em" />}>Create key</Button>
-			</CreateApiKey>
+			/>
 			<Text size="sm" c="dimmed">
 				Keys: {names.join(", ")}
 			</Text>
@@ -37,8 +34,7 @@ function Demo() {
 }
 
 const code = `
-import { Button, Stack, Text } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import { Stack, Text } from "@mantine/core";
 import { type ApiScope, CreateApiKey } from "mantine-saas-kit";
 import { useState } from "react";
 
@@ -63,9 +59,7 @@ function Demo() {
 
           return { secret: "trk_live_4f9a1c7e2b8d6035a9e1f4c2" };
         }}
-      >
-        <Button leftSection={<IconPlus size="1em" />}>Create key</Button>
-      </CreateApiKey>
+      />
       <Text size="sm" c="dimmed">
         Keys: {names.join(", ")}
       </Text>

@@ -31,8 +31,8 @@ export interface RegionalSettingsProps
 	extends BoxProps,
 		StylesApiProps<RegionalSettingsFactory>,
 		ElementProps<"div", "onChange"> {
-	/** The languages the app is translated into, such as `{ value: "fr-FR", label: "Français" }`, which adds a field to pick one. Without it, dates and numbers follow the browser's language. */
-	locales?: { value: string; label: string }[];
+	/** The languages the app is translated into, which adds a field to pick one: a code such as `"fr-FR"`, named in its own language, or `{ value, label }` to name it yourself. Without it, dates and numbers follow the browser's language. */
+	locales?: (string | { value: string; label: string })[];
 	/** Settings to show in place of the provider's format settings, which it then leaves alone, such as a workspace's defaults */
 	value?: RegionalSettingsValue;
 	/** Gets the settings after each change, before the provider applies them, such as to keep them on your server. It may be async: the field stays pending, then shows the error and goes back if it throws. */
@@ -80,6 +80,31 @@ function intlLocale(locale: string | undefined) {
 	} catch {
 		return undefined;
 	}
+}
+
+type LocaleOption = NonNullable<RegionalSettingsProps["locales"]>[number];
+
+const codeOf = (option: LocaleOption) => (typeof option === "string" ? option : option.value);
+
+function nameOf(code: string, languages: (string | undefined)[]) {
+	const language = intlLocale(code)?.language;
+
+	if (language === undefined) {
+		return code;
+	}
+
+	const alone = languages.filter((other) => other === language).length === 1;
+	const name = new Intl.DisplayNames(code, { type: "language" }).of(alone ? language : code) ?? code;
+
+	return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
+}
+
+function namedLocales(locales: LocaleOption[]) {
+	const languages = locales.map((option) => intlLocale(codeOf(option))?.language);
+
+	return locales.map((option) =>
+		typeof option === "string" ? { value: option, label: nameOf(option, languages) } : option,
+	);
 }
 
 function closestLocale(locales: { value: string }[], locale: string) {
@@ -143,7 +168,7 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 		errorMessage,
 	});
 
-	// The browser's own locale is unknown to a server, so nothing is picked until the page hydrates
+	const options = locales ? namedLocales(locales) : [];
 	const saved = intlLocale(shown.locale)?.toString();
 	const locale = saved ?? (now === null ? undefined : runtimeLocale);
 
@@ -156,8 +181,8 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 				{locales && (
 					<Select
 						label={localeLabel}
-						data={locales}
-						value={locale ? closestLocale(locales, locale) : null}
+						data={options}
+						value={locale ? closestLocale(options, locale) : null}
 						allowDeselect={false}
 						readOnly={saving.pending}
 						rightSection={pending("locale")}

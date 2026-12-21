@@ -87,14 +87,14 @@ export function intlName(type: keyof typeof codesOf, code: string, locale?: stri
 	}
 }
 
-/** Every code of the type, named and sorted in the locale, or the provider's. None until the page has hydrated. */
+/** Every code of the type, named and sorted in the locale, or the provider's. With neither, none until the page has hydrated, since the names are in the browser's language. */
 export function useIntlOptions(type: keyof typeof codesOf, locale?: string) {
 	const [settings] = useFormatSettings();
 	const resolved = locale ?? settings.locale;
 	const hydrated = useHydrated();
 
 	return useMemo(() => {
-		if (!hydrated) {
+		if (resolved === undefined && !hydrated) {
 			return [];
 		}
 

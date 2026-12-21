@@ -1,4 +1,3 @@
-import { Button } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
 import {
@@ -61,14 +60,11 @@ function Demo() {
 				setGeneralAccess(value);
 			}}
 			link="https://app.example.com/r/weekly-signups"
-		>
-			<Button variant="default">Share</Button>
-		</ShareDialog>
+		/>
 	);
 }
 
 const code = `
-import { Button } from "@mantine/core";
 import { useState } from "react";
 import {
   type GeneralAccess,
@@ -132,9 +128,7 @@ function Demo() {
         setGeneralAccess(value);
       }}
       link="https://app.example.com/r/weekly-signups"
-    >
-      <Button variant="default">Share</Button>
-    </ShareDialog>
+    />
   );
 }
 `;

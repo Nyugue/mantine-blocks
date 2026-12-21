@@ -1,6 +1,5 @@
-import { Button, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
-import { IconUserPlus } from "@tabler/icons-react";
 import { useState } from "react";
 import type { Role, WorkspaceInvite, WorkspaceMember } from "../../../shared/members";
 import { InviteMembers } from "../InviteMembers";
@@ -32,17 +31,14 @@ function Demo() {
 					await new Promise((resolve) => setTimeout(resolve, 600));
 					setInvites((current) => [...current, ...emails.map((email) => ({ id: email, email, role }))]);
 				}}
-			>
-				<Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
-			</InviteMembers>
+			/>
 			<Text size="sm">Invited {invites.map((invite) => invite.email).join(", ")}</Text>
 		</Stack>
 	);
 }
 
 const code = `
-import { Button, Stack, Text } from "@mantine/core";
-import { IconUserPlus } from "@tabler/icons-react";
+import { Stack, Text } from "@mantine/core";
 import { InviteMembers, type Role, type WorkspaceInvite, type WorkspaceMember } from "mantine-saas-kit";
 import { useState } from "react";
 
@@ -73,9 +69,7 @@ function Demo() {
           await new Promise((resolve) => setTimeout(resolve, 600));
           setInvites((current) => [...current, ...emails.map((email) => ({ id: email, email, role }))]);
         }}
-      >
-        <Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
-      </InviteMembers>
+      />
       <Text size="sm">Invited {invites.map((invite) => invite.email).join(", ")}</Text>
     </Stack>
   );

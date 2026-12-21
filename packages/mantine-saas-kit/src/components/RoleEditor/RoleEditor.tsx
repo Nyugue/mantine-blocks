@@ -12,7 +12,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconLock } from "@tabler/icons-react";
+import { IconLock, IconPlus } from "@tabler/icons-react";
 import { type DialogStateProps, useAsyncAction, useDialogState } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useRef, useState } from "react";
 import { CheckMatrix } from "../../shared/CheckMatrix";
@@ -205,6 +205,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		<DialogFrame
 			trigger={children}
 			withDefaultTrigger={openedProp === undefined}
+			triggerIcon={mode === "create" ? <IconPlus /> : undefined}
 			opened={opened}
 			onChange={setOpened}
 			onExitTransitionEnd={reset}

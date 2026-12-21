@@ -189,7 +189,7 @@ function useIntlName(type: "region" | "language", value: unknown) {
 	const hydrated = useHydrated();
 	const known = code(value);
 
-	return known && hydrated ? intlName(type, known, locale) : known;
+	return known && (locale !== undefined || hydrated) ? intlName(type, known, locale) : known;
 }
 
 function CountryDisplay({ value }: FieldDisplayProps) {

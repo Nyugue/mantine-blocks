@@ -1,7 +1,7 @@
 import { Anchor, Center, Image, Loader, Text } from "@mantine/core";
 import { IconBriefcase, IconChartBar, IconInbox, IconSettings } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AppFrame, BlocksProvider, DevTools, RunsTable, SystemBanner, UserMenu } from "mantine-blocks";
+import { AppFrame, BlocksProvider, DevTools, type Run, RunsTable, SystemBanner, UserMenu } from "mantine-blocks";
 import { PaymentFailedBanner, SignInSplit, TrialEndingBanner, WorkspaceSwitcher } from "mantine-saas-kit";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v8";
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router";
@@ -28,6 +28,8 @@ export { clientLoader, HydrateFallback } from "../clientOnly";
 
 const defaultFormats = { locale: "en-GB", currency: "EUR" };
 
+const startOf = (run: Run) => (run.startedAt ? new Date(run.startedAt).getTime() : Number.POSITIVE_INFINITY);
+
 const authPages = [
 	{ label: "Sign in", to: "sign-in" },
 	{ label: "Sign up", to: "sign-up" },
@@ -37,7 +39,7 @@ const authPages = [
 	{ label: "Invite", to: "invite" },
 ];
 
-function AuthLayout({ withPicture = false }: { withPicture?: boolean }) {
+function AuthLayout() {
 	return (
 		<SignInSplit
 			logo={
@@ -45,11 +47,7 @@ function AuthLayout({ withPicture = false }: { withPicture?: boolean }) {
 					Northwind Analytics
 				</Text>
 			}
-			aside={
-				withPicture && (
-					<Image src={`${import.meta.env.BASE_URL}mountains.jpg`} alt="" pos="absolute" inset={0} h="100%" />
-				)
-			}
+			aside={<Image src={`${import.meta.env.BASE_URL}mountains.jpg`} alt="" pos="absolute" inset={0} h="100%" />}
 			footer={authPages.map((page) => (
 				<Anchor
 					key={page.to}
@@ -66,19 +64,6 @@ function AuthLayout({ withPicture = false }: { withPicture?: boolean }) {
 	);
 }
 
-const bottomSections = [
-	{
-		items: [
-			{
-				label: "Settings",
-				href: `${base}/settings/members`,
-				matchPath: `${base}/settings`,
-				icon: <IconSettings />,
-			},
-		],
-	},
-];
-
 function AppLayout() {
 	const { pathname } = useLocation();
 	const navigate = useNavigate();
@@ -88,7 +73,12 @@ function AppLayout() {
 	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
 	const unread = useQuery({ queryKey: ["inbox", "unread"], queryFn: api.inbox.unreadCount });
-	const runs = useQuery({ queryKey: ["runs"], queryFn: api.jobs.runs });
+	const runs = useQuery({
+		queryKey: ["runs"],
+		queryFn: api.jobs.runs,
+		select: (data) => data.toSorted((a, b) => startOf(b) - startOf(a)),
+	});
+
 	const running = runs.data?.filter((run) => run.status === "running" || run.status === "queued").length;
 
 	if (session.isPending) {
@@ -120,7 +110,18 @@ function AppLayout() {
 					],
 				},
 			]}
-			bottomSections={bottomSections}
+			bottomSections={[
+				{
+					items: [
+						{
+							label: "Settings",
+							href: `${base}/settings/members`,
+							matchPath: `${base}/settings`,
+							icon: <IconSettings />,
+						},
+					],
+				},
+			]}
 			currentPath={pathname}
 			devTools={
 				<DevTools
@@ -188,7 +189,7 @@ export default function SaasApp() {
 		>
 			<NuqsAdapter>
 				<Routes>
-					<Route element={<AuthLayout withPicture />}>
+					<Route element={<AuthLayout />}>
 						<Route path="sign-in" element={<SignInPage />} />
 						<Route path="sign-up" element={<SignUpPage />} />
 						<Route path="forgot-password" element={<ForgotPasswordPage />} />

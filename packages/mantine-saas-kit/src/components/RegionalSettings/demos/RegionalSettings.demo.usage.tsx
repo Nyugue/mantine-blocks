@@ -3,12 +3,7 @@ import { RegionalSettings } from "../RegionalSettings";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
-const locales = [
-	{ value: "en-US", label: "English (US)" },
-	{ value: "en-GB", label: "English (UK)" },
-	{ value: "fr-FR", label: "Français" },
-	{ value: "de-DE", label: "Deutsch" },
-];
+const locales = ["en-US", "en-GB", "fr-FR", "de-DE"];
 
 function Demo() {
 	return <RegionalSettings maw={480} locales={locales} onChange={wait} />;
@@ -19,12 +14,7 @@ import { RegionalSettings } from "mantine-saas-kit";
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
-const locales = [
-  { value: "en-US", label: "English (US)" },
-  { value: "en-GB", label: "English (UK)" },
-  { value: "fr-FR", label: "Français" },
-  { value: "de-DE", label: "Deutsch" },
-];
+const locales = ["en-US", "en-GB", "fr-FR", "de-DE"];
 
 function Demo() {
   return <RegionalSettings maw={480} locales={locales} onChange={wait} />;

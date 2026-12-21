@@ -159,3 +159,9 @@ vite.config.ts.timestamp-*
 # React Router generated types and docs build
 .react-router/
 /build
+
+
+.claude
+CLAUDE.md
+ROADMAP.md
+AGENTS.md

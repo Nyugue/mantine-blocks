@@ -10,6 +10,12 @@ import { AsyncState } from "mantine-blocks";
 
 <!-- demo:usage -->
 
+## Several queries
+
+Given several queries, it waits for all of them, and a function child gets their data in the same order.
+
+<!-- demo:queries -->
+
 ## Props
 
 <!-- props:start -->

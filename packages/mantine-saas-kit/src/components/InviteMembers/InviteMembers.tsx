@@ -12,6 +12,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
+import { IconUserPlus } from "@tabler/icons-react";
 import {
 	type DialogStateProps,
 	formatNumber,
@@ -209,6 +210,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 		<DialogFrame
 			trigger={children}
 			withDefaultTrigger={openedProp === undefined}
+			triggerIcon={<IconUserPlus />}
 			disabledReason={disabledReason}
 			opened={opened}
 			onChange={setOpened}

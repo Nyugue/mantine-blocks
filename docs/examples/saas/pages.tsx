@@ -6,7 +6,6 @@ import {
 	IconCreditCard,
 	IconKey,
 	IconNetwork,
-	IconShare,
 	IconShieldLock,
 	IconUser,
 	IconUserShield,
@@ -18,7 +17,6 @@ import {
 	AsyncState,
 	CodeSnippetTabs,
 	ConfirmAction,
-	type FieldDefinition,
 	OnboardingChecklist,
 	PageHeader,
 	Panel,
@@ -113,12 +111,6 @@ function Usage() {
 	);
 }
 
-const shareLevels = [
-	{ value: "owner", label: "Owner", disabledReason: "The owner always has access" },
-	{ value: "view", label: "Can view" },
-	{ value: "edit", label: "Can edit" },
-];
-
 export function OverviewPage() {
 	const runs = useQuery({ queryKey: ["runs"], queryFn: api.jobs.runs });
 	const access = useQuery({ queryKey: ["report-access"], queryFn: api.reports.access });
@@ -139,7 +131,11 @@ export function OverviewPage() {
 				<ShareDialog
 					title="Share the overview"
 					people={access.data?.people ?? []}
-					levels={shareLevels}
+					levels={[
+						{ value: "owner", label: "Owner", disabledReason: "The owner always has access" },
+						{ value: "view", label: "Can view" },
+						{ value: "edit", label: "Can edit" },
+					]}
 					candidates={members.data}
 					onInvite={async ({ users, level }) => {
 						await api.reports.share(users, level);
@@ -152,11 +148,7 @@ export function OverviewPage() {
 						await api.reports.setGeneralAccess(value);
 					}}
 					link="https://app.northwind.dev/overview"
-				>
-					<Button variant="default" leftSection={<IconShare />}>
-						Share
-					</Button>
-				</ShareDialog>
+				/>
 			</PageHeader>
 			{dismissed.data === false && (
 				<OnboardingChecklist
@@ -469,6 +461,7 @@ function RolesPage() {
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const grants = useQuery({ queryKey: ["grants"], queryFn: api.roles.grants });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
+
 	const allowed = subscription.data?.plan === "business";
 
 	return (
@@ -505,39 +498,6 @@ function RolesPage() {
 	);
 }
 
-const workspaceFields: FieldDefinition[] = [{ name: "name", label: "Name", type: "text", required: true }];
-
-const sharingFields: FieldDefinition[] = [
-	{
-		name: "sharers",
-		label: "Who can share",
-		type: "enum",
-		required: true,
-		options: [
-			{ value: "members", label: "Every member" },
-			{ value: "admins", label: "Admins only" },
-		],
-	},
-	{
-		name: "publicLinks",
-		label: "Public links",
-		type: "boolean",
-		description: "Anyone on the internet with the link can open a record shared this way.",
-	},
-	{
-		name: "defaultAccess",
-		label: "Access to new records",
-		type: "enum",
-		required: true,
-		description: "Who can open a new record until someone shares it further.",
-		options: [
-			{ value: "restricted", label: "Only the people it's shared with" },
-			{ value: "workspace", label: "Everyone in the workspace" },
-			{ value: "link", label: "Anyone with the link" },
-		],
-	},
-];
-
 function GeneralPage() {
 	const current = useQuery({ queryKey: ["workspace"], queryFn: api.workspaces.current });
 	const workspaces = useQuery({ queryKey: ["workspaces"], queryFn: api.workspaces.list });
@@ -555,7 +515,7 @@ function GeneralPage() {
 							<Panel title="Workspace">
 								<SchemaForm
 									key={workspace.id}
-									fields={workspaceFields}
+									fields={[{ name: "name", label: "Name", type: "text", required: true }]}
 									defaultValues={{ name: workspace.name }}
 									onSubmit={async ({ name }) => {
 										await api.workspaces.rename(String(name));
@@ -569,7 +529,36 @@ function GeneralPage() {
 			<Panel title="Sharing">
 				<AsyncState query={sharing}>
 					<SchemaForm
-						fields={sharingFields}
+						fields={[
+							{
+								name: "sharers",
+								label: "Who can share",
+								type: "enum",
+								required: true,
+								options: [
+									{ value: "members", label: "Every member" },
+									{ value: "admins", label: "Admins only" },
+								],
+							},
+							{
+								name: "publicLinks",
+								label: "Public links",
+								type: "boolean",
+								description: "Anyone on the internet with the link can open a record shared this way.",
+							},
+							{
+								name: "defaultAccess",
+								label: "Access to new records",
+								type: "enum",
+								required: true,
+								description: "Who can open a new record until someone shares it further.",
+								options: [
+									{ value: "restricted", label: "Only the people it's shared with" },
+									{ value: "workspace", label: "Everyone in the workspace" },
+									{ value: "link", label: "Anyone with the link" },
+								],
+							},
+						]}
 						defaultValues={sharing.data}
 						onSubmit={async (values) => {
 							await api.access.saveSharing(values as unknown as SharingSettings);
@@ -588,7 +577,8 @@ function SsoPage() {
 	const mappings = useQuery({ queryKey: ["group-mappings"], queryFn: api.access.groupMappings });
 	const roles = useQuery({ queryKey: ["roles"], queryFn: api.roles.list });
 	const subscription = useQuery({ queryKey: ["subscription"], queryFn: api.billing.subscription });
-	const verified = domains.data?.filter((entry) => entry.status === "verified").map((entry) => entry.domain) ?? [];
+
+	const verified = domains.data?.filter(({ status }) => status === "verified").map(({ domain }) => domain) ?? [];
 
 	return (
 		<Stack gap="lg">
@@ -688,23 +678,6 @@ function NetworkPage() {
 	);
 }
 
-const locales = [
-	{ value: "en-GB", label: "English (UK)" },
-	{ value: "en-US", label: "English (US)" },
-	{ value: "fr-FR", label: "Français" },
-];
-
-const profileFields: FieldDefinition[] = [
-	{ name: "name", label: "Name", type: "text", required: true },
-	{
-		name: "email",
-		label: "Email",
-		type: "email",
-		required: true,
-		description: "Your @northwind.dev address, where we send sign-in links.",
-	},
-];
-
 function ProfilePage() {
 	const profile = useQuery({ queryKey: ["profile"], queryFn: api.account.profile });
 
@@ -724,7 +697,16 @@ function ProfilePage() {
 								}}
 							/>
 							<SchemaForm
-								fields={profileFields}
+								fields={[
+									{ name: "name", label: "Name", type: "text", required: true },
+									{
+										name: "email",
+										label: "Email",
+										type: "email",
+										required: true,
+										description: "Your @northwind.dev address, where we send sign-in links.",
+									},
+								]}
 								defaultValues={me}
 								onSubmit={async ({ name, email }) => {
 									await api.account.updateProfile({ name: String(name), email: String(email) });
@@ -735,7 +717,7 @@ function ProfilePage() {
 				)}
 			</AsyncState>
 			<Panel title="Language and region">
-				<RegionalSettings locales={locales} onChange={api.account.savePreferences} />
+				<RegionalSettings locales={["en-GB", "en-US", "fr-FR"]} onChange={api.account.savePreferences} />
 			</Panel>
 			<Panel title="Appearance">
 				<AppearanceSettings onChange={api.account.savePreferences} />
@@ -911,37 +893,6 @@ function SecurityPage() {
 	);
 }
 
-const eventSnippets = [
-	{
-		value: "curl",
-		label: "cURL",
-		language: "bash",
-		code: `curl https://api.northwind.dev/v1/events \\
-  -H "Authorization: Bearer $NORTHWIND_KEY" \\
-  -d '{ "name": "report.viewed", "user": "usr_42" }'`,
-	},
-	{
-		value: "node",
-		label: "Node.js",
-		language: "js",
-		code: `await fetch("https://api.northwind.dev/v1/events", {
-  method: "POST",
-  headers: { Authorization: \`Bearer \${process.env.NORTHWIND_KEY}\` },
-  body: JSON.stringify({ name: "report.viewed", user: "usr_42" }),
-});`,
-	},
-	{
-		value: "python",
-		label: "Python",
-		language: "python",
-		code: `requests.post(
-    "https://api.northwind.dev/v1/events",
-    headers={"Authorization": f"Bearer {os.environ['NORTHWIND_KEY']}"},
-    json={"name": "report.viewed", "user": "usr_42"},
-)`,
-	},
-];
-
 function ApiKeysPage() {
 	const keys = useQuery({ queryKey: ["api-keys"], queryFn: api.developers.apiKeys });
 
@@ -968,7 +919,38 @@ function ApiKeysPage() {
 				/>
 			</AsyncState>
 			<Panel title="Send an event">
-				<CodeSnippetTabs snippets={eventSnippets} />
+				<CodeSnippetTabs
+					snippets={[
+						{
+							value: "curl",
+							label: "cURL",
+							language: "bash",
+							code: `curl https://api.northwind.dev/v1/events \\
+  -H "Authorization: Bearer $NORTHWIND_KEY" \\
+  -d '{ "name": "report.viewed", "user": "usr_42" }'`,
+						},
+						{
+							value: "node",
+							label: "Node.js",
+							language: "js",
+							code: `await fetch("https://api.northwind.dev/v1/events", {
+  method: "POST",
+  headers: { Authorization: \`Bearer \${process.env.NORTHWIND_KEY}\` },
+  body: JSON.stringify({ name: "report.viewed", user: "usr_42" }),
+});`,
+						},
+						{
+							value: "python",
+							label: "Python",
+							language: "python",
+							code: `requests.post(
+    "https://api.northwind.dev/v1/events",
+    headers={"Authorization": f"Bearer {os.environ['NORTHWIND_KEY']}"},
+    json={"name": "report.viewed", "user": "usr_42"},
+)`,
+						},
+					]}
+				/>
 			</Panel>
 		</Stack>
 	);
@@ -1015,40 +997,43 @@ function WebhooksPage() {
 	);
 }
 
-const settingsSections = [
-	{
-		label: "Workspace",
-		items: [
-			{ label: "General", href: `${base}/settings/general`, icon: <IconBuilding /> },
-			{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers /> },
-			{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield /> },
-			{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey /> },
-			{ label: "Network", href: `${base}/settings/network`, icon: <IconNetwork /> },
-			{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard /> },
-		],
-	},
-	{
-		label: "Account",
-		items: [
-			{ label: "Profile", href: `${base}/settings/profile`, icon: <IconUser /> },
-			{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock /> },
-			{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell /> },
-		],
-	},
-	{
-		label: "Developers",
-		items: [
-			{ label: "API keys", href: `${base}/settings/api-keys`, icon: <IconCode /> },
-			{ label: "Webhooks", href: `${base}/settings/webhooks`, icon: <IconWebhook /> },
-		],
-	},
-];
-
 export function SettingsPages() {
 	const { pathname } = useLocation();
 
 	return (
-		<SettingsLayout sections={settingsSections} currentPath={pathname} backHref={`${base}/settings`} p="lg">
+		<SettingsLayout
+			sections={[
+				{
+					label: "Workspace",
+					items: [
+						{ label: "General", href: `${base}/settings/general`, icon: <IconBuilding /> },
+						{ label: "Members", href: `${base}/settings/members`, icon: <IconUsers /> },
+						{ label: "Roles", href: `${base}/settings/roles`, icon: <IconUserShield /> },
+						{ label: "Single sign-on", href: `${base}/settings/sso`, icon: <IconKey /> },
+						{ label: "Network", href: `${base}/settings/network`, icon: <IconNetwork /> },
+						{ label: "Billing", href: `${base}/settings/billing`, icon: <IconCreditCard /> },
+					],
+				},
+				{
+					label: "Account",
+					items: [
+						{ label: "Profile", href: `${base}/settings/profile`, icon: <IconUser /> },
+						{ label: "Security", href: `${base}/settings/security`, icon: <IconShieldLock /> },
+						{ label: "Notifications", href: `${base}/settings/notifications`, icon: <IconBell /> },
+					],
+				},
+				{
+					label: "Developers",
+					items: [
+						{ label: "API keys", href: `${base}/settings/api-keys`, icon: <IconCode /> },
+						{ label: "Webhooks", href: `${base}/settings/webhooks`, icon: <IconWebhook /> },
+					],
+				},
+			]}
+			currentPath={pathname}
+			backHref={`${base}/settings`}
+			p="lg"
+		>
 			<Routes>
 				<Route path="general" element={<GeneralPage />} />
 				<Route path="members" element={<MembersPage />} />
