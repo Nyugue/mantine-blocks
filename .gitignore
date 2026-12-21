@@ -162,6 +162,7 @@ vite.config.ts.timestamp-*
 
 
 .claude
+.impeccable
 CLAUDE.md
 ROADMAP.md
 AGENTS.md
