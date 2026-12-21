@@ -13,7 +13,7 @@ function Demo() {
 
       <Panel.Footer>
         <Group justify="flex-end">
-          <Button>Save</Button>
+          <Button variant="filled">Save</Button>
         </Group>
       </Panel.Footer>
     </Panel>
@@ -28,7 +28,7 @@ function Demo(props: Partial<PanelProps>) {
 
 			<Panel.Footer>
 				<Group justify="flex-end">
-					<Button>Save</Button>
+					<Button variant="filled">Save</Button>
 				</Group>
 			</Panel.Footer>
 		</Panel>

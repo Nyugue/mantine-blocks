@@ -268,14 +268,7 @@ function NavItem(props: NavItemProps) {
 					{!collapsed && (
 						<Menu position="bottom-end" opened={actionsOpened} onChange={setActionsOpened}>
 							<Menu.Target>
-								<ActionIcon
-									variant="subtle"
-									color="neutral"
-									size="sm"
-									tabIndex={-1}
-									aria-label={actionsLabel(item.label)}
-									className={classes.more}
-								>
+								<ActionIcon size="sm" tabIndex={-1} aria-label={actionsLabel(item.label)} className={classes.more}>
 									<IconDots size="1em" aria-hidden />
 								</ActionIcon>
 							</Menu.Target>

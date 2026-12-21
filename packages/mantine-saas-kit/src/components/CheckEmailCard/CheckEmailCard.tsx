@@ -179,7 +179,7 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 				)}
 
 				{onResend && (
-					<Button fullWidth variant="default" loading={resend.pending} disabled={cooldown.running} onClick={resendNow}>
+					<Button fullWidth loading={resend.pending} disabled={cooldown.running} onClick={resendNow}>
 						{cooldown.running ? resendCountdownLabel(seconds, formatNumber(seconds, { locale })) : resendLabel}
 					</Button>
 				)}

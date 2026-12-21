@@ -6,6 +6,7 @@ import {
 	Button,
 	Card,
 	Checkbox,
+	CloseButton,
 	type CSSVariablesResolver,
 	colorsTuple,
 	DEFAULT_THEME,
@@ -33,7 +34,9 @@ import chroma from "chroma-js";
 import { tabularStyle } from "../core/format";
 import appShellClasses from "./AppShell.module.css";
 import buttonClasses from "./Button.module.css";
+import closeButtonClasses from "./CloseButton.module.css";
 import iconSections from "./IconSections.module.css";
+import menuClasses from "./Menu.module.css";
 import notificationsClasses from "./Notifications.module.css";
 import pillsClasses from "./Pills.module.css";
 import tabsClasses from "./Tabs.module.css";
@@ -235,12 +238,25 @@ function bothSchemes(color: SchemeColor, darkReference: string) {
 
 const variantColorResolver: VariantColorsResolver = (input) => {
 	const colors = defaultVariantColorsResolver(input);
+	const toned = input.color !== input.theme.primaryColor && input.color !== "neutral";
 
-	if (input.variant !== "transparent") {
-		return colors;
+	if (input.variant === "default" && toned) {
+		return { ...colors, color: defaultVariantColorsResolver({ ...input, variant: "subtle" }).color };
 	}
 
-	return { ...colors, hoverColor: `color-mix(in srgb, ${colors.color} 75%, var(--mantine-color-bright))` };
+	if (input.variant === "subtle" || input.variant === "transparent") {
+		return {
+			...colors,
+			background: "transparent",
+			hover: "transparent",
+			color: toned ? colors.color : "var(--mantine-color-dimmed)",
+			hoverColor: toned
+				? `color-mix(in srgb, ${colors.color} 75%, var(--mantine-color-bright))`
+				: "var(--mantine-color-text)",
+		};
+	}
+
+	return colors;
 };
 
 export function createTheme<H extends Record<string, string> = Record<never, string>>(
@@ -296,11 +312,13 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 					}),
 				}),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
+				// The view's main action says `variant="filled"`; every other button is quiet
 				Button: Button.extend({
-					classNames: { ...buttonClasses, section: iconSections.section },
+					defaultProps: { variant: "default" },
+					classNames: { root: `${buttonClasses.root} ${buttonClasses.raised}`, section: iconSections.section },
 					...(buttonShadow && { styles: { root: { boxShadow: buttonShadow } } }),
 				}),
-				Menu: Menu.extend({ classNames: { itemSection: iconSections.section } }),
+				Menu: Menu.extend({ classNames: { item: menuClasses.item, itemSection: iconSections.section } }),
 				Pill: Pill.extend({ classNames: { remove: pillsClasses.remove } }),
 				PillsInputField: PillsInputField.extend({ classNames: { field: pillsClasses.field } }),
 				Tabs: Tabs.extend({ classNames: { ...tabsClasses, tabSection: iconSections.section } }),
@@ -316,9 +334,10 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				CheckboxCard: Checkbox.Card.extend({ defaultProps: { p: "md" } }),
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
 				ActionIcon: ActionIcon.extend({
-					classNames: { icon: iconSections.actionIcon },
-					defaultProps: { variant: "default" },
+					classNames: { root: buttonClasses.raised, icon: iconSections.actionIcon },
+					defaultProps: { variant: "subtle", color: "neutral" },
 				}),
+				CloseButton: CloseButton.extend({ defaultProps: { variant: "transparent" }, classNames: closeButtonClasses }),
 				InputClearButton: { defaultProps: { "aria-label": "Clear" } },
 				CodeHighlightControl: { defaultProps: { size: "md" } },
 				JsonViewer: {

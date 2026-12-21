@@ -206,8 +206,6 @@ function PersonRow({
 				/>
 				<Tooltip label={removeLabel(name)}>
 					<ActionIcon
-						variant="subtle"
-						color="neutral"
 						aria-label={removeLabel(name)}
 						loading={pending && key === removeKey}
 						disabled={pending && key !== removeKey}
@@ -386,7 +384,6 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 					<CopyButton value={link}>
 						{({ copied, copy }) => (
 							<Button
-								variant="default"
 								leftSection={copied ? <IconCheck size="1em" aria-hidden /> : <IconLink size="1em" aria-hidden />}
 								onClick={copy}
 							>
@@ -435,6 +432,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 								comboboxProps={{ width: "max-content", position: "bottom-end" }}
 							/>
 							<Button
+								variant="filled"
 								loading={inviting.pending}
 								disabled={picked.length === 0 || inviteLevel === null}
 								onClick={invite}

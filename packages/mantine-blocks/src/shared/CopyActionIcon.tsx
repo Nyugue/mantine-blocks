@@ -62,7 +62,6 @@ export function CopyActionIcon({
 
 	const button = (
 		<ActionIcon
-			variant="subtle"
 			color={clipboard.copied ? "success" : "neutral"}
 			aria-label={label}
 			{...others}

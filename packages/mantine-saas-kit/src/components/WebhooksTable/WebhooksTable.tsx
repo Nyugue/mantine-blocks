@@ -233,7 +233,6 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 										<Popover.Target>
 											<Button
 												size="compact-xs"
-												variant="default"
 												style={tabularStyle}
 												aria-label={moreEventsLabel(hidden.length, formatNumber(hidden.length, { locale }))}
 												onClick={(event) => event.stopPropagation()}

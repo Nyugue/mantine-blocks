@@ -253,10 +253,10 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 					)}
 
 					<Group justify="flex-end" gap="sm" {...getStyles("actions")}>
-						<Button variant="default" onClick={close} disabled={pending}>
+						<Button onClick={close} disabled={pending}>
 							{cancelLabel}
 						</Button>
-						<Button loading={pending} disabled={!ready || count === 0} onClick={apply}>
+						<Button variant="filled" loading={pending} disabled={!ready || count === 0} onClick={apply}>
 							{applyLabel(count, format(count))}
 						</Button>
 					</Group>

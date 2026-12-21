@@ -195,7 +195,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 			closeLabel={closeLabel}
 			cancelLabel={cancelLabel}
 			actions={
-				<Button type="submit" form={formId} loading={pending}>
+				<Button variant="filled" type="submit" form={formId} loading={pending}>
 					{verifyLabel}
 				</Button>
 			}

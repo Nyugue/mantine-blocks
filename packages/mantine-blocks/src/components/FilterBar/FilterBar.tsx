@@ -192,7 +192,6 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 				>
 					<ComboboxPopover.Target>
 						<Button
-							variant="default"
 							size="xs"
 							leftSection={<IconPlus size="1em" aria-hidden />}
 							aria-label={addLabel}

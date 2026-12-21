@@ -247,10 +247,11 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 					)}
 
 					<Group justify="flex-end" gap="sm" {...getStyles("actions")}>
-						<Button variant="default" onClick={close} disabled={pending}>
+						<Button onClick={close} disabled={pending}>
 							{cancelLabel}
 						</Button>
 						<Button
+							variant="filled"
 							leftSection={<IconDownload size="1em" aria-hidden />}
 							loading={pending}
 							disabled={count === 0 || shown.length === 0}

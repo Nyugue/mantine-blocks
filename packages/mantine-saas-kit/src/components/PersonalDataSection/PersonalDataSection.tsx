@@ -166,6 +166,7 @@ export const PersonalDataSection = factory<PersonalDataSectionFactory>((_props) 
 						>
 							{ready ? (
 								<Button
+									variant="filled"
 									component="a"
 									href={ready.href}
 									download
@@ -176,7 +177,6 @@ export const PersonalDataSection = factory<PersonalDataSectionFactory>((_props) 
 								</Button>
 							) : (
 								<Button
-									variant="default"
 									loading={request.pending}
 									disabled={preparing}
 									onClick={() =>
@@ -224,9 +224,7 @@ export const PersonalDataSection = factory<PersonalDataSectionFactory>((_props) 
 								await onDelete();
 							}}
 						>
-							<Button variant="light" color="danger">
-								{deleteLabel}
-							</Button>
+							<Button color="danger">{deleteLabel}</Button>
 						</ConfirmAction>
 					</ListRow>
 				)}

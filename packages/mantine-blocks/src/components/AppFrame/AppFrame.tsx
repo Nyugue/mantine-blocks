@@ -219,7 +219,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 			}
 			position={rail ? "right" : undefined}
 		>
-			<ActionIcon variant="subtle" color="neutral" c="dimmed" size="md" aria-label={searchLabel}>
+			<ActionIcon size="md" aria-label={searchLabel}>
 				<IconSearch size="1rem" aria-hidden />
 			</ActionIcon>
 		</Tooltip>
@@ -240,9 +240,6 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 			position={rail ? "right" : undefined}
 		>
 			<ActionIcon
-				variant="subtle"
-				color="neutral"
-				c="dimmed"
 				size="md"
 				aria-label={toggleLabel}
 				aria-expanded={frame.burger["aria-expanded"]}
@@ -277,7 +274,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 			{...getStyles("root")}
 			{...others}
 		>
-			<Button component="a" href={`#${contentId}`} onClick={skipToContent} {...getStyles("skipLink")}>
+			<Button variant="filled" component="a" href={`#${contentId}`} onClick={skipToContent} {...getStyles("skipLink")}>
 				{skipLinkLabel}
 			</Button>
 

@@ -12,7 +12,7 @@ function Demo() {
   return (
     <Group>
       <ConfirmAction label="Archive customers (3)" reason="required" onConfirm={wait}>
-        <Button variant="default">Archive</Button>
+        <Button>Archive</Button>
       </ConfirmAction>
 
       <ConfirmAction
@@ -23,7 +23,7 @@ function Demo() {
         tone="danger"
         onConfirm={wait}
       >
-        <Button color="danger">Delete</Button>
+        <Button variant="filled" color="danger">Delete</Button>
       </ConfirmAction>
 
       <ConfirmAction
@@ -32,7 +32,7 @@ function Demo() {
         withCreateMore
         onConfirm={wait}
       >
-        <Button>Add task</Button>
+        <Button variant="filled">Add task</Button>
       </ConfirmAction>
     </Group>
   );
@@ -45,7 +45,7 @@ function Demo() {
 	return (
 		<Group>
 			<ConfirmAction label="Archive customers (3)" reason="required" onConfirm={wait}>
-				<Button variant="default">Archive</Button>
+				<Button>Archive</Button>
 			</ConfirmAction>
 
 			<ConfirmAction
@@ -56,7 +56,9 @@ function Demo() {
 				tone="danger"
 				onConfirm={wait}
 			>
-				<Button color="danger">Delete</Button>
+				<Button variant="filled" color="danger">
+					Delete
+				</Button>
 			</ConfirmAction>
 
 			<ConfirmAction
@@ -65,7 +67,7 @@ function Demo() {
 				withCreateMore
 				onConfirm={wait}
 			>
-				<Button>Add task</Button>
+				<Button variant="filled">Add task</Button>
 			</ConfirmAction>
 		</Group>
 	);

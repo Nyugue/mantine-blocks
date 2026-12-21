@@ -25,7 +25,6 @@ function Demo() {
         {files.map((file, fileIndex) => (
           <Button
             key={file.name}
-            variant="default"
             onClick={() => {
               setIndex(fileIndex);
               open();
@@ -60,7 +59,6 @@ function Demo() {
 				{files.map((file, fileIndex) => (
 					<Button
 						key={file.name}
-						variant="default"
 						onClick={() => {
 							setIndex(fileIndex);
 							open();

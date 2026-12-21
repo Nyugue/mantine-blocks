@@ -79,7 +79,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
           fileName="tasks"
           fetchMatching={(matching) => tasks.filter((task) => matches(task, matching))}
         >
-          <Button variant="default" size="xs">
+          <Button size="xs">
             Export
           </Button>
         </ExportDialog>
@@ -151,9 +151,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 					fileName="tasks"
 					fetchMatching={(matching) => tasks.filter((task) => matches(task, matching))}
 				>
-					<Button variant="default" size="xs">
-						Export
-					</Button>
+					<Button size="xs">Export</Button>
 				</ExportDialog>
 			</FilterBar>
 			<RecordTable records={records} totalRecords={matching.length} {...dataTable} {...selection.props} />

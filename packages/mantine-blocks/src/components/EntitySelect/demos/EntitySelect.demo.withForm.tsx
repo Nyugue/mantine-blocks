@@ -44,7 +44,7 @@ function Demo() {
           search={searchCustomers}
           {...form.getInputProps("customer")}
         />
-        <Button type="submit">Save</Button>
+        <Button variant="filled" type="submit">Save</Button>
         {submitted && <Code>{submitted}</Code>}
       </Stack>
     </form>
@@ -81,7 +81,9 @@ function Demo() {
 		<form onSubmit={form.onSubmit((values) => setSubmitted(values.customer?.id))}>
 			<Stack>
 				<EntitySelect label="Customer" search={searchCustomers} {...form.getInputProps("customer")} />
-				<Button type="submit">Save</Button>
+				<Button variant="filled" type="submit">
+					Save
+				</Button>
 				{submitted && <Code>{submitted}</Code>}
 			</Stack>
 		</form>

@@ -216,7 +216,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 			cancelLabel={readOnly ? undefined : cancelLabel}
 			actions={
 				!readOnly && (
-					<Button type="submit" form={formId} loading={pending}>
+					<Button variant="filled" type="submit" form={formId} loading={pending}>
 						{saveLabel}
 					</Button>
 				)

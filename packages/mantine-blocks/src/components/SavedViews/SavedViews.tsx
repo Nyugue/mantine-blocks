@@ -388,12 +388,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 			<Popover opened={naming} onDismiss={close} position="bottom-end" shadow="md" width={260} trapFocus>
 				<Popover.Target>
 					<Tooltip label={saveLabel} disabled={naming}>
-						<ActionIcon
-							variant="subtle"
-							color="neutral"
-							aria-label={saveLabel}
-							onClick={() => (naming ? close() : setNaming(true))}
-						>
+						<ActionIcon aria-label={saveLabel} onClick={() => (naming ? close() : setNaming(true))}>
 							<IconPlus size="1em" aria-hidden />
 						</ActionIcon>
 					</Tooltip>
@@ -417,10 +412,10 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 							onChange={(event) => setName(event.currentTarget.value)}
 						/>
 						<Group justify="flex-end" gap="xs">
-							<Button variant="default" size="xs" onClick={close}>
+							<Button size="xs" onClick={close}>
 								{cancelLabel}
 							</Button>
-							<Button type="submit" size="xs" loading={pending} disabled={name.trim() === ""}>
+							<Button variant="filled" type="submit" size="xs" loading={pending} disabled={name.trim() === ""}>
 								{submitLabel}
 							</Button>
 						</Group>

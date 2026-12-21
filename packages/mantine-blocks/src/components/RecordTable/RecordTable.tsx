@@ -240,7 +240,6 @@ function RowActionButton({
 			{(download, downloading) => {
 				const target = (
 					<ActionIcon
-						variant="subtle"
 						color={failure ? "danger" : "neutral"}
 						size="input-xs"
 						style={hover ? { "--ai-hover": hover.hover, "--ai-hover-color": hover.color } : undefined}
@@ -363,7 +362,6 @@ function RowActionsMenu({ label, pending, failure, onDownloadStart, ...items }: 
 				<Menu.Target>
 					<Tooltip label={failure ?? label} color={failure ? "danger" : undefined}>
 						<ActionIcon
-							variant="subtle"
 							color={failure ? "danger" : "neutral"}
 							size="input-xs"
 							aria-label={label}
@@ -766,8 +764,6 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		return (
 			<Group gap="xs" wrap="nowrap">
 				<ActionIcon
-					variant="subtle"
-					color="neutral"
 					size="sm"
 					aria-expanded={open}
 					aria-labelledby={`${label} ${label}-count`}

@@ -25,7 +25,7 @@ function Demo() {
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
         <AddressInput label="Billing address" {...form.getInputProps("address")} />
-        <Button type="submit">Save</Button>
+        <Button variant="filled" type="submit">Save</Button>
         {submitted && <Code block>{JSON.stringify(submitted, null, 2)}</Code>}
       </Stack>
     </form>
@@ -47,7 +47,9 @@ function Demo() {
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
 				<AddressInput label="Billing address" {...form.getInputProps("address")} />
-				<Button type="submit">Save</Button>
+				<Button variant="filled" type="submit">
+					Save
+				</Button>
 				{submitted && <Code block>{JSON.stringify(submitted, null, 2)}</Code>}
 			</Stack>
 		</form>

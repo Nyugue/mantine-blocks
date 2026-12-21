@@ -36,7 +36,7 @@ function Demo() {
 		<Panel
 			title="Seats"
 			actions={
-				<Button size="xs" variant="default" onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>
+				<Button size="xs" onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>
 					Reload
 				</Button>
 			}
@@ -80,7 +80,7 @@ function Demo() {
 		<Panel
 			title="Seats"
 			actions={
-				<Button size="xs" variant="default" onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>
+				<Button size="xs" onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>
 					Reload
 				</Button>
 			}

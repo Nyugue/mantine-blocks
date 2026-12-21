@@ -47,7 +47,7 @@ export function DialogFrame({
 	const trigger =
 		ownTrigger ??
 		(withDefaultTrigger ? (
-			<Button variant="default" size="xs" leftSection={triggerIcon}>
+			<Button size="xs" leftSection={triggerIcon}>
 				{triggerLabel ?? title}
 			</Button>
 		) : undefined);
@@ -75,13 +75,13 @@ export function DialogFrame({
 						<Modal.Footer>
 							<Group justify={justify} gap="sm" flex={1} {...getStyles("actions")}>
 								{cancelLabel !== undefined && (
-									<Button variant="default" disabled={pending} onClick={close}>
+									<Button disabled={pending} onClick={close}>
 										{cancelLabel}
 									</Button>
 								)}
 								{actions}
 								{doneLabel !== undefined && (
-									<Button disabled={pending} onClick={close}>
+									<Button variant="filled" disabled={pending} onClick={close}>
 										{doneLabel}
 									</Button>
 								)}

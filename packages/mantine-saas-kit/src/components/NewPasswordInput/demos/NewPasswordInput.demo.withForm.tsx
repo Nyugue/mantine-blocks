@@ -36,7 +36,7 @@ function Demo() {
           {...form.getInputProps("password")}
           rules={rules}
         />
-        <Button type="submit">Save</Button>
+        <Button variant="filled" type="submit">Save</Button>
         {saved && <Text size="sm">Password changed</Text>}
       </Stack>
     </form>
@@ -64,7 +64,9 @@ function Demo() {
 		<form onSubmit={form.onSubmit(() => setSaved(true))}>
 			<Stack>
 				<NewPasswordInput label="New password" {...form.getInputProps("password")} rules={rules} />
-				<Button type="submit">Save</Button>
+				<Button variant="filled" type="submit">
+					Save
+				</Button>
 				{saved && <Text size="sm">Password changed</Text>}
 			</Stack>
 		</form>

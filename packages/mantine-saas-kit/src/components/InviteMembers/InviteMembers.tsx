@@ -221,6 +221,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 			cancelLabel={cancelLabel}
 			actions={
 				<Button
+					variant="filled"
 					loading={pending}
 					disabled={role === null || valid.length === 0 || invalid.length > 0 || taken.length > 0 || (left ?? 0) < 0}
 					onClick={submit}

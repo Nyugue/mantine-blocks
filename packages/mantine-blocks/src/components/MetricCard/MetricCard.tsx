@@ -234,7 +234,6 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 					{onRetry && (
 						<Button
 							size="compact-xs"
-							variant="default"
 							flex="none"
 							onClick={(event) => {
 								event.preventDefault();

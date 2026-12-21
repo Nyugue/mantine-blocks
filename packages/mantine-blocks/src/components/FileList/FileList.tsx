@@ -225,7 +225,6 @@ export const FileList = factory<FileListFactory>((_props) => {
 													download={file.name}
 													target="_blank"
 													rel="noreferrer"
-													variant="subtle"
 													color="gray"
 													aria-label={`${downloadLabel} ${file.name}`}
 												>
@@ -239,7 +238,6 @@ export const FileList = factory<FileListFactory>((_props) => {
 								{onRemove && (
 									<Tooltip label={removeLabel(file.name)}>
 										<ActionIcon
-											variant="subtle"
 											color="gray"
 											aria-label={removeLabel(file.name)}
 											loading={pending && removingId === file.id}
@@ -273,7 +271,6 @@ export const FileList = factory<FileListFactory>((_props) => {
 
 			{onUpload && (
 				<Button
-					variant="default"
 					size="xs"
 					w="fit-content"
 					loading={uploading}

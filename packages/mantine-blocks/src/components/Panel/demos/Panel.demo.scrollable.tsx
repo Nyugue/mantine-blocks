@@ -18,7 +18,7 @@ function Demo() {
     <Panel
       scrollable
       h={280}
-      actions={<Button variant="default" size="xs">Retry all</Button>}
+      actions={<Button size="xs">Retry all</Button>}
 {{props}}
     >
       {payments.map((payment) => (
@@ -54,16 +54,7 @@ const payments = [
 
 function Demo(props: Partial<PanelProps>) {
 	return (
-		<Panel
-			scrollable
-			h={280}
-			actions={
-				<Button variant="default" size="xs">
-					Retry all
-				</Button>
-			}
-			{...props}
-		>
+		<Panel scrollable h={280} actions={<Button size="xs">Retry all</Button>} {...props}>
 			{payments.map((payment) => (
 				<Group key={payment.customer} justify="space-between" px="md" py="xs">
 					<Text size="sm">{payment.customer}</Text>

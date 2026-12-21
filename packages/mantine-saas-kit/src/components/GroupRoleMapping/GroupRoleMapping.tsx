@@ -170,7 +170,7 @@ function MappingRow({
 				>
 					{(open) => (
 						<Tooltip label={removeLabel(name)}>
-							<ActionIcon variant="subtle" color="neutral" aria-label={removeLabel(name)} onClick={open}>
+							<ActionIcon aria-label={removeLabel(name)} onClick={open}>
 								<IconTrash size="1.1em" aria-hidden />
 							</ActionIcon>
 						</Tooltip>
@@ -342,12 +342,7 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 											<Box flex={1} miw={0}>
 												{children}
 											</Box>
-											<Button
-												type="submit"
-												variant="default"
-												loading={adding.pending}
-												disabled={group === null || pickedRole === null}
-											>
+											<Button type="submit" loading={adding.pending} disabled={group === null || pickedRole === null}>
 												{addLabel}
 											</Button>
 										</Group>

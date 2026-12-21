@@ -313,11 +313,11 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 					)}
 					<Group justify="flex-end" {...getStyles("actions")}>
 						{onCancel && (
-							<Button variant="default" disabled={form.submitting} onClick={onCancel}>
+							<Button disabled={form.submitting} onClick={onCancel}>
 								{cancelLabel}
 							</Button>
 						)}
-						<Button type="submit" loading={form.submitting} {...submitButtonProps}>
+						<Button variant="filled" type="submit" loading={form.submitting} {...submitButtonProps}>
 							{submitLabel}
 						</Button>
 					</Group>

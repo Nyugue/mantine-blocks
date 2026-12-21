@@ -78,7 +78,7 @@ export function SecretDialog({
 			cancelLabel={secret === null ? cancelLabel : undefined}
 			actions={
 				secret === null && (
-					<Button loading={pending} disabled={!canCreate} onClick={onCreate}>
+					<Button variant="filled" loading={pending} disabled={!canCreate} onClick={onCreate}>
 						{createLabel}
 					</Button>
 				)

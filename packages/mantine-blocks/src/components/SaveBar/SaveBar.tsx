@@ -113,7 +113,7 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 				<Button variant="subtle" size="xs" disabled={saving} onClick={onDiscard}>
 					{discardLabel}
 				</Button>
-				<Button type="submit" size="xs" loading={saving}>
+				<Button variant="filled" type="submit" size="xs" loading={saving}>
 					{saveLabel}
 				</Button>
 			</ActionBar>

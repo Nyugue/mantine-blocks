@@ -35,9 +35,7 @@ function Demo() {
 					: null
 			}
 		>
-			<Button variant="default" color="danger">
-				Cancel subscription
-			</Button>
+			<Button color="danger">Cancel subscription</Button>
 		</CancelSubscription>
 	);
 }
@@ -75,7 +73,7 @@ function Demo({ endsAt }: { endsAt: Date }) {
           : null
       }
     >
-      <Button variant="default" color="danger">
+      <Button color="danger">
         Cancel subscription
       </Button>
     </CancelSubscription>

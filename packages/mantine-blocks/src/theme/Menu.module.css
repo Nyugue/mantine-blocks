@@ -1,0 +1,4 @@
+/* A coloured item, such as a destructive one, gets the others' hover: Mantine takes it from `subtle`, which has none */
+.item:where([data-with-color]):where(:hover, :focus, [data-menu-active]):where(:not(:disabled, [data-disabled])) {
+	background-color: var(--mantine-color-hover);
+}

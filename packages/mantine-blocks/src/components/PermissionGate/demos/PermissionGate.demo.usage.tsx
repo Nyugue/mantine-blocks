@@ -10,11 +10,11 @@ function Demo() {
   return (
     <Group>
       <PermissionGate disabledReason="Paid invoices can't be edited">
-        <Button>Edit</Button>
+        <Button variant="filled">Edit</Button>
       </PermissionGate>
 
       <PermissionGate allowed={false}>
-        <Button>Refund</Button>
+        <Button variant="filled">Refund</Button>
       </PermissionGate>
     </Group>
   );
@@ -25,11 +25,11 @@ function Demo() {
 	return (
 		<Group>
 			<PermissionGate disabledReason="Paid invoices can't be edited">
-				<Button>Edit</Button>
+				<Button variant="filled">Edit</Button>
 			</PermissionGate>
 
 			<PermissionGate allowed={false}>
-				<Button>Refund</Button>
+				<Button variant="filled">Refund</Button>
 			</PermissionGate>
 		</Group>
 	);

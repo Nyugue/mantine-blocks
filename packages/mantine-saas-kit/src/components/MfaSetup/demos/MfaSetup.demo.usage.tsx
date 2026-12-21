@@ -20,7 +20,7 @@ function Demo() {
 				}
 			}}
 		>
-			<Button>Set up two-factor authentication</Button>
+			<Button variant="filled">Set up two-factor authentication</Button>
 		</MfaSetup>
 	);
 }
@@ -47,7 +47,7 @@ function Demo() {
         }
       }}
     >
-      <Button>Set up two-factor authentication</Button>
+      <Button variant="filled">Set up two-factor authentication</Button>
     </MfaSetup>
   );
 }

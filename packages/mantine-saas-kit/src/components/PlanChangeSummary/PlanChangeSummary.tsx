@@ -215,12 +215,12 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 				{(onBack || onConfirm) && (
 					<Group justify="flex-end" gap="sm" {...getStyles("footer")}>
 						{onBack && (
-							<Button variant="default" disabled={pending} onClick={onBack}>
+							<Button disabled={pending} onClick={onBack}>
 								{backLabel}
 							</Button>
 						)}
 						{onConfirm && (
-							<Button loading={pending} onClick={() => run(onConfirm)}>
+							<Button variant="filled" loading={pending} onClick={() => run(onConfirm)}>
 								{confirmLabel}
 							</Button>
 						)}

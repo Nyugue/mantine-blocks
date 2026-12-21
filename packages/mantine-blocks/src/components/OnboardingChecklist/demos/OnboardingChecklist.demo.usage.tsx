@@ -8,11 +8,7 @@ function Demo() {
 	const [dismissed, setDismissed] = useState(false);
 
 	if (dismissed) {
-		return (
-			<Button variant="default" onClick={() => setDismissed(false)}>
-				Show the checklist
-			</Button>
-		);
+		return <Button onClick={() => setDismissed(false)}>Show the checklist</Button>;
 	}
 
 	return (

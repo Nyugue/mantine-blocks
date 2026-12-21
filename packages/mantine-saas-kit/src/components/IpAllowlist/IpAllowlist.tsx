@@ -261,7 +261,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 		shownEnforced && lettingIn.length === 1 && lettingIn[0] === entry ? removeLockoutReason : undefined;
 
 	const removeButton = (entry: IpAllowlistEntry, open?: () => void) => (
-		<ActionIcon variant="subtle" color="neutral" aria-label={removeLabel(entry.value)} onClick={open}>
+		<ActionIcon aria-label={removeLabel(entry.value)} onClick={open}>
 			<IconTrash size="1.1em" aria-hidden />
 		</ActionIcon>
 	);
@@ -303,7 +303,6 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 							<Text size="sm">{currentIpLabel(currentIp)}</Text>
 							{onAdd && (
 								<Button
-									variant="default"
 									loading={adding.pending && adding.key === "current"}
 									disabled={adding.pending && adding.key === "form"}
 									onClick={() => adding.run(() => onAdd({ value: currentIp }), "current")}

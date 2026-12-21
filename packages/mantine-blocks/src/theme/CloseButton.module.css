@@ -1,0 +1,8 @@
+/* A ghost, as `subtle` buttons are: dimmed with no background, darkening on hover */
+.root {
+	color: var(--mantine-color-dimmed);
+
+	@mixin hover {
+		color: var(--mantine-color-text);
+	}
+}

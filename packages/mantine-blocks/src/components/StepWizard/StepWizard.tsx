@@ -209,11 +209,11 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 								</Text>
 							)}
 							{active > 0 && (
-								<Button variant="default" disabled={pending} onClick={() => go(active - 1)}>
+								<Button disabled={pending} onClick={() => go(active - 1)}>
 									{backLabel}
 								</Button>
 							)}
-							<Button type="submit" loading={pending}>
+							<Button variant="filled" type="submit" loading={pending}>
 								{last ? finishLabel : nextLabel}
 							</Button>
 						</Group>

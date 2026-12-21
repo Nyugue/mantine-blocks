@@ -476,9 +476,7 @@ function BillingPage() {
 							await api.billing.cancel(details);
 						}}
 					>
-						<Button variant="light" color="danger">
-							Cancel subscription
-						</Button>
+						<Button color="danger">Cancel subscription</Button>
 					</CancelSubscription>
 				</Group>
 			)}
@@ -498,6 +496,7 @@ function Seats({ plan, interval, defaultSeats }: { plan: string; interval: strin
 			description="The seats you pay for, up to your plan's limit"
 			actions={
 				<Button
+					variant="filled"
 					loading={pending}
 					disabled={Number(seats) === defaultSeats}
 					onClick={() =>
@@ -858,7 +857,7 @@ function SecurityPage() {
 								onSubmit={(values) => api.auth.reauth(values)}
 								onConfirmed={() => setTurningOff(true)}
 							>
-								<Button variant="default">Turn off</Button>
+								<Button>Turn off</Button>
 							</ReauthModal>
 							<ConfirmAction
 								opened={turningOff}
@@ -880,7 +879,7 @@ function SecurityPage() {
 									await api.security.enable(code);
 								}}
 							>
-								<Button>Set up</Button>
+								<Button variant="filled">Set up</Button>
 							</MfaSetup>
 						)
 					)
@@ -914,7 +913,7 @@ function SecurityPage() {
 									onSubmit={(values) => api.auth.reauth(values)}
 									onConfirmed={() => setShowingCodes(true)}
 								>
-									<Button variant="default">Show recovery codes</Button>
+									<Button>Show recovery codes</Button>
 								</ReauthModal>
 							)}
 						</Stack>

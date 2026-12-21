@@ -45,7 +45,7 @@ function Demo() {
 				existingNames={existingNames}
 				onSubmit={save}
 			>
-				<Button variant="default">Edit Billing manager</Button>
+				<Button>Edit Billing manager</Button>
 			</RoleEditor>
 		</Group>
 	);
@@ -91,7 +91,7 @@ function Demo() {
         existingNames={existingNames}
         onSubmit={save}
       >
-        <Button variant="default">Edit Billing manager</Button>
+        <Button>Edit Billing manager</Button>
       </RoleEditor>
     </Group>
   );

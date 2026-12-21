@@ -130,7 +130,6 @@ export const RecoveryCodes = factory<RecoveryCodesFactory>((_props) => {
 					<CopyButton value={text}>
 						{({ copied, copy }) => (
 							<Button
-								variant="default"
 								leftSection={copied ? <IconCheck size="1em" aria-hidden /> : <IconCopy size="1em" aria-hidden />}
 								onClick={copy}
 							>
@@ -141,12 +140,7 @@ export const RecoveryCodes = factory<RecoveryCodesFactory>((_props) => {
 
 					<DownloadTrigger data={text} mimeType="text/plain" fileName={fileName}>
 						{({ download, loading }) => (
-							<Button
-								variant="default"
-								leftSection={<IconDownload size="1em" aria-hidden />}
-								loading={loading}
-								onClick={download}
-							>
+							<Button leftSection={<IconDownload size="1em" aria-hidden />} loading={loading} onClick={download}>
 								{downloadLabel}
 							</Button>
 						)}
@@ -161,9 +155,7 @@ export const RecoveryCodes = factory<RecoveryCodesFactory>((_props) => {
 								await onRegenerate();
 							}}
 						>
-							<Button variant="default" leftSection={<IconRefresh size="1em" aria-hidden />}>
-								{regenerateLabel}
-							</Button>
+							<Button leftSection={<IconRefresh size="1em" aria-hidden />}>{regenerateLabel}</Button>
 						</ConfirmAction>
 					)}
 				</Group>

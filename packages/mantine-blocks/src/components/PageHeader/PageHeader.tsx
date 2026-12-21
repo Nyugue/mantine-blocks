@@ -281,9 +281,9 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		gated(
 			action,
 			<Button
-				variant={main ? undefined : "default"}
+				variant={main ? "filled" : undefined}
+				size="xs"
 				color={action.tone}
-				c={main ? undefined : action.tone}
 				leftSection={action.icon}
 				loading={running(action)}
 				onClick={() => trigger(action)}
@@ -297,7 +297,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		<Box>
 			<Menu position="bottom-end">
 				<Menu.Target>
-					<ActionIcon variant="default" aria-label={moreLabel}>
+					<ActionIcon variant="default" size="xs" aria-label={moreLabel}>
 						<IconDots size="1em" aria-hidden />
 					</ActionIcon>
 				</Menu.Target>
@@ -335,8 +335,6 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		>
 			<ActionIcon
 				id={id}
-				variant="subtle"
-				color="neutral"
 				aria-label={label}
 				aria-disabled={href === undefined || undefined}
 				data-disabled={href === undefined || undefined}

@@ -17,10 +17,8 @@ export function LeaveModal({ opened, message, leaveLabel, stayLabel, onLeave, on
 				</Modal.Header>
 				<Modal.Footer>
 					<Group justify="flex-end" gap="sm" flex={1}>
-						<Button variant="default" onClick={onStay}>
-							{stayLabel}
-						</Button>
-						<Button color="danger" onClick={onLeave}>
+						<Button onClick={onStay}>{stayLabel}</Button>
+						<Button variant="filled" color="danger" onClick={onLeave}>
 							{leaveLabel}
 						</Button>
 					</Group>

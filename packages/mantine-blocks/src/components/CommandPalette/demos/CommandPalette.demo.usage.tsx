@@ -86,7 +86,7 @@ function Demo() {
         withCalculator
         variables={variables}
       >
-        <Button variant="default" leftSection={<IconSearch size="1em" />}>
+        <Button leftSection={<IconSearch size="1em" />}>
           Search
         </Button>
       </CommandPalette>
@@ -164,9 +164,7 @@ function Demo() {
 				withCalculator
 				variables={variables}
 			>
-				<Button variant="default" leftSection={<IconSearch size="1em" />}>
-					Search
-				</Button>
+				<Button leftSection={<IconSearch size="1em" />}>Search</Button>
 			</CommandPalette>
 			<Text size="sm" c="dimmed">
 				Opened: {opened?.name ?? "nothing"} · Invitations sent: {invited}

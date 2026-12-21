@@ -528,7 +528,6 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 					{onTest && (
 						<PermissionGate disabledReason={changed ? unsavedTestReason : undefined}>
 							<Button
-								variant="default"
 								loading={testing.pending}
 								disabled={saving.pending}
 								onClick={() => {
@@ -543,7 +542,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 							</Button>
 						</PermissionGate>
 					)}
-					<Button type="submit" loading={saving.pending} disabled={!changed || testing.pending}>
+					<Button variant="filled" type="submit" loading={saving.pending} disabled={!changed || testing.pending}>
 						{saveLabel}
 					</Button>
 				</Group>

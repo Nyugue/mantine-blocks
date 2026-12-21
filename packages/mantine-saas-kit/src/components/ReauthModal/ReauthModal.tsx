@@ -228,7 +228,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 			cancelLabel={cancelLabel}
 			actions={
 				onSubmit && (
-					<Button type="submit" form={formId} loading={submitting} disabled={provider !== undefined}>
+					<Button variant="filled" type="submit" form={formId} loading={submitting} disabled={provider !== undefined}>
 						{submitLabel}
 					</Button>
 				)

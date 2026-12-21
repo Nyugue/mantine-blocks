@@ -80,11 +80,11 @@ function CreateButtons() {
 	return (
 		<Group justify="flex-end" mt="xl">
 			{hasList && (
-				<Button variant="default" component={LinkBase} to={createPath({ resource, type: "list" })}>
+				<Button component={LinkBase} to={createPath({ resource, type: "list" })}>
 					{translate("ra.action.cancel")}
 				</Button>
 			)}
-			<Button type="submit" loading={saving || isSubmitting}>
+			<Button variant="filled" type="submit" loading={saving || isSubmitting}>
 				{translate("ra.action.create")}
 			</Button>
 		</Group>

@@ -124,7 +124,6 @@ function SessionRow({
 			>
 				{onRevoke && !session.current ? (
 					<Button
-						variant="default"
 						aria-label={revokeSessionLabel(session.device)}
 						loading={revocation.pending}
 						onClick={() => revocation.run(() => onRevoke(session))}
@@ -213,7 +212,7 @@ export const SessionsList = factory<SessionsListFactory>((_props) => {
 								await onRevokeOthers();
 							}}
 						>
-							<Button variant="default">{revokeOthersLabel}</Button>
+							<Button>{revokeOthersLabel}</Button>
 						</ConfirmAction>
 					</Group>
 				)}

@@ -36,7 +36,7 @@ export function useAddInput<Key extends string | number>(
 			<Box flex={1} miw={0}>
 				{children}
 			</Box>
-			<Button type="submit" variant="default" loading={action.pending && own} disabled={action.pending && !own}>
+			<Button type="submit" loading={action.pending && own} disabled={action.pending && !own}>
 				{addLabel}
 			</Button>
 		</Group>

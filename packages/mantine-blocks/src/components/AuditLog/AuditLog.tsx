@@ -114,8 +114,6 @@ export const AuditLog = factory<AuditLogFactory>((_props) => {
 
 						return (
 							<ActionIcon
-								variant="subtle"
-								color="neutral"
 								aria-label={showChangesLabel(count, formatNumber(count, { locale }))}
 								aria-expanded={open}
 								onClick={(click) => {

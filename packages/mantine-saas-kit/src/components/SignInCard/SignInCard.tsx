@@ -325,6 +325,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 					{children}
 
 					<Button
+						variant="filled"
 						type="submit"
 						fullWidth
 						loading={submitting}

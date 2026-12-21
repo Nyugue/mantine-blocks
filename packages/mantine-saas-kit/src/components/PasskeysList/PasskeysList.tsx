@@ -159,7 +159,6 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 
 	const addButton = onAdd && (
 		<Button
-			variant="default"
 			leftSection={<IconPlus size="1em" aria-hidden />}
 			loading={adding.pending}
 			onClick={() => adding.run(onAdd)}
@@ -213,8 +212,6 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 													{(open) => (
 														<Tooltip label={renameLabel(passkey.name)}>
 															<ActionIcon
-																variant="subtle"
-																color="neutral"
 																aria-label={renameLabel(passkey.name)}
 																disabled={adding.pending}
 																onClick={open}
@@ -238,8 +235,6 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 													{(open) => (
 														<Tooltip label={removeLabel(passkey.name)}>
 															<ActionIcon
-																variant="subtle"
-																color="neutral"
 																aria-label={removeLabel(passkey.name)}
 																disabled={adding.pending}
 																onClick={open}

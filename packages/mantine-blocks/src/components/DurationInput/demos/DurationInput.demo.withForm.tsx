@@ -25,7 +25,7 @@ function Demo() {
           label="Escalate after"
           {...form.getInputProps("escalateAfter")}
         />
-        <Button type="submit">Save</Button>
+        <Button variant="filled" type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
     </form>
@@ -44,7 +44,9 @@ function Demo() {
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
 				<DurationInput label="Escalate after" {...form.getInputProps("escalateAfter")} />
-				<Button type="submit">Save</Button>
+				<Button variant="filled" type="submit">
+					Save
+				</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>
 		</form>

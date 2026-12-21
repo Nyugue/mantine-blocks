@@ -101,12 +101,12 @@ export const UpgradeGate = factory<UpgradeGateFactory>((_props) => {
 	}
 
 	const button = upgradeHref ? (
-		<Button renderRoot={(root) => <Link {...root} href={upgradeHref} />} {...getStyles("button")}>
+		<Button variant="filled" renderRoot={(root) => <Link {...root} href={upgradeHref} />} {...getStyles("button")}>
 			{upgradeLabel}
 		</Button>
 	) : (
 		onUpgrade && (
-			<Button loading={pending} onClick={() => run(onUpgrade)} {...getStyles("button")}>
+			<Button variant="filled" loading={pending} onClick={() => run(onUpgrade)} {...getStyles("button")}>
 				{upgradeLabel}
 			</Button>
 		)

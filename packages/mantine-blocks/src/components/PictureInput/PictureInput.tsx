@@ -175,10 +175,10 @@ function PictureCropper({
 				</Text>
 			)}
 			<Group justify="flex-end" gap="sm">
-				<Button variant="default" disabled={pending} onClick={onCancel}>
+				<Button disabled={pending} onClick={onCancel}>
 					{cancelLabel}
 				</Button>
-				<Button loading={pending} onClick={() => onSave(crop)}>
+				<Button variant="filled" loading={pending} onClick={() => onSave(crop)}>
 					{saveLabel}
 				</Button>
 			</Group>

@@ -252,7 +252,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 
 							{onSelect && current && (
 								<div {...getStyles("footer")}>
-									<Button fullWidth variant="default" disabled leftSection={<IconCheck size="1em" aria-hidden />}>
+									<Button fullWidth disabled leftSection={<IconCheck size="1em" aria-hidden />}>
 										{currentLabel}
 									</Button>
 								</div>
@@ -262,7 +262,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 								<div {...getStyles("footer")}>
 									<Button
 										fullWidth
-										variant={plan.featured ? "filled" : "default"}
+										variant={plan.featured ? "filled" : undefined}
 										disabled={Boolean(plan.disabledReason) || (pending && selectedId !== plan.id)}
 										loading={pending && selectedId === plan.id}
 										onClick={() => run(() => onSelect(plan, shownInterval), plan.id)}

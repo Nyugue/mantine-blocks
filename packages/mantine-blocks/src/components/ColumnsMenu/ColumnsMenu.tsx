@@ -142,7 +142,6 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 		<Popover position="bottom-end" shadow="md" trapFocus>
 			<Popover.Target>
 				<Button
-					variant="default"
 					size="xs"
 					leftSection={<IconColumns3 size="1em" aria-hidden />}
 					classNames={resolvedClassNames}

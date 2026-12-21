@@ -336,7 +336,7 @@ function NotificationRow({
 				<div {...getStyles("actions")}>
 					<Menu position="bottom-end">
 						<Menu.Target>
-							<ActionIcon variant="subtle" color="neutral" aria-label={actionsLabel(notification.title)}>
+							<ActionIcon aria-label={actionsLabel(notification.title)}>
 								{pending ? <Loader size="xs" color="neutral" /> : <IconDots size="1.1em" aria-hidden />}
 							</ActionIcon>
 						</Menu.Target>
@@ -425,8 +425,6 @@ function NotificationDetail({
 					{onReadChange && (
 						<Tooltip label={readLabel}>
 							<ActionIcon
-								variant="subtle"
-								color="neutral"
 								size="input-xs"
 								aria-label={readLabel}
 								disabled={pending}
@@ -439,8 +437,6 @@ function NotificationDetail({
 					{onArchive && (
 						<Tooltip label={archiveLabel}>
 							<ActionIcon
-								variant="subtle"
-								color="neutral"
 								size="input-xs"
 								aria-label={archiveLabel}
 								disabled={pending}
@@ -606,7 +602,6 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 			/>
 			{onMarkAllRead && (
 				<Button
-					variant="default"
 					leftSection={<IconChecks size="1.1em" aria-hidden />}
 					loading={readAll.pending}
 					disabled={!hasUnread}

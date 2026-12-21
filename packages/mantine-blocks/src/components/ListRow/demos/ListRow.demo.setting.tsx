@@ -18,7 +18,7 @@ function Demo() {
       </ListRow>
 
       <ListRow label="Delete workspace" description="Removes every project and member. This can't be undone.">
-        <Button color="danger" variant="light">
+        <Button color="danger">
           Delete
         </Button>
       </ListRow>
@@ -39,9 +39,7 @@ function Demo() {
 			</ListRow>
 
 			<ListRow label="Delete workspace" description="Removes every project and member. This can't be undone.">
-				<Button color="danger" variant="light">
-					Delete
-				</Button>
+				<Button color="danger">Delete</Button>
 			</ListRow>
 		</Stack>
 	);

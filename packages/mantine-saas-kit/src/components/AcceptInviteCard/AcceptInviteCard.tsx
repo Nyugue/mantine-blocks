@@ -216,17 +216,11 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 					</Alert>
 				) : (
 					<Stack gap="xs" {...getStyles("actions")}>
-						<Button fullWidth loading={accepting} disabled={declining} onClick={accept}>
+						<Button variant="filled" fullWidth loading={accepting} disabled={declining} onClick={accept}>
 							{acceptLabel}
 						</Button>
 						{onDecline && (
-							<Button
-								fullWidth
-								variant="default"
-								loading={declining}
-								disabled={accepting}
-								onClick={() => run(onDecline, "decline")}
-							>
+							<Button fullWidth loading={declining} disabled={accepting} onClick={() => run(onDecline, "decline")}>
 								{declineLabel}
 							</Button>
 						)}

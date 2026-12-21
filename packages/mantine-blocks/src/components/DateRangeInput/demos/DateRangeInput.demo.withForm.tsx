@@ -27,7 +27,7 @@ function Demo() {
           placeholder="Pick a period"
           {...form.getInputProps("period")}
         />
-        <Button type="submit">Save</Button>
+        <Button variant="filled" type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
     </form>
@@ -46,7 +46,9 @@ function Demo() {
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
 				<DateRangeInput label="Period" placeholder="Pick a period" {...form.getInputProps("period")} />
-				<Button type="submit">Save</Button>
+				<Button variant="filled" type="submit">
+					Save
+				</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>
 		</form>

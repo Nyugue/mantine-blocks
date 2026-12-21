@@ -29,7 +29,7 @@ function Demo() {
         onChange={(event) => setPassword(event.currentTarget.value)}
         rules={rules}
       />
-      <Button disabled={!rules.every((rule) => rule.test(password))}>Change password</Button>
+      <Button variant="filled" disabled={!rules.every((rule) => rule.test(password))}>Change password</Button>
     </Stack>
   );
 }
@@ -55,7 +55,9 @@ function Demo() {
 				onChange={(event) => setPassword(event.currentTarget.value)}
 				rules={rules}
 			/>
-			<Button disabled={!rules.every((rule) => rule.test(password))}>Change password</Button>
+			<Button variant="filled" disabled={!rules.every((rule) => rule.test(password))}>
+				Change password
+			</Button>
 		</Stack>
 	);
 }

@@ -167,7 +167,6 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 				chosen && (
 					<>
 						<Button
-							variant="default"
 							disabled={pending}
 							onClick={() => {
 								clearFailure();
@@ -176,7 +175,7 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 						>
 							{backLabel}
 						</Button>
-						<Button loading={pending} onClick={() => confirm(chosen)}>
+						<Button variant="filled" loading={pending} onClick={() => confirm(chosen)}>
 							{confirmLabel}
 						</Button>
 					</>

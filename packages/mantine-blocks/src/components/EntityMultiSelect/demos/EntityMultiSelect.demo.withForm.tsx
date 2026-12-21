@@ -45,7 +45,7 @@ function Demo() {
           recents={people}
           {...form.getInputProps("reviewers")}
         />
-        <Button type="submit">Save</Button>
+        <Button variant="filled" type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
     </form>
@@ -87,7 +87,9 @@ function Demo() {
 					recents={people}
 					{...form.getInputProps("reviewers")}
 				/>
-				<Button type="submit">Save</Button>
+				<Button variant="filled" type="submit">
+					Save
+				</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>
 		</form>

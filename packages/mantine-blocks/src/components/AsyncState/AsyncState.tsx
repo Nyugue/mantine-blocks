@@ -147,7 +147,7 @@ export const AsyncState = genericFactory<AsyncStateFactory>(
 				>
 					{onRetry && (
 						<EmptyState.Actions {...getStyles("actions")}>
-							<Button variant="default" onClick={() => onRetry()} {...getStyles("button")}>
+							<Button onClick={() => onRetry()} {...getStyles("button")}>
 								{retryLabel}
 							</Button>
 						</EmptyState.Actions>
@@ -165,7 +165,7 @@ export const AsyncState = genericFactory<AsyncStateFactory>(
 					{...getStyles("empty")}
 				>
 					<EmptyState.Actions {...getStyles("actions")}>
-						<Button variant="default" onClick={onClearFilters} {...getStyles("button")}>
+						<Button onClick={onClearFilters} {...getStyles("button")}>
 							{clearFiltersLabel}
 						</Button>
 					</EmptyState.Actions>

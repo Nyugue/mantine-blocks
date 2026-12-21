@@ -196,7 +196,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 				</div>
 
 				{onChangePlan && (
-					<Button variant="default" loading={pending} onClick={() => run(onChangePlan)} {...getStyles("action")}>
+					<Button loading={pending} onClick={() => run(onChangePlan)} {...getStyles("action")}>
 						{changePlanLabel}
 					</Button>
 				)}

@@ -307,9 +307,9 @@ const openPalette = {
 const permissionGate = (
 	<Group gap="xs">
 		<PermissionGate disabledReason="Paid invoices can't be edited">
-			<Button>Edit</Button>
+			<Button variant="filled">Edit</Button>
 		</PermissionGate>
-		<Button variant="default">Duplicate</Button>
+		<Button>Duplicate</Button>
 	</Group>
 );
 
@@ -543,7 +543,9 @@ const componentPreviews: Record<string, ReactNode> = {
 				}}
 				onApply={noop}
 			>
-				<Button leftSection={<IconPencil size="1em" />}>Edit 3 tasks</Button>
+				<Button variant="filled" leftSection={<IconPencil size="1em" />}>
+					Edit 3 tasks
+				</Button>
 			</BulkEditor>
 		</Scope>
 	),
@@ -555,9 +557,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				selection={{ count: 0, total: 140, target: { records: [] } }}
 				fetchMatching={() => []}
 			>
-				<Button variant="default" leftSection={<IconDownload size="1em" />}>
-					Export
-				</Button>
+				<Button leftSection={<IconDownload size="1em" />}>Export</Button>
 			</ExportDialog>
 		</Scope>
 	),
@@ -699,7 +699,9 @@ const componentPreviews: Record<string, ReactNode> = {
 
 	ConfirmAction: (
 		<ConfirmAction label="Delete Acme Logistics" tone="danger" onConfirm={noop}>
-			<Button color="danger">Delete customer</Button>
+			<Button variant="filled" color="danger">
+				Delete customer
+			</Button>
 		</ConfirmAction>
 	),
 	PermissionGate: permissionGate,
@@ -1052,7 +1054,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			})}
 			onConfirm={noop}
 		>
-			<Button variant="default">Change plan</Button>
+			<Button>Change plan</Button>
 		</ChangePlan>
 	),
 	TrialEndingBanner: (
@@ -1075,9 +1077,7 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	CancelSubscription: (
 		<CancelSubscription reasons={[{ value: "price", label: "It costs too much" }]} onCancel={noop}>
-			<Button variant="default" color="danger">
-				Cancel subscription
-			</Button>
+			<Button color="danger">Cancel subscription</Button>
 		</CancelSubscription>
 	),
 	WorkspaceSwitcher: (
@@ -1100,7 +1100,9 @@ const componentPreviews: Record<string, ReactNode> = {
 			]}
 			onSubmit={noop}
 		>
-			<Button leftSection={<IconPlus size="1em" />}>New role</Button>
+			<Button variant="filled" leftSection={<IconPlus size="1em" />}>
+				New role
+			</Button>
 		</RoleEditor>
 	),
 	NotificationInbox: (
@@ -1164,7 +1166,7 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	ReauthModal: (
 		<ReauthModal email="ada@acme.com" onSubmit={noop}>
-			<Button variant="default">Show recovery codes</Button>
+			<Button>Show recovery codes</Button>
 		</ReauthModal>
 	),
 	IpAllowlist: (
@@ -1223,7 +1225,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				{ value: "view", label: "Can view" },
 			]}
 		>
-			<Button variant="default">Share</Button>
+			<Button>Share</Button>
 		</ShareDialog>
 	),
 	DomainVerification: (
@@ -1261,7 +1263,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			secret="JBSWY3DPEHPK3PXP"
 			onVerify={noop}
 		>
-			<Button>Set up two-factor authentication</Button>
+			<Button variant="filled">Set up two-factor authentication</Button>
 		</MfaSetup>
 	),
 	RecoveryCodes: (
@@ -1548,7 +1550,9 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	),
 	InviteMembers: (
 		<InviteMembers roles={[{ value: "member", label: "Member" }]} defaultRole="member" members={[]} onSubmit={noop}>
-			<Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
+			<Button variant="filled" leftSection={<IconUserPlus size="1em" />}>
+				Invite members
+			</Button>
 		</InviteMembers>
 	),
 	MembersTable: (
@@ -1598,7 +1602,9 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	),
 	CreateApiKey: (
 		<CreateApiKey scopes={apiScopes} onCreate={() => ({ secret: "" })}>
-			<Button leftSection={<IconKey size="1em" />}>Create key</Button>
+			<Button variant="filled" leftSection={<IconKey size="1em" />}>
+				Create key
+			</Button>
 		</CreateApiKey>
 	),
 	InvoicesTable: (
@@ -1625,7 +1631,9 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	),
 	CreateWebhook: (
 		<CreateWebhook eventTypes={[]} onCreate={noop}>
-			<Button leftSection={<IconPlus size="1em" />}>Add endpoint</Button>
+			<Button variant="filled" leftSection={<IconPlus size="1em" />}>
+				Add endpoint
+			</Button>
 		</CreateWebhook>
 	),
 	WebhookDeliveries: (

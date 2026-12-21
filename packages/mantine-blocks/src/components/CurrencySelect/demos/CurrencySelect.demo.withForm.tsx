@@ -22,7 +22,7 @@ function Demo() {
     <form onSubmit={form.onSubmit(setSubmitted)}>
       <Stack>
         <CurrencySelect label="Currency" {...form.getInputProps("currency")} />
-        <Button type="submit">Save</Button>
+        <Button variant="filled" type="submit">Save</Button>
         {submitted && <Code>{JSON.stringify(submitted)}</Code>}
       </Stack>
     </form>
@@ -41,7 +41,9 @@ function Demo() {
 		<form onSubmit={form.onSubmit(setSubmitted)}>
 			<Stack>
 				<CurrencySelect label="Currency" {...form.getInputProps("currency")} />
-				<Button type="submit">Save</Button>
+				<Button variant="filled" type="submit">
+					Save
+				</Button>
 				{submitted && <Code>{JSON.stringify(submitted)}</Code>}
 			</Stack>
 		</form>

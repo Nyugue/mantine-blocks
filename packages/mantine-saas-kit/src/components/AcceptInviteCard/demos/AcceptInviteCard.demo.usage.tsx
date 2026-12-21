@@ -13,9 +13,7 @@ function Demo() {
 		return (
 			<Stack align="center">
 				<Text>{answer}</Text>
-				<Button variant="default" onClick={() => setAnswer(null)}>
-					Back
-				</Button>
+				<Button onClick={() => setAnswer(null)}>Back</Button>
 			</Stack>
 		);
 	}
@@ -60,7 +58,7 @@ function Demo() {
     return (
       <Stack align="center">
         <Text>{answer}</Text>
-        <Button variant="default" onClick={() => setAnswer(null)}>
+        <Button onClick={() => setAnswer(null)}>
           Back
         </Button>
       </Stack>

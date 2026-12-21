@@ -32,7 +32,7 @@ function Demo() {
 				}}
 				onConfirmed={() => setConfirmed(true)}
 			>
-				<Button variant="default">Show recovery codes</Button>
+				<Button>Show recovery codes</Button>
 			</ReauthModal>
 			{confirmed && (
 				<Text size="sm" c="dimmed">
@@ -77,7 +77,7 @@ function Demo() {
         }}
         onConfirmed={() => setConfirmed(true)}
       >
-        <Button variant="default">Show recovery codes</Button>
+        <Button>Show recovery codes</Button>
       </ReauthModal>
       {confirmed && (
         <Text size="sm" c="dimmed">

@@ -22,7 +22,6 @@ export function ProviderButtons({ providers, label, pending, disabled, onPick }:
 			{providers.map((provider) => (
 				<Button
 					key={provider.value}
-					variant="default"
 					fullWidth
 					leftSection={provider.icon}
 					loading={pending === provider.value}

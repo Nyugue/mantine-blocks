@@ -37,10 +37,10 @@ function Demo() {
     <Group justify="space-between">
       <Group gap="xs">
         <CommandPalette shortcut={null}>
-          <Button variant="default">Commands</Button>
+          <Button>Commands</Button>
         </CommandPalette>
         <ShortcutsDialog shortcut={null}>
-          <Button variant="default">Shortcuts</Button>
+          <Button>Shortcuts</Button>
         </ShortcutsDialog>
       </Group>
       <Text size="sm" c="dimmed">
@@ -78,10 +78,10 @@ function Demo() {
 		<Group justify="space-between">
 			<Group gap="xs">
 				<CommandPalette shortcut={null}>
-					<Button variant="default">Commands</Button>
+					<Button>Commands</Button>
 				</CommandPalette>
 				<ShortcutsDialog shortcut={null}>
-					<Button variant="default">Shortcuts</Button>
+					<Button>Shortcuts</Button>
 				</ShortcutsDialog>
 			</Group>
 			<Text size="sm" c="dimmed">

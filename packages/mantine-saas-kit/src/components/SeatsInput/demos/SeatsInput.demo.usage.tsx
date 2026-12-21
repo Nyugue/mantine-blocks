@@ -34,6 +34,7 @@ function Demo() {
 			)}
 			<Group>
 				<Button
+					variant="filled"
 					loading={pending}
 					disabled={typeof seats !== "number"}
 					onClick={() =>
@@ -79,7 +80,7 @@ function Demo() {
         </Alert>
       )}
       <Group>
-        <Button
+        <Button variant="filled"
           loading={pending}
           disabled={typeof seats !== "number"}
           onClick={() =>

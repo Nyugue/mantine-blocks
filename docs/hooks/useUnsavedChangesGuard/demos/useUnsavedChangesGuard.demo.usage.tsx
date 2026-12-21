@@ -22,10 +22,10 @@ function Demo() {
         onChange={(event) => setName(event.currentTarget.value)}
       />
       <Group justify="flex-end">
-        <Button variant="default" onClick={() => confirmLeave() && setName(saved)}>
+        <Button onClick={() => confirmLeave() && setName(saved)}>
           Cancel
         </Button>
-        <Button onClick={() => setSaved(name)}>Save</Button>
+        <Button variant="filled" onClick={() => setSaved(name)}>Save</Button>
       </Group>
     </Stack>
   );
@@ -47,10 +47,10 @@ function Demo() {
 				onChange={(event) => setName(event.currentTarget.value)}
 			/>
 			<Group justify="flex-end">
-				<Button variant="default" onClick={() => confirmLeave() && setName(saved)}>
-					Cancel
+				<Button onClick={() => confirmLeave() && setName(saved)}>Cancel</Button>
+				<Button variant="filled" onClick={() => setSaved(name)}>
+					Save
 				</Button>
-				<Button onClick={() => setSaved(name)}>Save</Button>
 			</Group>
 		</Stack>
 	);

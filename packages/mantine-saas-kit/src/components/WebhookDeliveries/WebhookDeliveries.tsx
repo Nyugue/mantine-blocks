@@ -196,7 +196,6 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 						{onReplay && (
 							<PermissionGate {...accessTo(access, "replay", delivery)}>
 								<Button
-									variant="default"
 									flex="none"
 									leftSection={<IconRefresh size="1em" aria-hidden />}
 									loading={pending && replaying === delivery.id}

@@ -102,7 +102,6 @@ function Demo() {
           <Stack align="flex-start">
             <Text>{values.name} is ready.</Text>
             <Button
-              variant="default"
               onClick={() => {
                 form.reset();
                 setActive(0);
@@ -211,7 +210,6 @@ function Demo() {
 					<Stack align="flex-start">
 						<Text>{values.name} is ready.</Text>
 						<Button
-							variant="default"
 							onClick={() => {
 								form.reset();
 								setActive(0);

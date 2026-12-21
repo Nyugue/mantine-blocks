@@ -6,3 +6,8 @@
 	background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-6));
 	color: var(--mantine-color-dimmed);
 }
+
+/* A main or secondary button sits a hair above the page */
+.raised:where([data-variant="filled"], [data-variant="default"]):not(:disabled, [data-disabled]) {
+	box-shadow: var(--mantine-shadow-xs);
+}

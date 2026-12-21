@@ -408,13 +408,7 @@ const DashboardToolbar = factory<DashboardToolbarFactory>((_props) => {
 				)}
 
 				<Tooltip label={labels.refreshLabel} withArrow>
-					<ActionIcon
-						variant="subtle"
-						color="neutral"
-						aria-label={labels.refreshLabel}
-						loading={pending}
-						onClick={refresh}
-					>
+					<ActionIcon aria-label={labels.refreshLabel} loading={pending} onClick={refresh}>
 						<IconRefresh size="1em" aria-hidden />
 					</ActionIcon>
 				</Tooltip>

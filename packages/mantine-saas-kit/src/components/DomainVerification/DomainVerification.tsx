@@ -184,7 +184,7 @@ function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
 							>
 								{(open) => (
 									<Tooltip label={removeLabel(domain.domain)}>
-										<ActionIcon variant="subtle" color="neutral" aria-label={removeLabel(domain.domain)} onClick={open}>
+										<ActionIcon aria-label={removeLabel(domain.domain)} onClick={open}>
 											<IconTrash size="1.1em" aria-hidden />
 										</ActionIcon>
 									</Tooltip>
@@ -225,7 +225,6 @@ function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
 					{onVerify && (
 						<Group>
 							<Button
-								variant="default"
 								aria-label={verifyDomainLabel(domain.domain)}
 								loading={verification.pending}
 								onClick={() => verification.run(() => onVerify(domain))}

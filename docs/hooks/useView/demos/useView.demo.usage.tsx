@@ -93,7 +93,6 @@ function Workspaces() {
         </Text>
         <Group gap="xs">
           <Button
-            variant="default"
             size="xs"
             onClick={() =>
               update({
@@ -105,7 +104,7 @@ function Workspaces() {
           >
             Largest business workspaces
           </Button>
-          <Button variant="default" size="xs" onClick={reset}>
+          <Button size="xs" onClick={reset}>
             Reset
           </Button>
         </Group>
@@ -194,7 +193,6 @@ function Workspaces() {
 				</Text>
 				<Group gap="xs">
 					<Button
-						variant="default"
 						size="xs"
 						onClick={() =>
 							update({
@@ -206,7 +204,7 @@ function Workspaces() {
 					>
 						Largest business workspaces
 					</Button>
-					<Button variant="default" size="xs" onClick={reset}>
+					<Button size="xs" onClick={reset}>
 						Reset
 					</Button>
 				</Group>

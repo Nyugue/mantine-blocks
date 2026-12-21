@@ -171,8 +171,6 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 				withArrow
 			>
 				<ActionIcon
-					variant="subtle"
-					color="neutral"
 					aria-label={label}
 					aria-disabled={!enabled}
 					data-disabled={!enabled || undefined}

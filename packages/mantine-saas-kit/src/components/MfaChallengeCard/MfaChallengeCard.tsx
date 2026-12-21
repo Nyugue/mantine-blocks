@@ -207,7 +207,7 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 
 			{children}
 
-			<Button type="submit" fullWidth loading={submission.pending}>
+			<Button variant="filled" type="submit" fullWidth loading={submission.pending}>
 				{submitLabel}
 			</Button>
 

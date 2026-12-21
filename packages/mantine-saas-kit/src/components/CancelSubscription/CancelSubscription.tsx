@@ -211,12 +211,9 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 			actions={
 				<>
 					{step === "reason" ? (
-						<Button variant="default" onClick={close}>
-							{keepLabel}
-						</Button>
+						<Button onClick={close}>{keepLabel}</Button>
 					) : (
 						<Button
-							variant="default"
 							disabled={pending}
 							onClick={() => {
 								clearFailure();
@@ -227,12 +224,16 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 						</Button>
 					)}
 					{step === "confirm" ? (
-						<Button color="danger" loading={pending} {...once(() => closeAfter(() => onCancel(details)))}>
+						<Button
+							variant="filled"
+							color="danger"
+							loading={pending}
+							{...once(() => closeAfter(() => onCancel(details)))}
+						>
 							{confirmLabel}
 						</Button>
 					) : (
 						<Button
-							variant="default"
 							disabled={pending}
 							{...once(() => {
 								clearFailure();
@@ -243,7 +244,7 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 						</Button>
 					)}
 					{step === "offer" && offered && (
-						<Button loading={pending} {...once(() => closeAfter(offered.onAccept))}>
+						<Button variant="filled" loading={pending} {...once(() => closeAfter(offered.onAccept))}>
 							{offered.acceptLabel}
 						</Button>
 					)}

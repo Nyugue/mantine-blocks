@@ -12,9 +12,7 @@ function Demo() {
 		return (
 			<Stack align="center">
 				<Text>Signed in</Text>
-				<Button variant="default" onClick={() => setSignedIn(false)}>
-					Back
-				</Button>
+				<Button onClick={() => setSignedIn(false)}>Back</Button>
 			</Stack>
 		);
 	}
@@ -51,7 +49,7 @@ function Demo() {
     return (
       <Stack align="center">
         <Text>Signed in</Text>
-        <Button variant="default" onClick={() => setSignedIn(false)}>
+        <Button onClick={() => setSignedIn(false)}>
           Back
         </Button>
       </Stack>

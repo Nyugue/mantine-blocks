@@ -336,7 +336,7 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 
 					{children}
 
-					<Button type="submit" fullWidth loading={submitting} disabled={redirecting}>
+					<Button variant="filled" type="submit" fullWidth loading={submitting} disabled={redirecting}>
 						{submitLabel}
 					</Button>
 				</>

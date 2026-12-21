@@ -208,11 +208,11 @@ function CommentForm({
 
 			<Group gap="xs" justify="flex-end">
 				{onCancel && (
-					<Button variant="default" size="xs" disabled={pending} onClick={onCancel}>
+					<Button size="xs" disabled={pending} onClick={onCancel}>
 						{cancelLabel}
 					</Button>
 				)}
-				<Button size="xs" loading={pending} disabled={empty} onClick={submit}>
+				<Button variant="filled" size="xs" loading={pending} disabled={empty} onClick={submit}>
 					{submitLabel}
 				</Button>
 			</Group>
@@ -323,7 +323,7 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 								{own && !editing && (onEdit || onDelete) && (
 									<Menu position="bottom-end">
 										<Menu.Target>
-											<ActionIcon variant="subtle" color="neutral" size="sm" aria-label={actionsLabel}>
+											<ActionIcon size="sm" aria-label={actionsLabel}>
 												<IconDots size="1em" aria-hidden />
 											</ActionIcon>
 										</Menu.Target>

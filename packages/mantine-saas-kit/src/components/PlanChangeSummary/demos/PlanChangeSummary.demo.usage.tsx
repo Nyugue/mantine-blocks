@@ -10,7 +10,9 @@ function Demo() {
 
 	return (
 		<>
-			<Button onClick={open}>Switch to Pro</Button>
+			<Button variant="filled" onClick={open}>
+				Switch to Pro
+			</Button>
 			<Modal opened={opened} onClose={close} title="Switch to Pro">
 				<PlanChangeSummary
 					from={{ name: "Starter", price: { amount: 1900, interval: "month" } }}
@@ -43,7 +45,7 @@ function Demo() {
 
   return (
     <>
-      <Button onClick={open}>Switch to Pro</Button>
+      <Button variant="filled" onClick={open}>Switch to Pro</Button>
       <Modal opened={opened} onClose={close} title="Switch to Pro">
         <PlanChangeSummary
           from={{ name: "Starter", price: { amount: 1900, interval: "month" } }}

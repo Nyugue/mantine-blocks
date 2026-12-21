@@ -283,10 +283,17 @@ function ConfirmContent({
 							me="auto"
 						/>
 					)}
-					<Button variant="default" size={compact ? "xs" : undefined} onClick={close} disabled={pending}>
+					<Button size={compact ? "xs" : undefined} onClick={close} disabled={pending}>
 						{cancelLabel}
 					</Button>
-					<Button color={tone} size={compact ? "xs" : undefined} loading={pending} disabled={blocked} type="submit">
+					<Button
+						variant="filled"
+						color={tone}
+						size={compact ? "xs" : undefined}
+						loading={pending}
+						disabled={blocked}
+						type="submit"
+					>
 						{confirmLabel ?? label}
 					</Button>
 				</Group>
