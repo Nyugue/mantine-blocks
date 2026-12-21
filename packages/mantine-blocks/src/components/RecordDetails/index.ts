@@ -1,2 +1,7 @@
-export type { RecordDetailsFactory, RecordDetailsItemProps, RecordDetailsProps } from "./RecordDetails";
+export type {
+	RecordDetailsFactory,
+	RecordDetailsItemProps,
+	RecordDetailsProps,
+	RecordDetailsSection,
+} from "./RecordDetails";
 export { RecordDetails } from "./RecordDetails";

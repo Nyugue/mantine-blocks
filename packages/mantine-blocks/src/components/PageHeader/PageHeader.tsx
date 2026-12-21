@@ -20,7 +20,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconArrowLeft, IconChevronDown, IconChevronUp, IconDots } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconChevronUp, IconDots } from "@tabler/icons-react";
 import { Fragment, type ReactNode, use, useId, useState, useTransition } from "react";
 import { useRegisterActions, useRegisteredActions } from "../../hooks/useActions";
 import { useShortcut } from "../../hooks/useShortcut";
@@ -89,7 +89,7 @@ export type PageHeaderStylesNames =
 
 export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFactory>, ElementProps<"div", "title"> {
 	title: ReactNode;
-	/** Above the title, a link back to where the page belongs, such as a record's list, `{ label, href }`, through the provider's `linkComponent` */
+	/** Before the title, a link back to where the page belongs, such as a record's list, `{ label, href }`, through the provider's `linkComponent` */
 	back?: Pick<PageTab, "label" | "href">;
 	/** Beside the title, such as a `StatusBadge` or a `StatusMenu` */
 	status?: ReactNode;
@@ -353,18 +353,21 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 
 	return (
 		<Box {...getStyles("root")} {...others}>
-			{back && (
-				<Anchor size="xs" c="dimmed" data-report-hidden renderRoot={linkRoot(Link, back)} {...getStyles("back")}>
-					<IconArrowLeft size="1em" aria-hidden />
-					{back.label}
-				</Anchor>
-			)}
-
 			<div {...getStyles("row")}>
 				<Group gap="sm" wrap="nowrap" {...getStyles("heading")}>
-					<Title order={order} lineClamp={1} {...getStyles("title")}>
-						{title}
-					</Title>
+					<div className={classes.path}>
+						{back && (
+							<>
+								<Anchor c="dimmed" data-report-hidden renderRoot={linkRoot(Link, back)} {...getStyles("back")}>
+									{back.label}
+								</Anchor>
+								<IconChevronRight size="1em" aria-hidden data-report-hidden />
+							</>
+						)}
+						<Title order={order} lineClamp={1} {...getStyles("title")}>
+							{title}
+						</Title>
+					</div>
 					{status}
 					{description && (
 						<Text size="sm" c="dimmed" component="div" truncate {...getStyles("description")}>

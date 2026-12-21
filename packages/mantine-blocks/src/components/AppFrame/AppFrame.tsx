@@ -219,7 +219,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 			}
 			position={rail ? "right" : undefined}
 		>
-			<ActionIcon variant="subtle" color="neutral" c="dimmed" aria-label={searchLabel}>
+			<ActionIcon variant="subtle" color="neutral" c="dimmed" size="md" aria-label={searchLabel}>
 				<IconSearch size="1rem" aria-hidden />
 			</ActionIcon>
 		</Tooltip>
@@ -243,6 +243,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				variant="subtle"
 				color="neutral"
 				c="dimmed"
+				size="md"
 				aria-label={toggleLabel}
 				aria-expanded={frame.burger["aria-expanded"]}
 				onClick={frame.burger.onClick}
@@ -295,7 +296,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				<AppShell.Section {...getStyles("section")}>
 					{rail ? (
 						<>
-							<Stack mb="sm" gap="xs" align="center">
+							<Stack mb="sm" gap={2} align="center">
 								{sidebarToggle}
 								{searchTrigger}
 							</Stack>
@@ -312,8 +313,10 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 									</Text>
 								)}
 							</Box>
-							{searchTrigger}
-							{sidebarToggle}
+							<Group gap={2} wrap="nowrap">
+								{searchTrigger}
+								{sidebarToggle}
+							</Group>
 						</Group>
 					)}
 				</AppShell.Section>

@@ -87,7 +87,12 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 
 	return (
 		<Tooltip label={value} disabled={!overflowing} multiline maw={360} withArrow style={{ wordBreak: "break-word" }}>
-			<Box miw={0} display="inline-grid" style={[{ verticalAlign: "middle" }, style]} {...others}>
+			<Box
+				miw={0}
+				display="inline-grid"
+				style={[{ verticalAlign: "top", textDecoration: "inherit" }, style]}
+				{...others}
+			>
 				<Text
 					ref={ref}
 					{...textProps}

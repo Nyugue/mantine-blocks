@@ -18,6 +18,8 @@ import {
 	mergeThemeOverrides,
 	NavLink,
 	NumberInput,
+	Pill,
+	PillsInputField,
 	Radio,
 	rem,
 	Table,
@@ -33,6 +35,8 @@ import appShellClasses from "./AppShell.module.css";
 import buttonClasses from "./Button.module.css";
 import iconSections from "./IconSections.module.css";
 import notificationsClasses from "./Notifications.module.css";
+import pillsClasses from "./Pills.module.css";
+import tabsClasses from "./Tabs.module.css";
 import "./print.css";
 import typographyClasses from "./Typography.module.css";
 
@@ -297,7 +301,9 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 					...(buttonShadow && { styles: { root: { boxShadow: buttonShadow } } }),
 				}),
 				Menu: Menu.extend({ classNames: { itemSection: iconSections.section } }),
-				Tabs: Tabs.extend({ classNames: { tabSection: iconSections.section } }),
+				Pill: Pill.extend({ classNames: { remove: pillsClasses.remove } }),
+				PillsInputField: PillsInputField.extend({ classNames: { field: pillsClasses.field } }),
+				Tabs: Tabs.extend({ classNames: { ...tabsClasses, tabSection: iconSections.section } }),
 				NavLink: NavLink.extend({ classNames: { section: iconSections.section } }),
 				Spotlight: { classNames: { actionSection: iconSections.section } },
 				Modal: Modal.extend({ styles: { title: dialogTitle } }),

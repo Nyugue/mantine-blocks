@@ -56,7 +56,8 @@ export function ShowView<RecordType extends RaRecord>({
 	const page = useRecordPage(resource, record);
 	const back = useListLink(resource);
 	const steps = usePrevNextController({
-		linkType: "show",
+		// ra-core's edit address is the kit's record page: its show address would redirect, remounting the page
+		linkType: "edit",
 		sort: definition?.sort,
 		queryOptions: { enabled: back !== undefined },
 	});

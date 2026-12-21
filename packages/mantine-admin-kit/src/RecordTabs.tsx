@@ -1,7 +1,17 @@
 import { Badge, Stack, Tabs, type TabsProps } from "@mantine/core";
 import { IconAlertCircle } from "@tabler/icons-react";
 import { useLocation, useNavigate, useParams, useSplatPathBase, useTranslate } from "ra-core";
-import { Children, createContext, isValidElement, type ReactNode, use, useMemo, useState } from "react";
+import {
+	Children,
+	createContext,
+	isValidElement,
+	type ReactNode,
+	use,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 
 export interface RecordTabProps {
 	/** Its name in the tab list, translated when a string, such as `"resources.products.tabs.details"` */
@@ -60,6 +70,27 @@ function useOpenTab(paths: string[], syncWithLocation: boolean) {
 	return [index, open] as const;
 }
 
+/** Scrolls the tab list sideways to the open tab, which a link can open beyond a phone's screen */
+function useOpenTabInView(index: number) {
+	const listRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		const list = listRef.current;
+		const tab = list?.children[index];
+
+		if (!list || !tab) {
+			return;
+		}
+
+		const { left, right } = list.getBoundingClientRect();
+		const box = tab.getBoundingClientRect();
+
+		list.scrollLeft += Math.max(0, box.right - right) - Math.max(0, left - box.left);
+	}, [index]);
+
+	return listRef;
+}
+
 export function RecordTabs({
 	children,
 	syncWithLocation = true,
@@ -74,9 +105,11 @@ export function RecordTabs({
 		[index, open],
 	);
 
+	const listRef = useOpenTabInView(index);
+
 	return (
 		<Tabs value={String(index)} onChange={(value) => open(Number(value))} {...props}>
-			<Tabs.List>
+			<Tabs.List ref={listRef}>
 				<TabPartContext value="tab">
 					{tabs.map((tab, position) => (
 						<TabValueContext key={tab.key} value={String(position)}>

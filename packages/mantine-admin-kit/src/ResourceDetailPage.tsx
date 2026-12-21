@@ -1,4 +1,4 @@
-import { Accordion, EmptyState, Tabs } from "@mantine/core";
+import { EmptyState, Tabs } from "@mantine/core";
 import { keepPreviousData } from "@tanstack/react-query";
 import { type FieldDefinition, useFieldTypes } from "mantine-blocks";
 import {
@@ -15,7 +15,6 @@ import {
 } from "ra-core";
 import { use, useCallback } from "react";
 import { DefinitionsContext, sectionsOf, useDefinition, useResourceIcon, useResourceName } from "./defineResource";
-import classes from "./ResourceDetailPage.module.css";
 import { ResourceDetails } from "./ResourceDetails";
 import { ResourceTable } from "./ResourceTable";
 import { changeAt, titleOf, valueAt } from "./record";
@@ -49,33 +48,25 @@ function RecordPage({ children, ...props }: Pick<ShowProps, "title" | "status" |
 		!inHeader.includes(field.name) &&
 		(!empty(valueAt(record, field.name)) || (editable && !field.disabled && Boolean(fieldType(field.type)?.input)));
 	const sections = sectionsOf(definition, shows, "ResourceDetailPage");
-	const details = (fields: FieldDefinition[]) => (
-		<ResourceDetails fields={fields.map(({ name }) => name)} onSave={editable ? save : undefined} />
-	);
+	const names = (fields: FieldDefinition[]) => fields.map(({ name }) => name);
 
 	return (
 		<ShowView
 			{...props}
 			aside={
-				sections.length > 0 &&
-				(definition.sections ? (
-					<Accordion
-						multiple
-						defaultValue={sections.map(({ title = "" }) => title)}
-						order={2}
-						chevronSize="1em"
-						classNames={classes}
-					>
-						{sections.map(({ title = "", fields }) => (
-							<Accordion.Item key={title} value={title}>
-								<Accordion.Control>{translate(title, { _: title })}</Accordion.Control>
-								<Accordion.Panel>{details(fields)}</Accordion.Panel>
-							</Accordion.Item>
-						))}
-					</Accordion>
-				) : (
-					details(sections.flatMap(({ fields }) => fields))
-				))
+				sections.length > 0 && (
+					<ResourceDetails
+						fields={sections.flatMap(({ fields }) => names(fields))}
+						sections={
+							definition.sections &&
+							sections.map(({ title = "", fields }) => ({
+								title: translate(title, { _: title }),
+								fields: names(fields),
+							}))
+						}
+						onSave={editable ? save : undefined}
+					/>
+				)
 			}
 		>
 			{children}
@@ -102,6 +93,7 @@ function useSaveField(resource: string, record: RaRecord | undefined) {
 function RelatedRecords() {
 	const definition = useDefinition("ResourceDetailPage");
 	const definitions = use(DefinitionsContext);
+	const record = useRecordContext();
 	const getResourceLabel = useGetResourceLabel();
 	const resourceName = useResourceName();
 	const iconOf = useResourceIcon();
@@ -135,7 +127,9 @@ function RelatedRecords() {
 			</Tabs.List>
 			{listed.map(({ other, field, key }) => (
 				<Tabs.Panel key={key} value={key} pt="md">
+					{/* A record's own list starts empty rather than showing the last record's rows while it loads */}
 					<ReferenceManyFieldBase
+						key={record?.id}
 						reference={other.name}
 						target={field.name}
 						sort={other.sort}

@@ -6,10 +6,9 @@
 }
 
 .back {
-	display: inline-flex;
-	align-self: flex-start;
-	align-items: center;
-	gap: calc(var(--mantine-spacing-xs) / 2);
+	flex: none;
+	font-size: inherit;
+	white-space: nowrap;
 }
 
 .row {
@@ -31,9 +30,27 @@
 	}
 }
 
+/* The back link, a chevron, then the title, which shrinks first */
+.path {
+	display: flex;
+	flex: 0 1 auto;
+	align-items: center;
+	gap: calc(var(--mantine-spacing-xs) / 2);
+	min-width: 0;
+	font-size: var(--mantine-font-size-sm);
+	line-height: var(--mantine-line-height-sm);
+
+	& > svg {
+		flex: none;
+		color: var(--mantine-color-dimmed);
+	}
+}
+
 .title {
 	flex: 0 1 auto;
 	min-width: 0;
+	/* A one-word title, such as a reference, ends in an ellipsis too */
+	overflow-wrap: anywhere;
 	font-size: var(--mantine-font-size-sm);
 	font-weight: 500;
 	line-height: var(--mantine-line-height-sm);
@@ -53,10 +70,12 @@
 	}
 }
 
+/* Sized by the room left, never by its buttons, so they fold into the menu before the title shrinks */
 .overflow {
 	flex: 1;
 	min-width: 0;
 	justify-content: flex-end;
+	contain: inline-size;
 }
 
 @container (max-width: 30em) {

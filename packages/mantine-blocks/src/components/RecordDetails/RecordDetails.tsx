@@ -1,19 +1,28 @@
-import { DataList, type DataListProps, type Factory, factory, Text, useProps } from "@mantine/core";
+import { Accordion, DataList, type DataListProps, type Factory, factory, Text, useProps } from "@mantine/core";
 import type { ReactNode } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { readPath } from "../../core/path";
 import { blank, useFieldTypes } from "../../shared/fieldTypes";
 import { FieldValue } from "../FieldValue/FieldValue";
 import { InlineEdit } from "../InlineEdit/InlineEdit";
+import classes from "./RecordDetails.module.css";
+
+export interface RecordDetailsSection {
+	title: ReactNode;
+	/** Names from `fields`, in their order in the section */
+	fields: string[];
+}
 
 export interface RecordDetailsProps extends DataListProps {
 	/** The record whose `fields` it shows */
 	record?: unknown;
 	/** Each shown as its type shows a value, such as "money" with `MoneyText`. A field the record has no value for is left out, unless it edits in place. */
 	fields?: FieldDefinition[];
+	/** Groups the fields under titles that fold, all open at first. A section none of whose fields shows is left out, and so is a field in no section. */
+	sections?: RecordDetailsSection[];
 	/** Edits each value in place with `InlineEdit`, unless its field is `disabled` or its type has no input. It may be async: the new value shows at once, and the input opens again with the error if it throws. */
 	onSave?: (field: FieldDefinition, value: unknown) => unknown;
-	/** Items after the fields, each a `RecordDetails.Item` */
+	/** Items after the fields, or after the sections, each a `RecordDetails.Item` */
 	children?: ReactNode;
 }
 
@@ -25,9 +34,11 @@ export interface RecordDetailsItemProps {
 
 export type RecordDetailsFactory = Factory<{
 	props: RecordDetailsProps;
-	ref: HTMLDListElement;
+	ref: HTMLElement;
 	staticComponents: { Item: typeof RecordDetailsItem };
 }>;
+
+const defaultProps = { gap: "xs" } satisfies Partial<RecordDetailsProps>;
 
 const empty = (value: unknown) => blank(value) || (Array.isArray(value) && value.length === 0);
 
@@ -58,34 +69,88 @@ const longText = (field: FieldDefinition, value: unknown) =>
 export const RecordDetails = factory<RecordDetailsFactory>((_props) => {
 	"use memo";
 
-	const { record, fields = [], onSave, children, ...others } = useProps("RecordDetails", null, _props);
+	const {
+		record,
+		fields = [],
+		sections,
+		onSave,
+		children,
+		size,
+		gap,
+		orientation,
+		withDivider,
+		labelWidth,
+		classNames,
+		styles,
+		vars,
+		unstyled,
+		attributes,
+		...others
+	} = useProps("RecordDetails", defaultProps, _props);
 
 	const fieldType = useFieldTypes();
 
+	const list = { size, gap, orientation, withDivider, labelWidth, classNames, styles, vars, unstyled, attributes };
+
+	const item = (field: FieldDefinition) => {
+		const value = readPath(record, field.name);
+		const text = longText(field, value);
+
+		if (onSave && !field.disabled && fieldType(field.type)?.input) {
+			return (
+				<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
+					<InlineEdit field={field} value={value} onSave={(next) => onSave(field, next)}>
+						{text}
+					</InlineEdit>
+				</RecordDetailsItem>
+			);
+		}
+
+		return empty(value) ? null : (
+			<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
+				{text ?? <FieldValue {...field} value={value} />}
+			</RecordDetailsItem>
+		);
+	};
+
+	if (!sections) {
+		return (
+			<DataList {...(others as DataListProps)} {...list}>
+				{fields.map(item)}
+				{children}
+			</DataList>
+		);
+	}
+
+	const shown = sections.flatMap(({ title, fields: names }, index) => {
+		const items = names.flatMap((name) => {
+			const field = fields.find((other) => other.name === name);
+
+			return (field && item(field)) ?? [];
+		});
+
+		return items.length > 0 ? [{ title, items, value: String(index) }] : [];
+	});
+
 	return (
-		<DataList {...others}>
-			{fields.map((field) => {
-				const value = readPath(record, field.name);
-				const text = longText(field, value);
-
-				if (onSave && !field.disabled && fieldType(field.type)?.input) {
-					return (
-						<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
-							<InlineEdit field={field} value={value} onSave={(next) => onSave(field, next)}>
-								{text}
-							</InlineEdit>
-						</RecordDetailsItem>
-					);
-				}
-
-				return empty(value) ? null : (
-					<RecordDetailsItem key={field.name} label={fieldLabel(field)}>
-						{text ?? <FieldValue {...field} value={value} />}
-					</RecordDetailsItem>
-				);
-			})}
-			{children}
-		</DataList>
+		<Accordion
+			multiple
+			defaultValue={sections.map((_, index) => String(index))}
+			order={2}
+			chevronSize="1em"
+			classNames={classes}
+			{...(others as object)}
+		>
+			{shown.map(({ title, items, value }) => (
+				<Accordion.Item key={value} value={value}>
+					<Accordion.Control>{title}</Accordion.Control>
+					<Accordion.Panel>
+						<DataList {...list}>{items}</DataList>
+					</Accordion.Panel>
+				</Accordion.Item>
+			))}
+			{children && <DataList {...list}>{children}</DataList>}
+		</Accordion>
 	);
 });
 

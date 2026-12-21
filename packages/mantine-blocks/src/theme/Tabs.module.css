@@ -1,0 +1,23 @@
+/* Horizontal tabs stay on one row and scroll sideways when they don't fit */
+.list[data-orientation="horizontal"] {
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+/* The default variant's line, which a scrolled `::before` would leave behind */
+.list[data-orientation="horizontal"][data-variant="default"]:not([data-inverted]) {
+	box-shadow: inset 0 -2px 0 var(--tab-border-color);
+
+	&::before {
+		display: none;
+	}
+}
+
+.list[data-orientation="horizontal"] > .tab {
+	flex-shrink: 0;
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
+}

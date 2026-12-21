@@ -1,11 +1,16 @@
 .root {
 	display: flex;
 	flex-direction: column;
-	gap: var(--mantine-spacing-md);
+	gap: var(--mantine-spacing-lg);
 }
 
 .item {
 	border: 0;
+}
+
+/* The heading holds only the small title, not a line of heading text */
+.itemTitle {
+	display: flex;
 }
 
 .control {

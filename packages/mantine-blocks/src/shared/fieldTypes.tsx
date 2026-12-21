@@ -361,7 +361,7 @@ function link(value: unknown, href: (value: string) => string | undefined, exter
 			{...(external && { target: "_blank", rel: "noreferrer" })}
 			onClick={(event) => event.stopPropagation()}
 		>
-			{known}
+			<TruncatedText value={known} size="sm" />
 		</Anchor>
 	);
 }

@@ -3,13 +3,10 @@
 	display: flex;
 	align-items: center;
 	gap: var(--mantine-spacing-xs);
-	margin-inline: calc(var(--mantine-spacing-xs) * -1);
+	/* The value sits where plain text would, its click area and focus ring spilling around it */
+	margin: calc(var(--mantine-spacing-xs) / -2) calc(var(--mantine-spacing-xs) * -1);
 	padding: calc(var(--mantine-spacing-xs) / 2) var(--mantine-spacing-xs);
 	border-radius: var(--mantine-radius-default);
-
-	&:hover {
-		background-color: var(--mantine-color-hover);
-	}
 
 	&:has(.trigger:focus-visible) {
 		outline: calc(0.125rem * var(--mantine-scale)) solid var(--mantine-primary-color-filled);
@@ -47,9 +44,16 @@
 	align-items: center;
 	row-gap: var(--mantine-spacing-xs);
 	min-inline-size: 0;
-	margin: 0;
+	/* The input spills around the value's line, its text where the value's was, so the rows around it stay put */
+	margin: calc((calc(2.25rem * var(--mantine-scale)) - 1lh) / -2)
+		calc((calc(2.25rem * var(--mantine-scale)) / 3 + calc(0.0625rem * var(--mantine-scale))) * -1);
 	padding: 0;
 	border: 0;
+}
+
+/* In a row aligned on baselines, the input's own baseline would move the row by a fraction of a pixel */
+:has(> .root > .editor) {
+	align-self: flex-start;
 }
 
 .editor > :first-child {
