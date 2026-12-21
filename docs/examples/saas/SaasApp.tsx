@@ -24,21 +24,7 @@ export function meta() {
 	return [{ title: "SaaS example | Mantine blocks" }];
 }
 
-export async function clientLoader() {
-	return null;
-}
-
-clientLoader.hydrate = true as const;
-
-export function HydrateFallback() {
-	return (
-		<BlocksProvider defaultColorScheme="auto">
-			<Center h="100dvh">
-				<Loader />
-			</Center>
-		</BlocksProvider>
-	);
-}
+export { clientLoader, HydrateFallback } from "../clientOnly";
 
 const defaultFormats = { locale: "en-GB", currency: "EUR" };
 

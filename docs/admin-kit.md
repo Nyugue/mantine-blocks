@@ -22,6 +22,39 @@ ra-core takes React Router 6 or 7, through `react-router-dom`. On React Router 8
 "react-router-dom": "npm:react-router@^8"
 ```
 
+### In a framework
+
+In React Router's framework mode, give the panel a splat route and its path as `basename`:
+
+```ts
+// app/routes.ts
+route("admin/*", "routes/admin.tsx"),
+```
+
+```tsx
+// app/routes/admin.tsx
+export default function AdminRoute() {
+	return <Admin basename="/admin" dataProvider={dataProvider} resources={resources} />;
+}
+```
+
+The server renders only its loading state, since ra-core loads permissions and records in the browser.
+
+Next.js puts no React Router around the panel, so ra-core creates its own, which needs a browser. Load the panel in the browser only, as react-admin's [Next.js guide](https://marmelab.com/react-admin/NextJs.html) does:
+
+```tsx
+// app/admin/page.tsx
+"use client";
+
+import dynamic from "next/dynamic";
+
+const AdminApp = dynamic(() => import("./AdminApp"), { ssr: false });
+
+export default function AdminPage() {
+	return <AdminApp />;
+}
+```
+
 ## A panel from your resources
 
 Describe each resource with `defineResource`, then give them to `Admin` with a [data provider](https://marmelab.com/ra-core/dataproviders/), ra-core's adapter to your API:

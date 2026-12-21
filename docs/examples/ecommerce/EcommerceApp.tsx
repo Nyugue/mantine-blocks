@@ -1,8 +1,8 @@
 import { faker } from "@faker-js/faker";
-import { Anchor, Center, Loader } from "@mantine/core";
+import { Anchor } from "@mantine/core";
 import generateData from "data-generator-retail";
 import { Admin, Layout, Login } from "mantine-admin-kit";
-import { BlocksProvider, SystemBanner } from "mantine-blocks";
+import { SystemBanner } from "mantine-blocks";
 import fakeRestDataProvider from "ra-data-fakerest";
 import { authProvider } from "./authProvider";
 import { dashboards } from "./dashboards";
@@ -13,21 +13,7 @@ export function meta() {
 	return [{ title: "E-commerce example | Mantine blocks" }];
 }
 
-export async function clientLoader() {
-	return null;
-}
-
-clientLoader.hydrate = true as const;
-
-export function HydrateFallback() {
-	return (
-		<BlocksProvider defaultColorScheme="auto">
-			<Center h="100dvh">
-				<Loader />
-			</Center>
-		</BlocksProvider>
-	);
-}
+export { clientLoader, HydrateFallback } from "../clientOnly";
 
 faker.seed(1);
 
