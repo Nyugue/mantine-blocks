@@ -20,24 +20,24 @@ const orderFields: FieldDefinition[] = [
 ];
 ```
 
-| Key               | Effect                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `name`            | The record's key, or a dot path such as `customer.name`. Conditions and sorts name the field by it.        |
-| `label`           | Names the field in filters, column headers and form inputs                                                 |
-| `type`            | A [built-in type](#built-in-types), or one your `BlocksProvider` registers in `fieldTypes`                 |
-| `options`         | The `{ value, label }` choices of an enum, a multi-enum or a relation                                      |
-| `resource`        | The resource a relation's records come from, for a field type that loads them, such as mantine-admin-kit's |
-| `currency`        | A money field's ISO 4217 code, or else the `currency` of `BlocksProvider`'s formats                        |
-| `statusNamespace` | Shows an enum's values as `StatusBadge`s, in the colours of `BlocksProvider`'s `statuses` under this name  |
-| `sortable`        | Your backend can sort by it, so its column header sorts                                                    |
-| `filterable`      | Your backend can filter by it, so filter bars, the builder and its column offer it                         |
-| `required`        | A form refuses to save without a value, and marks its label                                                |
-| `description`     | Under its input in a form, such as what the value is used for                                              |
-| `placeholder`     | In its empty input in a form                                                                               |
-| `disabled`        | A form shows it without letting it change, and `RecordDetails` doesn't edit it in place                    |
-| `min`, `max`      | The lowest and highest number or date its input takes                                                      |
-| `accept`          | The files a `file` input offers, such as "application/pdf"                                                 |
-| `visibleWhen`     | A form shows, checks and saves it only while this returns true for its values                              |
+| Key               | Effect                                                                                                                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`            | The record's key, or a dot path such as `customer.name`. Conditions and sorts name the field by it.                                                                                                        |
+| `label`           | Names the field in filters, column headers and form inputs                                                                                                                                                 |
+| `type`            | A [built-in type](#built-in-types), or one your `BlocksProvider` registers in `fieldTypes`                                                                                                                 |
+| `options`         | The `{ value, label }` choices of an enum, a multi-enum or a relation. An enum's may take a `color` and a `stage`: `todo`, `started`, `done` or `canceled`, where a record with that value is in its life. |
+| `resource`        | The resource a relation's records come from, for a field type that loads them, such as mantine-admin-kit's                                                                                                 |
+| `currency`        | A money field's ISO 4217 code, or else the `currency` of `BlocksProvider`'s formats                                                                                                                        |
+| `statusNamespace` | Shows an enum's values as `StatusBadge`s, in the colours of `BlocksProvider`'s `statuses` under this name                                                                                                  |
+| `sortable`        | Your backend can sort by it, so its column header sorts                                                                                                                                                    |
+| `filterable`      | Your backend can filter by it, so filter bars, the builder and its column offer it                                                                                                                         |
+| `required`        | A form refuses to save without a value, and marks its label                                                                                                                                                |
+| `description`     | Under its input in a form, such as what the value is used for                                                                                                                                              |
+| `placeholder`     | In its empty input in a form                                                                                                                                                                               |
+| `disabled`        | A form shows it without letting it change, and `RecordDetails` doesn't edit it in place                                                                                                                    |
+| `min`, `max`      | The lowest and highest number or date its input takes                                                                                                                                                      |
+| `accept`          | The files a `file` input offers, such as "application/pdf"                                                                                                                                                 |
+| `visibleWhen`     | A form shows, checks and saves it only while this returns true for its values                                                                                                                              |
 
 ## Built-in types
 
@@ -82,16 +82,16 @@ Number, money, duration, date and datetime columns sort descending on a first cl
 
 A filter sets one condition, `{ field, operator, value }`, and `useFilters` returns the conditions in `where`, joined in `{ and: [...] }` or `{ or: [...] }` groups. Amounts are in the currency's minor unit, as in `MoneyText`.
 
-| Operator                  | Value                                                                                                                                                                                                                      |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contains`, `isNot`       | Text, which `contains` looks for in every part of an address                                                                                                                                                               |
-| `is`                      | Text, or a number for numbers and amounts                                                                                                                                                                                  |
-| `greaterThan`, `lessThan` | A number                                                                                                                                                                                                                   |
-| `between`                 | `[min, max]`, with `null` for an open end                                                                                                                                                                                  |
-| `within`                  | Days such as `{ from: "2026-11-01", to: "2026-11-30" }`, or a period such as `{ last: 7, unit: "day" }`, `{ current: "month" }` or `{ previous: "quarter" }`, which `resolveFilters` from `mantine-blocks` turns into days |
-| `isAnyOf`, `isNoneOf`     | A list of option values                                                                                                                                                                                                    |
-| `isTrue`, `isFalse`       | None                                                                                                                                                                                                                       |
-| `isEmpty`, `isNotEmpty`   | None. A field is empty when it's `null`, `undefined`, `""` or an empty list                                                                                                                                                |
+| Operator                  | Value                                                                                                                                                                                                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `contains`, `isNot`       | Text, which `contains` looks for in every part of an address                                                                                                                                                                                                                       |
+| `is`                      | Text, or a number for numbers and amounts                                                                                                                                                                                                                                          |
+| `greaterThan`, `lessThan` | A number                                                                                                                                                                                                                                                                           |
+| `between`                 | `[min, max]`, with `null` for an open end                                                                                                                                                                                                                                          |
+| `within`                  | Days such as `{ from: "2026-11-01", to: "2026-11-30" }`, or a period such as `{ last: 7, unit: "day" }`, `{ current: "month" }`, `{ previous: "quarter" }` or `{ before: { current: "day" } }`, every day before one, which `resolveFilters` from `mantine-blocks` turns into days |
+| `isAnyOf`, `isNoneOf`     | A list of option values                                                                                                                                                                                                                                                            |
+| `isTrue`, `isFalse`       | None                                                                                                                                                                                                                                                                               |
+| `isEmpty`, `isNotEmpty`   | None. A field is empty when it's `null`, `undefined`, `""` or an empty list                                                                                                                                                                                                        |
 
 ## Replace a type
 

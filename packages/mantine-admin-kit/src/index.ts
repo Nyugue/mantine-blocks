@@ -3,6 +3,7 @@ export { useBulkDeleteAction } from "./bulkActions";
 export { Create, type CreateProps } from "./Create";
 export { DataTable, DataTableCol, type DataTableColProps, type DataTableProps } from "./DataTable";
 export {
+	type BuiltInView,
 	type CollectionAction,
 	defineResource,
 	type ResourceAction,

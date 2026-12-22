@@ -129,23 +129,40 @@ A record's page is at `/<resource>/<id>`, and its edit form at `/<resource>/<id>
 
 ## Resource definitions
 
-| Option                           | Effect                                                                                                                                                                      |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                           | The name the data provider knows it by, such as `"orders"`                                                                                                                  |
-| `fields`                         | What its pages show, in order, each a [field](fields) of a [type](fields#built-in-types). A `relation` with a `resource` shows the record it points to, linked to its page. |
-| `title`                          | What names a record: a field, or a function of the record. By default, the first of its fields named `name`, `title`, `label` or `reference`                                |
-| `status`                         | The field its record page shows as a badge beside the title                                                                                                                 |
-| `idPattern`                      | How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id                                                                      |
-| `label`                          | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
-| `group`                          | The sidebar section it shares with the dashboards and pages of the same `group`, such as `"Catalog"`: the Resources section by default                                      |
-| `icon`                           | Its icon in the sidebar, the command palette and its metrics, an element such as `<IconUsers size={18} />`                                                                  |
-| `sort`                           | The order its list starts in, such as `{ field: "date", order: "DESC" }`, and its records on other records' pages                                                           |
-| `columns`                        | The fields its list shows, in order, the others hidden until its Columns menu shows them: its first six fields and its title by default                                     |
-| `sections`                       | Groups of its fields, each with a `title`, a `description` and its `fields`, for its record page's side column and its forms: one group of every field by default           |
-| `actions`                        | Its record page's buttons, by name, the last one filled                                                                                                                     |
-| `collectionActions`              | Its list page's buttons for the whole collection rather than its records, by name, before Create: each a `run({ dataProvider, values })` or an `href`                       |
-| `list`, `show`, `edit`, `create` | A page of your own in place of the built one, or `false` for none                                                                                                           |
-| `delete`                         | `false` hides Delete on its record page and in its list's selection bar                                                                                                     |
+| Option                                | Effect                                                                                                                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`                                | The name the data provider knows it by, such as `"orders"`                                                                                                                  |
+| `fields`                              | What its pages show, in order, each a [field](fields) of a [type](fields#built-in-types). A `relation` with a `resource` shows the record it points to, linked to its page. |
+| `title`                               | What names a record: a field, or a function of the record. By default, the first of its fields named `name`, `title`, `label` or `reference`                                |
+| `status`                              | The field its record page shows as a badge beside the title                                                                                                                 |
+| `owner`                               | Who a record is assigned to, compared with the id of the `authProvider`'s `getIdentity`                                                                                     |
+| `created`, `updated`, `closed`, `due` | When a record was created, last changed, done and is due                                                                                                                    |
+| `views`                               | The built-in views its list offers after All, in order, or `false` for none: each one its fields allow by default                                                           |
+| `idPattern`                           | How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id                                                                      |
+| `label`                               | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
+| `group`                               | The sidebar section it shares with the dashboards and pages of the same `group`, such as `"Catalog"`: the Resources section by default                                      |
+| `icon`                                | Its icon in the sidebar, the command palette and its metrics, an element such as `<IconUsers size={18} />`                                                                  |
+| `sort`                                | The order its list starts in, such as `{ field: "date", order: "DESC" }`, and its records on other records' pages                                                           |
+| `columns`                             | The fields its list shows, in order, the others hidden until its Columns menu shows them: its first six fields and its title by default                                     |
+| `sections`                            | Groups of its fields, each with a `title`, a `description` and its `fields`, for its record page's side column and its forms: one group of every field by default           |
+| `actions`                             | Its record page's buttons, by name, the last one filled                                                                                                                     |
+| `collectionActions`                   | Its list page's buttons for the whole collection rather than its records, by name, before Create: each a `run({ dataProvider, values })` or an `href`                       |
+| `list`, `show`, `edit`, `create`      | A page of your own in place of the built one, or `false` for none                                                                                                           |
+| `delete`                              | `false` hides Delete on its record page and in its list's selection bar                                                                                                     |
+
+A list offers a built-in view, after All, when the resource declares what it needs and those fields are `filterable`. Each is an ordinary set of filters, so it asks nothing new of the data provider:
+
+| View        | Shows                                                    | Needs                                       |
+| ----------- | -------------------------------------------------------- | ------------------------------------------- |
+| `open`      | Records whose status is at the `todo` or `started` stage | `status` with stages                        |
+| `mine`      | The user's records, open ones if the status has stages   | `owner`                                     |
+| `attention` | Records whose status is coloured `warning` or `danger`   | `status` with those colours                 |
+| `overdue`   | Open records due before today, the most overdue first    | `status` with stages, `due`                 |
+| `done`      | Records at the `done` stage, done in the last 7 days     | `status` with stages, `closed` or `updated` |
+| `new`       | Records created in the last 7 days                       | `created`                                   |
+| `stale`     | Open records not changed for 30 days                     | `status` with stages, `updated`             |
+
+Without `closed`, Done recently takes the records updated in the last 7 days, which also catches one done long ago and edited since. A view that would filter as an earlier one does is left out.
 
 A field that only the system or an action changes, such as an order's total, is `disabled`: its record page and its edit form show it without letting it change, and its create form leaves it out.
 

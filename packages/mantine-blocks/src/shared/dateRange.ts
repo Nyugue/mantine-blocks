@@ -33,6 +33,18 @@ export const defaultPresets: DateRangePreset[] = [
 	{ label: "This year", value: { current: "year" } },
 ];
 
+export interface OpenRangeLabels {
+	/** A range with only a start, a function of its formatted date @default (date) => `since ${date}` */
+	sinceLabel?: (date: string) => string;
+	/** A range with only an end, a function of its formatted date @default (date) => `until ${date}` */
+	untilLabel?: (date: string) => string;
+}
+
+export const openRangeLabels = {
+	sinceLabel: (date: string) => `since ${date}`,
+	untilLabel: (date: string) => `until ${date}`,
+} satisfies OpenRangeLabels;
+
 export function useDateRangePresets(presets: DateRangePreset[] | undefined) {
 	return useProps("DateRangePicker", { presets: defaultPresets }, { presets }).presets;
 }
@@ -46,7 +58,12 @@ export function useResolvedDateRange(range: DateRange | null | undefined) {
 	return range ? resolveDateRange(range, { now, timeZone, firstDayOfWeek: getFirstDayOfWeek() }) : {};
 }
 
-function formatDates(from: DateStringValue | undefined, to: DateStringValue | undefined, locale: string | undefined) {
+function formatDates(
+	from: DateStringValue | undefined,
+	to: DateStringValue | undefined,
+	locale: string | undefined,
+	{ sinceLabel, untilLabel }: Required<OpenRangeLabels>,
+) {
 	const withTime = from?.includes("T") || to?.includes("T");
 	const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: withTime ? "short" : undefined });
 	const date = (day: DateStringValue) => dayjs(day).toDate();
@@ -56,21 +73,26 @@ function formatDates(from: DateStringValue | undefined, to: DateStringValue | un
 	}
 
 	if (from) {
-		return `${format.format(date(from))} –`;
+		return sinceLabel(format.format(date(from)));
 	}
 
 	if (to) {
-		return `– ${format.format(date(to))}`;
+		return untilLabel(format.format(date(to)));
 	}
 
 	return "";
 }
 
-export function useDateRangeText(range: DateRange | null | undefined, presets: DateRangePreset[]) {
+export function useDateRangeText(
+	range: DateRange | null | undefined,
+	presets: DateRangePreset[],
+	labels: Required<OpenRangeLabels>,
+) {
 	const [{ locale }] = useFormatSettings();
 	const { from, to } = useResolvedDateRange(range);
 
 	return (
-		(range && presets.find((preset) => isSameDateRange(preset.value, range))?.label) || formatDates(from, to, locale)
+		(range && presets.find((preset) => isSameDateRange(preset.value, range))?.label) ||
+		formatDates(from, to, locale, labels)
 	);
 }

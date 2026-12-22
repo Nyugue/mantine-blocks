@@ -47,7 +47,14 @@ export function useColumnLayout<Row = never>({
 		effectiveColumns: columnsOrder.flatMap((accessor) => {
 			const column = columns.find((candidate) => String(candidate.accessor) === accessor);
 
-			return column ? [{ ...column, hidden: column.hidden || hidden.includes(accessor) }] : [];
+			if (!column) {
+				return [];
+			}
+
+			// Applied above, and mantine-datatable would hide the column again whatever the layout says
+			const { defaultToggle: _applied, ...shown } = column;
+
+			return [{ ...shown, hidden: column.hidden || hidden.includes(accessor) }];
 		}),
 		setColumnsOrder: (order: string[]) => apply({ order, hidden }),
 		toggle: (accessor: string) =>

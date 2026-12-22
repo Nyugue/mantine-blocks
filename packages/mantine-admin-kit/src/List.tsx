@@ -29,6 +29,7 @@ import classes from "./List.module.css";
 import { useCollectionActions, useCreateAction } from "./pageActions";
 import { AdminPagesContext } from "./pages";
 import { useCreatePath } from "./routes";
+import { useViewPresets } from "./viewPresets";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface ListProps<RecordType extends RaRecord = any> extends Omit<ListBaseProps<RecordType>, "render"> {
@@ -208,6 +209,7 @@ function ListView({
 	const createAction = useCreateAction();
 	const collectionActions = useCollectionActions();
 	const view = useListView(definition, defaults);
+	const presets = useViewPresets(definition, defaults);
 
 	const storageKey = `mantine-admin-kit.list.${resource}`;
 	const columns = (definition ? listColumns(definition, "List") : []).map(({ field, hidden }) => ({
@@ -224,6 +226,7 @@ function ListView({
 				description={
 					<SavedViews
 						view={view}
+						presets={presets}
 						storageKey={storageKey}
 						dataTable={{ columns, storageKey }}
 						cancelLabel={translate("ra.action.cancel")}

@@ -40,8 +40,8 @@ export interface FieldDefinition {
 	/** @default the name in words: "billingEmail" reads "Billing email", "createdAt" "Created date" and "ownerId" "Owner" */
 	label?: string;
 	type: FieldType | (string & {});
-	/** The choices of an enum or a relation. A number stays a number in its inputs and filters. A `color`, such as `"success"`, shows an enum's value as a status badge in it, unless `BlocksProvider`'s `statuses` colour it. */
-	options?: { value: string | number; label: string; color?: string }[];
+	/** The choices of an enum or a relation. A number stays a number in its inputs and filters. A `color`, such as `"success"`, shows an enum's value as a status badge in it, unless `BlocksProvider`'s `statuses` colour it. A `stage` says where a record with that value is in its life, for views such as mantine-admin-kit's Open. */
+	options?: { value: string | number; label: string; color?: string; stage?: Stage }[];
 	/** The resource a relation's records come from, for a field type that loads them, such as mantine-admin-kit's */
 	resource?: string;
 	/** The currency of a money field */
@@ -70,6 +70,9 @@ export interface FieldDefinition {
 	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
 	visibleWhen?: (values: Record<string, any>) => boolean;
 }
+
+/** Where a record is in its life: not started, under way, finished, or dropped */
+export type Stage = "todo" | "started" | "done" | "canceled";
 
 export type FilterOperator =
 	| "contains"
@@ -171,7 +174,7 @@ export function fieldLabel({ name, label }: Pick<FieldDefinition, "name" | "labe
 export const isEmptyGroup = (node: FilterNode) =>
 	("and" in node && node.and.length === 0) || ("or" in node && node.or.length === 0);
 
-const isRelative = (range: object) => "last" in range || "current" in range || "previous" in range;
+const isRelative = (range: object) => "last" in range || "current" in range || "previous" in range || "before" in range;
 
 const takesNoValue = (operator: FilterOperator) =>
 	operator === "isTrue" || operator === "isFalse" || operator === "isEmpty" || operator === "isNotEmpty";
@@ -382,7 +385,7 @@ const units = (list: readonly string[]) => (unit: unknown) => list.includes(unit
 
 const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
-function isDateRange(value: unknown) {
+function isDateRange(value: unknown): boolean {
 	if (typeof value !== "object" || value === null || Array.isArray(value)) {
 		return false;
 	}
@@ -399,6 +402,17 @@ function isDateRange(value: unknown) {
 
 	if ("previous" in range) {
 		return units(["day", "week", "month", "quarter", "year"])(range.previous);
+	}
+
+	if ("before" in range) {
+		const period = range.before as Record<string, unknown>;
+
+		return (
+			isDateRange(period) &&
+			("last" in period || "current" in period || "previous" in period) &&
+			period.unit !== "minute" &&
+			period.unit !== "hour"
+		);
 	}
 
 	return (range.from === undefined || isDay(range.from)) && (range.to === undefined || isDay(range.to));

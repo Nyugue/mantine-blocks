@@ -121,13 +121,15 @@ import { DateRangePicker } from "mantine-blocks";
 
 <!-- Generated from DateFilter.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop          | Type                | Default                                                                          | Description                                                        |
-| ------------- | ------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `clearLabel`  | `string`            | `"Clear"`                                                                        | Accessible name of the clear button                                |
-| `field`       | `string`            | required                                                                         | The record field it filters, such as "status" or "customer.region" |
-| `label`       | `string`            | required                                                                         |                                                                    |
-| `placeholder` | `string`            | `"Any date"`                                                                     | In the empty field                                                 |
-| `presets`     | `DateRangePreset[]` | `Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year` |                                                                    |
+| Prop          | Type                       | Default                                                                          | Description                                                        |
+| ------------- | -------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `clearLabel`  | `string`                   | `"Clear"`                                                                        | Accessible name of the clear button                                |
+| `field`       | `string`                   | required                                                                         | The record field it filters, such as "status" or "customer.region" |
+| `label`       | `string`                   | required                                                                         |                                                                    |
+| `placeholder` | `string`                   | `"Any date"`                                                                     | In the empty field                                                 |
+| `presets`     | `DateRangePreset[]`        | `Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year` |                                                                    |
+| `sinceLabel`  | `(date: string) => string` | `` (date) => `since ${date}` ``                                                  | A range with only a start, a function of its formatted date        |
+| `untilLabel`  | `(date: string) => string` | `` (date) => `until ${date}` ``                                                  | A range with only an end, a function of its formatted date         |
 
 <!-- props:DateFilter:end -->
 
@@ -147,7 +149,9 @@ import { DateRangePicker } from "mantine-blocks";
 | `placeholder`  | `string`                                                   |                                                                                  |                                                                                                     |
 | `popoverProps` | `Omit<PopoverProps, "onChange" \| "children" \| "opened">` |                                                                                  |                                                                                                     |
 | `presets`      | `DateRangePreset[]`                                        | `Today, Yesterday, Last 7 days, Last 30 days, This month, Last month, This year` |                                                                                                     |
+| `sinceLabel`   | `(date: string) => string`                                 | `` (date) => `since ${date}` ``                                                  | A range with only a start, a function of its formatted date                                         |
 | `toLabel`      | `string`                                                   | `"To"`                                                                           |                                                                                                     |
+| `untilLabel`   | `(date: string) => string`                                 | `` (date) => `until ${date}` ``                                                  | A range with only an end, a function of its formatted date                                          |
 | `value`        | `DateRange \| null`                                        |                                                                                  | Fixed dates, or a period such as the last 30 days that stays relative to today. `null` is any date. |
 
 <!-- props:DateRangeInput:end -->

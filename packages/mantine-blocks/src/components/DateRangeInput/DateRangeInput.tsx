@@ -12,12 +12,13 @@ import {
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import { useState } from "react";
-import { useDateRangePresets, useDateRangeText } from "../../shared/dateRange";
+import { type OpenRangeLabels, openRangeLabels, useDateRangePresets, useDateRangeText } from "../../shared/dateRange";
 import { DateRangePicker, type DateRangePickerProps } from "../DateRangePicker/DateRangePicker";
 
 export interface DateRangeInputProps
 	extends Omit<InputBaseProps, "value" | "defaultValue" | "onChange">,
 		Pick<DateRangePickerProps, "value" | "defaultValue" | "onChange" | "presets" | "fromLabel" | "toLabel">,
+		OpenRangeLabels,
 		ElementProps<"button", "value" | "defaultValue" | "onChange"> {
 	placeholder?: string;
 	/** Adds a button that clears the range */
@@ -34,6 +35,7 @@ export type DateRangeInputFactory = Factory<{
 
 const defaultProps = {
 	clearLabel: "Clear",
+	...openRangeLabels,
 } satisfies Partial<DateRangeInputProps>;
 
 export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
@@ -49,6 +51,8 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 		clearLabel,
 		fromLabel,
 		toLabel,
+		sinceLabel,
+		untilLabel,
 		popoverProps,
 		"aria-label": ariaLabel,
 		...others
@@ -58,7 +62,7 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 	const [opened, setOpened] = useState(false);
 
 	const pickerPresets = useDateRangePresets(presets);
-	const text = useDateRangeText(range, pickerPresets);
+	const text = useDateRangeText(range, pickerPresets, { sinceLabel, untilLabel });
 
 	return (
 		<Popover opened={opened} onChange={setOpened} position="bottom-start" shadow="md" trapFocus {...popoverProps}>

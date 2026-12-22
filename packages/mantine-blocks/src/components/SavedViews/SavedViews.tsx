@@ -54,6 +54,8 @@ export interface SavedViewsProps extends BoxProps, StylesApiProps<SavedViewsFact
 	storageKey?: string;
 	/** The views the app's backend keeps */
 	views?: SavedView[];
+	/** Views the app offers as they are, after the default tab and before the saved ones, which can't be updated or deleted */
+	presets?: SavedView[];
 	/** Saves a new view, or the one with this `id`, and returns its id. The form stays open while it runs and shows the error if it throws. */
 	onSave?: (view: {
 		id?: SavedView["id"];
@@ -190,6 +192,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 		dataTable,
 		storageKey,
 		views: appViews,
+		presets = noViews,
 		onSave: saveInApp,
 		onDelete: deleteInApp,
 		defaultLabel,
@@ -239,7 +242,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 	const [name, setName] = useState("");
 
 	const [stored, setStored] = usePreference<SavedView[]>(`views:${storageKey ?? "default"}`, noViews);
-	const views = appViews ?? stored;
+	const views = [...presets, ...(appViews ?? stored)];
 
 	const onSave: NonNullable<SavedViewsProps["onSave"]> =
 		saveInApp ??
@@ -272,7 +275,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 
 	const active = views.find((saved) => String(saved.id) === view.state.view);
 	const modified = active !== undefined && !isSame(active.state, current);
-	const withActions = modified || onDelete !== undefined;
+	const withActions = active !== undefined && !presets.includes(active) && (modified || onDelete !== undefined);
 
 	const close = () => {
 		setNaming(false);

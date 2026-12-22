@@ -9,12 +9,19 @@ dayjs.extend(quarterOfYear);
 
 export type DateRangeUnit = "day" | "week" | "month" | "quarter" | "year";
 
-/** Fixed dates, or a period that stays relative to now. Plain JSON, for URLs and saved views. */
+/** A period of whole days that stays relative to now */
+export type DayPeriod =
+	| { last: number; unit: "day" | "week" | "month" }
+	| { current: DateRangeUnit }
+	| { previous: DateRangeUnit };
+
+/** Fixed dates, or a period that stays relative to now, or every day before one, such as `{ before: { current: "day" } }` for before today. Plain JSON, for URLs and saved views. */
 export type DateRange =
 	| { from?: string; to?: string }
 	| { last: number; unit: "minute" | "hour" | "day" | "week" | "month" }
 	| { current: DateRangeUnit }
-	| { previous: DateRangeUnit };
+	| { previous: DateRangeUnit }
+	| { before: DayPeriod };
 
 export interface ResolveDateRangeOptions {
 	now: Date | number;
@@ -55,6 +62,12 @@ export function resolveDateRange(
 		return { from: minuteOf(now).subtract(range.last, range.unit).toISOString() };
 	}
 
+	if ("before" in range) {
+		const { from } = resolveDateRange(range.before, { now, timeZone, firstDayOfWeek });
+
+		return { to: toDay(dayjs(from).subtract(1, "day")) };
+	}
+
 	const today = todayOf(now, timeZone);
 
 	if ("current" in range) {
@@ -79,6 +92,10 @@ export function previousDateRange(
 	range: DateRange,
 	{ now, timeZone, firstDayOfWeek = 1 }: ResolveDateRangeOptions,
 ): { from: string; to: string } | undefined {
+	if ("before" in range) {
+		return undefined;
+	}
+
 	if (inMinutes(range)) {
 		const from = minuteOf(now).subtract(range.last, range.unit);
 
@@ -115,7 +132,11 @@ export function previousDateRange(
 	return { from: toDay(from.subtract(days, "day")), to: toDay(from.subtract(1, "day")) };
 }
 
-export function isSameDateRange(first: DateRange, second: DateRange) {
+export function isSameDateRange(first: DateRange, second: DateRange): boolean {
+	if ("before" in first || "before" in second) {
+		return "before" in first && "before" in second && isSameDateRange(first.before, second.before);
+	}
+
 	const a: Record<string, unknown> = first;
 	const b: Record<string, unknown> = second;
 

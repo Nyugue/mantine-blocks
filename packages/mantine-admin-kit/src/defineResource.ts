@@ -9,6 +9,9 @@ import {
 import { type ComponentType, createContext, createElement, type ReactNode, use, useCallback } from "react";
 import { titleOf } from "./record";
 
+/** A list view the kit builds from what a resource's fields mean, when they're filterable */
+export type BuiltInView = "open" | "mine" | "attention" | "overdue" | "done" | "new" | "stale";
+
 // biome-ignore lint/suspicious/noExplicitAny: the values of any fields
 type Values = Record<string, any>;
 
@@ -119,8 +122,20 @@ export interface ResourceDefinition<Row = any> {
 	title?: FieldPath<Row> | ((record: Row) => string);
 	/** How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id */
 	idPattern?: string | RegExp;
-	/** The field its record page shows as a badge beside the title, such as `"status"` */
+	/** The field its record page shows as a badge beside the title, such as `"status"`. Its options' `stage` and colours give its list the Open, Needs attention and Done recently views. */
 	status?: FieldPath<Row>;
+	/** Who a record is assigned to, compared with the id of ra-core's `useGetIdentity`, for its list's Mine view */
+	owner?: FieldPath<Row>;
+	/** When a record was created, for its list's New view */
+	created?: FieldPath<Row>;
+	/** When a record last changed, for its list's Stale view, and for Done recently without `closed` */
+	updated?: FieldPath<Row>;
+	/** When a record was done, for its list's Done recently view */
+	closed?: FieldPath<Row>;
+	/** When a record is due, for its list's Overdue view */
+	due?: FieldPath<Row>;
+	/** The built-in views its list offers after All, in order, or `false` for none @default each one its fields allow */
+	views?: BuiltInView[] | false;
 	/** Its name for people, such as in the sidebar @default `resources.<name>.name` from the i18nProvider, else the name in words */
 	label?: string;
 	/** Beside its name in the sidebar, the command palette and its metrics, such as `<IconUsers size={18} />` */

@@ -24,6 +24,7 @@ export const orders = defineResource<Order>({
 	name: "orders",
 	icon: <IconShoppingCart />,
 	status: "status",
+	created: "date",
 	sort: { field: "date", order: "DESC" },
 	fields: [
 		{ name: "date", type: "datetime", sortable: true, filterable: true, disabled: true },
@@ -37,9 +38,9 @@ export const orders = defineResource<Order>({
 			filterable: true,
 			disabled: true,
 			options: [
-				{ value: "ordered", label: "Ordered" },
-				{ value: "delivered", label: "Delivered" },
-				{ value: "cancelled", label: "Cancelled" },
+				{ value: "ordered", label: "Ordered", stage: "started" },
+				{ value: "delivered", label: "Delivered", stage: "done" },
+				{ value: "cancelled", label: "Cancelled", stage: "canceled" },
 			],
 		},
 		{ name: "total", type: "money", sortable: true, filterable: true, disabled: true },
@@ -193,6 +194,7 @@ export const reviews = defineResource<Review>({
 	sort: { field: "date", order: "DESC" },
 	icon: <IconMessage />,
 	status: "status",
+	created: "date",
 	fields: [
 		{ name: "date", type: "datetime", sortable: true, filterable: true, disabled: true },
 		{ name: "customer_id", type: "relation", resource: "customers", filterable: true, disabled: true },
@@ -207,9 +209,9 @@ export const reviews = defineResource<Review>({
 			filterable: true,
 			disabled: true,
 			options: [
-				{ value: "pending", label: "Pending" },
-				{ value: "accepted", label: "Accepted" },
-				{ value: "rejected", label: "Rejected" },
+				{ value: "pending", label: "Pending", stage: "todo" },
+				{ value: "accepted", label: "Accepted", stage: "done" },
+				{ value: "rejected", label: "Rejected", stage: "canceled" },
 			],
 		},
 	],
