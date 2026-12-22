@@ -20,9 +20,9 @@ import {
 	useResourceContext,
 	useTranslate,
 } from "ra-core";
-import { type ReactNode, use, useState } from "react";
-import { ListStorageKeyContext } from "./DataTable";
-import { type ResourceDefinition, useDefinitionOf } from "./defineResource";
+import { type ReactNode, use, useMemo, useState } from "react";
+import { ColumnsSlotContext, ListStorageKeyContext } from "./DataTable";
+import { listColumns, type ResourceDefinition, useDefinitionOf } from "./defineResource";
 import { PageFavorite } from "./favorites";
 import { type FilterValues, toFilterState, toFilterValues } from "./filterValues";
 import classes from "./List.module.css";
@@ -38,7 +38,7 @@ export interface ListProps<RecordType extends RaRecord = any> extends Omit<ListB
 	actions?: PageAction[];
 	/** @default the definition's `sort` */
 	sort?: ListBaseProps<RecordType>["sort"];
-	/** @default 25 */
+	/** @default 25 in pages, 50 at a time as the list scrolls */
 	perPage?: number;
 }
 
@@ -48,8 +48,6 @@ export type ListFactory = Factory<{
 	signature: <RecordType extends RaRecord = any>(props: ListProps<RecordType>) => ReactNode;
 }>;
 
-const defaultProps = { perPage: 25 } satisfies Partial<ListProps>;
-
 const idOrder: SortPayload = { field: "id", order: "ASC" };
 
 type ListParams = Pick<ViewState, "search" | "where" | "sort" | "pageSize">;
@@ -57,14 +55,14 @@ type ListParams = Pick<ViewState, "search" | "where" | "sort" | "pageSize">;
 interface ListDefaults {
 	filter?: FilterValues;
 	sort: SortPayload;
-	perPage?: number;
+	perPage: number;
 }
 
 /** A list page: loads the resource's records for the `DataTable` inside, in pages or as it scrolls, as `Admin`'s `pagination` says */
 export const List = genericFactory<ListFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("ResourceList", defaultProps, _props);
+	const props = useProps("ResourceList", {}, _props);
 	const { pagination } = use(AdminPagesContext);
 
 	return <ListPage infinite={pagination === "infinite"} {...props} />;
@@ -76,7 +74,7 @@ List.displayName = "mantine-admin-kit/List";
 export const InfiniteList = genericFactory<ListFactory>((_props) => {
 	"use memo";
 
-	const props = useProps("ResourceList", defaultProps, _props);
+	const props = useProps("ResourceList", {}, _props);
 
 	return <ListPage infinite {...props} />;
 });
@@ -88,6 +86,8 @@ function ListPage({
 	title,
 	actions,
 	sort,
+	// A load fills more than a screen, so one scroll rarely waits on the next
+	perPage = infinite ? 50 : 25,
 	queryOptions,
 	children,
 	...props
@@ -96,7 +96,7 @@ function ListPage({
 	const defaults = {
 		filter: props.filterDefaultValues,
 		sort: sort ?? definition?.sort ?? idOrder,
-		perPage: props.perPage,
+		perPage,
 	};
 
 	const view = (
@@ -108,13 +108,14 @@ function ListPage({
 	return infinite ? (
 		<InfiniteListBase
 			sort={sort ?? definition?.sort}
+			perPage={perPage}
 			queryOptions={queryOptions as InfiniteListBaseProps["queryOptions"]}
 			{...props}
 		>
 			{view}
 		</InfiniteListBase>
 	) : (
-		<ListBase sort={sort ?? definition?.sort} queryOptions={queryOptions} {...props}>
+		<ListBase sort={sort ?? definition?.sort} perPage={perPage} queryOptions={queryOptions} {...props}>
 			{view}
 		</ListBase>
 	);
@@ -177,11 +178,7 @@ function useListView(definition: ResourceDefinition | undefined, defaults: ListD
 		reset: () => {
 			setFilters(defaults.filter ?? {});
 			setSort(defaults.sort);
-
-			if (defaults.perPage !== undefined) {
-				setPerPage(defaults.perPage);
-			}
-
+			setPerPage(defaults.perPage);
 			setSent(undefined);
 			setChosen(undefined);
 		},
@@ -200,6 +197,10 @@ function ListView({
 	definition: ResourceDefinition | undefined;
 	defaults: ListDefaults;
 }) {
+	const [columnsSlot, setColumnsSlot] = useState<HTMLElement | null>(null);
+
+	const columnsSlotValue = useMemo(() => ({ slot: columnsSlot, setSlot: setColumnsSlot }), [columnsSlot]);
+
 	const { defaultTitle, resource } = useListContext();
 	const getResourceLabel = useGetResourceLabel();
 	const translate = useTranslate();
@@ -209,8 +210,9 @@ function ListView({
 	const view = useListView(definition, defaults);
 
 	const storageKey = `mantine-admin-kit.list.${resource}`;
-	const columns = (definition?.columns ?? definition?.fields.map(({ name }) => name) ?? []).map((accessor) => ({
-		accessor,
+	const columns = (definition ? listColumns(definition, "List") : []).map(({ field, hidden }) => ({
+		accessor: field.name,
+		defaultToggle: hidden ? false : undefined,
 	}));
 
 	return (
@@ -219,17 +221,21 @@ function ListView({
 				className={classes.header}
 				title={title ?? defaultTitle}
 				status={<PageFavorite label={getResourceLabel(resource, 2)} href={createPath({ resource, type: "list" })} />}
+				description={
+					<SavedViews
+						view={view}
+						storageKey={storageKey}
+						dataTable={{ columns, storageKey }}
+						cancelLabel={translate("ra.action.cancel")}
+						submitLabel={translate("ra.action.save")}
+						errorMessage={translate("ra.notification.http_error")}
+					/>
+				}
 				actions={actions ?? [...collectionActions, ...createAction]}
 			/>
-			<SavedViews
-				view={view}
-				storageKey={storageKey}
-				dataTable={{ columns, storageKey }}
-				cancelLabel={translate("ra.action.cancel")}
-				submitLabel={translate("ra.action.save")}
-				errorMessage={translate("ra.notification.http_error")}
-			/>
-			<ListStorageKeyContext value={storageKey}>{children}</ListStorageKeyContext>
+			<ListStorageKeyContext value={storageKey}>
+				<ColumnsSlotContext value={columnsSlotValue}>{children}</ColumnsSlotContext>
+			</ListStorageKeyContext>
 		</Stack>
 	);
 }

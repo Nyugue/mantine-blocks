@@ -55,9 +55,9 @@ export interface DashboardProps extends FilterScopeProps, BoxProps, StylesApiPro
 	toolbar?: ReactNode;
 	/** After the change a metric's `compare` shows, such as "vs last month" for a dashboard without a period filter @default "vs previous period" */
 	deltaLabel?: string;
-	/** Props of the grid of numbers, such as `cols` */
+	/** Props of the grid of numbers, such as `cols`, whose breakpoints are the grid's own widths */
 	statsProps?: SimpleGridProps;
-	/** Props of the grid of charts, such as `cols` */
+	/** Props of the grid of charts, such as `cols`, whose breakpoints are the grid's own widths */
 	chartsProps?: SimpleGridProps;
 	/** Where the filters start, and what Reset goes back to */
 	defaultValue?: FilterState;
@@ -340,7 +340,8 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 					{stats.length > 0 && (
 						<SimpleGrid
-							cols={{ base: 1, xs: 2, lg: Math.min(stats.length, 4) }}
+							type="container"
+							cols={{ base: 1, "30rem": 2, "50rem": Math.min(stats.length, 4) }}
 							{...statsProps}
 							{...getStyles("stats", { className: statsProps?.className, style: statsProps?.style })}
 						>
@@ -352,7 +353,8 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 
 					{charts.length > 0 && (
 						<SimpleGrid
-							cols={{ base: 1, md: Math.min(charts.length, 2) }}
+							type="container"
+							cols={{ base: 1, "36rem": Math.min(charts.length, 2) }}
 							{...chartsProps}
 							{...getStyles("charts", { className: chartsProps?.className, style: chartsProps?.style })}
 						>

@@ -9,7 +9,9 @@ import {
 	useProps,
 } from "@mantine/core";
 import { IconKey, IconRobot } from "@tabler/icons-react";
+import clsx from "clsx";
 import type { ReactNode } from "react";
+import classes from "./UserChip.module.css";
 
 export interface UserChipUser {
 	name: string;
@@ -50,7 +52,7 @@ const defaultProps = {
 export const UserChip = factory<UserChipFactory>((_props) => {
 	"use memo";
 
-	const { user, children, size, withEmail, systemLabel, apiKeyLabel, ...others } = useProps(
+	const { user, children, size, withEmail, systemLabel, apiKeyLabel, className, ...others } = useProps(
 		"UserChip",
 		defaultProps,
 		_props,
@@ -73,6 +75,7 @@ export const UserChip = factory<UserChipFactory>((_props) => {
 			}
 			size={size}
 			miw={0}
+			className={clsx(classes.root, className)}
 			{...others}
 		/>
 	);

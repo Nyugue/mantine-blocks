@@ -29,7 +29,7 @@ export interface KanbanColumn<Column extends string | number = string> {
 	wipLimit?: number;
 }
 
-export type KanbanBoardStylesNames = "root" | "columns" | "column" | "header" | "card";
+export type KanbanBoardStylesNames = "root" | "columns" | "column" | "header" | "cards" | "card";
 
 export interface KanbanBoardProps<Item = unknown, Column extends string | number = string>
 	extends BoxProps,
@@ -276,44 +276,46 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 									</Text>
 								</Group>
 
-								{list.map((item) => {
-									const key = itemKey(item);
+								<div {...getStyles("cards")}>
+									{list.map((item) => {
+										const key = itemKey(item);
 
-									return (
-										<Paper
-											key={key}
-											id={cardId(key)}
-											withBorder
-											p="sm"
-											tabIndex={0}
-											draggable
-											role={onCardClick ? "button" : undefined}
-											aria-describedby={`${id}-hint`}
-											aria-keyshortcuts="ArrowLeft ArrowRight"
-											aria-busy={moved.has(key) || undefined}
-											data-card={key}
-											data-dragging={dragged === key || undefined}
-											data-pending={moved.has(key) || undefined}
-											onClick={() => onCardClick?.(item)}
-											onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-												if (event.key === "Enter" && event.target === event.currentTarget) {
-													onCardClick?.(item);
-												} else {
-													handleKeys(event);
-												}
-											}}
-											onDragStart={(event) => {
-												event.dataTransfer.effectAllowed = "move";
-												event.dataTransfer.setData("text/plain", String(key));
-												setDragged(key);
-											}}
-											onDragEnd={stopDragging}
-											{...getStyles("card")}
-										>
-											{renderCard(item)}
-										</Paper>
-									);
-								})}
+										return (
+											<Paper
+												key={key}
+												id={cardId(key)}
+												withBorder
+												p="sm"
+												tabIndex={0}
+												draggable
+												role={onCardClick ? "button" : undefined}
+												aria-describedby={`${id}-hint`}
+												aria-keyshortcuts="ArrowLeft ArrowRight"
+												aria-busy={moved.has(key) || undefined}
+												data-card={key}
+												data-dragging={dragged === key || undefined}
+												data-pending={moved.has(key) || undefined}
+												onClick={() => onCardClick?.(item)}
+												onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
+													if (event.key === "Enter" && event.target === event.currentTarget) {
+														onCardClick?.(item);
+													} else {
+														handleKeys(event);
+													}
+												}}
+												onDragStart={(event) => {
+													event.dataTransfer.effectAllowed = "move";
+													event.dataTransfer.setData("text/plain", String(key));
+													setDragged(key);
+												}}
+												onDragEnd={stopDragging}
+												{...getStyles("card")}
+											>
+												{renderCard(item)}
+											</Paper>
+										);
+									})}
+								</div>
 							</Box>
 						);
 					})}

@@ -7,6 +7,7 @@ import {
 	useTranslate,
 } from "ra-core";
 import { type ComponentType, createContext, createElement, type ReactNode, use, useCallback } from "react";
+import { titleOf } from "./record";
 
 // biome-ignore lint/suspicious/noExplicitAny: the values of any fields
 type Values = Record<string, any>;
@@ -128,7 +129,7 @@ export interface ResourceDefinition<Row = any> {
 	group?: string;
 	/** The order its list starts in, such as `{ field: "date", order: "DESC" }` */
 	sort?: { field: FieldPath<Row>; order: "ASC" | "DESC" };
-	/** The fields its list shows as columns, in order @default every field */
+	/** The fields its list shows as columns, in order, the others hidden until its Columns menu shows them @default its first six fields and its title */
 	columns?: FieldPath<Row>[];
 	/** Groups of its fields, each `{ title, description, fields }`, which lay out its record page's side column and its create and edit forms @default one group of every field */
 	sections?: ResourceSection<Row>[];
@@ -217,4 +218,20 @@ export function sectionsOf(
 			fields: section.fields.map((name) => definedField(definition, name, component)).filter(keep),
 		}))
 		.filter(({ fields }) => fields.length > 0);
+}
+
+// How many fields a list shows when its resource doesn't name its `columns`
+const shownFields = 6;
+
+/** A list's fields: its `columns`, or its first few and its title, then the others, hidden until its Columns menu shows them */
+export function listColumns(definition: ResourceDefinition, component: string) {
+	const title = titleOf(definition);
+	const shown =
+		definition.columns?.map((name) => definedField(definition, name, component)) ??
+		definition.fields.filter((field, index) => index < shownFields || field.name === title);
+
+	return [
+		...shown.map((field) => ({ field, hidden: false })),
+		...definition.fields.filter((field) => !shown.includes(field)).map((field) => ({ field, hidden: true })),
+	];
 }

@@ -54,7 +54,7 @@ function AuthLayout() {
 	return (
 		<SignInSplit
 			logo={
-				<Text fw={700} size="lg">
+				<Text fw={600} size="lg">
 					Northwind Analytics
 				</Text>
 			}

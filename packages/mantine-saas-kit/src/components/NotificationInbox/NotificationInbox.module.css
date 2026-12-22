@@ -3,6 +3,14 @@
 	container-type: inline-size;
 }
 
+/* Scrolls within the inbox's height, when it has one */
+.feed {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
 .open {
 	display: block;
 	min-width: 0;

@@ -5,6 +5,7 @@ import {
 	type TenantSwitcherProps,
 	type TenantSwitcherStylesNames,
 } from "mantine-blocks";
+import { searchThreshold } from "../../shared/search";
 
 /** Its `image` is the logo, and its `description`, under the name in the list, such as the plan or the user's role */
 export type Workspace = EntityOption;
@@ -58,7 +59,7 @@ export const WorkspaceSwitcher = factory<WorkspaceSwitcherFactory>((_props) => {
 		<TenantSwitcher
 			__staticSelector="WorkspaceSwitcher"
 			tenants={workspaces}
-			searchable={searchable ?? workspaces.length > 7}
+			searchable={searchable ?? workspaces.length > searchThreshold}
 			onChange={(value) => (value === null ? undefined : onChange?.(value))}
 			{...others}
 		/>

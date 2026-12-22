@@ -307,7 +307,7 @@ const openPalette = {
 const permissionGate = (
 	<Group gap="xs">
 		<PermissionGate disabledReason="Paid invoices can't be edited">
-			<Button variant="filled">Edit</Button>
+			<Button>Edit</Button>
 		</PermissionGate>
 		<Button>Duplicate</Button>
 	</Group>
@@ -543,9 +543,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				}}
 				onApply={noop}
 			>
-				<Button variant="filled" leftSection={<IconPencil size="1em" />}>
-					Edit 3 tasks
-				</Button>
+				<Button leftSection={<IconPencil size="1em" />}>Edit 3 tasks</Button>
 			</BulkEditor>
 		</Scope>
 	),
@@ -579,9 +577,7 @@ const componentPreviews: Record<string, ReactNode> = {
 				withinPortal={false}
 				transitionProps={{ duration: 0 }}
 			>
-				<Button variant="subtle" size="xs">
-					Edit
-				</Button>
+				<Button variant="subtle">Edit</Button>
 			</SelectionBar>
 		</Frame>
 	),
@@ -1100,9 +1096,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			]}
 			onSubmit={noop}
 		>
-			<Button variant="filled" leftSection={<IconPlus size="1em" />}>
-				New role
-			</Button>
+			<Button leftSection={<IconPlus size="1em" />}>New role</Button>
 		</RoleEditor>
 	),
 	NotificationInbox: (
@@ -1190,7 +1184,7 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	AppearanceSettings: (
 		<Zoom factor={0.55}>
-			<AppearanceSettings w={480} value={{ colorScheme: "light", density: "default" }} onChange={noop} />
+			<AppearanceSettings w={480} value={{ colorScheme: "light" }} onChange={noop} />
 		</Zoom>
 	),
 	WorkspacePicker: (
@@ -1263,7 +1257,7 @@ const componentPreviews: Record<string, ReactNode> = {
 			secret="JBSWY3DPEHPK3PXP"
 			onVerify={noop}
 		>
-			<Button variant="filled">Set up two-factor authentication</Button>
+			<Button>Set up two-factor authentication</Button>
 		</MfaSetup>
 	),
 	RecoveryCodes: (
@@ -1550,9 +1544,7 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	),
 	InviteMembers: (
 		<InviteMembers roles={[{ value: "member", label: "Member" }]} defaultRole="member" members={[]} onSubmit={noop}>
-			<Button variant="filled" leftSection={<IconUserPlus size="1em" />}>
-				Invite members
-			</Button>
+			<Button leftSection={<IconUserPlus size="1em" />}>Invite members</Button>
 		</InviteMembers>
 	),
 	MembersTable: (
@@ -1602,9 +1594,7 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	),
 	CreateApiKey: (
 		<CreateApiKey scopes={apiScopes} onCreate={() => ({ secret: "" })}>
-			<Button variant="filled" leftSection={<IconKey size="1em" />}>
-				Create key
-			</Button>
+			<Button leftSection={<IconKey size="1em" />}>Create key</Button>
 		</CreateApiKey>
 	),
 	InvoicesTable: (
@@ -1631,9 +1621,7 @@ const saasKitPreviews: Record<string, ReactNode> = {
 	),
 	CreateWebhook: (
 		<CreateWebhook eventTypes={[]} onCreate={noop}>
-			<Button variant="filled" leftSection={<IconPlus size="1em" />}>
-				Add endpoint
-			</Button>
+			<Button leftSection={<IconPlus size="1em" />}>Add endpoint</Button>
 		</CreateWebhook>
 	),
 	WebhookDeliveries: (

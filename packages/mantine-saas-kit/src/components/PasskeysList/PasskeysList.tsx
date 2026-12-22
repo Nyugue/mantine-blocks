@@ -23,6 +23,7 @@ import {
 	formatDate,
 	formatRelative,
 	ListRow,
+	TruncatedText,
 	useAsyncAction,
 	useFormatSettings,
 	useNow,
@@ -184,7 +185,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 					{passkeys.map((passkey) => (
 						<Box key={passkey.id} role="listitem" px="md" py="sm" {...getStyles("row")}>
 							<ListRow
-								label={passkey.name}
+								label={<TruncatedText value={passkey.name} mode="middle" monospace={false} display="grid" />}
 								description={describe(passkey)}
 								leftSection={
 									<ThemeIcon variant="light" color="neutral" size="lg" radius="md">

@@ -79,6 +79,17 @@ const defaultProps = {
 
 const all = "\0all";
 
+// As wide as the longest name, from the switcher's width up to the dropdown's `maw`, so names that share a start read in full
+const atLeastTarget = {
+	flip: true,
+	shift: true,
+	size: {
+		apply: ({ rects, elements }: { rects: { reference: { width: number } }; elements: { floating: HTMLElement } }) => {
+			elements.floating.style.minWidth = `${rects.reference.width}px`;
+		},
+	},
+};
+
 export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	"use memo";
 
@@ -183,9 +194,9 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	};
 
 	const avatar = current ? (
-		<EntityAvatar entity={current} size="md" radius="sm" />
+		<EntityAvatar entity={current} size="sm" radius="sm" />
 	) : (
-		<Avatar size="md" radius="sm">
+		<Avatar size="sm" radius="sm">
 			{withAll && <IconStack2 size="1.1em" aria-hidden />}
 		</Avatar>
 	);
@@ -236,11 +247,12 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 			<Combobox
 				store={combobox}
 				position={collapsed ? "right-start" : "bottom-start"}
-				width={collapsed ? "16rem" : "target"}
+				width="max-content"
+				middlewares={collapsed ? undefined : atLeastTarget}
 				onOptionSubmit={pick}
 			>
 				<Combobox.Target targetType="button">{target}</Combobox.Target>
-				<Combobox.Dropdown>
+				<Combobox.Dropdown miw={collapsed ? "16rem" : undefined} maw="min(24rem, calc(100vw - 2rem))">
 					{searchable && (
 						<Combobox.Search
 							value={search}

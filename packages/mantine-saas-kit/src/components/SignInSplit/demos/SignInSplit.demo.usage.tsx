@@ -10,7 +10,7 @@ function Demo() {
 		<SignInSplit
 			mih={560}
 			logo={
-				<Text fw={700} size="lg">
+				<Text fw={600} size="lg">
 					Northwind Analytics
 				</Text>
 			}
@@ -51,7 +51,7 @@ function Demo() {
     <SignInSplit
       mih={560}
       logo={
-        <Text fw={700} size="lg">
+        <Text fw={600} size="lg">
           Northwind Analytics
         </Text>
       }

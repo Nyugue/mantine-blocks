@@ -18,6 +18,8 @@
 	flex-direction: column;
 	gap: var(--mantine-spacing-xs);
 	min-height: calc(7.5rem * var(--mantine-scale));
+	/* A long column scrolls its cards under its header, within the viewport */
+	max-height: max(calc(20rem * var(--mantine-scale)), 100dvh - calc(10rem * var(--mantine-scale)));
 	padding: var(--mantine-spacing-xs);
 	border-radius: var(--mantine-radius-default);
 	outline: 2px dashed transparent;
@@ -38,7 +40,19 @@
 	padding: calc(var(--mantine-spacing-xs) / 2) calc(var(--mantine-spacing-xs) / 2) 0;
 }
 
+.cards {
+	display: flex;
+	flex-direction: column;
+	gap: var(--mantine-spacing-xs);
+	min-height: 0;
+	overflow-y: auto;
+	/* Room for a card's focus ring */
+	margin: calc(-0.25rem * var(--mantine-scale));
+	padding: calc(0.25rem * var(--mantine-scale));
+}
+
 .card {
+	overflow-wrap: anywhere;
 	cursor: grab;
 
 	&:focus-visible {

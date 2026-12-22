@@ -7,6 +7,7 @@ import {
 	SegmentedControl,
 	type StylesApiProps,
 	Table,
+	Text,
 	useProps,
 	useStyles,
 } from "@mantine/core";
@@ -15,6 +16,7 @@ import { Locked } from "mantine-blocks";
 import type { ApiScope, ApiScopeAccess, ApiScopesValue } from "../../shared/apiKeys";
 import { GroupedRows } from "../../shared/CheckMatrix";
 import classes from "../../shared/CheckMatrix.module.css";
+import { SearchInput, useListSearch } from "../../shared/search";
 
 export type ApiScopesPickerStylesNames = "root" | "table" | "group" | "row" | "label" | "control";
 
@@ -36,6 +38,14 @@ export interface ApiScopesPickerProps
 	writeLabel?: string;
 	/** Accessible name of a scope's choices @default (scope) => `${scope} access` */
 	accessLabel?: (scope: string) => string;
+	/** Accessible name of the choices in a group's row, which set every scope of the group @default (group) => `All ${group} scopes` */
+	groupAccessLabel?: (group: string) => string;
+	/** Adds a search box over the scopes @default true from 8 scopes */
+	searchable?: boolean;
+	/** @default "Search scopes" */
+	searchPlaceholder?: string;
+	/** @default "No scope matches" */
+	nothingFoundLabel?: string;
 }
 
 export type ApiScopesPickerFactory = Factory<{
@@ -49,9 +59,17 @@ const defaultProps = {
 	readLabel: "Read",
 	writeLabel: "Read and write",
 	accessLabel: (scope: string) => `${scope} access`,
+	groupAccessLabel: (group: string) => `All ${group} scopes`,
+	searchPlaceholder: "Search scopes",
+	nothingFoundLabel: "No scope matches",
 } satisfies Partial<ApiScopesPickerProps>;
 
 const noAccess: ApiScopesValue = {};
+
+const accesses: ApiScopeAccess[] = ["none", "read", "write"];
+
+/** The access a scope takes when its group is set to `access`: read for a read-only scope set to write */
+const cappedAt = (scope: ApiScope, access: ApiScopeAccess) => (access === "write" && scope.readOnly ? "read" : access);
 
 export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 	"use memo";
@@ -67,6 +85,10 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 		readLabel,
 		writeLabel,
 		accessLabel,
+		groupAccessLabel,
+		searchable,
+		searchPlaceholder,
+		nothingFoundLabel,
 		classNames,
 		className,
 		style,
@@ -92,10 +114,54 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 
 	const [current, setCurrent] = useUncontrolled({ value, defaultValue, finalValue: noAccess, onChange });
 
+	const search = useListSearch(scopes, (scope) => `${scope.label} ${scope.group ?? ""}`, searchable);
+
+	const choices = (writable: boolean) => [
+		{ value: "none", label: noneLabel },
+		{ value: "read", label: readLabel },
+		...(writable ? [{ value: "write", label: writeLabel }] : []),
+	];
+
+	const groupControl = (group: string, groupScopes: ApiScope[]) => {
+		const open = groupScopes.filter((scope) => !scope.disabledReason);
+		const shared = accesses.find((access) =>
+			open.every((scope) => (current[scope.value] ?? "none") === cappedAt(scope, access)),
+		);
+
+		return (
+			<Table.Td>
+				{open.length > 0 && (
+					<SegmentedControl
+						fullWidth
+						aria-label={groupAccessLabel(group)}
+						readOnly={readOnly}
+						value={shared ?? ""}
+						onChange={(access) =>
+							setCurrent({
+								...current,
+								...Object.fromEntries(open.map((scope) => [scope.value, cappedAt(scope, access as ApiScopeAccess)])),
+							})
+						}
+						data={choices(open.some((scope) => !scope.readOnly))}
+						{...getStyles("control")}
+					/>
+				)}
+			</Table.Td>
+		);
+	};
+
 	return (
 		<Box {...getStyles("root")} {...others}>
+			{search.searchable && (
+				<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} mb="xs" />
+			)}
+			{search.matches.length === 0 && (
+				<Text size="sm" c="dimmed" py="xs">
+					{nothingFoundLabel}
+				</Text>
+			)}
 			<Table {...getStyles("table")}>
-				<GroupedRows rows={scopes} span={2} groupStyles={getStyles("group")}>
+				<GroupedRows rows={search.matches} span={2} groupStyles={getStyles("group")} renderGroupCells={groupControl}>
 					{(scope) => (
 						<Table.Tr key={scope.value} {...getStyles("row")}>
 							<Table.Th scope="row" fw="normal" {...getStyles("label")}>
@@ -109,11 +175,7 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 									disabled={Boolean(scope.disabledReason)}
 									value={current[scope.value] ?? "none"}
 									onChange={(access) => setCurrent({ ...current, [scope.value]: access as ApiScopeAccess })}
-									data={[
-										{ value: "none", label: noneLabel },
-										{ value: "read", label: readLabel },
-										...(scope.readOnly ? [] : [{ value: "write", label: writeLabel }]),
-									]}
+									data={choices(!scope.readOnly)}
 									{...getStyles("control")}
 								/>
 							</Table.Td>

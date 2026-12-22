@@ -123,7 +123,7 @@ export const Panel = factory<PanelFactory>((_props) => {
 					<div {...getStyles("header")}>
 						{header ?? (
 							<>
-								<Title order={2} size={scrollable ? "h6" : "h5"} {...getStyles("title")}>
+								<Title order={2} size="h6" {...getStyles("title")}>
 									{title}
 								</Title>
 								{description && (

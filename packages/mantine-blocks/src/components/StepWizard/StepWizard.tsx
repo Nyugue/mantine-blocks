@@ -10,6 +10,7 @@ import {
 	useProps,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
+import clsx from "clsx";
 import {
 	Children,
 	type FormEvent,
@@ -62,6 +63,8 @@ export interface StepWizardProps
 	finishLabel?: string;
 	/** Shown when a step or the finish throws something other than an `Error` @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
+	/** Wraps the steps onto more rows, where by default they scroll in one @default false */
+	wrap?: boolean;
 }
 
 export type StepWizardFactory = Factory<{
@@ -75,6 +78,7 @@ const defaultProps = {
 	nextLabel: "Next",
 	finishLabel: "Finish",
 	errorMessage: "That didn't work. Try again.",
+	wrap: false,
 } satisfies Partial<StepWizardProps>;
 
 export const StepWizard = factory<StepWizardFactory>((_props) => {
@@ -115,6 +119,20 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 	const finished = active >= steps.length;
 	const last = active === steps.length - 1;
 
+	// Many steps scroll in their row: the current one comes into view
+	useEffect(() => {
+		const step = document.getElementById(`${id}-label-${active}`)?.closest<HTMLElement>("[role=listitem] > *");
+		const row = step?.closest<HTMLElement>("[role=list]");
+
+		if (!step || !row || row.scrollWidth <= row.clientWidth) {
+			return;
+		}
+
+		const stepBox = step.getBoundingClientRect();
+		const rowBox = row.getBoundingClientRect();
+
+		row.scrollBy({ left: stepBox.left - rowBox.left - (rowBox.width - stepBox.width) / 2 });
+	}, [id, active]);
 	useEffect(() => {
 		if (shownStep.current === active) {
 			return;
@@ -197,6 +215,7 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 			onStepClick={finished ? undefined : (step) => !pending && go(step)}
 			allowNextStepsSelect={false}
 			{...others}
+			className={clsx(classes.root, others.className)}
 			renderRoot={({ children: stepper, ...root }) => (
 				<form {...root} noValidate onSubmit={submit}>
 					{stepper}

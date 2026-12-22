@@ -7,17 +7,37 @@
 
 /* The default variant's line, which a scrolled `::before` would leave behind */
 .list[data-orientation="horizontal"][data-variant="default"]:not([data-inverted]) {
-	box-shadow: inset 0 -2px 0 var(--tab-border-color);
+	box-shadow: inset 0 -1px 0 var(--tab-border-color);
 
 	&::before {
 		display: none;
 	}
 }
 
-.list[data-orientation="horizontal"] > .tab {
+.list[data-orientation="horizontal"] .tab {
 	flex-shrink: 0;
 
 	&:focus-visible {
 		outline-offset: -2px;
+	}
+}
+
+/* Pills are ghosts, and the active one takes a default button's surface, as Linear's views */
+.list[data-variant="pills"] {
+	--tabs-color: var(--mantine-color-default);
+	--tabs-text-color: var(--mantine-color-text);
+	--tab-hover-color: var(--mantine-color-default-hover);
+}
+
+.tab[data-variant="pills"] {
+	--tab-color: var(--mantine-color-dimmed);
+
+	&:not([data-disabled]):hover {
+		--tab-color: var(--mantine-color-text);
+	}
+
+	/* Its ring is inside it, since the list's scroll clips what's beyond */
+	&[data-active] {
+		box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
 	}
 }

@@ -103,13 +103,13 @@ const defaultProps = {
 	unknownVariableLabel: (name: string) => `No variable is called @${name}`,
 } satisfies Partial<CommandPaletteProps>;
 
-const links = (items: SidebarNavItem[], within: string[]): { item: SidebarNavItem; within: string[] }[] =>
+const links = (items: SidebarNavItem[], parents: string[]): { item: SidebarNavItem; parents: string[] }[] =>
 	items.flatMap((item) => {
 		if (item.items) {
-			return links(item.items, [...within, item.label]);
+			return links(item.items, [...parents, item.label]);
 		}
 
-		return item.href ? [{ item, within }] : [];
+		return item.href ? [{ item, parents }] : [];
 	});
 
 const matches = (query: string, ...texts: (string | string[] | undefined)[]) => {
@@ -216,9 +216,9 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 	const firstRecord = selected === -1 && !calculating ? options[0] : undefined;
 
 	const places = (navigation ?? []).flatMap((section) =>
-		links(section.items, section.label ? [section.label] : [])
-			.filter(({ item, within }) => matches(trimmed, item.label, within, item.keywords))
-			.map(({ item }) => item),
+		links(section.items, []).filter(({ item, parents }) =>
+			matches(trimmed, item.label, section.label, parents, item.keywords),
+		),
 	);
 	const groups = byGroup(
 		actions.filter((action) => matches(trimmed, action.label, action.description, action.group, action.keywords)),
@@ -342,10 +342,11 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 
 					{places.length > 0 && !calculating && (
 						<Spotlight.ActionsGroup label={navigationLabel}>
-							{places.map((item) => (
+							{places.map(({ item, parents }) => (
 								<Spotlight.Action
 									key={item.href}
 									label={item.label}
+									description={parents.join(" › ") || undefined}
 									leftSection={item.icon}
 									rightSection={item.shortcut && <ShortcutHint keys={item.shortcut} separator={thenLabel} />}
 									{...{ renderRoot: linkRoot(Link, item) }}

@@ -66,7 +66,7 @@ function Demo() {
           Focus the list and press j, k or r. Press ? for every shortcut.
         </Text>
         <ShortcutsDialog>
-          <Button size="xs">
+          <Button>
             Keyboard shortcuts
           </Button>
         </ShortcutsDialog>
@@ -133,7 +133,7 @@ function Demo() {
 					Focus the list and press j, k or r. Press ? for every shortcut.
 				</Text>
 				<ShortcutsDialog>
-					<Button size="xs">Keyboard shortcuts</Button>
+					<Button>Keyboard shortcuts</Button>
 				</ShortcutsDialog>
 			</Group>
 			<FailedPayments withAmounts={withAmounts} />

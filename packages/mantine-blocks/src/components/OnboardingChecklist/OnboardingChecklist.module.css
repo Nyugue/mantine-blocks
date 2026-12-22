@@ -11,6 +11,12 @@
 	align-items: flex-start;
 }
 
+/* A step's label wraps, so the end that tells it apart, such as the address being verified, stays */
+.steps .stepText {
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+
 .icon {
 	display: flex;
 	color: var(--mantine-color-dimmed);

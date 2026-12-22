@@ -37,8 +37,8 @@ function Demo() {
           <Group justify="space-between">
             <Title order={3} size="h4">{review.customer}</Title>
             <Group gap="xs">
-              <Button size="xs">Ask for a document</Button>
-              <Button variant="filled" size="xs">Approve</Button>
+              <Button>Ask for a document</Button>
+              <Button variant="filled">Approve</Button>
             </Group>
           </Group>
           <RecordDetails>
@@ -115,10 +115,8 @@ function Demo() {
 							{review.customer}
 						</Title>
 						<Group gap="xs">
-							<Button size="xs">Ask for a document</Button>
-							<Button variant="filled" size="xs">
-								Approve
-							</Button>
+							<Button>Ask for a document</Button>
+							<Button variant="filled">Approve</Button>
 						</Group>
 					</Group>
 					<RecordDetails>

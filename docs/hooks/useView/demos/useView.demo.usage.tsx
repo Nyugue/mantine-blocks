@@ -93,7 +93,6 @@ function Workspaces() {
         </Text>
         <Group gap="xs">
           <Button
-            size="xs"
             onClick={() =>
               update({
                 where: { field: "plan", operator: "isAnyOf", value: ["business"] },
@@ -104,7 +103,7 @@ function Workspaces() {
           >
             Largest business workspaces
           </Button>
-          <Button size="xs" onClick={reset}>
+          <Button onClick={reset}>
             Reset
           </Button>
         </Group>
@@ -193,7 +192,6 @@ function Workspaces() {
 				</Text>
 				<Group gap="xs">
 					<Button
-						size="xs"
 						onClick={() =>
 							update({
 								where: { field: "plan", operator: "isAnyOf", value: ["business"] },
@@ -204,9 +202,7 @@ function Workspaces() {
 					>
 						Largest business workspaces
 					</Button>
-					<Button size="xs" onClick={reset}>
-						Reset
-					</Button>
+					<Button onClick={reset}>Reset</Button>
 				</Group>
 			</Group>
 		</Stack>

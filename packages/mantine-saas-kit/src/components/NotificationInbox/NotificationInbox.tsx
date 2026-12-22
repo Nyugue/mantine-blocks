@@ -13,9 +13,9 @@ import {
 	Group,
 	Loader,
 	Menu,
-	SegmentedControl,
 	Stack,
 	type StylesApiProps,
+	Tabs,
 	Text,
 	Tooltip,
 	UnstyledButton,
@@ -51,6 +51,7 @@ import {
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic, useState } from "react";
 import { RowList } from "../../shared/RowList";
+import { useFirstSlice } from "../../shared/slice";
 import classes from "./NotificationInbox.module.css";
 
 export interface InboxNotification {
@@ -111,7 +112,7 @@ export interface NotificationInboxProps
 	undoLabel?: string;
 	/** More notifications come after these */
 	hasMore?: boolean;
-	/** Loads the next ones when the end of the list scrolls into view, or from its button. It may be async. */
+	/** Loads the next ones when the end of the list scrolls into view, or from its button. It may be async. Without it, the inbox draws its notifications 50 at a time as they scroll into view. */
 	onLoadMore?: () => unknown;
 	/** Which notifications show */
 	filter?: NotificationInboxFilter;
@@ -425,7 +426,6 @@ function NotificationDetail({
 					{onReadChange && (
 						<Tooltip label={readLabel}>
 							<ActionIcon
-								size="input-xs"
 								aria-label={readLabel}
 								disabled={pending}
 								onClick={() => run(() => onReadChange(notification, !read))}
@@ -436,12 +436,7 @@ function NotificationDetail({
 					)}
 					{onArchive && (
 						<Tooltip label={archiveLabel}>
-							<ActionIcon
-								size="input-xs"
-								aria-label={archiveLabel}
-								disabled={pending}
-								onClick={() => archive(onArchive)}
-							>
+							<ActionIcon aria-label={archiveLabel} disabled={pending} onClick={() => archive(onArchive)}>
 								<IconArchive size="1rem" aria-hidden />
 							</ActionIcon>
 						</Tooltip>
@@ -534,6 +529,8 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 	const newest = notifications.toSorted((first, second) => time(second) - time(first));
 	const visible =
 		shown === "unread" ? newest.filter((notification) => !notification.read || notification.id === openedId) : newest;
+	const firstSlice = useFirstSlice(visible);
+	const page = onLoadMore ? { items: visible, hasMore, onLoadMore } : firstSlice;
 	const unreadCount = notifications.filter((notification) => !notification.read).length;
 	const hasUnread = unreadCount > 0;
 
@@ -591,17 +588,15 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 
 	const toolbar = (
 		<Group justify="space-between" gap="xs" {...getStyles("header")}>
-			<SegmentedControl
-				aria-label={filterLabel}
-				data={[
-					{ value: "all", label: allLabel },
-					{ value: "unread", label: unreadCount > 0 ? unreadCountLabel(unreadCount) : unreadLabel },
-				]}
-				value={shown}
-				onChange={(value) => setShown(value as NotificationInboxFilter)}
-			/>
+			<Tabs value={shown} onChange={(value) => value && setShown(value as NotificationInboxFilter)}>
+				<Tabs.List aria-label={filterLabel}>
+					<Tabs.Tab value="all">{allLabel}</Tabs.Tab>
+					<Tabs.Tab value="unread">{unreadCount > 0 ? unreadCountLabel(unreadCount) : unreadLabel}</Tabs.Tab>
+				</Tabs.List>
+			</Tabs>
 			{onMarkAllRead && (
 				<Button
+					variant="subtle"
 					leftSection={<IconChecks size="1.1em" aria-hidden />}
 					loading={readAll.pending}
 					disabled={!hasUnread}
@@ -617,7 +612,7 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 		if (renderDetails) {
 			return (
 				<SplitView
-					items={visible}
+					items={page.items}
 					value={openedId}
 					onChange={open}
 					renderItem={(notification) => (
@@ -638,8 +633,8 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 						/>
 					)}
 					emptyList={empty}
-					hasMore={hasMore}
-					onLoadMore={onLoadMore}
+					hasMore={page.hasMore}
+					onLoadMore={page.onLoadMore}
 					errorMessage={errorMessage}
 					header={toolbar}
 					withBorder={withBorder}
@@ -671,10 +666,11 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 
 		return (
 			<InfiniteFeed
-				items={visible}
-				hasMore={hasMore}
-				onLoadMore={onLoadMore}
+				items={page.items}
+				hasMore={page.hasMore}
+				onLoadMore={page.onLoadMore}
 				errorMessage={errorMessage}
+				className={classes.feed}
 				renderGroup={(items) =>
 					items.length > 0 && (
 						<RowList withBorder={withBorder} {...getStyles("list")}>

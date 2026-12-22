@@ -6,10 +6,11 @@ import {
 	NativeSelect,
 	type NativeSelectProps,
 	Popover,
+	Tooltip,
 	UnstyledButton,
 } from "@mantine/core";
 import { IconLock, IconX } from "@tabler/icons-react";
-import { createContext, type ReactNode, use, useState } from "react";
+import { createContext, type ReactNode, type SyntheticEvent, use, useState } from "react";
 import type { FilterOperator, FilterValue } from "../core/filters";
 import { ConditionSlotContext, useFieldCondition } from "./filterScope";
 import classes from "./filterShell.module.css";
@@ -76,6 +77,9 @@ export function FilterShell<Operator extends string>({
 	const onAddedDone = use(AddedChipContext);
 	const lockedLabel = use(LockedChipContext);
 	const slot = use(ConditionSlotContext);
+
+	const labelTooltip = useCutTooltip(label);
+
 	const valued = menu === undefined || takesValue(menu.value);
 	const input = valued
 		? children
@@ -118,7 +122,11 @@ export function FilterShell<Operator extends string>({
 				}
 			}}
 		>
-			<span {...getStyles("label", { className: classes.chipLabel })}>{label}</span>
+			<Tooltip {...labelTooltip.tooltip}>
+				<span {...getStyles("label", { className: classes.chipLabel })} {...labelTooltip.handlers}>
+					{label}
+				</span>
+			</Tooltip>
 			{menu && chipOperator(menu, getStyles)}
 			{valued && chipValue}
 			{lockedLabel === null ? (
@@ -151,7 +159,7 @@ const menuClassNames = {
 	section: { root: classes.fill, wrapper: classes.fill, input: `${classes.operator} ${classes.section}` },
 	chip: { root: classes.fill, wrapper: classes.fill, input: `${classes.operator} ${classes.chipSelect}` },
 	chipValue: {
-		root: classes.fill,
+		root: `${classes.fill} ${classes.chipField}`,
 		wrapper: classes.fill,
 		input: `${classes.operator} ${classes.chipSelect} ${classes.chipValue}`,
 	},
@@ -225,6 +233,24 @@ export function chipOperator<Operator extends string>(menu: OperatorMenuProps<Op
 	);
 }
 
+/** Shows a chip's whole label or value in a tooltip while it is cut short and pointed at or focused */
+function useCutTooltip(text: string) {
+	const [opened, setOpened] = useState(false);
+
+	const show = (event: SyntheticEvent<HTMLElement>) => {
+		const element = event.currentTarget.querySelector<HTMLElement>(`.${classes.chipText}`) ?? event.currentTarget;
+
+		setOpened(element.scrollWidth > element.clientWidth);
+	};
+
+	const hide = () => setOpened(false);
+
+	return {
+		tooltip: { label: text, opened, multiline: true, maw: 360, withArrow: true, style: { wordBreak: "break-word" } },
+		handlers: { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide },
+	} as const;
+}
+
 export function ChipDropdown({
 	label,
 	text,
@@ -232,20 +258,25 @@ export function ChipDropdown({
 	children,
 }: {
 	label: string;
-	text: ReactNode;
+	text: string;
 	getStyles: FilterGetStyles;
 	children: ReactNode;
 }) {
 	const added = use(AddedChipContext) !== null;
 
+	const { tooltip, handlers } = useCutTooltip(text);
+
 	return (
 		<Popover position="bottom-start" shadow="md" trapFocus withinPortal={false} defaultOpened={added}>
 			<Popover.Target>
 				<UnstyledButton
-					{...getStyles("value", { className: `${classes.chipButton} ${classes.chipValue}` })}
+					{...getStyles("value", { className: `${classes.chipButton} ${classes.chipValue} ${classes.chipField}` })}
 					aria-label={text ? undefined : label}
+					{...handlers}
 				>
-					{text || "…"}
+					<Tooltip {...tooltip}>
+						<span className={classes.chipText}>{text || "…"}</span>
+					</Tooltip>
 				</UnstyledButton>
 			</Popover.Target>
 			<Popover.Dropdown>{children}</Popover.Dropdown>
@@ -254,18 +285,22 @@ export function ChipDropdown({
 }
 
 export function ChipRange({ getStyles, children }: { getStyles: FilterGetStyles; children: ReactNode }) {
-	return <span {...getStyles("range", { className: classes.chipRange })}>{children}</span>;
+	return <span {...getStyles("range", { className: `${classes.chipRange} ${classes.chipField}` })}>{children}</span>;
 }
 
 export function useChipInput(text: string) {
 	const added = use(AddedChipContext) !== null;
+
+	const { tooltip, handlers } = useCutTooltip(text);
 
 	return {
 		variant: "unstyled" as const,
 		size: "xs" as const,
 		autoFocus: added,
 		w: `calc(${Math.max(text.length, 3) + 1}ch + 2 * var(--mantine-spacing-xs))`,
-		classNames: { root: classes.fill, wrapper: classes.fill, input: classes.chipInput },
+		classNames: { root: `${classes.fill} ${classes.chipField}`, wrapper: classes.fill, input: classes.chipInput },
+		inputContainer: (input: ReactNode) => <Tooltip {...tooltip}>{input}</Tooltip>,
+		...handlers,
 	};
 }
 

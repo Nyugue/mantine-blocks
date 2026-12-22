@@ -24,6 +24,7 @@ import {
 } from "../../core/filters";
 import { FieldFilter, filterOf, useFieldTypes } from "../../shared/fieldTypes";
 import { ConditionSlotContext, useFilterScope } from "../../shared/filterScope";
+import classes from "./AdvancedFilterBuilder.module.css";
 
 export type AdvancedFilterBuilderStylesNames =
 	| "root"
@@ -188,13 +189,12 @@ function Rows({ group, onChange, nested, fields, newCondition, blank, labels, ge
 								<Group justify="space-between" {...getStyles("actions")}>
 									<Button
 										variant="subtle"
-										size="xs"
 										leftSection={<IconPlus size="1em" aria-hidden />}
 										onClick={() => setChild(index, append(node, blank()))}
 									>
 										{labels.addConditionLabel}
 									</Button>
-									<Button variant="subtle" size="xs" onClick={() => setChild(index, undefined)}>
+									<Button variant="subtle" onClick={() => setChild(index, undefined)}>
 										{labels.removeGroupLabel}
 									</Button>
 								</Group>
@@ -264,7 +264,7 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 
 	const getStyles = useStyles<AdvancedFilterBuilderFactory>({
 		name: "AdvancedFilterBuilder",
-		classes: {},
+		classes,
 		props,
 		classNames,
 		styles,
@@ -313,7 +313,6 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 			<Group gap="xs" {...getStyles("actions")}>
 				<Button
 					variant="subtle"
-					size="xs"
 					leftSection={<IconPlus size="1em" aria-hidden />}
 					onClick={() => setRoot(append(root, blank()))}
 				>
@@ -321,7 +320,6 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 				</Button>
 				<Button
 					variant="subtle"
-					size="xs"
 					leftSection={<IconPlus size="1em" aria-hidden />}
 					onClick={() => setRoot(append(root, { or: [blank()] }))}
 				>
@@ -332,4 +330,5 @@ export const AdvancedFilterBuilder = factory<AdvancedFilterBuilderFactory>((_pro
 	);
 });
 
+AdvancedFilterBuilder.classes = classes;
 AdvancedFilterBuilder.displayName = "mantine-blocks/AdvancedFilterBuilder";

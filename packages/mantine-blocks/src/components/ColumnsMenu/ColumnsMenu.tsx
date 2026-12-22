@@ -12,6 +12,7 @@ import {
 	Popover,
 	Stack,
 	type StylesApiProps,
+	Text,
 	UnstyledButton,
 	useProps,
 	useResolvedStylesApi,
@@ -23,6 +24,7 @@ import type { DataTableColumn } from "mantine-datatable";
 import { type ReactNode, useId, useState } from "react";
 import { flushSync } from "react-dom";
 import { columnTitle, useColumnLayout } from "../../shared/columnLayout";
+import { ListScrollArea, ListSearchInput, useListSearch } from "../../shared/longLists";
 
 export type ColumnsMenuStylesNames = ButtonStylesNames | "list" | "item" | "handle" | "reset";
 
@@ -41,6 +43,10 @@ export interface ColumnsMenuProps
 	moveHint?: string;
 	/** Announced after a move @default (column, position, count) => `${column} moved to position ${position} of ${count}` */
 	movedLabel?: (column: string, position: number, count: number) => string;
+	/** Placeholder and accessible name of the search over more than 7 columns @default "Search columns" */
+	searchPlaceholder?: string;
+	/** Shown when the search matches no column @default "No column matches" */
+	nothingFoundLabel?: string;
 }
 
 export type ColumnsMenuFactory = Factory<{
@@ -57,6 +63,8 @@ const defaultProps = {
 	moveHint: "Drag, or press the up and down arrow keys",
 	movedLabel: (column: string, position: number, count: number) =>
 		`${column} moved to position ${position} of ${count}`,
+	searchPlaceholder: "Search columns",
+	nothingFoundLabel: "No column matches",
 } satisfies Partial<ColumnsMenuProps>;
 
 export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
@@ -70,6 +78,8 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 		moveLabel,
 		moveHint,
 		movedLabel,
+		searchPlaceholder,
+		nothingFoundLabel,
 		classNames,
 		className,
 		style,
@@ -119,6 +129,9 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 	const movable = items.filter(({ column }) => column.draggable !== false).map(({ accessor }) => accessor);
 	const lastVisible = items.filter(({ accessor }) => visible(accessor)).length === 1;
 
+	const search = useListSearch(items, (item) => item.title);
+	const unfiltered = search.matching.length === items.length;
+
 	const isDefault =
 		layout.columnsOrder.join() === columns.map((column) => String(column.accessor)).join() &&
 		columns.every((column) => visible(String(column.accessor)) === (column.defaultToggle ?? true));
@@ -142,7 +155,6 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 		<Popover position="bottom-end" shadow="md" trapFocus>
 			<Popover.Target>
 				<Button
-					size="xs"
 					leftSection={<IconColumns3 size="1em" aria-hidden />}
 					classNames={resolvedClassNames}
 					styles={resolvedStyles}
@@ -159,97 +171,109 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 				<VisuallyHidden id={hintId}>{moveHint}</VisuallyHidden>
 				<VisuallyHidden aria-live="polite">{announcement}</VisuallyHidden>
 
-				<Stack gap={0} {...getStyles("list")}>
-					{items.map(({ accessor, column, title }) => {
-						const canMove = movable.includes(accessor);
-						const shown = visible(accessor);
+				{search.searchable && (
+					<ListSearchInput label={searchPlaceholder} value={search.query} onChange={search.setQuery} mb="xs" />
+				)}
 
-						return (
-							<Group
-								key={accessor}
-								gap="xs"
-								wrap="nowrap"
-								p="calc(var(--mantine-spacing-xs) / 2)"
-								bdrs="sm"
-								bg={over === accessor && dragged !== accessor ? "var(--mantine-color-default-hover)" : undefined}
-								opacity={dragged === accessor ? 0.5 : undefined}
-								draggable={canMove}
-								onDragStart={(event) => {
-									event.dataTransfer.effectAllowed = "move";
-									event.dataTransfer.setData("text/plain", accessor);
-									setDragged(accessor);
-								}}
-								onDragOver={(event) => {
-									if (!dragged || !canMove) {
-										return;
-									}
+				<ListScrollArea scrollable={search.searchable}>
+					<Stack gap={0} {...getStyles("list")}>
+						{search.matching.map(({ accessor, column, title }) => {
+							const canMove = unfiltered && movable.includes(accessor);
+							const shown = visible(accessor);
 
-									event.preventDefault();
-									setOver(accessor);
-								}}
-								onDragLeave={() => setOver((current) => (current === accessor ? null : current))}
-								onDrop={(event) => {
-									event.preventDefault();
+							return (
+								<Group
+									key={accessor}
+									gap="xs"
+									wrap="nowrap"
+									p="calc(var(--mantine-spacing-xs) / 2)"
+									bdrs="sm"
+									bg={over === accessor && dragged !== accessor ? "var(--mantine-color-default-hover)" : undefined}
+									opacity={dragged === accessor ? 0.5 : undefined}
+									draggable={canMove}
+									onDragStart={(event) => {
+										event.dataTransfer.effectAllowed = "move";
+										event.dataTransfer.setData("text/plain", accessor);
+										setDragged(accessor);
+									}}
+									onDragOver={(event) => {
+										if (!dragged || !canMove) {
+											return;
+										}
 
-									const source = items.find((item) => item.accessor === dragged);
+										event.preventDefault();
+										setOver(accessor);
+									}}
+									onDragLeave={() => setOver((current) => (current === accessor ? null : current))}
+									onDrop={(event) => {
+										event.preventDefault();
 
-									if (source && source.accessor !== accessor) {
-										move(source.accessor, accessor, source.title);
-									}
-								}}
-								onDragEnd={() => {
-									setDragged(null);
-									setOver(null);
-								}}
-								{...getStyles("item")}
-							>
-								{canMove ? (
-									<UnstyledButton
-										aria-label={moveLabel(title)}
-										aria-describedby={hintId}
-										c="dimmed"
-										display="flex"
-										{...getStyles("handle", { style: { cursor: "grab" } })}
-										onKeyDown={(event) => {
-											if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
-												return;
-											}
+										const source = items.find((item) => item.accessor === dragged);
 
-											event.preventDefault();
+										if (source && source.accessor !== accessor) {
+											move(source.accessor, accessor, source.title);
+										}
+									}}
+									onDragEnd={() => {
+										setDragged(null);
+										setOver(null);
+									}}
+									{...getStyles("item")}
+								>
+									{canMove ? (
+										<UnstyledButton
+											aria-label={moveLabel(title)}
+											aria-describedby={hintId}
+											c="dimmed"
+											display="flex"
+											{...getStyles("handle", { style: { cursor: "grab" } })}
+											onKeyDown={(event) => {
+												if (event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+													return;
+												}
 
-											const target = movable[movable.indexOf(accessor) + (event.key === "ArrowUp" ? -1 : 1)];
+												event.preventDefault();
 
-											if (!target) {
-												return;
-											}
+												const target = movable[movable.indexOf(accessor) + (event.key === "ArrowUp" ? -1 : 1)];
 
-											const handle = event.currentTarget;
+												if (!target) {
+													return;
+												}
 
-											flushSync(() => move(accessor, target, title));
-											handle.focus();
-										}}
-									>
-										<IconGripVertical size="1em" aria-hidden />
-									</UnstyledButton>
-								) : (
-									<Box w="1em" />
-								)}
+												const handle = event.currentTarget;
 
-								<Checkbox
-									label={column.title ?? title}
-									checked={shown}
-									disabled={column.toggleable === false || (lastVisible && shown)}
-									onChange={() => layout.toggle(accessor)}
-								/>
-							</Group>
-						);
-					})}
-				</Stack>
+												flushSync(() => move(accessor, target, title));
+												handle.focus();
+											}}
+										>
+											<IconGripVertical size="1em" aria-hidden />
+										</UnstyledButton>
+									) : (
+										<Box w="1em" />
+									)}
+
+									<Checkbox
+										label={column.title ?? title}
+										checked={shown}
+										disabled={column.toggleable === false || (lastVisible && shown)}
+										onChange={() => layout.toggle(accessor)}
+									/>
+								</Group>
+							);
+						})}
+					</Stack>
+				</ListScrollArea>
+
+				{search.matching.length === 0 && (
+					<Text size="sm" c="dimmed" p="calc(var(--mantine-spacing-xs) / 2)">
+						{nothingFoundLabel}
+					</Text>
+				)}
 
 				{!isDefault && (
 					<>
 						<Divider my="xs" />
-						<Button variant="subtle" size="xs" onClick={layout.reset} {...getStyles("reset")}>
+						<Button variant="subtle" onClick={layout.reset} {...getStyles("reset")}>
 							{resetLabel}
 						</Button>
 					</>

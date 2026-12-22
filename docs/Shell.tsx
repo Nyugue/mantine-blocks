@@ -54,7 +54,7 @@ function SectionTabs() {
 	const { pathname } = useLocation();
 
 	return (
-		<Tabs value={tabOf(pathname).label} classNames={{ list: classes.tabsList, tab: classes.tab }}>
+		<Tabs variant="default" value={tabOf(pathname).label} classNames={{ list: classes.tabsList, tab: classes.tab }}>
 			<Tabs.List>
 				{tabs.map((tab) => (
 					<Tabs.Tab key={tab.label} value={tab.label} renderRoot={(props) => <Link to={tab.to} {...props} />}>
@@ -114,7 +114,7 @@ function Frame() {
 								size="sm"
 								aria-label="Toggle navigation"
 							/>
-							<Anchor component={Link} to="/" fw={700} c="bright" underline="never">
+							<Anchor component={Link} to="/" fw={600} c="bright" underline="never">
 								Mantine blocks
 							</Anchor>
 						</Group>

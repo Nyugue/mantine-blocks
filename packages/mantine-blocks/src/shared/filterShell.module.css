@@ -30,20 +30,37 @@
 	margin: 0;
 	padding: 0;
 	height: calc(1.875rem * var(--mantine-scale));
-	border: 1px solid var(--mantine-color-default-border);
+	/* An input's border, as the search beside it */
+	border: 1px solid var(--mantine-color-border-input);
 	border-radius: var(--mantine-radius-default);
 	background-color: var(--mantine-color-default);
 	font-size: var(--mantine-font-size-xs);
+	max-inline-size: min(100%, 24rem);
 }
 
 .chip > * + * {
 	border-inline-start: 1px solid var(--mantine-color-default-border);
 }
 
+/* Only the value gives way, so the label, the operator and the remove button stay whole */
+.chip > * {
+	flex-shrink: 0;
+}
+
+.chipField {
+	min-inline-size: 0;
+}
+
+.chip > .chipField {
+	flex-shrink: 1;
+}
+
 .chipLabel {
-	display: flex;
-	align-items: center;
+	align-content: center;
+	max-inline-size: 50%;
 	padding-inline: var(--mantine-spacing-xs);
+	overflow: hidden;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
@@ -64,6 +81,8 @@
 .chipButton {
 	display: flex;
 	align-items: center;
+	justify-content: center;
+	min-inline-size: var(--mantine-spacing-xl);
 	padding-inline: var(--mantine-spacing-xs);
 	font-size: inherit;
 	white-space: nowrap;
@@ -77,6 +96,11 @@
 .chipValue {
 	font-weight: 500;
 	color: var(--mantine-color-text);
+}
+
+.chipText {
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .chipClear {
@@ -93,6 +117,7 @@
 
 .chipInput {
 	font-weight: 500;
+	text-overflow: ellipsis;
 }
 
 .chipInput:focus {

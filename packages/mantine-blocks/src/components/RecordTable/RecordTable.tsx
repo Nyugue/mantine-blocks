@@ -145,7 +145,7 @@ export type RecordTableProps<Row = unknown> = Omit<DataTableProps<Row>, "columns
 	groupBy?: string;
 	/** More records come after these, loaded by `onLoadMore` in place of pages */
 	hasMore?: boolean;
-	/** Loads the next records when the end of the table scrolls into view, or from its button. It may be async, and shows the error if it throws. */
+	/** Loads the next records when the end of the table scrolls into view, or from its button. It may be async, and shows the error if it throws. Without it or pages, the table draws its records 50 at a time as they scroll into view. */
 	onLoadMore?: () => unknown;
 	/** @default "Load more" */
 	loadMoreLabel?: string;
@@ -165,6 +165,8 @@ const defaultProps = {
 	defaultColumnProps: { noWrap: true },
 	withRowBorders: false,
 	highlightOnHover: true,
+	horizontalSpacing: "sm",
+	selectionCheckboxProps: { size: "xs" },
 	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
 	cardBreakpoint: "xs",
@@ -179,6 +181,9 @@ const defaultProps = {
 } satisfies Partial<RecordTableProps>;
 
 const placeholderRows = [0, 1, 2, 3, 4].map((row) => ({ row }));
+
+// How many more rows a table without pages draws each time its end scrolls into view
+const rowsPerLoad = 50;
 
 // What a table keeps of its look while its first records load
 const placeholderProps = [
@@ -241,7 +246,6 @@ function RowActionButton({
 				const target = (
 					<ActionIcon
 						color={failure ? "danger" : "neutral"}
-						size="input-xs"
 						style={hover ? { "--ai-hover": hover.hover, "--ai-hover-color": hover.color } : undefined}
 						aria-label={label}
 						loading={pending || downloading}
@@ -361,12 +365,7 @@ function RowActionsMenu({ label, pending, failure, onDownloadStart, ...items }: 
 			<Menu position="bottom-end">
 				<Menu.Target>
 					<Tooltip label={failure ?? label} color={failure ? "danger" : undefined}>
-						<ActionIcon
-							color={failure ? "danger" : "neutral"}
-							size="input-xs"
-							aria-label={label}
-							loading={pending || downloads > 0}
-						>
+						<ActionIcon color={failure ? "danger" : "neutral"} aria-label={label} loading={pending || downloads > 0}>
 							<IconDots size="1.1em" aria-hidden />
 						</ActionIcon>
 					</Tooltip>
@@ -447,6 +446,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const [confirming, setConfirming] = useState<{ key: string; action: RowAction; opened: boolean } | null>(null);
 	const [context, setContext] = useState<{ id: RecordId; x: number; y: number } | null>(null);
 	const [collapsed, setCollapsed] = useState<string[]>([]);
+	const [drawn, setDrawn] = useState(rowsPerLoad);
 
 	const contextRow = useRef<HTMLElement | null>(null);
 	const tableId = useId();
@@ -466,7 +466,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const others = {
 		...given,
 		records: given.records ?? query?.data,
-		fetching: given.fetching ?? query?.isFetching,
+		fetching: given.fetching ?? query?.isFetching ?? query?.isLoading,
 	} as typeof given;
 
 	const noRecordsText = search || where ? noMatchText : ownNoRecordsText;
@@ -477,7 +477,10 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const groupColumn = columns.find(({ accessor }) => groupBy !== undefined && accessor === groupBy);
 	const groupOf = (record: Row) => String(readPath(record, String(groupBy)));
-	const rows = groupBy === undefined ? records : inGroups(records, groupOf, groupColumn?.options);
+	const ordered = groupBy === undefined ? records : inGroups(records, groupOf, groupColumn?.options);
+	// Without pages or its own loading, a long list draws its rows as it scrolls
+	const windowed = !onLoadMore && others.page === undefined && ordered.length > drawn;
+	const rows = windowed ? ordered.slice(0, drawn) : ordered;
 	const hidden = (record: Row) => groupBy !== undefined && collapsed.includes(groupOf(record));
 	const shownRows = rows.filter((record) => !hidden(record));
 
@@ -747,7 +750,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const groupSizes = new Map<string, number>();
 
-	for (const record of rows) {
+	for (const record of ordered) {
 		groupSizes.set(groupOf(record), (groupSizes.get(groupOf(record)) ?? 0) + 1);
 	}
 
@@ -937,13 +940,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 								hidden: !withActions,
 								render: (record: Row) =>
 									buttonsOf(record) ?? (
-										<ActionIcon
-											component="span"
-											variant="transparent"
-											size="input-xs"
-											aria-hidden
-											style={{ visibility: "hidden" }}
-										/>
+										<ActionIcon component="span" variant="transparent" aria-hidden style={{ visibility: "hidden" }} />
 									),
 							},
 						]
@@ -955,11 +952,11 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	return (
 		<>
 			{table}
-			{onLoadMore && (
+			{(onLoadMore || windowed) && (
 				<LoadMore
-					hasMore={hasMore}
-					itemCount={records.length}
-					onLoadMore={onLoadMore}
+					hasMore={onLoadMore ? hasMore : windowed}
+					itemCount={rows.length}
+					onLoadMore={onLoadMore ?? (() => setDrawn(drawn + rowsPerLoad))}
 					loadMoreLabel={loadMoreLabel}
 					loadingLabel={loadingLabel}
 					errorMessage={errorMessage}

@@ -16,16 +16,18 @@ import { FilterBar } from "mantine-blocks";
 
 <!-- Generated from FilterBar.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop                | Type              | Default           | Description                                                                                    |
-| ------------------- | ----------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
-| `addLabel`          | `string`          | `"Add filter"`    |                                                                                                |
-| `advancedLabel`     | `string`          | `"Advanced"`      |                                                                                                |
-| `children`          | `React.ReactNode` |                   | Shown at the end of the bar, such as the result count or a saved views menu                    |
-| `clearAllLabel`     | `string`          | `"Clear filters"` |                                                                                                |
-| `lockedLabel`       | `string`          | `"Locked"`        | Accessible name of the lock on chips that the scopes around it set                             |
-| `searchPlaceholder` | `string`          | `"Search"`        | Placeholder and accessible name of the search box                                              |
-| `searchShortcut`    | `Shortcut`        |                   | Focuses the search, such as `"/"`. The shortcuts dialog describes it with `searchPlaceholder`. |
-| `withAdvanced`      | `boolean`         |                   | Adds a button that opens an AdvancedFilterBuilder over the same conditions                     |
+| Prop                   | Type              | Default              | Description                                                                                    |
+| ---------------------- | ----------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| `addLabel`             | `string`          | `"Add filter"`       |                                                                                                |
+| `addSearchPlaceholder` | `string`          | `"Search fields"`    | Placeholder and accessible name of the search over more than 7 fields to add                   |
+| `advancedLabel`        | `string`          | `"Advanced"`         |                                                                                                |
+| `children`             | `React.ReactNode` |                      | Shown at the end of the bar, such as the result count or a saved views menu                    |
+| `clearAllLabel`        | `string`          | `"Clear filters"`    |                                                                                                |
+| `lockedLabel`          | `string`          | `"Locked"`           | Accessible name of the lock on chips that the scopes around it set                             |
+| `nothingFoundLabel`    | `string`          | `"No field matches"` | Shown when that search matches no field                                                        |
+| `searchPlaceholder`    | `string`          | `"Search"`           | Placeholder and accessible name of the search box                                              |
+| `searchShortcut`       | `Shortcut`        |                      | Focuses the search, such as `"/"`. The shortcuts dialog describes it with `searchPlaceholder`. |
+| `withAdvanced`         | `boolean`         |                      | Adds a button that opens an AdvancedFilterBuilder over the same conditions                     |
 
 <!-- props:end -->
 

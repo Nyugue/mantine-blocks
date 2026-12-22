@@ -16,20 +16,23 @@ import { WorkspacePicker } from "mantine-saas-kit";
 
 <!-- Generated from WorkspacePicker.tsx by scripts/docgen.mjs: edit the JSDoc, not this table -->
 
-| Prop           | Type                      | Default                          | Description                                                                                                                           |
-| -------------- | ------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `createHref`   | `string`                  |                                  | Adds a "Create a workspace" row that links to it, through the provider's `linkComponent`                                              |
-| `createLabel`  | `string`                  | `"Create a workspace"`           |                                                                                                                                       |
-| `description`  | `React.ReactNode`         |                                  |                                                                                                                                       |
-| `email`        | `string`                  |                                  | The account that is signed in                                                                                                         |
-| `errorMessage` | `React.ReactNode`         | `"That didn't work. Try again."` | Shown when a callback throws something other than an Error                                                                            |
-| `name`         | `string`                  |                                  | The signed-in user's name, shown over `email` and in the avatar's initials                                                            |
-| `onCreate`     | `() => void`              |                                  | Adds a "Create a workspace" row that runs it, such as opening a form                                                                  |
-| `onPick`       | `(id: string) => unknown` | required                         | Opens the picked workspace's id. It may be async: its row shows a loader, the others wait, and the card shows the error if it throws. |
-| `onSignOut`    | `() => unknown`           |                                  | Adds a link to sign out and use another account. It may be async: the rows wait and the card shows the error if it throws.            |
-| `signOutLabel` | `string`                  | `"Use another account"`          |                                                                                                                                       |
-| `title`        | `React.ReactNode`         | `"Pick a workspace"`             |                                                                                                                                       |
-| `workspaces`   | `EntityOption[]`          | required                         | The workspaces the user belongs to, each a row                                                                                        |
+| Prop                | Type                      | Default                          | Description                                                                                                                           |
+| ------------------- | ------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `createHref`        | `string`                  |                                  | Adds a "Create a workspace" row that links to it, through the provider's `linkComponent`                                              |
+| `createLabel`       | `string`                  | `"Create a workspace"`           |                                                                                                                                       |
+| `description`       | `React.ReactNode`         |                                  |                                                                                                                                       |
+| `email`             | `string`                  |                                  | The account that is signed in                                                                                                         |
+| `errorMessage`      | `React.ReactNode`         | `"That didn't work. Try again."` | Shown when a callback throws something other than an Error                                                                            |
+| `name`              | `string`                  |                                  | The signed-in user's name, shown over `email` and in the avatar's initials                                                            |
+| `nothingFoundLabel` | `string`                  | `"No workspace matches"`         |                                                                                                                                       |
+| `onCreate`          | `() => void`              |                                  | Adds a "Create a workspace" row that runs it, such as opening a form                                                                  |
+| `onPick`            | `(id: string) => unknown` | required                         | Opens the picked workspace's id. It may be async: its row shows a loader, the others wait, and the card shows the error if it throws. |
+| `onSignOut`         | `() => unknown`           |                                  | Adds a link to sign out and use another account. It may be async: the rows wait and the card shows the error if it throws.            |
+| `searchable`        | `boolean`                 | `true from 8 workspaces`         | Adds a search box over the workspaces                                                                                                 |
+| `searchPlaceholder` | `string`                  | `"Search workspaces"`            |                                                                                                                                       |
+| `signOutLabel`      | `string`                  | `"Use another account"`          |                                                                                                                                       |
+| `title`             | `React.ReactNode`         | `"Pick a workspace"`             |                                                                                                                                       |
+| `workspaces`        | `EntityOption[]`          | required                         | The workspaces the user belongs to, each a row                                                                                        |
 
 <!-- props:end -->
 

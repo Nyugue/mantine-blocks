@@ -1,15 +1,14 @@
-import { Badge, Stack, Tabs, type TabsProps } from "@mantine/core";
-import { IconAlertCircle } from "@tabler/icons-react";
+import { Badge, Box, Menu, OverflowList, Stack, Tabs, type TabsProps } from "@mantine/core";
+import { IconAlertCircle, IconChevronDown } from "@tabler/icons-react";
 import { useLocation, useNavigate, useParams, useSplatPathBase, useTranslate } from "ra-core";
 import {
 	Children,
 	createContext,
 	isValidElement,
+	type ReactElement,
 	type ReactNode,
 	use,
-	useEffect,
 	useMemo,
-	useRef,
 	useState,
 } from "react";
 
@@ -36,6 +35,9 @@ export interface RecordTabsProps {
 // Each tab renders twice, as react-admin's do: its button in the list, then its panel
 const TabPartContext = createContext<"tab" | "panel">("panel");
 const TabValueContext = createContext("0");
+// A tab that doesn't fit renders as an item of the More menu
+const TabInMenuContext = createContext(false);
+const moreTab = "more";
 const OpenTabContext = createContext<{ opened: string; open: (value: string) => void }>({
 	opened: "0",
 	open: () => undefined,
@@ -70,32 +72,13 @@ function useOpenTab(paths: string[], syncWithLocation: boolean) {
 	return [index, open] as const;
 }
 
-/** Scrolls the tab list sideways to the open tab, which a link can open beyond a phone's screen */
-function useOpenTabInView(index: number) {
-	const listRef = useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		const list = listRef.current;
-		const tab = list?.children[index];
-
-		if (!list || !tab) {
-			return;
-		}
-
-		const { left, right } = list.getBoundingClientRect();
-		const box = tab.getBoundingClientRect();
-
-		list.scrollLeft += Math.max(0, box.right - right) - Math.max(0, left - box.left);
-	}, [index]);
-
-	return listRef;
-}
-
 export function RecordTabs({
 	children,
 	syncWithLocation = true,
 	...props
 }: RecordTabsProps & Omit<TabsProps, "value" | "defaultValue" | "onChange" | "children">) {
+	const translate = useTranslate();
+
 	const tabs = Children.toArray(children).filter(isValidElement<RecordTabProps>);
 	const paths = tabs.map(({ props: { path } }, index) => path ?? (index > 0 ? String(index) : ""));
 	const [index, open] = useOpenTab(paths, syncWithLocation);
@@ -105,17 +88,53 @@ export function RecordTabs({
 		[index, open],
 	);
 
-	const listRef = useOpenTabInView(index);
+	const overflow = (hidden: ReactElement<RecordTabProps>[]) => {
+		const hiddenOpen = hidden.find((tab) => tabs.indexOf(tab) === index);
+
+		return (
+			<Box>
+				<Menu position="bottom-end">
+					<Menu.Target>
+						<Tabs.Tab
+							value={hiddenOpen ? String(index) : moreTab}
+							rightSection={<IconChevronDown size="1em" aria-hidden />}
+						>
+							{hiddenOpen
+								? tabLabel(hiddenOpen.props.label, translate)
+								: translate("mantine-admin-kit.navigation.more_tabs", { _: "More" })}
+						</Tabs.Tab>
+					</Menu.Target>
+					<Menu.Dropdown>
+						<TabPartContext value="tab">
+							<TabInMenuContext value>
+								<OpenTabContext value={openTab}>
+									{hidden.map((tab) => (
+										<TabValueContext key={tab.key} value={String(tabs.indexOf(tab))}>
+											{tab}
+										</TabValueContext>
+									))}
+								</OpenTabContext>
+							</TabInMenuContext>
+						</TabPartContext>
+					</Menu.Dropdown>
+				</Menu>
+			</Box>
+		);
+	};
 
 	return (
-		<Tabs value={String(index)} onChange={(value) => open(Number(value))} {...props}>
-			<Tabs.List ref={listRef}>
+		<Tabs value={String(index)} onChange={(value) => value !== moreTab && open(Number(value))} {...props}>
+			<Tabs.List>
 				<TabPartContext value="tab">
-					{tabs.map((tab, position) => (
-						<TabValueContext key={tab.key} value={String(position)}>
-							{tab}
-						</TabValueContext>
-					))}
+					<OverflowList<ReactElement<RecordTabProps>>
+						data={tabs}
+						gap="xs"
+						flex={1}
+						miw={0}
+						getItemKey={(tab) => tab.key ?? ""}
+						renderItem={(tab, position) => <TabValueContext value={String(position)}>{tab}</TabValueContext>}
+						renderOverflow={overflow}
+					/>
 				</TabPartContext>
 			</Tabs.List>
 			<OpenTabContext value={openTab}>
@@ -129,9 +148,27 @@ export function RecordTabs({
 	);
 }
 
+const tabLabel = (label: ReactNode, translate: ReturnType<typeof useTranslate>) =>
+	typeof label === "string" ? translate(label, { _: label }) : label;
+
 export function RecordTabButton({ label, count, icon, invalid }: RecordTabProps & { invalid?: boolean }) {
 	const translate = useTranslate();
 	const value = useTabValue();
+	const inMenu = use(TabInMenuContext);
+	const { open } = useOpenedTab();
+
+	if (inMenu) {
+		return (
+			<Menu.Item
+				c={invalid ? "danger" : undefined}
+				leftSection={invalid ? <IconAlertCircle size="1em" aria-hidden /> : icon}
+				rightSection={count}
+				onClick={() => open(value)}
+			>
+				{tabLabel(label, translate)}
+			</Menu.Item>
+		);
+	}
 
 	return (
 		<Tabs.Tab
@@ -157,7 +194,7 @@ export function RecordTabButton({ label, count, icon, invalid }: RecordTabProps 
 				)
 			}
 		>
-			{typeof label === "string" ? translate(label, { _: label }) : label}
+			{tabLabel(label, translate)}
 		</Tabs.Tab>
 	);
 }

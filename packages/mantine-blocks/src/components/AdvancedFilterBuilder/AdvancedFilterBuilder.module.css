@@ -1,0 +1,15 @@
+/* Narrow, a condition stacks its value under its field. In a shrink-to-fit popover, the builder is 40rem wide. */
+.root {
+	container-type: inline-size;
+	contain-intrinsic-inline-size: 40rem;
+}
+
+.group {
+	container-type: inline-size;
+}
+
+@container (width < 30rem) {
+	.field {
+		flex: 1 1 calc(100% - 5rem - var(--mantine-spacing-xs));
+	}
+}

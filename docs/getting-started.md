@@ -18,7 +18,6 @@ Install each from its page. All take the theme and the settings below: the block
 | `accentColor`    | The hue of links                                                                                             |
 | `pageBackground` | One colour, with the dark scheme's derived from it, or `{ light, dark }`                                     |
 | `borderColor`    | One colour, with the dark scheme's derived from it, or `{ light, dark }`                                     |
-| `density`        | `compact`, `default` or `comfortable`: the size of controls and the spacing                                  |
 | `cornerRadius`   | Mantine's default radius                                                                                     |
 | `buttonShadow`   | CSS `box-shadow` for buttons                                                                                 |
 | `cardShadow`     | CSS `box-shadow` for cards                                                                                   |
@@ -33,7 +32,6 @@ export function App() {
 			defaultTheme={{
 				primaryColor: "teal",
 				neutralColor: "blue",
-				density: "compact",
 				cornerRadius: "md",
 			}}
 		>
@@ -70,7 +68,7 @@ The theme also gives Mantine's `AppShell` an `inset` variant, which `AppFrame` a
 ```tsx
 const [theme, setTheme] = useBlocksTheme();
 
-setTheme((current) => ({ ...current, density: "compact" }));
+setTheme((current) => ({ ...current, cornerRadius: "sm" }));
 ```
 
 ## Provider settings

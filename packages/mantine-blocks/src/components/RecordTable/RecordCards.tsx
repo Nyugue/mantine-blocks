@@ -11,7 +11,7 @@ import {
 	Text,
 } from "@mantine/core";
 import { IconSortAscending, IconSortDescending } from "@tabler/icons-react";
-import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
+import { type DataTableColumn, type DataTableSortStatus, getValueAtPath } from "mantine-datatable";
 import { Fragment, type MouseEvent, type ReactNode, type Ref, useState } from "react";
 import type { RecordId } from "../../shared/record";
 import classes from "./RecordTable.module.css";
@@ -62,6 +62,13 @@ interface RecordCardsProps<Row> {
 }
 
 const placeholders = [0, 1, 2];
+
+// A card leaves out the fields its record holds empty, as Linear's rows leave out unset properties
+const holdsEmpty = <Row,>(record: Row, column: DataTableColumn<Row>) => {
+	const value = getValueAtPath(record, String(column.accessor));
+
+	return value === null || value === "" || (Array.isArray(value) && value.length === 0);
+};
 
 const paginationControlProps = (control: string) => {
 	if (control === "previous") {
@@ -259,12 +266,14 @@ export function RecordCards<Row>({
 
 									{!renderCard && fields.length > 0 && (
 										<dl className={classes.cardFields}>
-											{fields.map((column) => (
-												<div key={String(column.accessor)} className={classes.cardField}>
-													<dt>{column.title}</dt>
-													<dd>{cellOf(column, record, index)}</dd>
-												</div>
-											))}
+											{fields
+												.filter((column) => !holdsEmpty(record, column))
+												.map((column) => (
+													<div key={String(column.accessor)} className={classes.cardField}>
+														<dt>{column.title}</dt>
+														<dd>{cellOf(column, record, index)}</dd>
+													</div>
+												))}
 										</dl>
 									)}
 

@@ -1,11 +1,24 @@
+/* In a table cell, sets the column's width: at least the value's first characters, at most a readable measure */
 .floor {
 	display: none;
 	grid-area: 1 / 1;
+	max-width: 25em;
 	height: 0;
+	overflow-wrap: anywhere;
+	white-space: normal;
 	visibility: hidden;
-	white-space: nowrap;
 
 	:where(td) & {
 		display: block;
+	}
+}
+
+.start {
+	white-space: nowrap;
+}
+
+.text {
+	:where(td) & {
+		contain: inline-size;
 	}
 }

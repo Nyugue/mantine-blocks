@@ -1,0 +1,18 @@
+/* Controls take the `xs` size's height and keep the `sm` size's text, as dense apps do */
+.input {
+	--input-height-sm: var(--input-height-xs);
+}
+
+/* A value wider than its input, such as a long option in a narrow select, ends in an ellipsis rather than a clipped word */
+.inputField {
+	text-overflow: ellipsis;
+}
+
+.button {
+	--button-height-sm: var(--button-height-xs);
+	--button-padding-x-sm: var(--button-padding-x-xs);
+}
+
+.segmentedControl {
+	--sc-padding-sm: 0 var(--mantine-spacing-sm);
+}

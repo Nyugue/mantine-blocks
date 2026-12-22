@@ -15,6 +15,11 @@
 	}
 }
 
+/* Where a sticky part of the page sits: under the header and the banner while the window scrolls */
+.content {
+	--app-frame-sticky-top: calc(var(--app-shell-header-offset, 0rem) + var(--app-frame-banner-offset, 0rem));
+}
+
 .content:focus {
 	outline: none;
 }
@@ -46,6 +51,8 @@
 
 			& .content {
 				--app-frame-banner-offset: 0px;
+				/* Browsers stick a part inside the panel's padding, so this takes the padding back to reach the panel's top */
+				--app-frame-sticky-top: calc(var(--app-shell-padding) * -1);
 
 				flex: 1;
 				min-height: 0;

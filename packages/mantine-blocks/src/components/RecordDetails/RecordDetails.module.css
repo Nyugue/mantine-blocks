@@ -38,3 +38,9 @@
 .content {
 	padding: 0;
 }
+
+/* A long text's toggle, over the click area that edits it in place */
+.more {
+	z-index: 1;
+	font-size: var(--mantine-font-size-sm);
+}

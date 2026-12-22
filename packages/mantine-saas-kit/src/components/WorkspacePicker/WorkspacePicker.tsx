@@ -10,6 +10,7 @@ import {
 	NavLink,
 	Stack,
 	type StylesApiProps,
+	Text,
 	useProps,
 	useStyles,
 } from "@mantine/core";
@@ -17,6 +18,8 @@ import { IconChevronRight, IconPlus } from "@tabler/icons-react";
 import { UserChip, useAsyncAction, useBlocksSettings } from "mantine-blocks";
 import type { ReactNode } from "react";
 import { AuthCard } from "../../shared/AuthCard";
+import { ScrollList } from "../../shared/ScrollList";
+import { SearchInput, searchThreshold, useListSearch } from "../../shared/search";
 import type { Workspace } from "../WorkspaceSwitcher/WorkspaceSwitcher";
 import classes from "./WorkspacePicker.module.css";
 
@@ -27,7 +30,9 @@ export type WorkspacePickerStylesNames =
 	| "title"
 	| "description"
 	| "error"
+	| "search"
 	| "workspaces"
+	| "list"
 	| "workspace"
 	| "logo"
 	| "create"
@@ -55,6 +60,12 @@ export interface WorkspacePickerProps
 	/** @default "Pick a workspace" */
 	title?: ReactNode;
 	description?: ReactNode;
+	/** Adds a search box over the workspaces @default true from 8 workspaces */
+	searchable?: boolean;
+	/** @default "Search workspaces" */
+	searchPlaceholder?: string;
+	/** @default "No workspace matches" */
+	nothingFoundLabel?: string;
 	/** @default "Create a workspace" */
 	createLabel?: string;
 	/** @default "Use another account" */
@@ -71,6 +82,8 @@ export type WorkspacePickerFactory = Factory<{
 
 const defaultProps = {
 	title: "Pick a workspace",
+	searchPlaceholder: "Search workspaces",
+	nothingFoundLabel: "No workspace matches",
 	createLabel: "Create a workspace",
 	signOutLabel: "Use another account",
 	errorMessage: "That didn't work. Try again.",
@@ -90,6 +103,9 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 		onSignOut,
 		title,
 		description,
+		searchable,
+		searchPlaceholder,
+		nothingFoundLabel,
 		createLabel,
 		signOutLabel,
 		errorMessage,
@@ -118,6 +134,11 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 
 	const { linkComponent: Link } = useBlocksSettings();
 	const { pending, failure, key, run } = useAsyncAction<string>(errorMessage);
+	const search = useListSearch(
+		workspaces,
+		(workspace) => `${workspace.name} ${typeof workspace.description === "string" ? workspace.description : ""}`,
+		searchable,
+	);
 	const picking = pending ? key : undefined;
 	const account = name ?? email;
 
@@ -133,38 +154,61 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 		</Avatar>
 	);
 
+	const row = (workspace: Workspace) => (
+		<NavLink
+			key={workspace.id}
+			component="button"
+			label={workspace.name}
+			description={workspace.description}
+			leftSection={
+				<Avatar
+					size="md"
+					radius="sm"
+					src={workspace.image}
+					name={workspace.icon ? undefined : workspace.name}
+					color={workspace.color ?? "initials"}
+					{...getStyles("logo")}
+				>
+					{workspace.icon}
+				</Avatar>
+			}
+			rightSection={
+				<Group gap="xs" wrap="nowrap">
+					{workspace.status}
+					{picking === workspace.id ? <Loader size="xs" /> : <IconChevronRight size="1em" aria-hidden />}
+				</Group>
+			}
+			disabled={pending && picking !== workspace.id}
+			onClick={() => pick(workspace.id)}
+			{...getStyles("workspace")}
+		/>
+	);
+
 	return (
 		<AuthCard getStyles={getStyles} title={title} description={description} failure={failure} {...others}>
 			<Stack gap="xs" {...getStyles("workspaces")}>
-				{workspaces.map((workspace) => (
-					<NavLink
-						key={workspace.id}
-						component="button"
-						label={workspace.name}
-						description={workspace.description}
-						leftSection={
-							<Avatar
-								size="md"
-								radius="sm"
-								src={workspace.image}
-								name={workspace.icon ? undefined : workspace.name}
-								color={workspace.color ?? "initials"}
-								{...getStyles("logo")}
-							>
-								{workspace.icon}
-							</Avatar>
-						}
-						rightSection={
-							<Group gap="xs" wrap="nowrap">
-								{workspace.status}
-								{picking === workspace.id ? <Loader size="xs" /> : <IconChevronRight size="1em" aria-hidden />}
-							</Group>
-						}
-						disabled={pending && picking !== workspace.id}
-						onClick={() => pick(workspace.id)}
-						{...getStyles("workspace")}
+				{search.searchable && (
+					<SearchInput
+						value={search.query}
+						onChange={search.setQuery}
+						placeholder={searchPlaceholder}
+						{...getStyles("search")}
 					/>
-				))}
+				)}
+
+				{search.matches.length === 0 && (
+					<Text size="sm" c="dimmed" ta="center" py="xs">
+						{nothingFoundLabel}
+					</Text>
+				)}
+
+				{workspaces.length > searchThreshold ? (
+					<ScrollList mah="22rem" gap="xs" {...getStyles("list")}>
+						{search.matches.map(row)}
+					</ScrollList>
+				) : (
+					search.matches.map(row)
+				)}
 
 				{createHref ? (
 					<NavLink

@@ -55,6 +55,8 @@ export interface NotificationPreferencesProps
 	withBorder?: boolean;
 	/** Heads the notifications' column @default "Notification" */
 	typeLabel?: string;
+	/** Labels the select that shows one channel at a time in a narrow container @default "Channel" */
+	channelLabel?: string;
 	/** Read in place of a channel a notification can't go to @default "Not available" */
 	unavailableLabel?: string;
 	/** Accessible name of a checkbox @default (channel, type) => `${type}, ${channel}` */
@@ -71,6 +73,7 @@ export type NotificationPreferencesFactory = Factory<{
 
 const defaultProps = {
 	typeLabel: "Notification",
+	channelLabel: "Channel",
 	unavailableLabel: "Not available",
 	checkboxLabel: (channel: string, type: string) => `${type}, ${channel}`,
 	errorMessage: "That didn't work. Try again.",
@@ -91,6 +94,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 		readOnly,
 		withBorder: withBorderProp,
 		typeLabel,
+		channelLabel,
 		unavailableLabel,
 		checkboxLabel,
 		errorMessage,
@@ -141,6 +145,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 				rows={types}
 				columns={channels}
 				rowsLabel={typeLabel}
+				columnLabel={channelLabel}
 				readOnly={readOnly}
 				saving={pending ? key : undefined}
 				checked={(type, channel) => shown[type.value]?.includes(channel.value) ?? false}

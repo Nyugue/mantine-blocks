@@ -47,4 +47,10 @@
 	:is(h2, h3)[id] {
 		scroll-margin-top: var(--docs-scroll-offset);
 	}
+
+	/* A props table wider than a phone scrolls on its own */
+	:global(.mantine-Typography-root) > table {
+		display: block;
+		overflow-x: auto;
+	}
 }

@@ -1,12 +1,12 @@
 import {
 	Alert,
-	Box,
 	Button,
 	type Factory,
 	factory,
 	Input,
 	Stack,
 	type StylesApiProps,
+	Text,
 	Textarea,
 	TextInput,
 	useProps,
@@ -18,6 +18,7 @@ import { type MouseEvent, type ReactElement, type ReactNode, useId, useRef, useS
 import { CheckMatrix } from "../../shared/CheckMatrix";
 import matrixClasses from "../../shared/CheckMatrix.module.css";
 import { DialogFrame } from "../../shared/DialogFrame";
+import { SearchInput, useListSearch } from "../../shared/search";
 import type { PermissionMatrixPermission } from "../PermissionMatrix/PermissionMatrix";
 
 export interface RoleDraft {
@@ -62,6 +63,14 @@ export interface RoleEditorProps extends DialogStateProps, StylesApiProps<RoleEd
 	permissionLabel?: string;
 	/** Heads the role's column of the matrix while the name is empty @default "New role" */
 	newRoleLabel?: string;
+	/** Adds a search box over the permissions @default true from 8 permissions */
+	searchable?: boolean;
+	/** @default "Search permissions" */
+	searchPlaceholder?: string;
+	/** @default "No permission matches" */
+	nothingFoundLabel?: string;
+	/** Accessible name of the checkbox that gives or takes every permission of a group @default (group) => `All of ${group}` */
+	groupCheckboxLabel?: (group: string) => string;
 	/** @default "Give the role a name." */
 	nameRequiredMessage?: ReactNode;
 	/** @default (name) => `There's already a role called ${name}.` */
@@ -91,6 +100,9 @@ const defaultProps = {
 	permissionsLabel: "Permissions",
 	permissionLabel: "Permission",
 	newRoleLabel: "New role",
+	searchPlaceholder: "Search permissions",
+	nothingFoundLabel: "No permission matches",
+	groupCheckboxLabel: (group: string) => `All of ${group}`,
 	nameRequiredMessage: "Give the role a name.",
 	nameTakenMessage: (name: string) => `There's already a role called ${name}.`,
 	saveLabel: "Save role",
@@ -132,6 +144,10 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 		permissionsLabel,
 		permissionLabel,
 		newRoleLabel,
+		searchable,
+		searchPlaceholder,
+		nothingFoundLabel,
+		groupCheckboxLabel,
 		nameRequiredMessage,
 		nameTakenMessage,
 		saveLabel,
@@ -167,6 +183,11 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 	const nameInput = useRef<HTMLInputElement>(null);
 
 	const { pending, failure, run, clearFailure } = useAsyncAction(errorMessage);
+	const search = useListSearch(
+		permissions,
+		(permission) => `${permission.label} ${permission.group ?? ""}`,
+		searchable,
+	);
 
 	const role = draft ?? defaultValues ?? emptyRole;
 	const readOnly = Boolean(readOnlyReason);
@@ -181,6 +202,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 	const reset = () => {
 		setDraft(null);
 		setSubmitted(false);
+		search.setQuery("");
 		clearFailure();
 	};
 
@@ -262,20 +284,37 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 					</Stack>
 
 					<Input.Wrapper label={permissionsLabel} labelElement="div">
-						<Box {...getStyles("permissions")}>
-							<CheckMatrix
-								rows={permissions}
-								columns={[{ value: column, label: name || newRoleLabel }]}
-								rowsLabel={permissionLabel}
-								readOnly={readOnly || pending}
-								checked={(permission) => role.permissions.includes(permission.value)}
-								onToggle={(permission) =>
-									setDraft({ ...role, permissions: toggled(role.permissions, permission.value) })
-								}
-								checkboxLabel={(permission, roleColumn) => `${permission.label}, ${roleColumn.label}`}
-								getStyles={matrixStyles}
-							/>
-						</Box>
+						<Stack gap="xs" {...getStyles("permissions")}>
+							{search.searchable && (
+								<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} />
+							)}
+							{search.matches.length === 0 ? (
+								<Text size="sm" c="dimmed" py="xs">
+									{nothingFoundLabel}
+								</Text>
+							) : (
+								<CheckMatrix
+									rows={search.matches}
+									columns={[{ value: column, label: name || newRoleLabel }]}
+									rowsLabel={permissionLabel}
+									readOnly={readOnly || pending}
+									checked={(permission) => role.permissions.includes(permission.value)}
+									onToggle={(permission) =>
+										setDraft({ ...role, permissions: toggled(role.permissions, permission.value) })
+									}
+									onToggleGroup={(rows, _column, checked) => {
+										const values = new Set(rows.map((permission) => permission.value));
+										const others = role.permissions.filter((value) => !values.has(value));
+
+										setDraft({ ...role, permissions: checked ? [...others, ...values] : others });
+									}}
+									groupCheckboxLabel={(group) => groupCheckboxLabel(group)}
+									checkboxLabel={(permission, roleColumn) => `${permission.label}, ${roleColumn.label}`}
+									stickyHeader={false}
+									getStyles={matrixStyles}
+								/>
+							)}
+						</Stack>
 					</Input.Wrapper>
 
 					{failure && (

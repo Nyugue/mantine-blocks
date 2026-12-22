@@ -1,0 +1,38 @@
+/* As wide as the longest option, measured by a hidden copy of the input holding every label, and never wider than its cell */
+.root {
+	display: inline-grid;
+	min-width: calc(8rem * var(--mantine-scale));
+	max-width: 100%;
+	vertical-align: middle;
+
+	& > * {
+		grid-area: 1 / 1;
+		min-width: 0;
+	}
+}
+
+/* An input is about twenty characters wide on its own, so the select takes the column's width rather than setting it */
+.select {
+	width: 0;
+	min-width: 100%;
+}
+
+.sizer {
+	height: 0;
+	overflow: clip;
+	visibility: hidden;
+	white-space: nowrap;
+
+	/* A table scrolls sideways, so there the longest option holds its column open */
+	:where(td) & {
+		min-width: auto;
+	}
+}
+
+.labels {
+	display: grid;
+
+	& > * {
+		grid-area: 1 / 1;
+	}
+}

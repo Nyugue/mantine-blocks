@@ -20,9 +20,11 @@ import { IconDownload, IconTrash, IconUpload } from "@tabler/icons-react";
 import { type ReactNode, useRef, useState } from "react";
 import { type DateLike, formatFileSize } from "../../core/format";
 import { useAsyncAction } from "../../shared/asyncAction";
+import { LoadMore } from "../../shared/LoadMore";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { DateText } from "../DateText/DateText";
 import { FilePreview, fileIcons, fileKind } from "../FilePreview/FilePreview";
+import { TruncatedText } from "../TruncatedText/TruncatedText";
 import classes from "./FileList.module.css";
 
 export interface FileListItem {
@@ -69,6 +71,10 @@ export interface FileListProps
 	downloadLabel?: string;
 	/** @default (name) => `Remove ${name}` */
 	removeLabel?: (name: string) => string;
+	/** Shows the next files of a long list, which also come as its end scrolls into view @default "Load more" */
+	loadMoreLabel?: string;
+	/** @default "Loading" */
+	loadingLabel?: string;
 	/** Shown when an upload or a removal throws something other than an `Error` @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -87,8 +93,17 @@ const defaultProps = {
 	emptyLabel: "No files yet",
 	downloadLabel: "Download",
 	removeLabel: (name: string) => `Remove ${name}`,
+	loadMoreLabel: "Load more",
+	loadingLabel: "Loading",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<FileListProps>;
+
+const pageSize = 50;
+
+/** Cut in the middle, so the end of the name, with its version and extension, stays */
+function FileName({ name }: { name: string }) {
+	return <TruncatedText value={name} mode="middle" head={1} tail={1} monospace={false} />;
+}
 
 export const FileList = factory<FileListFactory>((_props) => {
 	"use memo";
@@ -106,6 +121,8 @@ export const FileList = factory<FileListFactory>((_props) => {
 		emptyLabel,
 		downloadLabel,
 		removeLabel,
+		loadMoreLabel,
+		loadingLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -134,6 +151,8 @@ export const FileList = factory<FileListFactory>((_props) => {
 	const [previewOpened, setPreviewOpened] = useState(false);
 	const [removingId, setRemovingId] = useState<FileListItem["id"] | null>(null);
 	const [rejected, setRejected] = useState<string[]>([]);
+	const [limit, setLimit] = useState(pageSize);
+	const [beforeUploads, setBeforeUploads] = useState<Set<FileListItem["id"]>>();
 
 	const openRef = useRef<() => void>(null);
 
@@ -143,6 +162,7 @@ export const FileList = factory<FileListFactory>((_props) => {
 
 	const shown = files.filter((file): file is FileListItem & { url: string } => file.url !== undefined);
 	const previewedIndex = shown.findIndex(({ id }) => id === previewedId);
+	const listed = files.filter((file, index) => index < limit || (beforeUploads && !beforeUploads.has(file.id)));
 
 	const withSize = files.some(({ size }) => size !== undefined);
 	const withDate = files.some(({ date }) => date !== undefined);
@@ -166,7 +186,7 @@ export const FileList = factory<FileListFactory>((_props) => {
 						},
 					})}
 				>
-					{files.map((file) => {
+					{listed.map((file) => {
 						const Icon = fileIcons[fileKind(file)];
 
 						return (
@@ -175,21 +195,20 @@ export const FileList = factory<FileListFactory>((_props) => {
 
 								<Group gap="xs" miw={0} wrap="nowrap">
 									{file.url === undefined ? (
-										<Text size="sm" truncate>
-											{file.name}
-										</Text>
+										<FileName name={file.name} />
 									) : (
 										<Anchor
 											component="button"
 											type="button"
 											size="sm"
-											truncate
+											miw={0}
+											ta="start"
 											onClick={() => {
 												setPreviewedId(file.id);
 												setPreviewOpened(true);
 											}}
 										>
-											{file.name}
+											<FileName name={file.name} />
 										</Anchor>
 									)}
 									{file.badge}
@@ -257,6 +276,17 @@ export const FileList = factory<FileListFactory>((_props) => {
 				</div>
 			)}
 
+			{files.length > listed.length && (
+				<LoadMore
+					hasMore
+					itemCount={limit}
+					onLoadMore={() => setLimit((current) => current + pageSize)}
+					loadMoreLabel={loadMoreLabel}
+					loadingLabel={loadingLabel}
+					errorMessage={errorMessage}
+				/>
+			)}
+
 			{failure && (
 				<Text size="sm" c="danger" role="alert">
 					{failure}
@@ -271,7 +301,6 @@ export const FileList = factory<FileListFactory>((_props) => {
 
 			{onUpload && (
 				<Button
-					size="xs"
 					w="fit-content"
 					loading={uploading}
 					disabled={pending}
@@ -311,6 +340,7 @@ export const FileList = factory<FileListFactory>((_props) => {
 			onDrop={(dropped) => {
 				setRejected([]);
 				setRemovingId(null);
+				setBeforeUploads((current) => current ?? new Set(files.map(({ id }) => id)));
 				run(() => onUpload(dropped));
 			}}
 			onReject={(refused) => setRejected(refused.map(({ file }) => file.name))}

@@ -35,7 +35,7 @@ export function Login(props: LoginProps) {
 	return (
 		<Center component="main" mih="100dvh" p="md">
 			<Stack w="100%" maw={400} gap="lg">
-				<Text fw={700} size="lg" ta="center">
+				<Text fw={600} size="lg" ta="center">
 					{title}
 				</Text>
 				<SignInCard

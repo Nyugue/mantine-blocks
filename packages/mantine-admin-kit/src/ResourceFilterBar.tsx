@@ -1,4 +1,4 @@
-import { type Factory, factory, useProps } from "@mantine/core";
+import { Box, type Factory, factory, useProps } from "@mantine/core";
 import {
 	FilterBar,
 	type FilterBarProps,
@@ -9,7 +9,8 @@ import {
 	useFormatSettings,
 } from "mantine-blocks";
 import { removeEmpty, useListContext, useTranslate, useTranslateLabel } from "ra-core";
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
+import { ColumnsSlotContext } from "./DataTable";
 import { useDefinition } from "./defineResource";
 import { type FilterValues, toFilterState, toFilterValues } from "./filterValues";
 
@@ -27,6 +28,7 @@ export const ResourceFilterBar = factory<ResourceFilterBarFactory>((_props) => {
 	const [sent, setSent] = useState<FilterValues>();
 
 	const definition = useDefinition("ResourceFilterBar");
+	const setColumnsSlot = use(ColumnsSlotContext)?.setSlot;
 	const { filterValues, setFilters } = useListContext();
 
 	const [seen, setSeen] = useState(filterValues);
@@ -88,7 +90,10 @@ export const ResourceFilterBar = factory<ResourceFilterBarFactory>((_props) => {
 				addLabel={translate("ra.action.add_filter")}
 				clearAllLabel={translate("ra.navigation.clear_filters")}
 				{...props}
-			/>
+			>
+				{props.children}
+				{setColumnsSlot && <Box component="span" ref={setColumnsSlot} display="contents" />}
+			</FilterBar>
 		</FilterScope>
 	);
 });

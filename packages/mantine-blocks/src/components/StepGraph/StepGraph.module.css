@@ -45,6 +45,13 @@
 	}
 }
 
+/* A label longer than its shape holds ends in an ellipsis, in full on hover */
+.text {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+}
+
 .controls {
 	display: flex;
 }

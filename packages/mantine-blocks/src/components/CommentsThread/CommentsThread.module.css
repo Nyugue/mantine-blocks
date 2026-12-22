@@ -8,3 +8,14 @@
 	color: var(--mentions-highlight-color, var(--mantine-primary-color-light-color));
 	background-color: var(--mentions-highlight-bg, var(--mantine-primary-color-light));
 }
+
+/* A long name gives way, so the time stays in view */
+.byline {
+	display: flex;
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.time {
+	flex: none;
+}

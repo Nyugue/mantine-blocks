@@ -10,6 +10,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
+import { formatNumber } from "../../core/format";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import type { UserChipUser } from "../UserChip/UserChip";
 
@@ -24,6 +25,8 @@ export interface UserStackProps
 	max?: number;
 	/** @default "sm" */
 	size?: MantineSize;
+	/** Follows the names in the "+N" tooltip when more are hidden than it lists @default (count, formatted) => `And ${formatted} more` */
+	moreLabel?: (count: number, formatted: string) => string;
 }
 
 export type UserStackFactory = Factory<{
@@ -36,13 +39,17 @@ const defaultProps = {
 	max: 3,
 	size: "sm",
 	spacing: 4,
+	moreLabel: (_: number, formatted: string) => `And ${formatted} more`,
 } satisfies Partial<UserStackProps>;
+
+const listedNames = 10;
 
 export const UserStack = factory<UserStackFactory>((_props) => {
 	"use memo";
 
 	const props = useProps("UserStack", defaultProps, _props);
-	const { users, max, size, classNames, className, style, styles, unstyled, vars, attributes, ...others } = props;
+	const { users, max, size, moreLabel, classNames, className, style, styles, unstyled, vars, attributes, ...others } =
+		props;
 
 	const getStyles = useStyles<UserStackFactory>({
 		name: "UserStack",
@@ -61,7 +68,11 @@ export const UserStack = factory<UserStackFactory>((_props) => {
 	const [{ locale }] = useFormatSettings();
 
 	const hidden = users.slice(max);
-	const hiddenNames = new Intl.ListFormat(locale, { type: "conjunction" }).format(hidden.map((user) => user.name));
+	const unlisted = Math.max(0, hidden.length - listedNames);
+	const names = new Intl.ListFormat(locale, { type: unlisted > 0 ? "unit" : "conjunction" }).format(
+		hidden.slice(0, listedNames).map((user) => user.name),
+	);
+	const more = unlisted > 0 ? moreLabel(unlisted, formatNumber(unlisted, { locale })) : undefined;
 
 	return (
 		<Avatar.Group unstyled={unstyled} {...getStyles("group")} {...others}>
@@ -80,9 +91,19 @@ export const UserStack = factory<UserStackFactory>((_props) => {
 				</Tooltip>
 			))}
 			{hidden.length > 0 && (
-				<Tooltip label={hiddenNames} withArrow multiline maw={240}>
-					<Avatar size={size} role="img" aria-label={hiddenNames} {...getStyles("avatar")}>
-						+{hidden.length}
+				<Tooltip
+					label={
+						<>
+							{names}
+							{more && <div>{more}</div>}
+						</>
+					}
+					withArrow
+					multiline
+					maw={240}
+				>
+					<Avatar size={size} role="img" aria-label={more ? `${names}. ${more}` : names} {...getStyles("avatar")}>
+						{/* Three digits overflow a small avatar, and the tooltip gives the count */}+{Math.min(hidden.length, 99)}
 					</Avatar>
 				</Tooltip>
 			)}

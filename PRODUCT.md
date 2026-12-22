@@ -31,7 +31,7 @@ Success: an app gets a crisp, consistent interface out of the box, and deletes c
 
 - The panels: desktop-first internal tools in light and dark schemes, made of lists and tables, record pages, forms, dashboards, a command palette and an inbox. Phones are supported; lists fall back to cards there.
 - The docs site, on GitHub Pages: a page per component (title, description, import, demos, props table), guides (getting started, adopting in an existing app, translating, field types), and whole example apps at `/examples/<app>`.
-- Apps set the look through `BlocksProvider`'s design options (hues, primary, neutral and accent colours, density, corner radius, status tones) and their words through children, props or ra-core's `i18nProvider`.
+- Apps set the look through `BlocksProvider`'s design options (hues, primary, neutral and accent colours, corner radius, status tones) and their words through children, props or ra-core's `i18nProvider`.
 
 ## Capabilities and Constraints
 

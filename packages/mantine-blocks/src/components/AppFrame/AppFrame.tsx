@@ -282,7 +282,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				<AppShell.Header {...getStyles("header")}>
 					<Group h="100%" px="md" gap="sm" wrap="nowrap">
 						<Burger {...frame.burger} />
-						<Text component="div" fw={700} truncate {...getStyles("title")}>
+						<Text component="div" fw={600} truncate {...getStyles("title")}>
 							{title}
 						</Text>
 					</Group>
@@ -305,7 +305,7 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 								{switcher ? (
 									cloneElement(switcher, { collapsed: false })
 								) : (
-									<Text component="div" fw={700} pl="xs" truncate {...getStyles("title")}>
+									<Text component="div" fw={600} pl="xs" truncate {...getStyles("title")}>
 										{title}
 									</Text>
 								)}

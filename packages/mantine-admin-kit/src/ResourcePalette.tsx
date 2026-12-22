@@ -16,8 +16,12 @@ import { useCreatePath } from "./routes";
 
 export type ResourcePaletteProps = Omit<CommandPaletteProps, "search"> & {
 	/** Finds the records a search without spaces stands for as an id, each with its resource, such as through an endpoint that knows every id @default `getOne` on each resource whose `idPattern` the id matches */
-	resolveId?: (id: string) => Promise<{ resource: string; record: RaRecord }[]>;
+	resolveId?: (id: string) => Promise<FoundRecord[]>;
+	/** Finds the records a search names, each with its resource, such as through one search endpoint over every resource @default `getList` with the `q` filter on each resource with a record page, one request each */
+	resolveSearch?: (query: string) => Promise<FoundRecord[]>;
 };
+
+type FoundRecord = { resource: string; record: RaRecord };
 
 const perResource = 5;
 
@@ -26,7 +30,7 @@ type Opened = CoreResourceDefinition & { page: "show" | "edit" };
 const matchesId = (idPattern: string | RegExp | undefined, id: string) =>
 	typeof idPattern === "string" ? id.startsWith(idPattern) : (idPattern?.test(id) ?? false);
 
-export function ResourcePalette({ resolveId, ...props }: ResourcePaletteProps) {
+export function ResourcePalette({ resolveId, resolveSearch, ...props }: ResourcePaletteProps) {
 	const dataProvider = useDataProvider();
 	const resources = useResourceDefinitions();
 	const definitions = use(DefinitionsContext);
@@ -70,19 +74,44 @@ export function ResourcePalette({ resolveId, ...props }: ResourcePaletteProps) {
 		href: createPath({ resource: resource.name, id: record.id, type: resource.page }),
 	});
 
+	// Records found elsewhere show only for the resources the user can open
+	const optionsOf = (found: FoundRecord[], opened: Opened[]) =>
+		found.flatMap(({ resource, record }) => {
+			const at = opened.find(({ name }) => name === resource);
+
+			return at ? [option(at, record)] : [];
+		});
+
+	const named = async (query: string, opened: Opened[]) => {
+		if (resolveSearch) {
+			return optionsOf(await resolveSearch(query).catch(() => []), opened);
+		}
+
+		const listed = await Promise.all(
+			opened.map((resource) =>
+				dataProvider
+					.getList(resource.name, {
+						filter: { q: query },
+						pagination: { page: 1, perPage: perResource },
+						sort: { field: "id", order: "ASC" },
+					})
+					.then(
+						({ data }) => data.map((record) => option(resource, record)),
+						() => [],
+					),
+			),
+		);
+
+		return listed.flat();
+	};
+
 	const pastedIn = async (id: string, opened: Opened[]) => {
 		if (/\s/.test(id)) {
 			return [];
 		}
 
 		if (resolveId) {
-			const resolved = await resolveId(id).catch(() => []);
-
-			return resolved.flatMap(({ resource, record }) => {
-				const at = opened.find(({ name }) => name === resource);
-
-				return at ? [option(at, record)] : [];
-			});
+			return optionsOf(await resolveId(id).catch(() => []), opened);
 		}
 
 		const matching = opened.filter(({ name }) =>
@@ -113,23 +142,9 @@ export function ResourcePalette({ resolveId, ...props }: ResourcePaletteProps) {
 			return named.startsWith(wanted) ? 1 : 2;
 		};
 
-		const [pasted, ...listed] = await Promise.all([
-			pastedIn(query.trim(), opened),
-			...opened.map((resource) =>
-				dataProvider
-					.getList(resource.name, {
-						filter: { q: query },
-						pagination: { page: 1, perPage: perResource },
-						sort: { field: "id", order: "ASC" },
-					})
-					.then(
-						({ data }) => data.map((record) => option(resource, record)),
-						() => [],
-					),
-			),
-		]);
+		const [pasted, listed] = await Promise.all([pastedIn(query.trim(), opened), named(query, opened)]);
 
-		return [...pasted, ...listed.flat().toSorted((a, b) => rank(a) - rank(b))].filter(
+		return [...pasted, ...listed.toSorted((a, b) => rank(a) - rank(b))].filter(
 			(record, index, all) => all.findIndex(({ id }) => id === record.id) === index,
 		);
 	};

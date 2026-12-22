@@ -109,7 +109,20 @@ const at = <Value,>(value: Value | Record<string, Value> | undefined, interval: 
 		? (value as Record<string, Value>)[interval ?? ""]
 		: (value as Value | undefined);
 
-const columnsFor = (count: number) => ({ base: 1, [`${count * 220}px`]: count });
+/** A column more for every 200px of the container, in rows as even as can be, so no plan sits alone on the last row */
+const columnsFor = (count: number) => {
+	const columns: Record<string, number> = { base: 1 };
+
+	for (let fit = 2; fit <= count; fit++) {
+		const perRow = Math.ceil(count / Math.ceil(count / fit));
+
+		if (count % perRow !== 1) {
+			columns[`${fit * 200}px`] = perRow;
+		}
+	}
+
+	return columns;
+};
 
 export const PricingTable = factory<PricingTableFactory>((_props) => {
 	"use memo";
@@ -132,6 +145,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		customPriceLabel,
 		errorMessage,
 		cols,
+		type,
 		classNames,
 		className,
 		style,
@@ -183,7 +197,12 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 		<Stack gap="sm">
 			{intervals && <SegmentedControl data={intervals} value={shownInterval} onChange={setShownInterval} mx="auto" />}
 
-			<SimpleGrid cols={cols ?? columnsFor(Math.min(plans.length, 4))} {...getStyles("root")} {...others}>
+			<SimpleGrid
+				type={type ?? (cols === undefined ? "container" : undefined)}
+				cols={cols ?? columnsFor(plans.length)}
+				{...getStyles("root")}
+				{...others}
+			>
 				{plans.map((plan) => {
 					const current =
 						plan.id === currentPlan && (currentInterval === undefined || currentInterval === shownInterval);
@@ -204,7 +223,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 							) : (
 								<>
 									<div {...getStyles("header")}>
-										<Group gap="xs" justify="space-between" wrap="nowrap">
+										<Group gap="xs" justify="space-between">
 											<Title order={3} size="h4" {...getStyles("title")}>
 												{plan.name}
 											</Title>
@@ -218,7 +237,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 									</div>
 
 									<Group gap="xs" align="baseline" {...getStyles("price")}>
-										<Text fz="h1" fw={700} lh={1}>
+										<Text fz="h1" fw={600} lh={1}>
 											{priceText(at(plan.price, shownInterval))}
 										</Text>
 										{period && (

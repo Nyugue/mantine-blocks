@@ -27,5 +27,6 @@ import { StepWizard } from "mantine-blocks";
 | `nextLabel`      | `string`                   | `"Next"`                         |                                                                                                                                                           |
 | `onActiveChange` | `(active: number) => void` |                                  | Called when the active step index changes                                                                                                                 |
 | `onFinish`       | `() => unknown`            | required                         | Runs on Finish, after the last step's `onNext`. The flow stays pending while it runs, shows the error if it throws, then moves to `StepWizard.Completed`. |
+| `wrap`           | `boolean`                  | `false`                          | Wraps the steps onto more rows, where by default they scroll in one                                                                                       |
 
 <!-- props:end -->

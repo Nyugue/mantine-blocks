@@ -36,14 +36,14 @@ export interface ResourceMetric
 	icon?: ReactNode;
 	/** Sums this field of the records instead of counting them, in the field's format, such as money */
 	sum?: string;
-	/** The records' date field that the dashboard's period filters, and a chart spreads over its days. Without it, the metric counts records of any date. */
+	/** The records' date field that the dashboard's period filters, and a chart spreads over its days, or its weeks past two months and its months past a year. Without it, the metric counts records of any date. */
 	period?: string;
 	/** Which records count, as the data provider takes filters, such as `{ status_neq: "cancelled" }` */
 	filter?: FilterValues;
 }
 
 export type ResourceDashboardProps = Omit<DashboardProps, "metrics" | "fields" | "map"> & {
-	/** A card each: a number, linked to the resource's list on the same filters, or with a chart `type` such as `"area"`, a chart of each day of the period */
+	/** A card each: a number, linked to the resource's list on the same filters, or with a chart `type` such as `"area"`, a chart of each day, week or month of the period */
 	metrics?: ResourceMetric[];
 	/** @default "Dashboard", from the i18nProvider */
 	title?: ReactNode;
@@ -94,6 +94,33 @@ function daysOf({ from, to }: Days) {
 	return days;
 }
 
+type Bucket = "day" | "week" | "month";
+
+// A chart keeps a few dozen points: a day each up to two months, then a week each up to a year, then a month each
+const bucketFor = (dayCount: number): Bucket => {
+	if (dayCount <= 62) {
+		return "day";
+	}
+
+	return dayCount <= 366 ? "week" : "month";
+};
+
+function bucketStart(day: string, bucket: Bucket) {
+	if (bucket === "day") {
+		return day;
+	}
+
+	if (bucket === "month") {
+		return `${day.slice(0, 8)}01`;
+	}
+
+	const date = new Date(`${day}T00:00:00Z`);
+
+	date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+
+	return date.toISOString().slice(0, 10);
+}
+
 export type ResourceDashboardFactory = Factory<{ props: ResourceDashboardProps; stylesNames: DashboardStylesNames }>;
 
 export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
@@ -121,6 +148,7 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 
 	const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" });
 	const dayLabel = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" });
+	const monthLabel = new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone: "UTC" });
 
 	const toMetric = ({ resource, sum, period, filter = {}, ...card }: ResourceMetric): DashboardMetric => {
 		const definition = definitions.find(({ name }) => name === resource);
@@ -168,21 +196,30 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 				}
 
 				const range = period === undefined ? undefined : (conditionOf(where, "period")?.value as Days | undefined);
-				const days = new Map(daysOf(range ?? {}).map((day) => [day, 0]));
-
-				for (const record of records) {
+				const rangeDays = daysOf(range ?? {});
+				const dated = records.map((record) => {
 					const value = String(valueAt(record, period));
-					const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : dayOf.format(new Date(value));
 
-					if (!range || days.has(day)) {
-						days.set(day, (days.get(day) ?? 0) + amount(record));
+					return { record, day: /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : dayOf.format(new Date(value)) };
+				});
+				const recordDays = dated.map(({ day }) => day).toSorted();
+				const bucket = bucketFor(
+					range ? rangeDays.length : daysOf({ from: recordDays[0], to: recordDays.at(-1) }).length,
+				);
+				const totals = new Map(rangeDays.map((day) => [bucketStart(day, bucket), 0]));
+
+				for (const { record, day } of dated) {
+					const start = bucketStart(day, bucket);
+
+					if (!range || totals.has(start)) {
+						totals.set(start, (totals.get(start) ?? 0) + amount(record));
 					}
 				}
 
-				return [...days]
+				return [...totals]
 					.sort(([first], [second]) => first.localeCompare(second))
-					.map(([day, total]) => ({
-						day: dayLabel.format(new Date(`${day}T00:00:00Z`)),
+					.map(([start, total]) => ({
+						day: (bucket === "month" ? monthLabel : dayLabel).format(new Date(`${start}T00:00:00Z`)),
 						value: Math.round(total * units),
 					}));
 			},

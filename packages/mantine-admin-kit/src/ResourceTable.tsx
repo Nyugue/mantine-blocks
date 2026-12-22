@@ -1,7 +1,7 @@
 import { type FilterPayload, ListBase, type RaRecord, useCanAccess, useListContext, useRedirect } from "ra-core";
 import { useResourceBulkActions } from "./bulkActions";
 import { DataTable, type DataTableProps, ListStorageKeyContext } from "./DataTable";
-import { definedField, type ResourceDefinition, useDefinition, useDefinitionOf } from "./defineResource";
+import { listColumns, type ResourceDefinition, useDefinition, useDefinitionOf } from "./defineResource";
 import { useRecordPage } from "./pageActions";
 import { titleOf } from "./record";
 import { useCreatePath } from "./routes";
@@ -42,18 +42,18 @@ function DefinedTable({ omit = [], bulkActionButtons, ...props }: Omit<ResourceT
 	const redirect = useRedirect();
 	const page = useRecordPage(definition.name);
 
-	const shown = definition.columns?.map((name) => definedField(definition, name, "ResourceTable")) ?? definition.fields;
-	const fields = shown.filter(({ name }) => !omit.includes(name));
+	const listed = listColumns(definition, "ResourceTable").filter(({ field }) => !omit.includes(field.name));
 	const title = titleOf(definition);
-	const titled = fields.find(({ name }) => name === title) ?? fields[0];
+	const titled = listed.find(({ field }) => field.name === title)?.field ?? listed[0]?.field;
 	const recordPath =
 		page && ((record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: page }));
 	const onRowClick: DataTableProps["onRowClick"] = page && (({ record }) => redirect(page, definition.name, record.id));
-	const columns = fields.map((field) => (
+	const columns = listed.map(({ field, hidden }) => (
 		<DataTable.Col
 			key={field.name}
 			source={field.name}
 			label={field.label}
+			defaultToggle={hidden ? false : undefined}
 			disableSort={!field.sortable}
 			type={field.type}
 			options={field.options}

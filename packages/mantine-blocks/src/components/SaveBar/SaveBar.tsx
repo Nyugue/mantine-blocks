@@ -110,10 +110,10 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 
 				<ActionBar.Divider {...getStyles("divider")} />
 
-				<Button variant="subtle" size="xs" disabled={saving} onClick={onDiscard}>
+				<Button variant="subtle" disabled={saving} onClick={onDiscard}>
 					{discardLabel}
 				</Button>
-				<Button variant="filled" type="submit" size="xs" loading={saving}>
+				<Button variant="filled" type="submit" loading={saving}>
 					{saveLabel}
 				</Button>
 			</ActionBar>

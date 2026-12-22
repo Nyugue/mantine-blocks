@@ -24,6 +24,7 @@ import { IconDots, IconPencil, IconTrash } from "@tabler/icons-react";
 import { type ReactNode, useState } from "react";
 import type { DateLike } from "../../core/format";
 import { useAsyncAction } from "../../shared/asyncAction";
+import { LoadMore } from "../../shared/LoadMore";
 import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { RelativeTime } from "../RelativeTime/RelativeTime";
 import { UserChip, type UserChipUser } from "../UserChip/UserChip";
@@ -82,6 +83,14 @@ export interface CommentsThreadProps extends BoxProps, StylesApiProps<CommentsTh
 	actionsLabel?: string;
 	/** After the time of an edited comment @default "edited" */
 	editedLabel?: string;
+	/** Earlier comments come before these */
+	hasMore?: boolean;
+	/** Loads the earlier comments from the button at the top of the thread, since a thread is read from its end. It may be async, and shows the error if it throws. */
+	onLoadMore?: () => unknown;
+	/** @default "Load earlier" */
+	loadMoreLabel?: string;
+	/** @default "Loading" */
+	loadingLabel?: string;
 	/** Shown when a callback throws something other than an Error @default "That didn't work. Try again." */
 	errorMessage?: ReactNode;
 }
@@ -101,6 +110,8 @@ const defaultProps = {
 	deleteLabel: "Delete comment",
 	actionsLabel: "Comment actions",
 	editedLabel: "edited",
+	loadMoreLabel: "Load earlier",
+	loadingLabel: "Loading",
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<CommentsThreadProps>;
 
@@ -208,11 +219,11 @@ function CommentForm({
 
 			<Group gap="xs" justify="flex-end">
 				{onCancel && (
-					<Button size="xs" disabled={pending} onClick={onCancel}>
+					<Button disabled={pending} onClick={onCancel}>
 						{cancelLabel}
 					</Button>
 				)}
-				<Button variant="filled" size="xs" loading={pending} disabled={empty} onClick={submit}>
+				<Button variant="filled" loading={pending} disabled={empty} onClick={submit}>
 					{submitLabel}
 				</Button>
 			</Group>
@@ -240,6 +251,10 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 		deleteLabel,
 		actionsLabel,
 		editedLabel,
+		hasMore,
+		onLoadMore,
+		loadMoreLabel,
+		loadingLabel,
 		errorMessage,
 		classNames,
 		className,
@@ -271,6 +286,18 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 
 	return (
 		<Stack gap="md" {...getStyles("root")} {...others}>
+			{hasMore && (
+				<LoadMore
+					hasMore
+					manual
+					itemCount={comments.length}
+					onLoadMore={onLoadMore}
+					loadMoreLabel={loadMoreLabel}
+					loadingLabel={loadingLabel}
+					errorMessage={errorMessage}
+				/>
+			)}
+
 			{comments.map((comment) => {
 				const own = currentUser !== undefined && comment.author.id === currentUser.id;
 				const editing = onEdit !== undefined && comment.id === editingId;
@@ -312,12 +339,14 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 
 						<Box miw={0} flex={1} {...getStyles("content")}>
 							<Group gap="xs" justify="space-between" wrap="nowrap" {...getStyles("header")}>
-								<Text size="sm" c="dimmed" truncate>
-									<Text span inherit c="var(--mantine-color-text)" fw={500} {...getStyles("author")}>
+								<Text size="sm" c="dimmed" component="div" className={classes.byline}>
+									<Text span inherit c="var(--mantine-color-text)" fw={500} truncate {...getStyles("author")}>
 										{comment.author.name}
-									</Text>{" "}
-									· <RelativeTime value={comment.createdAt} />
-									{comment.editedAt && <> · {editedLabel}</>}
+									</Text>
+									<span className={classes.time}>
+										&nbsp;· <RelativeTime value={comment.createdAt} />
+										{comment.editedAt && <> · {editedLabel}</>}
+									</span>
 								</Text>
 
 								{own && !editing && (onEdit || onDelete) && (

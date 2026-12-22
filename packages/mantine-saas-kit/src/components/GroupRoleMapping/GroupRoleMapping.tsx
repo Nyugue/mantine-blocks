@@ -28,6 +28,8 @@ import { ConfirmAction, ListRow, Locked, useAsyncAction, useWithBorder } from "m
 import { type FormEvent, type ReactNode, useOptimistic, useState } from "react";
 import type { Role } from "../../shared/members";
 import { RowList } from "../../shared/RowList";
+import { RowSelect } from "../../shared/RowSelect";
+import { SearchInput, useListSearch } from "../../shared/search";
 
 /** A group of people at the identity provider */
 export interface IdentityGroup {
@@ -46,7 +48,7 @@ export interface GroupMapping {
 	role: string;
 }
 
-export type GroupRoleMappingStylesNames = "root" | "list" | "row" | "empty" | "error" | "form";
+export type GroupRoleMappingStylesNames = "root" | "search" | "list" | "row" | "empty" | "error" | "form";
 
 export interface GroupRoleMappingProps
 	extends BoxProps,
@@ -66,6 +68,10 @@ export interface GroupRoleMappingProps
 	withBorder?: boolean;
 	/** Shown while no group is mapped @default "No groups mapped yet" */
 	emptyLabel?: ReactNode;
+	/** Adds a search box over the mapped groups @default true from 8 mappings */
+	searchable?: boolean;
+	/** @default "Search groups" */
+	searchPlaceholder?: string;
 	/** Accessible name of a mapping's role @default (group) => `Role of ${group}` */
 	roleSelectLabel?: (group: string) => string;
 	/** Names the button and its confirmation @default (group) => `Stop mapping ${group}` */
@@ -76,7 +82,7 @@ export interface GroupRoleMappingProps
 	groupLabel?: string;
 	/** @default "Pick a group" */
 	groupPlaceholder?: string;
-	/** Shown when the search matches no group @default "No group found" */
+	/** Shown when a search, of the list or of the groups to map, matches no group @default "No group found" */
 	nothingFoundMessage?: ReactNode;
 	/** @default "Role" */
 	roleLabel?: string;
@@ -96,6 +102,7 @@ export type GroupRoleMappingFactory = Factory<{
 
 const defaultProps = {
 	emptyLabel: "No groups mapped yet",
+	searchPlaceholder: "Search groups",
 	roleSelectLabel: (group: string) => `Role of ${group}`,
 	removeLabel: (group: string) => `Stop mapping ${group}`,
 	removeConsequence: "At the next sync, its people lose this role unless another group gives it to them.",
@@ -137,6 +144,7 @@ function MappingRow({
 	const own = action.key === mapping.group;
 	const name = group?.label ?? mapping.group;
 	const role = roles.find((candidate) => candidate.value === mapping.role);
+	const options = roles.filter((candidate) => !candidate.disabledReason);
 
 	const access = () => {
 		if (role?.disabledReason) {
@@ -149,13 +157,9 @@ function MappingRow({
 
 		return (
 			<Group gap={4} wrap="nowrap">
-				<Select
-					size="xs"
-					w="8rem"
-					data={roles.filter((candidate) => !candidate.disabledReason)}
+				<RowSelect
+					data={options}
 					value={mapping.role}
-					allowDeselect={false}
-					comboboxProps={{ width: "max-content", position: "bottom-end" }}
 					aria-label={roleSelectLabel(name)}
 					readOnly={action.pending}
 					rightSection={action.pending && own ? <Loader size="xs" /> : undefined}
@@ -182,16 +186,19 @@ function MappingRow({
 
 	return (
 		<Box role="listitem" px="md" py="sm" {...getStyles("row")}>
-			<ListRow
-				label={name}
-				description={group?.description}
-				leftSection={
-					<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-						<IconUsersGroup size="1.25em" aria-hidden />
-					</ThemeIcon>
-				}
-				rightSection={access()}
-			/>
+			<Group gap="sm" style={{ rowGap: "var(--mantine-spacing-xs)" }}>
+				<ListRow
+					flex="1 1 8rem"
+					label={name}
+					description={group?.description}
+					leftSection={
+						<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
+							<IconUsersGroup size="1.25em" aria-hidden />
+						</ThemeIcon>
+					}
+				/>
+				<Box ml="auto">{access()}</Box>
+			</Group>
 
 			{own && action.failure && (
 				<Alert color="danger" variant="light" role="alert" mt="xs" p="xs" {...getStyles("error")}>
@@ -215,6 +222,8 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 		readOnly,
 		withBorder: withBorderProp,
 		emptyLabel,
+		searchable,
+		searchPlaceholder,
 		roleSelectLabel,
 		removeLabel,
 		removeConsequence,
@@ -260,6 +269,14 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 	const unmapped = groups.filter((group) => !mapped.has(group.value));
 	const grantable = roles.filter((role) => !role.disabledReason);
 	const group = unmapped.some((candidate) => candidate.value === pickedGroup) ? pickedGroup : null;
+	const groupLabelOf = (mapping: GroupMapping) =>
+		groups.find((candidate) => candidate.value === mapping.group)?.label ?? mapping.group;
+	const search = useListSearch(
+		shown,
+		(mapping) =>
+			`${groupLabelOf(mapping)} ${roles.find((candidate) => candidate.value === mapping.role)?.label ?? mapping.role}`,
+		searchable,
+	);
 
 	const save = async (next: GroupMapping[]) => {
 		await onChange?.(next);
@@ -292,27 +309,6 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
-				<RowList
-					withBorder={withBorder}
-					empty={shown.length === 0 && <EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />}
-					{...getStyles("list")}
-				>
-					{shown.map((mapping) => (
-						<MappingRow
-							key={mapping.group}
-							mapping={mapping}
-							group={groups.find((candidate) => candidate.value === mapping.group)}
-							roles={roles}
-							readOnly={readOnly}
-							action={changing}
-							onRoleChange={(role) => changeRole(mapping, role)}
-							onRemove={() => save(shown.filter((other) => other.group !== mapping.group))}
-							props={props}
-							getStyles={getStyles}
-						/>
-					))}
-				</RowList>
-
 				{!readOnly && unmapped.length > 0 && (
 					<Box component="form" noValidate onSubmit={add} {...getStyles("form")}>
 						<Grid gap="sm" align="flex-start">
@@ -352,6 +348,44 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 						</Grid>
 					</Box>
 				)}
+
+				{search.searchable && (
+					<SearchInput
+						value={search.query}
+						onChange={search.setQuery}
+						placeholder={searchPlaceholder}
+						{...getStyles("search")}
+					/>
+				)}
+
+				<RowList
+					withBorder={withBorder}
+					empty={
+						search.matches.length === 0 && (
+							<EmptyState
+								size="sm"
+								description={shown.length === 0 ? emptyLabel : nothingFoundMessage}
+								{...getStyles("empty")}
+							/>
+						)
+					}
+					{...getStyles("list")}
+				>
+					{search.matches.map((mapping) => (
+						<MappingRow
+							key={mapping.group}
+							mapping={mapping}
+							group={groups.find((candidate) => candidate.value === mapping.group)}
+							roles={roles}
+							readOnly={readOnly}
+							action={changing}
+							onRoleChange={(role) => changeRole(mapping, role)}
+							onRemove={() => save(shown.filter((other) => other.group !== mapping.group))}
+							props={props}
+							getStyles={getStyles}
+						/>
+					))}
+				</RowList>
 			</Stack>
 		</Box>
 	);

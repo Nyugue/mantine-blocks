@@ -219,8 +219,8 @@ export function useRecordActions<RecordType extends RaRecord>(
 	const edit = page === "show" ? editAction(record) : [];
 	const defaults = built
 		? [
+				// Delete folds into the header's menu first, and Edit stays at the end, where the eye lands
 				...(definition.delete === false ? [] : deleteAction),
-				...edit,
 				...Object.entries(definition.actions ?? {})
 					.filter(([name, action]) => isAllowed(name) && !action.hidden?.(record))
 					.map(([name, action]): PageAction => {
@@ -239,6 +239,7 @@ export function useRecordActions<RecordType extends RaRecord>(
 
 						return { ...shared, ...actionForm(action, [record]) };
 					}),
+				...edit,
 			]
 		: edit;
 

@@ -49,6 +49,8 @@ export interface PermissionMatrixProps
 	withBorder?: boolean;
 	/** Heads the permissions' column @default "Permission" */
 	permissionLabel?: string;
+	/** Labels the select that shows one role at a time in a narrow container @default "Role" */
+	roleLabel?: string;
 	/** Accessible name of a checkbox @default (role, permission) => `${permission}, ${role}` */
 	checkboxLabel?: (role: string, permission: string) => string;
 	/** Shown when `onChange` throws something other than an Error @default "That didn't work. Try again." */
@@ -63,6 +65,7 @@ export type PermissionMatrixFactory = Factory<{
 
 const defaultProps = {
 	permissionLabel: "Permission",
+	roleLabel: "Role",
 	checkboxLabel: (role: string, permission: string) => `${permission}, ${role}`,
 	errorMessage: "That didn't work. Try again.",
 } satisfies Partial<PermissionMatrixProps>;
@@ -82,6 +85,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 		readOnly,
 		withBorder: withBorderProp,
 		permissionLabel,
+		roleLabel,
 		checkboxLabel,
 		errorMessage,
 		classNames,
@@ -131,6 +135,7 @@ export const PermissionMatrix = factory<PermissionMatrixFactory>((_props) => {
 				rows={permissions}
 				columns={roles}
 				rowsLabel={permissionLabel}
+				columnLabel={roleLabel}
 				readOnly={readOnly}
 				saving={pending ? key : undefined}
 				checked={(permission, role) => shown[role.value]?.includes(permission.value) ?? false}

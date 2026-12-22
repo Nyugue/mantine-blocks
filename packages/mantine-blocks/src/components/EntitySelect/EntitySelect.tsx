@@ -64,6 +64,7 @@ export const EntitySelect = factory<EntitySelectFactory>((_props) => {
 		searchingLabel,
 		nothingFoundLabel,
 		createLabel,
+		limit,
 		clearLabel,
 		comboboxProps,
 		placeholder,
@@ -147,6 +148,7 @@ export const EntitySelect = factory<EntitySelectFactory>((_props) => {
 				searchingLabel={searchingLabel}
 				nothingFoundLabel={nothingFoundLabel}
 				createLabel={createLabel}
+				limit={limit}
 			/>
 		</Combobox>
 	);

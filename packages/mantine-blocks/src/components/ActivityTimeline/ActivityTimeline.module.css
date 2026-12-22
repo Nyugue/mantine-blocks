@@ -22,3 +22,8 @@
 .body {
 	margin-top: calc(var(--mantine-spacing-xs) / 2);
 }
+
+.title,
+.body {
+	overflow-wrap: anywhere;
+}

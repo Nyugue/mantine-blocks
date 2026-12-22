@@ -20,6 +20,7 @@ import {
 	entitySearchDefaults,
 	useEntitySearch,
 } from "../../shared/entitySearch";
+import { maxDisplayedValues as defaultMaxDisplayedValues, MoreValues } from "../../shared/longLists";
 
 export interface EntityMultiSelectProps
 	extends Omit<PillsInputProps, "value" | "defaultValue" | "onChange" | "onFocus" | "onBlur">,
@@ -31,6 +32,8 @@ export interface EntityMultiSelectProps
 	onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
 	onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
 	comboboxProps?: ComboboxProps;
+	/** The values shown as pills, the rest collapsed into "+N" @default 3 */
+	maxDisplayedValues?: number;
 }
 
 export type EntityMultiSelectFactory = Factory<{
@@ -40,6 +43,7 @@ export type EntityMultiSelectFactory = Factory<{
 
 const defaultProps = {
 	...entitySearchDefaults,
+	maxDisplayedValues: defaultMaxDisplayedValues,
 } satisfies Partial<EntityMultiSelectProps>;
 
 export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
@@ -57,7 +61,9 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 		searchingLabel,
 		nothingFoundLabel,
 		createLabel,
+		limit,
 		comboboxProps,
+		maxDisplayedValues,
 		placeholder,
 		onFocus,
 		onBlur,
@@ -73,6 +79,8 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 	const combobox = useCombobox({ onDropdownClose: () => combobox.resetSelectedOption() });
 	const ids = new Set(selected.map((entity) => entity.id));
 	const entities = useEntitySearch(search, recents, ids);
+
+	const collapsed = selected.slice(maxDisplayedValues);
 
 	const choose = (id: string) => {
 		const entity = entities.find(id);
@@ -98,7 +106,7 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 					{...others}
 				>
 					<Pill.Group>
-						{selected.map((entity) => (
+						{selected.slice(0, maxDisplayedValues).map((entity) => (
 							<Pill
 								key={entity.id}
 								withRemoveButton
@@ -107,6 +115,12 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 								{entity.name}
 							</Pill>
 						))}
+
+						{collapsed.length > 0 && (
+							<Pill>
+								<MoreValues names={collapsed.map((entity) => entity.name)} />
+							</Pill>
+						)}
 
 						<Combobox.EventsTarget withExpandedAttribute>
 							<PillsInput.Field
@@ -149,6 +163,7 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 				searchingLabel={searchingLabel}
 				nothingFoundLabel={nothingFoundLabel}
 				createLabel={createLabel}
+				limit={limit}
 			/>
 		</Combobox>
 	);

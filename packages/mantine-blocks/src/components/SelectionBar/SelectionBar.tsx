@@ -110,7 +110,6 @@ function BulkButton({ action, group, errorMessage, getStyles }: BulkButtonProps)
 	const button = (onClick?: () => void) => (
 		<Button
 			variant="subtle"
-			size="xs"
 			color={failure ? "danger" : tone}
 			leftSection={icon}
 			loading={loading || pending}
@@ -209,7 +208,7 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 				{label}
 			</Text>
 			{selection.canSelectAll && (
-				<Button variant="subtle" size="xs" onClick={selection.selectAll}>
+				<Button variant="subtle" onClick={selection.selectAll}>
 					{selectAllLabel(total, format(total))}
 				</Button>
 			)}

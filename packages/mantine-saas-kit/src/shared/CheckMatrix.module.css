@@ -2,16 +2,28 @@
 	background-color: var(--mantine-color-hover);
 }
 
+.groupName {
+	position: sticky;
+	inset-inline-start: var(--table-horizontal-spacing, var(--mantine-spacing-xs));
+	display: inline-block;
+}
+
+.matrix {
+	container-type: inline-size;
+}
+
 .root[data-with-border] {
-	overflow: hidden;
+	overflow: clip;
 	border: 1px solid var(--mantine-color-default-border);
 	border-radius: var(--mantine-radius-default);
 }
 
-.label {
+/* Only a matrix that scrolls sideways keeps its labels in view, inside its own box */
+.table[data-layout="scroll"] .label {
 	position: sticky;
 	inset-inline-start: 0;
 	z-index: 1;
+	width: calc(11rem * var(--mantine-scale));
 	background-color: var(--mantine-color-body);
 }
 

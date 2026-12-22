@@ -8,6 +8,7 @@ import {
 	useGetRecordRepresentation,
 	useResourceContext,
 	useResourceDefinition,
+	useTranslate,
 } from "ra-core";
 import type { ReactNode } from "react";
 import { PageFavorite } from "./favorites";
@@ -65,6 +66,7 @@ function EditView<RecordType extends RaRecord>({
 	const { record, resource } = useEditContext<RecordType>();
 	const { hasShow } = useResourceDefinition({ resource });
 	const getRecordRepresentation = useGetRecordRepresentation(resource);
+	const translate = useTranslate();
 	const recordActions = useRecordActions("edit", actions);
 	const page = useRecordPage(resource, record);
 	const list = useListLink(resource);
@@ -75,9 +77,10 @@ function EditView<RecordType extends RaRecord>({
 
 	return (
 		<Stack>
+			{/* The link back names the record when it leads to its page, so the title needn't */}
 			<PageHeader
 				back={hasShow ? page : list}
-				title={title ?? getRecordRepresentation(record)}
+				title={title ?? (hasShow ? translate("ra.action.edit") : getRecordRepresentation(record))}
 				status={page && <PageFavorite {...page} />}
 				actions={recordActions}
 			/>

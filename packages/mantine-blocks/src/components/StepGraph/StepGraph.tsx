@@ -9,6 +9,7 @@ import {
 	getThemeColor,
 	type MantineColor,
 	type StylesApiProps,
+	Tooltip,
 	UnstyledButton,
 	useMantineTheme,
 	useProps,
@@ -27,10 +28,10 @@ import {
 	Panel,
 	Position,
 	ReactFlow,
-	useNodesInitialized,
+	useNodesStore,
 	useReactFlow,
 } from "@xyflow/react";
-import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { humanize } from "../../core/filters";
 import { useStatusColor } from "../../hooks/useStatusColor";
 import classes from "./StepGraph.module.css";
@@ -227,12 +228,42 @@ type StepData = {
 };
 
 const hidden = { opacity: 0, pointerEvents: "none" } as const;
+const lineHeight = 18;
+
+/** How many lines of a label its shape holds: a diamond narrows away from its middle */
+const lines = (type: StepGraphNodeType, height: number) =>
+	Math.max(1, type === "condition" ? Math.floor(height / 2 / lineHeight) : Math.round((height - 20) / lineHeight));
 
 function Step({ data }: NodeProps<Node<StepData>>) {
 	const { node, color, direction, width, height, shapeProps, labelProps, onClick } = data;
 	const { type = "step" } = node;
+	const [text, setText] = useState<HTMLSpanElement | null>(null);
+	const [clamped, setClamped] = useState(false);
+
 	const status = node.status !== undefined && <VisuallyHidden>, {humanize(String(node.status))}</VisuallyHidden>;
 	const frame = { position: "absolute", inset: 0, overflow: "visible", "--step-color": color } as CSSProperties;
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new label is measured again
+	useEffect(() => {
+		if (!text) {
+			return;
+		}
+
+		const observer = new ResizeObserver(() => setClamped(text.scrollHeight > text.clientHeight));
+
+		observer.observe(text);
+
+		return () => observer.disconnect();
+	}, [text, node.label]);
+
+	const label = (
+		<>
+			<span ref={setText} className={classes.text} style={{ WebkitLineClamp: lines(type, height) }}>
+				{node.label}
+			</span>
+			{status}
+		</>
+	);
 
 	return (
 		<>
@@ -256,22 +287,22 @@ function Step({ data }: NodeProps<Node<StepData>>) {
 				)}
 			</svg>
 
-			{onClick ? (
-				<UnstyledButton
-					data-type={type}
-					onClick={onClick}
-					{...labelProps}
-					className={`${labelProps.className} nodrag nopan`}
-				>
-					{node.label}
-					{status}
-				</UnstyledButton>
-			) : (
-				<div data-type={type} {...labelProps}>
-					{node.label}
-					{status}
-				</div>
-			)}
+			<Tooltip label={node.label} disabled={!clamped} multiline maw={320} withArrow>
+				{onClick ? (
+					<UnstyledButton
+						data-type={type}
+						onClick={onClick}
+						{...labelProps}
+						className={`${labelProps.className} nodrag nopan`}
+					>
+						{label}
+					</UnstyledButton>
+				) : (
+					<div data-type={type} {...labelProps}>
+						{label}
+					</div>
+				)}
+			</Tooltip>
 
 			<Handle type="source" position={direction === "down" ? Position.Bottom : Position.Right} style={hidden} />
 		</>
@@ -287,29 +318,48 @@ const edgeSpace = 16;
 function OpenAtStart({ direction, whole }: { direction: "down" | "right"; whole: boolean }) {
 	const marker = useRef<HTMLSpanElement>(null);
 
-	const { getNodes, getNodesBounds, setViewport } = useReactFlow();
-	const measured = useNodesInitialized();
+	const { getNodes, getNodesBounds, setViewport, viewportInitialized } = useReactFlow();
+	const nodeCount = useNodesStore((state) => state.nodes.length);
 
 	useEffect(() => {
 		const pane = marker.current?.closest(".react-flow");
 
-		if (!measured || !pane) {
+		if (!viewportInitialized || nodeCount === 0 || !pane) {
 			return;
 		}
 
 		const { clientWidth: width, clientHeight: height } = pane;
-		const bounds = getNodesBounds(getNodes());
+		const nodes = getNodes();
+		const bounds = getNodesBounds(nodes);
+		const down = direction === "down";
+		const first = getNodesBounds(
+			nodes.filter(({ position }) => (down ? position.y === bounds.y : position.x === bounds.x)),
+		);
 		const fit = Math.min(width / bounds.width, height / bounds.height) * (1 - 2 * fitOptions.padding);
 		const zoom = Math.min(fitOptions.maxZoom, whole ? fit : Math.max(readableZoom, fit));
-		const along = (size: number, start: number, length: number, leads: boolean) =>
-			length * zoom > size && leads ? edgeSpace - start * zoom : (size - length * zoom) / 2 - start * zoom;
+		const center = (size: number, start: number, length: number) => (size - length * zoom) / 2 - start * zoom;
+		// Too big to show whole, it opens on its first steps
+		const along = (
+			size: number,
+			start: number,
+			length: number,
+			leads: boolean,
+			firstStart: number,
+			firstLength: number,
+		) => {
+			if (length * zoom <= size) {
+				return center(size, start, length);
+			}
+
+			return leads ? edgeSpace - start * zoom : center(size, firstStart, firstLength);
+		};
 
 		void setViewport({
-			x: along(width, bounds.x, bounds.width, direction === "right"),
-			y: along(height, bounds.y, bounds.height, direction === "down"),
+			x: along(width, bounds.x, bounds.width, !down, first.x, first.width),
+			y: along(height, bounds.y, bounds.height, down, first.y, first.height),
 			zoom,
 		});
-	}, [measured, direction, whole, getNodes, getNodesBounds, setViewport]);
+	}, [viewportInitialized, nodeCount, direction, whole, getNodes, getNodesBounds, setViewport]);
 
 	return <span ref={marker} hidden />;
 }

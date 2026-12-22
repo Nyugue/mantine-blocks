@@ -36,7 +36,7 @@ function Demo() {
 		<Panel
 			title="Seats"
 			actions={
-				<Button size="xs" onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>
+				<Button onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>
 					Reload
 				</Button>
 			}
@@ -79,11 +79,7 @@ function Demo() {
 	return (
 		<Panel
 			title="Seats"
-			actions={
-				<Button size="xs" onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>
-					Reload
-				</Button>
-			}
+			actions={<Button onClick={() => queryClient.resetQueries({ queryKey: ["demo"] })}>Reload</Button>}
 		>
 			<AsyncState query={[plan, usage]}>
 				{([current, used]) => (

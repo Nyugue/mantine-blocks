@@ -182,6 +182,7 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 							c={step.done ? "dimmed" : undefined}
 							label={stepLabel(step, linkComponent)}
 							description={step.description}
+							classNames={{ label: classes.stepText, description: classes.stepText }}
 							leftSection={
 								<span {...getStyles("icon")}>
 									{step.done ? (

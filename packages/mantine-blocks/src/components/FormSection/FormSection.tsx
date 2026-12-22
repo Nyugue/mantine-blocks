@@ -63,7 +63,7 @@ export const FormSection = factory<FormSectionFactory>((_props) => {
 		>
 			<div {...getStyles("inner")}>
 				<div {...getStyles("header")}>
-					<Title order={2} size="h5" id={`${id}-title`} {...getStyles("title")}>
+					<Title order={2} size="h6" id={`${id}-title`} {...getStyles("title")}>
 						{title}
 					</Title>
 					{description && (

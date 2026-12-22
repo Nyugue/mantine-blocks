@@ -21,7 +21,16 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { IconCaretDownFilled, IconCheck, IconDots } from "@tabler/icons-react";
-import { type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode, useId, useState } from "react";
+import {
+	type CSSProperties,
+	type KeyboardEvent,
+	type MouseEvent,
+	type ReactElement,
+	type ReactNode,
+	useEffect,
+	useId,
+	useState,
+} from "react";
 import { Count } from "../../shared/Count";
 import { usePreference } from "../../shared/stores";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
@@ -166,11 +175,48 @@ function RailGroup({ item, current, onNavigate, linkStyles }: NavItemProps) {
 	);
 }
 
+/** Whether the text of the element the ref is on is cut, as it changes width */
+function useTruncated<Element extends HTMLElement>(text: string) {
+	const [element, setElement] = useState<Element | null>(null);
+	const [truncated, setTruncated] = useState(false);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: a new label is measured again
+	useEffect(() => {
+		if (!element) {
+			return;
+		}
+
+		const observer = new ResizeObserver(() => setTruncated(element.scrollWidth > element.clientWidth));
+
+		observer.observe(element);
+
+		return () => observer.disconnect();
+	}, [element, text]);
+
+	return { ref: setElement, truncated };
+}
+
+/** The full label in a tooltip, while the sidebar cuts it */
+function LabelTooltip({ label, truncated, children }: { label: string; truncated: boolean; children: ReactElement }) {
+	return (
+		<Tooltip label={label} disabled={!truncated} position="right" withArrow multiline maw={320}>
+			{children}
+		</Tooltip>
+	);
+}
+
 function NavItem(props: NavItemProps) {
 	const { item, current, collapsed, onNavigate, actionsLabel, linkStyles } = props;
 	const [actionsOpened, setActionsOpened] = useState(false);
 
 	const { linkComponent: Link } = useBlocksSettings();
+	const { ref: labelRef, truncated } = useTruncated<HTMLSpanElement>(item.label);
+
+	const label = (
+		<span ref={labelRef} className={classes.label}>
+			{item.label}
+		</span>
+	);
 
 	if (item.items && collapsed) {
 		return <RailGroup {...props} />;
@@ -181,7 +227,11 @@ function NavItem(props: NavItemProps) {
 			<NavLink
 				component="button"
 				type="button"
-				label={item.label}
+				label={
+					<LabelTooltip label={item.label} truncated={truncated}>
+						{label}
+					</LabelTooltip>
+				}
 				leftSection={item.icon}
 				noWrap
 				defaultOpened={item.defaultOpened || contains(item, current)}
@@ -216,7 +266,7 @@ function NavItem(props: NavItemProps) {
 						{item.label} {count}
 					</>
 				) : (
-					item.label
+					label
 				)
 			}
 			leftSection={collapsed ? <RailIcon item={item} dot={Boolean(item.badge)} /> : item.icon}
@@ -247,7 +297,9 @@ function NavItem(props: NavItemProps) {
 			{link}
 		</Tooltip>
 	) : (
-		link
+		<LabelTooltip label={item.label} truncated={truncated}>
+			{link}
+		</LabelTooltip>
 	);
 
 	if (actions.length === 0) {

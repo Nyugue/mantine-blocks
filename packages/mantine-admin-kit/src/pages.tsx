@@ -34,7 +34,7 @@ export interface AdminPages {
 
 export const AdminPagesContext = createContext<AdminPages>({
 	home: false,
-	pagination: "pages",
+	pagination: "infinite",
 	dashboards: [],
 	pages: [],
 });

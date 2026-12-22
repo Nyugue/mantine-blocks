@@ -108,6 +108,17 @@ const defaultProps = {
 
 const noLabels: Record<string, string> = {};
 
+/** Names an endpoint without a name, as endpoints on one host differ by their path */
+const hostAndPath = (url: string) => {
+	if (!URL.canParse(url)) {
+		return url;
+	}
+
+	const { host, pathname } = new URL(url);
+
+	return pathname === "/" ? host : `${host}${pathname}`;
+};
+
 interface EnabledCellProps {
 	endpoint: WebhookEndpoint;
 	label: string;
@@ -205,10 +216,14 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 					width: "30%",
 					render: (endpoint) => (
 						<div>
-							<Text size="sm" fw={500}>
-								{endpoint.name ?? (URL.canParse(endpoint.url) ? new URL(endpoint.url).host : endpoint.url)}
-							</Text>
-							<TruncatedText value={endpoint.url} size="xs" c="dimmed" ff="monospace" />
+							<TruncatedText
+								value={endpoint.name ?? hostAndPath(endpoint.url)}
+								mode="middle"
+								monospace={false}
+								display="grid"
+								fw={500}
+							/>
+							<TruncatedText value={endpoint.url} mode="middle" size="xs" c="dimmed" />
 						</div>
 					),
 				},

@@ -20,7 +20,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconChevronDown, IconChevronRight, IconChevronUp, IconDots } from "@tabler/icons-react";
+import { IconArrowLeft, IconChevronDown, IconChevronUp, IconDots } from "@tabler/icons-react";
 import { Fragment, type ReactNode, use, useId, useState, useTransition } from "react";
 import { useRegisterActions, useRegisteredActions } from "../../hooks/useActions";
 import { useShortcut } from "../../hooks/useShortcut";
@@ -44,6 +44,7 @@ import { ConfirmAction } from "../ConfirmAction/ConfirmAction";
 import { PermissionGate, type PermissionGateProps } from "../PermissionGate/PermissionGate";
 import { ShortcutHint } from "../ShortcutHint/ShortcutHint";
 import { currentItem } from "../SidebarNav/SidebarNav";
+import { TruncatedText } from "../TruncatedText/TruncatedText";
 import classes from "./PageHeader.module.css";
 
 export type PageAction =
@@ -89,13 +90,13 @@ export type PageHeaderStylesNames =
 
 export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFactory>, ElementProps<"div", "title"> {
 	title: ReactNode;
-	/** Before the title, a link back to where the page belongs, such as a record's list, `{ label, href }`, through the provider's `linkComponent` */
+	/** Before the title, "← Customers", a link back to where the page belongs, such as a record's list, `{ label, href }`, through the provider's `linkComponent` */
 	back?: Pick<PageTab, "label" | "href">;
 	/** Beside the title, such as a `StatusBadge` or a `StatusMenu` */
 	status?: ReactNode;
 	/** After the title, such as an identifier and dates, or under it in a narrow container */
 	description?: ReactNode;
-	/** Buttons, or links for those with an `href`, the last one filled as the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
+	/** Ghost buttons, or links for those with an `href`, the last one the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
 	actions?: PageAction[];
 	/** Before the main action, such as the trigger of `ExportDialog` */
 	children?: ReactNode;
@@ -277,12 +278,11 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const gated = (action: PageAction, control: PermissionGateProps["children"]) =>
 		action.disabledReason ? <PermissionGate disabledReason={action.disabledReason}>{control}</PermissionGate> : control;
 
-	const button = (action: PageAction, main: boolean) =>
+	const button = (action: PageAction) =>
 		gated(
 			action,
 			<Button
-				variant={main ? "filled" : undefined}
-				size="xs"
+				variant="subtle"
 				color={action.tone}
 				leftSection={action.icon}
 				loading={running(action)}
@@ -297,7 +297,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 		<Box>
 			<Menu position="bottom-end">
 				<Menu.Target>
-					<ActionIcon variant="default" size="xs" aria-label={moreLabel}>
+					<ActionIcon aria-label={moreLabel}>
 						<IconDots size="1em" aria-hidden />
 					</ActionIcon>
 				</Menu.Target>
@@ -352,27 +352,30 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	return (
 		<Box {...getStyles("root")} {...others}>
 			<div {...getStyles("row")}>
-				<Group gap="sm" wrap="nowrap" {...getStyles("heading")}>
-					<div className={classes.path}>
-						{back && (
-							<>
+				<div {...getStyles("heading")}>
+					<div className={classes.titleLine}>
+						<div className={classes.path}>
+							{back && (
 								<Anchor c="dimmed" data-report-hidden renderRoot={linkRoot(Link, back)} {...getStyles("back")}>
-									{back.label}
+									<IconArrowLeft size="1em" aria-hidden />
+									<TruncatedText value={back.label} />
+									<span className={classes.backFloor} aria-hidden>
+										{back.label.slice(0, 10)}
+									</span>
 								</Anchor>
-								<IconChevronRight size="1em" aria-hidden data-report-hidden />
-							</>
-						)}
-						<Title order={order} lineClamp={1} {...getStyles("title")}>
-							{title}
-						</Title>
+							)}
+							<Title order={order} lineClamp={1} {...getStyles("title")}>
+								{title}
+							</Title>
+						</div>
+						{status}
 					</div>
-					{status}
 					{description && (
 						<Text size="sm" c="dimmed" component="div" truncate {...getStyles("description")}>
 							{description}
 						</Text>
 					)}
-				</Group>
+				</div>
 
 				{(main || children || stepping || recordPosition) && (
 					<Group gap="xs" wrap="nowrap" {...getStyles("actions")}>
@@ -381,21 +384,25 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 							gap="xs"
 							collapseFrom="start"
 							getItemKey={(action) => action.id}
-							renderItem={(action) => <div>{button(action, false)}</div>}
+							renderItem={(action) => <div>{button(action)}</div>}
 							renderOverflow={menu}
 							className={classes.overflow}
 						/>
 						{children}
-						{main && button(main, true)}
-						{recordPosition && (
-							<Text size="xs" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
-								{formatPosition(recordPosition, positionLabel, locale)}
-							</Text>
-						)}
-						{stepping && (
-							<Group gap={0} wrap="nowrap">
-								{arrow(previousId, previousLabel, "k", previousHref, <IconChevronUp size="1em" aria-hidden />)}
-								{arrow(nextId, nextLabel, "j", nextHref, <IconChevronDown size="1em" aria-hidden />)}
+						{main && button(main)}
+						{(recordPosition || stepping) && (
+							<Group gap="xs" wrap="nowrap">
+								{recordPosition && (
+									<Text size="xs" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
+										{formatPosition(recordPosition, positionLabel, locale)}
+									</Text>
+								)}
+								{stepping && (
+									<Group gap={0} wrap="nowrap">
+										{arrow(previousId, previousLabel, "k", previousHref, <IconChevronUp size="1em" aria-hidden />)}
+										{arrow(nextId, nextLabel, "j", nextHref, <IconChevronDown size="1em" aria-hidden />)}
+									</Group>
+								)}
 							</Group>
 						)}
 					</Group>

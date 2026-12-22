@@ -1,5 +1,5 @@
 import type { MantineDemo } from "@mantinex/demo";
-import { Marked, type Token, type Tokens } from "marked";
+import { Marked, Renderer, type Token, type Tokens } from "marked";
 import { blockNavigation, examples, fieldNavigation, navigation, saasExamples, saasKitNavigation } from "./navigation";
 
 const markdownFiles = import.meta.glob<string>(
@@ -60,6 +60,10 @@ const markdown = new Marked({
 			const id = headingIds.get(token);
 
 			return `<h${token.depth}${id ? ` id="${id}" data-toc` : ""}>${this.parser.parseInline(token.tokens)}</h${token.depth}>\n`;
+		},
+		table(token) {
+			// Focusable, since it scrolls on its own when wider than a phone
+			return Renderer.prototype.table.call(this, token).replace("<table>", '<table tabindex="0">');
 		},
 		link({ href, title, tokens }) {
 			const page = !/^([a-z]+:|#|\/)/i.test(href);

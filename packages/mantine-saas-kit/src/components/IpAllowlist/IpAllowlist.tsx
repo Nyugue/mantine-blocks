@@ -26,6 +26,7 @@ import { ConfirmAction, ListRow, Locked, useAsyncAction, useWithBorder } from "m
 import { type ReactNode, useOptimistic, useState } from "react";
 import { useAddInput } from "../../shared/addInput";
 import { RowList } from "../../shared/RowList";
+import { SearchInput, useListSearch } from "../../shared/search";
 
 export interface IpAllowlistEntry {
 	/** An address, such as "203.0.113.42", or a range in CIDR notation, such as "203.0.113.0/24" or "2001:db8::/32" */
@@ -34,7 +35,16 @@ export interface IpAllowlistEntry {
 	label?: string;
 }
 
-export type IpAllowlistStylesNames = "root" | "enforced" | "error" | "currentIp" | "list" | "row" | "empty" | "form";
+export type IpAllowlistStylesNames =
+	| "root"
+	| "enforced"
+	| "error"
+	| "currentIp"
+	| "search"
+	| "list"
+	| "row"
+	| "empty"
+	| "form";
 
 export interface IpAllowlistProps extends BoxProps, StylesApiProps<IpAllowlistFactory>, ElementProps<"div"> {
 	entries: IpAllowlistEntry[];
@@ -62,6 +72,12 @@ export interface IpAllowlistProps extends BoxProps, StylesApiProps<IpAllowlistFa
 	addCurrentLabel?: string;
 	/** Shown while there's no entry @default "No IP addresses yet" */
 	emptyLabel?: ReactNode;
+	/** Adds a search box over the list @default true from 8 entries */
+	searchable?: boolean;
+	/** @default "Search addresses" */
+	searchPlaceholder?: string;
+	/** @default "No address matches" */
+	nothingFoundLabel?: ReactNode;
 	/** Names the button and its confirmation @default (value) => `Remove ${value}` */
 	removeLabel?: (value: string) => string;
 	/** @default "Sign-ins and API calls from it are refused while access is restricted." */
@@ -97,6 +113,8 @@ const defaultProps = {
 	currentIpLabel: (ip: string) => `Your current IP address, ${ip}, isn't on the list.`,
 	addCurrentLabel: "Add it",
 	emptyLabel: "No IP addresses yet",
+	searchPlaceholder: "Search addresses",
+	nothingFoundLabel: "No address matches",
 	removeLabel: (value: string) => `Remove ${value}`,
 	removeConsequence: "Sign-ins and API calls from it are refused while access is restricted.",
 	removeLockoutReason: "This is the only entry that lets you in, so removing it would lock you out",
@@ -214,6 +232,9 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 		currentIpLabel,
 		addCurrentLabel,
 		emptyLabel,
+		searchable,
+		searchPlaceholder,
+		nothingFoundLabel,
 		removeLabel,
 		removeConsequence,
 		removeLockoutReason,
@@ -253,6 +274,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 	const enforcing = useAsyncAction(errorMessage);
 	const adding = useAsyncAction<"current" | "form">(errorMessage);
 	const address = useAddInput(adding, isRange, addressInvalidMessage, "form");
+	const search = useListSearch(entries, (entry) => `${entry.value} ${entry.label ?? ""}`, searchable);
 
 	const current = currentIp === undefined ? undefined : parseRange(currentIp);
 	const lettingIn = current ? entries.filter((entry) => coversAddress(entry, current)) : entries;
@@ -319,12 +341,63 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 					</Alert>
 				)}
 
+				{onAdd && (
+					<Box
+						component="form"
+						noValidate
+						onSubmit={address.onSubmit(async (value) => {
+							const name = label.trim();
+
+							if (!entries.some((entry) => entry.value.toLowerCase() === value)) {
+								await onAdd({ value, ...(name !== "" && { label: name }) });
+							}
+
+							setLabel("");
+						})}
+						{...getStyles("form")}
+					>
+						<Grid gap="sm" align="flex-start">
+							<Grid.Col span={{ base: 12, sm: 7 }}>
+								<TextInput label={addressLabel} placeholder={addressPlaceholder} {...address.inputProps} />
+							</Grid.Col>
+							<Grid.Col span={{ base: 12, sm: 5 }}>
+								<TextInput
+									label={labelLabel}
+									placeholder={labelPlaceholder}
+									autoComplete="off"
+									value={label}
+									onChange={(event) => setLabel(event.currentTarget.value)}
+									readOnly={adding.pending}
+									inputContainer={address.inputContainer(addLabel)}
+								/>
+							</Grid.Col>
+						</Grid>
+					</Box>
+				)}
+
+				{search.searchable && (
+					<SearchInput
+						value={search.query}
+						onChange={search.setQuery}
+						placeholder={searchPlaceholder}
+						{...getStyles("search")}
+					/>
+				)}
+
 				<RowList
 					withBorder={withBorder}
-					empty={entries.length === 0 && <EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />}
+					empty={
+						search.matches.length === 0 && (
+							<EmptyState
+								size="sm"
+								description={entries.length === 0 ? emptyLabel : nothingFoundLabel}
+								{...getStyles("empty")}
+							/>
+						)
+					}
 					{...getStyles("list")}
 				>
-					{entries.map((entry) => {
+					{search.matches.map((entry) => {
 						const removeReason = removeLockedReason(entry);
 
 						return (
@@ -367,40 +440,6 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 						);
 					})}
 				</RowList>
-
-				{onAdd && (
-					<Box
-						component="form"
-						noValidate
-						onSubmit={address.onSubmit(async (value) => {
-							const name = label.trim();
-
-							if (!entries.some((entry) => entry.value.toLowerCase() === value)) {
-								await onAdd({ value, ...(name !== "" && { label: name }) });
-							}
-
-							setLabel("");
-						})}
-						{...getStyles("form")}
-					>
-						<Grid gap="sm" align="flex-start">
-							<Grid.Col span={{ base: 12, sm: 7 }}>
-								<TextInput label={addressLabel} placeholder={addressPlaceholder} {...address.inputProps} />
-							</Grid.Col>
-							<Grid.Col span={{ base: 12, sm: 5 }}>
-								<TextInput
-									label={labelLabel}
-									placeholder={labelPlaceholder}
-									autoComplete="off"
-									value={label}
-									onChange={(event) => setLabel(event.currentTarget.value)}
-									readOnly={adding.pending}
-									inputContainer={address.inputContainer(addLabel)}
-								/>
-							</Grid.Col>
-						</Grid>
-					</Box>
-				)}
 			</Stack>
 		</Box>
 	);

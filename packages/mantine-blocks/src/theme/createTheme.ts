@@ -12,6 +12,7 @@ import {
 	DEFAULT_THEME,
 	Drawer,
 	defaultVariantColorsResolver,
+	Input,
 	type MantineRadius,
 	type MantineThemeOverride,
 	Menu,
@@ -23,6 +24,7 @@ import {
 	PillsInputField,
 	Radio,
 	rem,
+	SegmentedControl,
 	Table,
 	Tabs,
 	Typography,
@@ -39,6 +41,7 @@ import iconSections from "./IconSections.module.css";
 import menuClasses from "./Menu.module.css";
 import notificationsClasses from "./Notifications.module.css";
 import pillsClasses from "./Pills.module.css";
+import sizes from "./Sizes.module.css";
 import tabsClasses from "./Tabs.module.css";
 import "./print.css";
 import typographyClasses from "./Typography.module.css";
@@ -85,8 +88,6 @@ export interface ThemeOptions<H extends Record<string, string> = Record<never, s
 	accentColor?: NoInfer<Hue<H>>;
 	pageBackground?: SchemeColor;
 	borderColor?: SchemeColor;
-	/** Also sizes icon buttons to the inputs' height @default "default" */
-	density?: "compact" | "default" | "comfortable";
 	cornerRadius?: MantineRadius;
 	buttonShadow?: string;
 	cardShadow?: string;
@@ -132,7 +133,7 @@ function neutrals(color: string) {
 
 	return {
 		gray: tinted(gray, (shade) => (chroma(shade).get("oklch.c") / grayChroma) * strength),
-		dark: tinted(dark, () => strength),
+		dark: tinted(dark, () => strength / 2),
 	};
 }
 
@@ -147,49 +148,7 @@ const defaultTones: Record<Tone, Hue> = {
 const sized = (size: string, components: string[]) =>
 	Object.fromEntries(components.map((name) => [name, { defaultProps: { size } }]));
 
-const controls = [
-	"Input",
-	"Combobox",
-	"Button",
-	"SegmentedControl",
-	"Checkbox",
-	"CheckboxGroup",
-	"CheckboxIndicator",
-	"Radio",
-	"RadioGroup",
-	"RadioIndicator",
-	"Switch",
-	"SwitchGroup",
-	"Chip",
-	"Pill",
-];
-
-const compactCodeControls = { styles: { controls: { top: "calc(var(--mantine-spacing-xs) - 3px)" } } };
-
-const densities: Record<NonNullable<ThemeOptions["density"]>, MantineThemeOverride> = {
-	compact: {
-		spacing: { xs: rem(4), sm: rem(8), md: rem(12), lg: rem(16), xl: rem(24) },
-		components: {
-			...sized("xs", [...controls, "Kbd"]),
-			...sized("sm", ["Pagination", "Toggle", "Slider", "RangeSlider", "Rating", "Stepper", "Badge"]),
-			ActionIcon: ActionIcon.extend({ defaultProps: { size: "input-xs" } }),
-			CodeHighlight: compactCodeControls,
-			CodeHighlightTabs: compactCodeControls,
-		},
-	},
-	default: {
-		components: { ActionIcon: ActionIcon.extend({ defaultProps: { size: "input-sm" } }) },
-	},
-	comfortable: {
-		components: {
-			...sized("md", controls),
-			...sized("lg", ["CloseButton", "Pagination", "Toggle", "Slider", "RangeSlider", "Rating"]),
-			ActionIcon: ActionIcon.extend({ defaultProps: { size: "input-md" } }),
-			Card: Card.extend({ defaultProps: { padding: "lg" } }),
-			Table: Table.extend({ defaultProps: { verticalSpacing: "sm" } }),
-		},
-	},
-};
+const codeControls = { styles: { controls: { top: "calc(var(--mantine-spacing-xs) - 3px)" } } };
 
 const dayPickers = [
 	"Calendar",
@@ -267,7 +226,6 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 		accentColor,
 		pageBackground,
 		borderColor,
-		density = "default",
 		cornerRadius,
 		buttonShadow,
 		cardShadow,
@@ -277,19 +235,24 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 ): MantineThemeOverride {
 	const hues = { ...defaultHues, ...appHues };
 	const page = pageBackground && bothSchemes(pageBackground, dark[8]);
+	const neutral = neutrals(hues[neutralColor]);
 
 	return mergeThemeOverrides(
 		{
 			respectReducedMotion: true,
 			primaryColor: "primary",
 			primaryShade: filledShade,
+			black: neutral.dark[8],
+			headings: { fontWeight: "600" },
+			fontWeights: { medium: "500" },
 			...(cornerRadius !== undefined && { defaultRadius: cornerRadius }),
 			luminanceThreshold: 0.179,
+			spacing: { xs: rem(4), sm: rem(8), md: rem(12), lg: rem(16), xl: rem(24) },
 			variantColorResolver,
 			colors: {
 				...Object.fromEntries(Object.entries(hues).map(([name, hue]) => [name, palette(hue)])),
 				primary: palette(hues[primaryColor]),
-				...neutrals(hues[neutralColor]),
+				...neutral,
 				accent: palette(hues[accentColor ?? primaryColor]),
 				...Object.fromEntries(
 					Object.entries({ ...defaultTones, ...tones }).map(([name, color]) => [
@@ -299,8 +262,12 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				),
 			},
 			components: {
+				...sized("sm", ["Pagination", "Toggle", "Slider", "RangeSlider", "Rating", "Stepper"]),
+				Kbd: { defaultProps: { size: "xs" } },
+				Input: Input.extend({ classNames: { wrapper: sizes.input, input: sizes.inputField } }),
+				SegmentedControl: SegmentedControl.extend({ classNames: { root: sizes.segmentedControl } }),
 				Badge: Badge.extend({
-					defaultProps: { tt: "none", fw: 500 },
+					defaultProps: { size: "sm", tt: "none", fw: 500 },
 					styles: { root: { letterSpacing: 0 } },
 					vars: (_theme, { size }) => ({
 						root: {
@@ -312,16 +279,22 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 					}),
 				}),
 				AppShell: AppShell.extend({ classNames: appShellClasses }),
-				// The view's main action says `variant="filled"`; every other button is quiet
+				// A button that completes a task, such as a form's submit, says `variant="filled"`; every other one is quiet
 				Button: Button.extend({
 					defaultProps: { variant: "default" },
-					classNames: { root: `${buttonClasses.root} ${buttonClasses.raised}`, section: iconSections.section },
+					classNames: {
+						root: `${buttonClasses.root} ${buttonClasses.raised} ${sizes.button}`,
+						section: iconSections.section,
+					},
 					...(buttonShadow && { styles: { root: { boxShadow: buttonShadow } } }),
 				}),
 				Menu: Menu.extend({ classNames: { item: menuClasses.item, itemSection: iconSections.section } }),
 				Pill: Pill.extend({ classNames: { remove: pillsClasses.remove } }),
 				PillsInputField: PillsInputField.extend({ classNames: { field: pillsClasses.field } }),
-				Tabs: Tabs.extend({ classNames: { ...tabsClasses, tabSection: iconSections.section } }),
+				Tabs: Tabs.extend({
+					defaultProps: { variant: "pills" },
+					classNames: { ...tabsClasses, tabSection: iconSections.section },
+				}),
 				NavLink: NavLink.extend({ classNames: { section: iconSections.section } }),
 				Spotlight: { classNames: { actionSection: iconSections.section } },
 				Modal: Modal.extend({ styles: { title: dialogTitle } }),
@@ -335,11 +308,14 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				RadioCard: Radio.Card.extend({ defaultProps: { p: "md" } }),
 				ActionIcon: ActionIcon.extend({
 					classNames: { root: buttonClasses.raised, icon: iconSections.actionIcon },
-					defaultProps: { variant: "subtle", color: "neutral" },
+					defaultProps: { variant: "subtle", color: "neutral", size: "input-xs" },
 				}),
 				CloseButton: CloseButton.extend({ defaultProps: { variant: "transparent" }, classNames: closeButtonClasses }),
 				InputClearButton: { defaultProps: { "aria-label": "Clear" } },
+				TimePicker: { defaultProps: { clearButtonProps: { "aria-label": "Clear" } } },
 				CodeHighlightControl: { defaultProps: { size: "md" } },
+				CodeHighlight: codeControls,
+				CodeHighlightTabs: codeControls,
 				JsonViewer: {
 					styles: {
 						root: { "--jv-key": "light-dark(#116329, #f0787d)", "--jv-number": "light-dark(#0550ae, #7ba3cc)" },
@@ -358,7 +334,6 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				...(borderColor && { borderColor: bothSchemes(borderColor, dark[5]) }),
 			},
 		},
-		densities[density],
 		override,
 	);
 }
@@ -395,6 +370,7 @@ export const cssVariablesResolver: CSSVariablesResolver = ({ other }) => {
 		},
 		light: { ...readableText, ...variables("light") },
 		dark: {
+			"--mantine-color-text": "color-mix(in srgb, var(--mantine-color-dark-0), var(--mantine-color-white))",
 			"--mantine-color-placeholder": "var(--mantine-color-dimmed)",
 			"--mantine-color-dimmed": "color-mix(in srgb, var(--mantine-color-dark-2), var(--mantine-color-dark-1))",
 			...variables("dark"),

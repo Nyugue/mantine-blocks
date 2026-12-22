@@ -98,8 +98,11 @@ export const Layout = factory<LayoutFactory>((_props) => {
 	const entries = [...dashboardEntries, ...resourceEntries, ...pageEntries];
 	const groups = [...new Set(entries.flatMap(({ group }) => (group ? [group] : [])))];
 	const ungrouped = (from: typeof entries) => from.filter(({ group }) => !group).map(({ item }) => item);
-	const iconAt = (href: string) =>
-		entries.find(({ item }) => href === item.href || href.startsWith(`${item.href}/`))?.item.icon;
+	const iconAt = (href: string) => {
+		const [path = href] = href.split("?");
+
+		return entries.find(({ item }) => path === item.href || path.startsWith(`${item.href}/`))?.item.icon;
+	};
 	const grouped =
 		favorites.length > 0 ||
 		dashboards.length > 0 ||

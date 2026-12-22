@@ -26,6 +26,7 @@ import { type ReactNode, use, useState } from "react";
 import { type FilterNode, isEmptyGroup } from "../../core/filters";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { type ColumnLayout, useColumnLayout } from "../../shared/columnLayout";
+import { ListScrollArea, useListSearch } from "../../shared/longLists";
 import { usePreference } from "../../shared/stores";
 import { ViewContext, type ViewControls, type ViewState } from "../../shared/viewState";
 import classes from "./SavedViews.module.css";
@@ -69,6 +70,10 @@ export interface SavedViewsProps extends BoxProps, StylesApiProps<SavedViewsFact
 	viewsLabel?: string;
 	/** The tab that opens the views that don't fit @default "More views" */
 	moreLabel?: string;
+	/** Placeholder and accessible name of the search over more than 7 views that don't fit @default "Search views" */
+	searchPlaceholder?: string;
+	/** Shown when that search matches no view @default "No view matches" */
+	nothingFoundLabel?: string;
 	/** Tooltip and accessible name of the button that saves a new view @default "Save as new view" */
 	saveLabel?: string;
 	/** @default (name) => `Update ${name}` */
@@ -96,6 +101,8 @@ const defaultProps = {
 	modifiedLabel: "Modified",
 	viewsLabel: "Views",
 	moreLabel: "More views",
+	searchPlaceholder: "Search views",
+	nothingFoundLabel: "No view matches",
 	saveLabel: "Save as new view",
 	updateLabel: (name: string) => `Update ${name}`,
 	nameLabel: "Name",
@@ -141,6 +148,32 @@ function sameLayout(saved: ColumnLayout, current: ColumnLayout) {
 	);
 }
 
+interface ViewItemsProps {
+	views: SavedView[];
+	renderItem: (view: SavedView) => ReactNode;
+	searchPlaceholder: string;
+	nothingFoundLabel: string;
+}
+
+function ViewItems({ views, renderItem, searchPlaceholder, nothingFoundLabel }: ViewItemsProps) {
+	const search = useListSearch(views, (view) => view.name);
+
+	return (
+		<>
+			{search.searchable && (
+				<Menu.Search
+					aria-label={searchPlaceholder}
+					placeholder={searchPlaceholder}
+					value={search.query}
+					onChange={(event) => search.setQuery(event.currentTarget.value)}
+				/>
+			)}
+			<ListScrollArea scrollable={search.searchable}>{search.matching.map(renderItem)}</ListScrollArea>
+			{search.matching.length === 0 && <Menu.Empty>{nothingFoundLabel}</Menu.Empty>}
+		</>
+	);
+}
+
 const isSame = (saved: SavedViewState, current: SavedViewState) =>
 	saved.search === current.search &&
 	same(filtersOf(saved.where), filtersOf(current.where)) &&
@@ -163,6 +196,8 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 		modifiedLabel,
 		viewsLabel,
 		moreLabel,
+		searchPlaceholder,
+		nothingFoundLabel,
 		saveLabel,
 		updateLabel,
 		nameLabel,
@@ -336,15 +371,20 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 						</Tabs.Tab>
 					</Menu.Target>
 					<Menu.Dropdown>
-						{hidden.map((saved) => (
-							<Menu.Item
-								key={saved.id}
-								rightSection={saved === active && <IconCheck size="1em" aria-hidden />}
-								onClick={() => saved !== active && open(saved)}
-							>
-								{saved.name}
-							</Menu.Item>
-						))}
+						<ViewItems
+							views={hidden}
+							renderItem={(saved) => (
+								<Menu.Item
+									key={saved.id}
+									rightSection={saved === active && <IconCheck size="1em" aria-hidden />}
+									onClick={() => saved !== active && open(saved)}
+								>
+									{saved.name}
+								</Menu.Item>
+							)}
+							searchPlaceholder={searchPlaceholder}
+							nothingFoundLabel={nothingFoundLabel}
+						/>
 						{hiddenActive && withActions && (
 							<>
 								<Menu.Divider />
@@ -369,14 +409,13 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 					}
 				}}
 				activateTabWithKeyboard={false}
-				flex={1}
 				miw={0}
 			>
 				<Tabs.List aria-label={viewsLabel} {...getStyles("list")}>
 					<Tabs.Tab value={allTab}>{defaultLabel}</Tabs.Tab>
 					<OverflowList<SavedView>
 						data={views}
-						gap={0}
+						gap="xs"
 						getItemKey={(saved) => saved.id}
 						renderItem={tab}
 						renderOverflow={overflow}
@@ -405,17 +444,14 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 					>
 						<TextInput
 							data-autofocus
-							size="xs"
 							label={nameLabel}
 							value={name}
 							error={failure}
 							onChange={(event) => setName(event.currentTarget.value)}
 						/>
 						<Group justify="flex-end" gap="xs">
-							<Button size="xs" onClick={close}>
-								{cancelLabel}
-							</Button>
-							<Button variant="filled" type="submit" size="xs" loading={pending} disabled={name.trim() === ""}>
+							<Button onClick={close}>{cancelLabel}</Button>
+							<Button variant="filled" type="submit" loading={pending} disabled={name.trim() === ""}>
 								{submitLabel}
 							</Button>
 						</Group>

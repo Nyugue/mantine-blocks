@@ -28,7 +28,7 @@ With `metrics`, the dashboard adds the toolbar and a `MetricCard` per metric. Ea
 
 | Prop              | Type                           | Default                          | Description                                                                                                       |
 | ----------------- | ------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `chartsProps`     | `SimpleGridProps`              |                                  | Props of the grid of charts, such as `cols`                                                                       |
+| `chartsProps`     | `SimpleGridProps`              |                                  | Props of the grid of charts, such as `cols`, whose breakpoints are the grid's own widths                          |
 | `defaultValue`    | `FilterState`                  |                                  | Where the filters start, and what Reset goes back to                                                              |
 | `deltaLabel`      | `string`                       | `"vs previous period"`           | After the change a metric's `compare` shows, such as "vs last month" for a dashboard without a period filter      |
 | `errorMessage`    | `React.ReactNode`              | `"Couldn't refresh. Try again."` | Shown when a refresh throws something other than an Error                                                         |
@@ -38,7 +38,7 @@ With `metrics`, the dashboard adds the toolbar and a `MetricCard` per metric. Ea
 | `refreshInterval` | `number`                       |                                  | Refreshes every block that calls `useDashboardRefresh` this often, in milliseconds                                |
 | `refreshLabel`    | `string`                       | `"Refresh"`                      | Tooltip and accessible name of the refresh button                                                                 |
 | `resetLabel`      | `string`                       | `"Reset"`                        |                                                                                                                   |
-| `statsProps`      | `SimpleGridProps`              |                                  | Props of the grid of numbers, such as `cols`                                                                      |
+| `statsProps`      | `SimpleGridProps`              |                                  | Props of the grid of numbers, such as `cols`, whose breakpoints are the grid's own widths                         |
 | `toolbar`         | `React.ReactNode`              | `a filter per filterable field`  | The filters of the toolbar that comes with `metrics`                                                              |
 | `updatedLabel`    | `string`                       | `"Updated"`                      | Before the time the blocks last refreshed                                                                         |
 | `urlKey`          | `string`                       |                                  | Keeps the filters in the URL under this name, such as `issues` for `?issues=…`                                    |

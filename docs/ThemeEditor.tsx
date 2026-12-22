@@ -14,7 +14,7 @@ import {
 } from "@mantine/core";
 import { upperFirst } from "@mantine/hooks";
 import { IconPalette } from "@tabler/icons-react";
-import { type ThemeOptions, useBlocksTheme, useFormatSettings } from "mantine-blocks";
+import { useBlocksTheme, useFormatSettings } from "mantine-blocks";
 import { locales } from "./demoCode";
 
 function FormatsEditor() {
@@ -57,7 +57,6 @@ function FormatsEditor() {
 			<Input.Wrapper label="Dates">
 				<SegmentedControl
 					fullWidth
-					size="xs"
 					data={["long", "medium", "numeric", "iso"]}
 					value={formats.dateFormat ?? "medium"}
 					onChange={(dateFormat) => set({ dateFormat: dateFormat as typeof formats.dateFormat })}
@@ -66,7 +65,6 @@ function FormatsEditor() {
 			<Input.Wrapper label="Hours">
 				<SegmentedControl
 					fullWidth
-					size="xs"
 					data={[
 						{ value: "auto", label: "Locale" },
 						{ value: "h12", label: "12h" },
@@ -126,21 +124,9 @@ export function ThemeEditor() {
 						<Select {...hueSelect("Primary", "primaryColor", "blue")} />
 						<Select {...hueSelect("Neutral", "neutralColor", "gray")} />
 						<Select {...hueSelect("Accent", "accentColor", theme.primaryColor ?? "blue")} clearable />
-						<Input.Wrapper label="Density">
-							<SegmentedControl
-								fullWidth
-								size="xs"
-								data={["compact", "default", "comfortable"]}
-								value={theme.density ?? "default"}
-								onChange={(density) =>
-									setTheme((current) => ({ ...current, density: density as ThemeOptions["density"] }))
-								}
-							/>
-						</Input.Wrapper>
 						<Input.Wrapper label="Corner radius">
 							<SegmentedControl
 								fullWidth
-								size="xs"
 								data={["0", "xs", "sm", "md", "lg", "xl"]}
 								value={String(theme.cornerRadius ?? "md")}
 								onChange={(radius) =>

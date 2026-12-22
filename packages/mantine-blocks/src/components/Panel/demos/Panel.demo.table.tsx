@@ -16,7 +16,7 @@ const payouts = [
 
 function Demo() {
   return (
-    <Panel title="Payouts" actions={<Button size="xs">Export</Button>} bodyPadding={0}>
+    <Panel title="Payouts" actions={<Button>Export</Button>} bodyPadding={0}>
       <Table horizontalSpacing="md">
         <Table.Tbody>
           {payouts.map((payout) => (
@@ -44,7 +44,7 @@ const payouts = [
 
 function Demo() {
 	return (
-		<Panel title="Payouts" actions={<Button size="xs">Export</Button>} bodyPadding={0}>
+		<Panel title="Payouts" actions={<Button>Export</Button>} bodyPadding={0}>
 			<Table horizontalSpacing="md">
 				<Table.Tbody>
 					{payouts.map((payout) => (

@@ -167,11 +167,11 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 			<Menu.Target>
 				{withName ? (
 					<UnstyledButton {...getStyles("trigger", { className: classes.named })}>
-						<UserChip user={user} size="md" />
+						<UserChip user={user} />
 					</UnstyledButton>
 				) : (
 					<UnstyledButton aria-label={targetLabel(user)} bdrs="xl" {...getStyles("trigger")}>
-						<Avatar src={user.avatarUrl} name={user.name} color={user.color ?? "initials"} />
+						<Avatar src={user.avatarUrl} name={user.name} color={user.color ?? "initials"} size="sm" />
 					</UnstyledButton>
 				)}
 			</Menu.Target>

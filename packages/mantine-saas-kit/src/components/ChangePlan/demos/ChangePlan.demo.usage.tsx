@@ -82,7 +82,7 @@ function Demo() {
 					setCurrent({ plan, interval });
 				}}
 			>
-				<Button variant="filled">Change plan</Button>
+				<Button>Change plan</Button>
 			</ChangePlan>
 			<Text size="sm">
 				On {current.plan.name}, billed {current.interval === "year" ? "yearly" : "monthly"}
@@ -173,7 +173,7 @@ function Demo() {
           setCurrent({ plan, interval });
         }}
       >
-        <Button variant="filled">Change plan</Button>
+        <Button>Change plan</Button>
       </ChangePlan>
       <Text size="sm">
         On {current.plan.name}, billed {current.interval === "year" ? "yearly" : "monthly"}

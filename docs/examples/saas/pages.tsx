@@ -879,7 +879,7 @@ function SecurityPage() {
 									await api.security.enable(code);
 								}}
 							>
-								<Button variant="filled">Set up</Button>
+								<Button>Set up</Button>
 							</MfaSetup>
 						)
 					)

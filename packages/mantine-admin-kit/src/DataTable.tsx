@@ -1,5 +1,7 @@
 import {
 	type BulkAction,
+	ColumnsMenu,
+	type ColumnsMenuProps,
 	RecordTable,
 	type RecordTableColumn,
 	type RecordTableProps,
@@ -16,6 +18,7 @@ import {
 	useTranslateLabel,
 } from "ra-core";
 import { Children, type ComponentType, createContext, isValidElement, type ReactNode, use } from "react";
+import { createPortal } from "react-dom";
 import { useBulkDeleteAction } from "./bulkActions";
 import { useResourceName } from "./defineResource";
 
@@ -69,6 +72,12 @@ export type DataTableProps<RecordType extends RaRecord = any> = Omit<
 
 export const ListStorageKeyContext = createContext<string | undefined>(undefined);
 
+/** Where a list's filter bar holds the Columns menu of the table below it, which knows the columns */
+export const ColumnsSlotContext = createContext<{
+	slot: HTMLElement | null;
+	setSlot: (slot: HTMLElement | null) => void;
+} | null>(null);
+
 const selectAllLimit = 250;
 const smallestPage = 10;
 const pageSizes = [smallestPage, 25, 50, 100];
@@ -103,6 +112,7 @@ export function DataTable<RecordType extends RaRecord = any>({
 	const translateLabel = useTranslateLabel();
 	const resourceName = useResourceName();
 	const storageKey = use(ListStorageKeyContext);
+	const columnsSlot = use(ColumnsSlotContext)?.slot;
 
 	useDashboardRefresh(refetch);
 
@@ -192,6 +202,30 @@ export function DataTable<RecordType extends RaRecord = any>({
 				) : (
 					<DataTableSelectionBar actions={bulkActions}>{bulkActionButtons}</DataTableSelectionBar>
 				))}
+			{columnsSlot &&
+				storageKey &&
+				createPortal(
+					<ColumnsMenu
+						dataTable={{ columns: columns as ColumnsMenuProps["dataTable"]["columns"], storageKey }}
+						label={translate("ra.action.select_columns")}
+						resetLabel={translate("mantine-admin-kit.columns.reset", { _: "Reset columns" })}
+						searchPlaceholder={translate("ra.action.search_columns")}
+						nothingFoundLabel={translate("mantine-admin-kit.columns.nothing_found", { _: "No column matches" })}
+						moveLabel={(column) => translate("mantine-admin-kit.columns.move", { column, _: "Move %{column}" })}
+						moveHint={translate("mantine-admin-kit.columns.move_hint", {
+							_: "Drag, or press the up and down arrow keys",
+						})}
+						movedLabel={(column, position, count) =>
+							translate("mantine-admin-kit.columns.moved", {
+								column,
+								position,
+								count,
+								_: "%{column} moved to position %{position} of %{count}",
+							})
+						}
+					/>,
+					columnsSlot,
+				)}
 		</>
 	);
 }

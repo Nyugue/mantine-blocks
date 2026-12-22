@@ -27,6 +27,44 @@
 	min-height: calc(var(--mantine-h2-font-size) * var(--mantine-h2-line-height));
 }
 
+/* Beside the sparkline, the change keeps its width and the value takes the rest */
+.root[data-sparkline] .valueSlot {
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+}
+
+.root[data-sparkline] .changeSlot {
+	flex: none;
+	width: auto;
+}
+
+/* The full value sizes the row, and the compact one shows in its place when it doesn't fit */
+.fitted {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	overflow-x: clip;
+	white-space: nowrap;
+}
+
+.full,
+.compact {
+	grid-area: 1 / 1;
+}
+
+.full {
+	width: max-content;
+
+	&[data-hidden] {
+		opacity: 0;
+	}
+}
+
+.compact {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 .root[data-sparkline] .delta {
 	margin-block: calc(var(--mantine-spacing-xs) / -2);
 	text-align: end;

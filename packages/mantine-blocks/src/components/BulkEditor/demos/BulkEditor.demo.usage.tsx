@@ -91,7 +91,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
             setTasks((current) => current.map((task) => (changed(task) ? { ...task, [field]: value } : task)));
           }}
         >
-          <Button variant="subtle" size="xs">
+          <Button variant="subtle">
             Edit
           </Button>
         </BulkEditor>
@@ -171,9 +171,7 @@ function Tasks({ table }: { table: ViewControls["table"] }) {
 						setTasks((current) => current.map((task) => (changed(task) ? { ...task, [field]: value } : task)));
 					}}
 				>
-					<Button variant="subtle" size="xs">
-						Edit
-					</Button>
+					<Button variant="subtle">Edit</Button>
 				</BulkEditor>
 			</SelectionBar>
 		</Stack>

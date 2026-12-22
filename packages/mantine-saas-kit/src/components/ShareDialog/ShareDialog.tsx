@@ -31,8 +31,19 @@ import {
 } from "mantine-blocks";
 import { type MouseEvent, type ReactElement, type ReactNode, useId, useOptimistic, useState } from "react";
 import { DialogFrame } from "../../shared/DialogFrame";
+import { RowSelect } from "../../shared/RowSelect";
+import { ScrollList } from "../../shared/ScrollList";
+import { SearchInput, useListSearch } from "../../shared/search";
 
-export type ShareDialogStylesNames = "body" | "invite" | "people" | "person" | "generalAccess" | "actions" | "error";
+export type ShareDialogStylesNames =
+	| "body"
+	| "invite"
+	| "people"
+	| "search"
+	| "person"
+	| "generalAccess"
+	| "actions"
+	| "error";
 
 /** Someone who can be given access */
 export interface ShareCandidate {
@@ -88,6 +99,12 @@ export interface ShareDialogProps extends DialogStateProps, StylesApiProps<Share
 	inviteLabel?: string;
 	/** @default "People with access" */
 	peopleLabel?: string;
+	/** Adds a search box over the people with access @default true from 8 people */
+	searchable?: boolean;
+	/** @default "Search people" */
+	searchPlaceholder?: string;
+	/** @default "No one matches" */
+	nothingFoundLabel?: string;
 	/** Accessible name of a person's level @default (name) => `Access of ${name}` */
 	levelSelectLabel?: (name: string) => string;
 	/** @default (name) => `Remove access of ${name}` */
@@ -131,6 +148,8 @@ const defaultProps = {
 	inviteLevelLabel: "Access to give",
 	inviteLabel: "Invite",
 	peopleLabel: "People with access",
+	searchPlaceholder: "Search people",
+	nothingFoundLabel: "No one matches",
 	levelSelectLabel: (name: string) => `Access of ${name}`,
 	removeLabel: (name: string) => `Remove access of ${name}`,
 	generalAccessLabel: "General access",
@@ -184,15 +203,13 @@ function PersonRow({
 			return <Text size="sm">{current?.label ?? person.level}</Text>;
 		}
 
+		const options = levels.filter((candidate) => !candidate.disabledReason);
+
 		return (
 			<Group gap={4} wrap="nowrap">
-				<Select
-					size="xs"
-					w="8rem"
-					data={levels.filter((candidate) => !candidate.disabledReason)}
+				<RowSelect
+					data={options}
 					value={level}
-					allowDeselect={false}
-					comboboxProps={{ width: "max-content", position: "bottom-end" }}
 					aria-label={levelSelectLabel(name)}
 					readOnly={pending}
 					rightSection={pending && key === levelKey ? <Loader size="xs" /> : undefined}
@@ -220,9 +237,9 @@ function PersonRow({
 
 	return (
 		<Box role="listitem" {...getStyles("person")}>
-			<Group justify="space-between" gap="sm" wrap="nowrap">
-				<UserChip user={person.user} withEmail />
-				{access()}
+			<Group gap="sm" style={{ rowGap: "var(--mantine-spacing-xs)" }}>
+				<UserChip user={person.user} withEmail flex="1 1 9rem" miw={0} />
+				<Box ml="auto">{access()}</Box>
 			</Group>
 
 			{failure && (key === levelKey || key === removeKey) && (
@@ -254,6 +271,9 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 		inviteLevelLabel,
 		inviteLabel,
 		peopleLabel,
+		searchable,
+		searchPlaceholder,
+		nothingFoundLabel,
 		levelSelectLabel,
 		removeLabel,
 		generalAccessLabel,
@@ -297,6 +317,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 
 	const peopleId = useId();
 
+	const search = useListSearch(people, (person) => `${person.user.name} ${person.user.email ?? ""}`, searchable);
 	const inviting = useAsyncAction(errorMessage);
 	const changingAccess = useAsyncAction(errorMessage);
 	const changingPerson = useAsyncAction<string>(errorMessage);
@@ -403,7 +424,7 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 						<Group gap="xs" align="flex-start">
 							<MultiSelect<ShareCandidate["id"]>
 								data-autofocus
-								flex="100 1 14rem"
+								flex="100 1 12rem"
 								miw={0}
 								aria-label={addPeopleLabel}
 								placeholder={picked.length === 0 ? addPeopleLabel : undefined}
@@ -421,24 +442,24 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 									return candidate ? <UserChip user={candidate.user} withEmail /> : option.label;
 								}}
 							/>
-							<Select
-								flex="1 0 8rem"
-								aria-label={inviteLevelLabel}
-								data={grantable}
-								value={inviteLevel}
-								onChange={(value) => value !== null && setPickedLevel(value)}
-								allowDeselect={false}
-								readOnly={inviting.pending}
-								comboboxProps={{ width: "max-content", position: "bottom-end" }}
-							/>
-							<Button
-								variant="filled"
-								loading={inviting.pending}
-								disabled={picked.length === 0 || inviteLevel === null}
-								onClick={invite}
-							>
-								{inviteLabel}
-							</Button>
+							<Group gap="xs" wrap="nowrap" ml="auto">
+								<RowSelect
+									aria-label={inviteLevelLabel}
+									data={grantable}
+									value={inviteLevel}
+									onChange={(value) => value !== null && setPickedLevel(value)}
+									readOnly={inviting.pending}
+								/>
+								<Button
+									variant="filled"
+									flex="none"
+									loading={inviting.pending}
+									disabled={picked.length === 0 || inviteLevel === null}
+									onClick={invite}
+								>
+									{inviteLabel}
+								</Button>
+							</Group>
 						</Group>
 
 						{inviting.failure && (
@@ -451,20 +472,35 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 
 				{people.length > 0 && (
 					<Input.Wrapper label={peopleLabel} labelElement="div" labelProps={{ id: peopleId }} {...getStyles("people")}>
-						<Stack gap="sm" mt="xs" role="list" aria-labelledby={peopleId}>
-							{people.map((person) => (
-								<PersonRow
-									key={person.id}
-									person={person}
-									levels={levels}
-									onLevelChange={onLevelChange}
-									levelSelectLabel={levelSelectLabel}
-									removeLabel={removeLabel}
-									action={changingPerson}
-									getStyles={getStyles}
-								/>
-							))}
-						</Stack>
+						{search.searchable && (
+							<SearchInput
+								mt="xs"
+								value={search.query}
+								onChange={search.setQuery}
+								placeholder={searchPlaceholder}
+								{...getStyles("search")}
+							/>
+						)}
+						{search.matches.length === 0 ? (
+							<Text size="sm" c="dimmed" mt="sm">
+								{nothingFoundLabel}
+							</Text>
+						) : (
+							<ScrollList mah="17.5rem" mt={4} gap="sm" listProps={{ role: "list", "aria-labelledby": peopleId }}>
+								{search.matches.map((person) => (
+									<PersonRow
+										key={person.id}
+										person={person}
+										levels={levels}
+										onLevelChange={onLevelChange}
+										levelSelectLabel={levelSelectLabel}
+										removeLabel={removeLabel}
+										action={changingPerson}
+										getStyles={getStyles}
+									/>
+								))}
+							</ScrollList>
+						)}
 					</Input.Wrapper>
 				)}
 

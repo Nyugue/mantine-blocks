@@ -107,6 +107,11 @@
 	font-weight: 500;
 }
 
+/* A badge's label can shrink to nothing, so the table's layout would cut a lone one */
+.table tbody td > :global(.mantine-Badge-root) {
+	min-width: max-content;
+}
+
 /* Rows read as a list: rounded where a row is hovered, selected or grouped */
 .table tbody tr > td:first-child {
 	border-start-start-radius: var(--mantine-radius-default);
@@ -118,14 +123,19 @@
 	border-end-end-radius: var(--mantine-radius-default);
 }
 
-/* The row opens on click, so its links keep the text's colour, underlined in the dimmed one until pointed at */
+/* A column's sort arrows show once it is sorted, or while its header is pointed at or focused */
+.table thead th:not(:hover, :focus-within) :global(.mantine-datatable-header-cell-sortable-unsorted-icon) {
+	opacity: 0;
+}
+
+/* The row opens on click, so its links keep the text's colour, underlined in the border's one until pointed at */
 .table tbody a {
 	color: var(--mantine-color-text);
 }
 
 .table tbody [data-underline="hover"] {
 	text-decoration-line: underline;
-	text-decoration-color: var(--mantine-color-dimmed);
+	text-decoration-color: var(--mantine-color-default-border);
 
 	@mixin hover {
 		text-decoration-color: currentColor;

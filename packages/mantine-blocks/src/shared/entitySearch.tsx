@@ -45,6 +45,8 @@ export interface EntitySearchProps {
 	nothingFoundLabel?: (query: string) => string;
 	/** @default "Create "{query}"" */
 	createLabel?: (query: string) => string;
+	/** The most options listed at a time, so a search that finds hundreds stays quick @default 50 */
+	limit?: number;
 }
 
 export const entitySearchDefaults = {
@@ -53,6 +55,7 @@ export const entitySearchDefaults = {
 	searchingLabel: "Searching",
 	nothingFoundLabel: (query: string) => `Nothing matches "${query}"`,
 	createLabel: (query: string) => `Create "${query}"`,
+	limit: 50,
 } satisfies Partial<EntitySearchProps>;
 
 export const createValue = "\u0000create";
@@ -178,8 +181,10 @@ export function EntityDropdown({
 	searchingLabel,
 	nothingFoundLabel,
 	createLabel,
+	limit,
 }: EntityDropdownProps) {
-	const { trimmed, showingRecents, options, loading, exactMatch } = entities;
+	const { trimmed, showingRecents, options: found, loading, exactMatch } = entities;
+	const options = found.slice(0, limit);
 
 	const option = (entity: EntityOption) => (
 		<Combobox.Option key={entity.id} value={entity.id} active={selected.has(entity.id)}>

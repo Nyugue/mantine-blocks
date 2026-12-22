@@ -13,7 +13,7 @@ import { useShortcut } from "./useShortcut";
 export interface AppFrameOptions {
 	/** Width of the full sidebar @default 240 */
 	sidebarWidth?: number | string;
-	/** Width of the collapsed rail @default 64 */
+	/** Width of the collapsed rail @default 48 */
 	railWidth?: number | string;
 	/** Below it, the burger opens the navbar over the page instead of collapsing it to a rail @default "sm" */
 	breakpoint?: MantineBreakpoint;
@@ -39,7 +39,7 @@ export interface AppFrameOptions {
 
 const defaultOptions = {
 	sidebarWidth: 240,
-	railWidth: 64,
+	railWidth: 48,
 	breakpoint: "sm",
 	storageKey: "mantine-blocks:sidebar",
 	sidebarMinWidth: 180,

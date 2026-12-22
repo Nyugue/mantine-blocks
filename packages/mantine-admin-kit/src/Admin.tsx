@@ -60,7 +60,7 @@ export type AdminProps = Omit<CoreAdminProps, "layout"> &
 		dashboards?: DashboardDefinition[];
 		/** Pages of your own, each `{ path, label, icon, group, component }`, with their route and their entry in the sidebar's Tools section or their `group`'s */
 		pages?: PageDefinition[];
-		/** How every list goes past its first records: `pages`, or `infinite`, which loads the next ones as the end of the list scrolls into view @default "pages" */
+		/** How every list goes past its first records: `pages`, or `infinite`, which loads the next ones as the end of the list scrolls into view @default "infinite" */
 		pagination?: AdminPagination;
 	};
 
@@ -76,7 +76,7 @@ export function Admin({
 	resources = [],
 	withHome = false,
 	inboxProvider,
-	pagination = "pages",
+	pagination = "infinite",
 	dashboards = noDashboards,
 	pages = noPages,
 	children,

@@ -122,8 +122,13 @@ export interface FieldTypeDefinition {
 
 export const blank = (value: unknown) => value === null || value === undefined || value === "";
 
+// One word, such as a reference, a host or an email, keeps both ends when cut, since such values often share their start
+const Cut = ({ value }: { value: string }) => (
+	<TruncatedText value={value} size="sm" mode={/\s/.test(value) ? "end" : "middle"} monospace={false} />
+);
+
 export function TextDisplay({ value }: FieldDisplayProps) {
-	return blank(value) ? emptyValue : <TruncatedText value={String(value)} size="sm" />;
+	return blank(value) ? emptyValue : <Cut value={String(value)} />;
 }
 
 function NumberDisplay({ value }: FieldDisplayProps) {
@@ -142,6 +147,13 @@ interface BadgeListProps {
 
 // The badges that fit on one line, then "+N" for the rest, which it names in a tooltip and to screen readers
 function BadgeList({ values, labelOf, renderBadge }: BadgeListProps) {
+	// A single badge renders alone, so a table keeps it whole
+	const [first, ...rest] = values;
+
+	if (first !== undefined && rest.length === 0) {
+		return renderBadge(first);
+	}
+
 	return (
 		<OverflowList
 			data={values}
@@ -224,7 +236,7 @@ function useIntlName(type: "region" | "language", value: unknown) {
 	const hydrated = useHydrated();
 	const known = code(value);
 
-	return known && (locale !== undefined || hydrated) ? intlName(type, known, locale) : known;
+	return known && hydrated ? intlName(type, known, locale) : known;
 }
 
 function CountryDisplay({ value }: FieldDisplayProps) {
@@ -351,7 +363,7 @@ function link(value: unknown, href: (value: string) => string | undefined, exter
 	const to = known && href(known);
 
 	if (!to) {
-		return known ? <TruncatedText value={known} size="sm" /> : emptyValue;
+		return known ? <Cut value={known} /> : emptyValue;
 	}
 
 	return (
@@ -361,7 +373,7 @@ function link(value: unknown, href: (value: string) => string | undefined, exter
 			{...(external && { target: "_blank", rel: "noreferrer" })}
 			onClick={(event) => event.stopPropagation()}
 		>
-			<TruncatedText value={known} size="sm" />
+			<Cut value={known} />
 		</Anchor>
 	);
 }

@@ -44,6 +44,53 @@ const defaultProps = {
 	size: "sm",
 } satisfies Partial<TruncatedTextProps>;
 
+interface Cut {
+	head: number;
+	tail: number;
+}
+
+let canvas: HTMLCanvasElement | undefined;
+
+/** The characters kept on each side of the cut, as many as fit in the element's font, in the ratio of `head` to `tail` */
+function middleCut(value: string, width: number, element: HTMLElement, ratio: Cut): Cut {
+	const font = getComputedStyle(element);
+
+	canvas ??= document.createElement("canvas");
+	const context = canvas.getContext("2d");
+
+	const cut = (visible: number) => {
+		const tail = Math.max(1, Math.round((visible * ratio.tail) / (ratio.head + ratio.tail)));
+
+		return { head: Math.max(1, visible - tail), tail };
+	};
+
+	const fits = (visible: number) => {
+		const { head, tail } = cut(visible);
+
+		return (context?.measureText(`${value.slice(0, head)}…${value.slice(-tail)}`).width ?? 0) <= width;
+	};
+
+	if (context) {
+		context.font = `${font.fontStyle} ${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+		context.letterSpacing = font.letterSpacing;
+	}
+
+	let low = 2;
+	let high = value.length - 1;
+
+	while (low < high) {
+		const middle = Math.ceil((low + high) / 2);
+
+		if (fits(middle)) {
+			low = middle;
+		} else {
+			high = middle - 1;
+		}
+	}
+
+	return cut(low);
+}
+
 export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 	"use memo";
 
@@ -62,28 +109,31 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 	const value = given == null || given === "" ? emptyValue : String(given);
 
 	const [element, setElement] = useState<HTMLParagraphElement | null>(null);
-	const [{ overflowing, fits }, setMeasure] = useState({ overflowing: false, fits: Number.POSITIVE_INFINITY });
+	const [{ overflowing, cut }, setMeasure] = useState<{ overflowing: boolean; cut?: Cut }>({ overflowing: false });
 
 	const { ref: sizeRef, width } = useElementSize<HTMLParagraphElement>();
 	const ref = useMergedRef(sizeRef, setElement);
 
-	const shortened = mode === "middle" && overflowing && value.length > 3;
-
-	const visible = Math.max(3, fits - 1);
-	const tailCount = Math.max(1, Math.round(((visible - 1) * tail) / (head + tail)));
-	const headCount = Math.max(1, visible - 1 - tailCount);
+	const shortened = mode === "middle" && overflowing && cut !== undefined && value.length > 3;
 
 	useEffect(() => {
 		const fullWidth = element?.scrollWidth ?? 0;
-		const characterWidth = value.length > 0 ? fullWidth / value.length : 0;
+		const fitsNot = width > 0 && fullWidth > Math.ceil(width);
 
 		setMeasure({
-			overflowing: width > 0 && fullWidth > Math.ceil(width),
-			fits: characterWidth > 0 ? Math.floor(width / characterWidth) : Number.POSITIVE_INFINITY,
+			overflowing: fitsNot,
+			cut: element && fitsNot && mode === "middle" ? middleCut(value, width, element, { head, tail }) : undefined,
 		});
-	}, [width, element, value]);
+	}, [width, element, value, mode, head, tail]);
 
-	const textProps = { size, c: color, ff: (monospace ?? mode === "middle") ? "monospace" : undefined, miw: 0 } as const;
+	// The weight comes from around it, such as a list row's label
+	const textProps = {
+		size,
+		c: color,
+		fw: "inherit",
+		ff: (monospace ?? mode === "middle") ? "monospace" : undefined,
+		miw: 0,
+	} as const;
 
 	return (
 		<Tooltip label={value} disabled={!overflowing} multiline maw={360} withArrow style={{ wordBreak: "break-word" }}>
@@ -98,19 +148,19 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 					{...textProps}
 					truncate="end"
 					aria-hidden={shortened || undefined}
+					className={classes.text}
 					style={{ gridArea: "1 / 1", visibility: shortened ? "hidden" : undefined }}
 				>
 					{value}
 				</Text>
-				{mode === "end" && (
-					<Text {...textProps} miw="auto" className={classes.floor} aria-hidden>
-						{value.slice(0, 20)}
-					</Text>
-				)}
+				<Text {...textProps} miw="auto" className={classes.floor} aria-hidden>
+					<span className={classes.start}>{value.slice(0, mode === "end" ? 20 : 0)}</span>
+					{value.slice(mode === "end" ? 20 : 0)}
+				</Text>
 				{shortened && (
 					<>
 						<Text {...textProps} aria-hidden style={{ gridArea: "1 / 1", whiteSpace: "nowrap", overflow: "hidden" }}>
-							{`${value.slice(0, headCount)}…${value.slice(-tailCount)}`}
+							{`${value.slice(0, cut.head)}…${value.slice(-cut.tail)}`}
 						</Text>
 						<VisuallyHidden>{value}</VisuallyHidden>
 					</>

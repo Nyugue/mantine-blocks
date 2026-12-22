@@ -13,6 +13,8 @@ export interface LoadMoreProps extends BoxProps {
 	loadMoreLabel: string;
 	loadingLabel: string;
 	errorMessage: ReactNode;
+	/** Loads only from its button, for a list read from its end, such as a thread's earlier comments */
+	manual?: boolean;
 	/** Shown once nothing more comes, such as the end of a feed */
 	children?: ReactNode;
 }
@@ -25,6 +27,7 @@ export function LoadMore({
 	loadMoreLabel,
 	loadingLabel,
 	errorMessage,
+	manual,
 	children,
 	...others
 }: LoadMoreProps) {
@@ -39,7 +42,7 @@ export function LoadMore({
 	const loadMore = () => onLoadMore && run(onLoadMore);
 
 	const loadAtEnd = useEffectEvent(() => {
-		if (canLoad && !failure && loadedAt.current !== itemCount) {
+		if (canLoad && !manual && !failure && loadedAt.current !== itemCount) {
 			loadedAt.current = itemCount;
 			loadMore();
 		}
@@ -72,7 +75,7 @@ export function LoadMore({
 							{failure}
 						</Text>
 					)}
-					<Button variant="subtle" size="xs" onClick={loadMore}>
+					<Button variant="subtle" onClick={loadMore}>
 						{loadMoreLabel}
 					</Button>
 				</Stack>

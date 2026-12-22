@@ -5,6 +5,7 @@ import {
 	BubbleChart,
 	BulletChart,
 	CandlestickChart,
+	ChartLegend,
 	CompositeChart,
 	DonutChart,
 	FunnelChart,
@@ -21,7 +22,7 @@ import {
 	SunburstChart,
 	Treemap,
 } from "@mantine/charts";
-import type { MantineColor } from "@mantine/core";
+import { getThemeColor, type MantineColor, useMantineTheme } from "@mantine/core";
 import { useElementSize } from "@mantine/hooks";
 import { type ComponentType, type ReactNode, useCallback } from "react";
 import { MoneyText } from "../components/MoneyText/MoneyText";
@@ -55,11 +56,15 @@ export interface ChartOptions {
 	chartHeight?: number;
 	/** Props of the type's own chart, such as a gauge's `max` or a bar chart's `type: "stacked"` */
 	chartProps?: Record<string, unknown>;
+	/** Names the slice of a donut or a pie that holds its smallest categories, when it has more than it has colours @default "Other" */
+	otherLabel?: string;
 }
 
 export interface ChartValueProps {
 	value: number;
 	metric: ChartOptions;
+	/** Shows the number in compact notation, as when it doesn't fit in full, such as "€1.2M" */
+	compact?: boolean;
 }
 
 export interface ChartDataProps {
@@ -133,13 +138,35 @@ function useChart({ data, metric }: ChartDataProps) {
 			valueFormatter,
 			yAxisProps: counts ? { allowDecimals: false } : undefined,
 		},
-		cells: () =>
-			rows.map((row, index) => ({
+		cells: ({ fold = false }: { fold?: boolean } = {}) => {
+			const all: Cell[] = rows.map((row) => ({
 				name: String(row[dataKey]),
 				value: Number(row[measure]),
-				color: (row.color ?? sliceColors[index % sliceColors.length]) as MantineColor,
-			})),
+				color: row.color,
+			}));
+			const shown = fold && all.length > sliceColors.length ? folded(all, metric.otherLabel ?? "Other") : all;
+
+			return shown.map((cell, index) => ({
+				...cell,
+				color: (cell.color ?? sliceColors[index % sliceColors.length]) as MantineColor,
+			}));
+		},
 	};
+}
+
+interface Cell {
+	name: string;
+	value: number;
+	color?: MantineColor;
+}
+
+/** The largest cells, one per colour but the last, then the others added up in one */
+function folded(cells: Cell[], otherLabel: string): Cell[] {
+	const largest = cells.toSorted((first, second) => second.value - first.value);
+	const kept = largest.slice(0, sliceColors.length - 1);
+	const rest = largest.slice(sliceColors.length - 1);
+
+	return [...kept, { name: otherLabel, value: rest.reduce((sum, cell) => sum + cell.value, 0) }];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: the rows of any query
@@ -177,11 +204,21 @@ function Fitted({ max, legend, children }: { max: number; legend?: boolean; chil
 	);
 }
 
-function NumberValue({ value, metric }: ChartValueProps) {
+const ignoreHighlight = () => undefined;
+
+/** A donut's or a pie's legend, under it rather than inside its chart, which overlaps the slices once the legend wraps */
+function SliceLegend({ cells }: { cells: Cell[] }) {
+	const theme = useMantineTheme();
+	const payload = cells.map((cell) => ({ dataKey: cell.name, color: getThemeColor(cell.color, theme) }));
+
+	return <ChartLegend payload={payload} onHighlight={ignoreHighlight} legendPosition="bottom" centered />;
+}
+
+function NumberValue({ value, metric, compact }: ChartValueProps) {
 	return metric.format === "money" ? (
-		<MoneyText value={value} currency={metric.currency} wholeUnits />
+		<MoneyText value={value} currency={metric.currency} wholeUnits={!compact} compact={compact} />
 	) : (
-		<NumberText value={value} />
+		<NumberText value={value} compact={compact} />
 	);
 }
 
@@ -259,20 +296,25 @@ function CandlestickType(props: ChartDataProps) {
 
 function DonutType(props: ChartDataProps) {
 	const { height, cells, valueFormatter, chartProps } = useChart(props);
+	const slices = cells({ fold: true });
+	const withLegend = chartProps?.withLegend !== false;
 
 	return (
-		<Fitted max={height} legend={chartProps?.withLegend !== false}>
+		<Fitted max={height} legend={withLegend}>
 			{(size) => (
-				<DonutChart
-					size={size}
-					mx="auto"
-					withLegend
-					withTooltip
-					tooltipDataSource="segment"
-					valueFormatter={valueFormatter}
-					data={cells()}
-					{...chartProps}
-				/>
+				<>
+					<DonutChart
+						size={size}
+						mx="auto"
+						withTooltip
+						tooltipDataSource="segment"
+						valueFormatter={valueFormatter}
+						data={slices}
+						{...chartProps}
+						withLegend={false}
+					/>
+					{withLegend && <SliceLegend cells={slices} />}
+				</>
 			)}
 		</Fitted>
 	);
@@ -280,20 +322,25 @@ function DonutType(props: ChartDataProps) {
 
 function PieType(props: ChartDataProps) {
 	const { height, cells, valueFormatter, chartProps } = useChart(props);
+	const slices = cells({ fold: true });
+	const withLegend = chartProps?.withLegend !== false;
 
 	return (
-		<Fitted max={height} legend={chartProps?.withLegend !== false}>
+		<Fitted max={height} legend={withLegend}>
 			{(size) => (
-				<PieChart
-					size={size}
-					mx="auto"
-					withLegend
-					withTooltip
-					tooltipDataSource="segment"
-					valueFormatter={valueFormatter}
-					data={cells()}
-					{...chartProps}
-				/>
+				<>
+					<PieChart
+						size={size}
+						mx="auto"
+						withTooltip
+						tooltipDataSource="segment"
+						valueFormatter={valueFormatter}
+						data={slices}
+						{...chartProps}
+						withLegend={false}
+					/>
+					{withLegend && <SliceLegend cells={slices} />}
+				</>
 			)}
 		</Fitted>
 	);

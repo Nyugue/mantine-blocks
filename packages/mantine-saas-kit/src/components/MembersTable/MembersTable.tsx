@@ -1,4 +1,4 @@
-import { type Factory, factory, Group, Loader, Select, Text, useProps } from "@mantine/core";
+import { type Factory, factory, Group, Loader, Stack, Text, useProps } from "@mantine/core";
 import {
 	IconMail,
 	IconShieldCheck,
@@ -23,6 +23,8 @@ import {
 import { type ReactNode, useOptimistic } from "react";
 import { gatedAction } from "../../shared/access";
 import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
+import { RowSelect } from "../../shared/RowSelect";
+import { SearchInput, useListSearch } from "../../shared/search";
 import { saasStatuses } from "../../shared/statuses";
 import type { TableBlockProps } from "../../shared/tableProps";
 
@@ -40,7 +42,7 @@ export type MembersTableProps = Omit<
 	"renderDetails" | "detailsTitle" | "inlineRowActions" | "onSuspend"
 > & {
 	members: WorkspaceMember[];
-	/** Listed after the members, as invited */
+	/** Listed before the members, as invited */
 	invites?: WorkspaceInvite[];
 	roles: Role[];
 	/** Their own row can't change its role or be removed */
@@ -63,6 +65,12 @@ export type MembersTableProps = Omit<
 	inlineRowActions?: number;
 	/** Whether the user may take the actions it has handlers for, for all of them or each action and member or invite */
 	access?: ActionAccess | ((action: MemberAction, subject: WorkspaceMember | WorkspaceInvite) => ActionAccess);
+	/** Adds a search box over the rows, by name and email @default true from 8 members and invites */
+	searchable?: boolean;
+	/** @default "Search members" */
+	searchPlaceholder?: string;
+	/** Shown when the search matches no one @default "No member matches" */
+	nothingFoundLabel?: string;
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "member" */
 	statusNamespace?: string;
 	/** @default { active: "Active", invited: "Invited", suspended: "Suspended" } */
@@ -120,6 +128,8 @@ export type MembersTableFactory = Factory<{
 
 const defaultProps = {
 	inlineRowActions: 1,
+	searchPlaceholder: "Search members",
+	nothingFoundLabel: "No member matches",
 	statusNamespace: "member",
 	statusLabels: { active: "Active", invited: "Invited", suspended: "Suspended" },
 	memberLabel: "Member",
@@ -158,14 +168,12 @@ function RoleCell({ member, roles, label, errorMessage, onChange }: RoleCellProp
 
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 
+	const data = roles.filter((candidate) => !candidate.disabledReason);
+
 	return (
-		<Select
-			size="xs"
-			miw="7.5rem"
-			data={roles.filter((candidate) => !candidate.disabledReason)}
+		<RowSelect
+			data={data}
 			value={role}
-			allowDeselect={false}
-			comboboxProps={{ width: "max-content" }}
 			aria-label={label}
 			readOnly={pending}
 			rightSection={pending ? <Loader size="xs" /> : undefined}
@@ -221,6 +229,9 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 		reactivateLabel,
 		removeLabel,
 		removeConsequence,
+		searchable,
+		searchPlaceholder,
+		nothingFoundLabel,
 		errorMessage,
 		extraColumns = [],
 		rowActions,
@@ -228,7 +239,6 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 	} = useProps("MembersTable", defaultProps, _props);
 
 	const rows: MemberRow[] = [
-		...members,
 		...invites.map(
 			(invite): MemberRow => ({
 				id: `invite:${invite.id}`,
@@ -238,7 +248,10 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 				invite,
 			}),
 		),
+		...members,
 	];
+
+	const search = useListSearch(rows, (row) => `${row.user.name} ${row.user.email ?? ""}`, searchable);
 
 	const roleOf = (member: MemberRow) => roles.find((role) => role.value === member.role);
 	const own = (member: MemberRow) => !member.invite && currentUserId !== undefined && member.id === currentUserId;
@@ -321,11 +334,12 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 	const sortable = others.onSortStatusChange !== undefined;
 	const withLastActive = members.some((member) => member.lastActiveAt !== undefined);
 
-	return (
+	const table = (
 		<RecordTable<MemberRow>
-			records={rows}
+			records={search.matches}
 			errorMessage={errorMessage}
 			{...(others as object)}
+			{...(search.searching && { noRecordsText: nothingFoundLabel })}
 			rowActions={actionsOf}
 			columns={[
 				{
@@ -333,10 +347,11 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					title: memberLabel,
 					sortable,
 					render: (member) => (
-						<Group gap="xs" wrap="nowrap" align="baseline">
+						<Group gap="xs" wrap="nowrap" align="flex-start">
 							<UserChip user={member.user} withEmail={member.user.email !== member.user.name} />
+							{/* The chip's baseline is its avatar's, so "You" takes the name's line height instead */}
 							{own(member) && (
-								<Text size="xs" c="dimmed">
+								<Text size="xs" c="dimmed" flex="none" lh="calc(var(--mantine-font-size-sm) * 1.35)">
 									{youLabel}
 								</Text>
 							)}
@@ -430,6 +445,17 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 				),
 			]}
 		/>
+	);
+
+	if (!search.searchable) {
+		return table;
+	}
+
+	return (
+		<Stack gap="sm">
+			<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} maw="20rem" />
+			{table}
+		</Stack>
 	);
 });
 

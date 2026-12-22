@@ -11,12 +11,20 @@ import {
 	Stack,
 	type StylesApiProps,
 	Text,
+	Tooltip,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import type { ReactNode } from "react";
+import { useElementSize, useMergedRef } from "@mantine/hooks";
+import { type ComponentType, type ReactNode, type RefObject, useRef } from "react";
 import { percentChange } from "../../core/format";
-import { type ChartOptions, type ChartType, metricNumber, useChartTypes } from "../../shared/chartTypes";
+import {
+	type ChartOptions,
+	type ChartType,
+	type ChartValueProps,
+	metricNumber,
+	useChartTypes,
+} from "../../shared/chartTypes";
 import { useBlocksSettings } from "../../theme/BlocksProvider";
 import { AsyncState, type AsyncStateProps } from "../AsyncState/AsyncState";
 import { NumberText } from "../NumberText/NumberText";
@@ -86,10 +94,45 @@ const defaultProps = {
 	chartHeight: 240,
 	retryLabel: "Retry",
 	linkLabel: "View all",
+	otherLabel: "Other",
 	withBorder: true,
 } satisfies Partial<MetricCardProps>;
 
 const sparklineHeight = 40;
+
+interface FittedValueProps extends ChartValueProps {
+	type: ComponentType<ChartValueProps>;
+	/** Shows the tooltip on hovering and focusing it rather than the value, such as the card's link */
+	tooltipTarget?: RefObject<HTMLElement | null>;
+}
+
+/** The value in full, or in compact notation when it doesn't fit, with the full value in a tooltip */
+function FittedValue({ type: Value, value, metric, tooltipTarget }: FittedValueProps) {
+	const element = useRef<HTMLDivElement>(null);
+
+	const { ref: sizeRef, width } = useElementSize();
+	const { ref: fullRef, width: fullWidth } = useElementSize();
+	const ref = useMergedRef(sizeRef, element);
+
+	const compact = width > 0 && fullWidth > Math.ceil(width);
+	const full = <Value value={value} metric={metric} />;
+
+	return (
+		<div ref={ref} className={classes.fitted} tabIndex={compact && !tooltipTarget ? 0 : undefined}>
+			<span ref={fullRef} className={classes.full} data-hidden={compact || undefined}>
+				{full}
+			</span>
+			{compact && (
+				<>
+					<span className={classes.compact} aria-hidden>
+						<Value value={value} metric={metric} compact />
+					</span>
+					<Tooltip target={tooltipTarget ?? element} label={full} withArrow />
+				</>
+			)}
+		</div>
+	);
+}
 
 export const MetricCard = factory<MetricCardFactory>((_props) => {
 	"use memo";
@@ -124,6 +167,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 		errorTitle,
 		href,
 		linkLabel,
+		otherLabel,
 		classNames,
 		className,
 		style,
@@ -131,6 +175,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 		unstyled,
 		vars,
 		attributes,
+		ref,
 		...others
 	} = props;
 
@@ -147,6 +192,9 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 		vars,
 	});
 
+	const cardRef = useRef<HTMLDivElement>(null);
+
+	const mergedRef = useMergedRef(ref, cardRef);
 	const { linkComponent: Link } = useBlocksSettings();
 	const chartType = useChartTypes();
 	const definition = chartType(type);
@@ -171,6 +219,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 				}
 				{...getStyles("root")}
 				mod={{ chart: true }}
+				ref={ref}
 				{...(others as object)}
 			>
 				<Stack mih={chartHeight} justify="center">
@@ -200,16 +249,25 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 	const sparklineShown = withSparkline && !error && (loading || (Array.isArray(data) && data.length > 1));
 
 	const value = (
-		<Skeleton visible={loading} w={loading ? "60%" : undefined}>
+		<Skeleton visible={loading} w={loading ? "60%" : undefined} className={classes.valueSlot}>
 			<div {...getStyles("value")}>
 				{children ??
-					(Value && number !== undefined ? <Value value={number} metric={props} /> : <NumberText value={number} />)}
+					(Value && number !== undefined ? (
+						<FittedValue
+							type={Value}
+							value={number}
+							metric={props}
+							tooltipTarget={href === undefined ? undefined : cardRef}
+						/>
+					) : (
+						<NumberText value={number} />
+					))}
 			</div>
 		</Skeleton>
 	);
 
 	const change = withDelta && (
-		<Skeleton visible={loading} w={loading ? "40%" : undefined}>
+		<Skeleton visible={loading} w={loading ? "40%" : undefined} className={classes.changeSlot}>
 			<Text size="sm" truncate={loading} {...getStyles("delta")}>
 				<PercentDelta value={delta} goodWhen={goodWhen} />
 				{deltaLabel && (
@@ -273,6 +331,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 
 	return (
 		<Card
+			ref={mergedRef}
 			{...getStyles("root")}
 			renderRoot={href === undefined ? undefined : (root) => <Link {...root} href={href} />}
 			mod={{ link: href !== undefined, sparkline: sparklineShown }}

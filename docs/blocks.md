@@ -70,7 +70,4 @@ Blocks, hooks, formatters and the filter model all come from `mantine-blocks`. A
 
 Even with your theme in `override`, the switch changes a few defaults. Set them back in `override` if you need to:
 
-- `autoContrast`, `respectReducedMotion` and a pointer cursor on controls are on, and `primaryShade` is 7.
-- `NumberInput` uses tabular figures.
-
 Then move your pages over as [Adopt in an existing app](adopting) shows.

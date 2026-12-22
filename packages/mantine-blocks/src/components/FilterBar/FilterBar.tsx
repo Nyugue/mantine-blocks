@@ -1,23 +1,27 @@
 import {
 	Button,
-	ComboboxPopover,
+	Combobox,
 	type Factory,
 	factory,
+	type GetStylesApi,
 	Group,
 	Popover,
 	type StylesApiProps,
 	TextInput,
+	useCombobox,
 	useProps,
 	useStyles,
 } from "@mantine/core";
 import { useDebouncedCallback } from "@mantine/hooks";
 import { IconAdjustmentsHorizontal, IconPlus, IconSearch } from "@tabler/icons-react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
-import { conditionOf, type FilterNode, fieldLabel } from "../../core/filters";
+import { flushSync } from "react-dom";
+import { conditionOf, type FieldDefinition, type FilterNode, fieldLabel } from "../../core/filters";
 import { useShortcut } from "../../hooks/useShortcut";
 import { FieldFilter, filterOf, useFieldTypes } from "../../shared/fieldTypes";
 import { FilterScopeContext, type Scope, useFilterScope } from "../../shared/filterScope";
 import { AddedChipContext, LockedChipContext } from "../../shared/filterShell";
+import { listMaxHeight, useListSearch } from "../../shared/longLists";
 import { AdvancedFilterBuilder } from "../AdvancedFilterBuilder/AdvancedFilterBuilder";
 import type { Shortcut } from "../ShortcutHint/ShortcutHint";
 
@@ -30,6 +34,10 @@ export interface FilterBarProps extends StylesApiProps<FilterBarFactory> {
 	searchShortcut?: Shortcut;
 	/** @default "Add filter" */
 	addLabel?: string;
+	/** Placeholder and accessible name of the search over more than 7 fields to add @default "Search fields" */
+	addSearchPlaceholder?: string;
+	/** Shown when that search matches no field @default "No field matches" */
+	nothingFoundLabel?: string;
 	/** @default "Clear filters" */
 	clearAllLabel?: string;
 	/** Adds a button that opens an AdvancedFilterBuilder over the same conditions */
@@ -51,6 +59,8 @@ export type FilterBarFactory = Factory<{
 const defaultProps = {
 	searchPlaceholder: "Search",
 	addLabel: "Add filter",
+	addSearchPlaceholder: "Search fields",
+	nothingFoundLabel: "No field matches",
 	clearAllLabel: "Clear filters",
 	advancedLabel: "Advanced",
 	lockedLabel: "Locked",
@@ -80,6 +90,74 @@ function LockedChips({ scope }: { scope: Scope | null }) {
 	);
 }
 
+interface AddFilterProps {
+	fields: FieldDefinition[];
+	label: string;
+	searchPlaceholder: string;
+	nothingFoundLabel: string;
+	onAdd: (field: string) => void;
+	getStyles: GetStylesApi<FilterBarFactory>;
+}
+
+function AddFilter({ fields, label, searchPlaceholder, nothingFoundLabel, onAdd, getStyles }: AddFilterProps) {
+	const search = useListSearch(fields, fieldLabel);
+	const combobox = useCombobox({
+		onDropdownOpen: () => combobox.focusSearchInput(),
+		onDropdownClose: () => {
+			combobox.resetSelectedOption();
+			search.setQuery("");
+		},
+	});
+
+	return (
+		<Combobox
+			store={combobox}
+			onOptionSubmit={(field) => {
+				onAdd(field);
+				combobox.closeDropdown();
+			}}
+			position="bottom-start"
+			returnFocus={false}
+		>
+			<Combobox.Target targetType="button">
+				<Button
+					variant="subtle"
+					leftSection={<IconPlus size="1em" aria-hidden />}
+					aria-label={label}
+					onClick={() => combobox.toggleDropdown()}
+					{...getStyles("add")}
+				>
+					{label}
+				</Button>
+			</Combobox.Target>
+
+			<Combobox.Dropdown miw={search.searchable ? "14rem" : undefined}>
+				{search.searchable && (
+					<Combobox.Search
+						aria-label={searchPlaceholder}
+						placeholder={searchPlaceholder}
+						value={search.query}
+						onChange={(event) => {
+							const next = event.currentTarget.value;
+
+							flushSync(() => search.setQuery(next));
+							combobox.selectFirstOption();
+						}}
+					/>
+				)}
+				<Combobox.Options mah={listMaxHeight} style={{ overflowY: "auto" }}>
+					{search.matching.map((field) => (
+						<Combobox.Option key={field.name} value={field.name}>
+							{fieldLabel(field)}
+						</Combobox.Option>
+					))}
+					{search.matching.length === 0 && <Combobox.Empty>{nothingFoundLabel}</Combobox.Empty>}
+				</Combobox.Options>
+			</Combobox.Dropdown>
+		</Combobox>
+	);
+}
+
 function topNodes(where: FilterNode | undefined): FilterNode[] {
 	if (!where) {
 		return [];
@@ -96,6 +174,8 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 		searchPlaceholder,
 		searchShortcut,
 		addLabel,
+		addSearchPlaceholder,
+		nothingFoundLabel,
 		clearAllLabel,
 		withAdvanced,
 		advancedLabel,
@@ -146,6 +226,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 
 	const fields = (scope?.fields ?? []).filter((field) => filterOf(field, fieldType(field.type)));
 	const shown = (name: string) => name === added || conditionOf(where, name) !== undefined;
+	const addable = fields.filter((field) => !shown(field.name));
 
 	const top = topNodes(where);
 	const beyondChips = top.some(
@@ -160,7 +241,6 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 				aria-label={searchPlaceholder}
 				placeholder={searchPlaceholder}
 				leftSection={<IconSearch size="1em" aria-hidden />}
-				size="xs"
 				value={draft}
 				onChange={(event) => {
 					setDraft(event.currentTarget.value);
@@ -181,26 +261,15 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 					</AddedChipContext>
 				))}
 
-			{fields.some((field) => !shown(field.name)) && (
-				<ComboboxPopover
-					data={fields
-						.filter((field) => !shown(field.name))
-						.map((field) => ({ value: field.name, label: fieldLabel(field) }))}
-					value={null}
-					onOptionSubmit={setAdded}
-					comboboxProps={{ returnFocus: false }}
-				>
-					<ComboboxPopover.Target>
-						<Button
-							size="xs"
-							leftSection={<IconPlus size="1em" aria-hidden />}
-							aria-label={addLabel}
-							{...getStyles("add")}
-						>
-							{addLabel}
-						</Button>
-					</ComboboxPopover.Target>
-				</ComboboxPopover>
+			{addable.length > 0 && (
+				<AddFilter
+					fields={addable}
+					label={addLabel}
+					searchPlaceholder={addSearchPlaceholder}
+					nothingFoundLabel={nothingFoundLabel}
+					onAdd={setAdded}
+					getStyles={getStyles}
+				/>
 			)}
 
 			{withAdvanced && (
@@ -208,7 +277,6 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 					<Popover.Target>
 						<Button
 							variant={beyondChips ? "light" : "subtle"}
-							size="xs"
 							leftSection={<IconAdjustmentsHorizontal size="1em" aria-hidden />}
 							{...getStyles("advanced")}
 						>
@@ -222,7 +290,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 			)}
 
 			{(search || where) && (
-				<Button variant="subtle" size="xs" onClick={() => scope?.setState({ search: "" })} {...getStyles("clear")}>
+				<Button variant="subtle" onClick={() => scope?.setState({ search: "" })} {...getStyles("clear")}>
 					{clearAllLabel}
 				</Button>
 			)}

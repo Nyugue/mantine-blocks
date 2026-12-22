@@ -45,12 +45,7 @@ export function DialogFrame({
 	...others
 }: DialogFrameProps) {
 	const trigger =
-		ownTrigger ??
-		(withDefaultTrigger ? (
-			<Button size="xs" leftSection={triggerIcon}>
-				{triggerLabel ?? title}
-			</Button>
-		) : undefined);
+		ownTrigger ?? (withDefaultTrigger ? <Button leftSection={triggerIcon}>{triggerLabel ?? title}</Button> : undefined);
 
 	const close = () => {
 		if (!pending) {
