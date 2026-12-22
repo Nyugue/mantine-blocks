@@ -1,16 +1,16 @@
 import {
-	Box,
 	type BoxProps,
 	type ElementProps,
 	type Factory,
 	factory,
+	Grid,
+	Stack,
 	type StylesApiProps,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { PageHeader, type PageHeaderProps } from "../PageHeader/PageHeader";
-import classes from "./DetailPage.module.css";
 
 export type DetailPageStylesNames = "root" | "header" | "body" | "content" | "aside";
 
@@ -43,7 +43,7 @@ export interface DetailPageProps
 	headerChildren?: ReactNode;
 	/** The page, such as `Panel`s */
 	children?: ReactNode;
-	/** Beside the page, such as the record's `RecordDetails`, or under the header in a narrow container */
+	/** Beside the page, such as the record's `RecordDetails`, or under the header on a small screen */
 	aside?: ReactNode;
 }
 
@@ -91,7 +91,7 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 
 	const getStyles = useStyles<DetailPageFactory>({
 		name: "DetailPage",
-		classes,
+		classes: {},
 		props,
 		className,
 		style,
@@ -102,8 +102,10 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 		vars,
 	});
 
+	const withContent = Children.toArray(children).length > 0;
+
 	return (
-		<Box {...getStyles("root")} {...others}>
+		<Stack gap="md" {...getStyles("root")} {...others}>
 			<PageHeader
 				title={title}
 				back={back}
@@ -128,13 +130,21 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 				{headerChildren}
 			</PageHeader>
 
-			<div {...getStyles("body")}>
-				<div {...getStyles("content")}>{children}</div>
-				{aside && <div {...getStyles("aside")}>{aside}</div>}
-			</div>
-		</Box>
+			{/* Beside the page once the page is the theme's sm breakpoint wide, and first under the header before */}
+			<Grid type="container" {...getStyles("body")}>
+				{withContent && (
+					<Grid.Col span={{ base: 12, sm: "auto" }} miw={0} {...getStyles("content")}>
+						<Stack gap="md">{children}</Stack>
+					</Grid.Col>
+				)}
+				{aside && (
+					<Grid.Col span={{ base: 12, sm: withContent ? 4 : 12 }} order={{ base: -1, sm: 0 }} {...getStyles("aside")}>
+						<Stack gap="md">{aside}</Stack>
+					</Grid.Col>
+				)}
+			</Grid>
+		</Stack>
 	);
 });
 
-DetailPage.classes = classes;
 DetailPage.displayName = "mantine-blocks/DetailPage";

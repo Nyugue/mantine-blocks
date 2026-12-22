@@ -87,8 +87,8 @@ export const AutosaveStatus = factory<AutosaveStatusFactory>((_props) => {
 		<Box role="status" {...getStyles("root")} {...others}>
 			{status === "saving" && (
 				<Group gap="xs" wrap="nowrap" {...getStyles("inner")}>
-					<Loader size="xs" {...getStyles("icon")} />
-					<Text size="sm" c="dimmed" {...getStyles("label")}>
+					<Loader size="1em" {...getStyles("icon")} />
+					<Text c="dimmed" {...getStyles("label")}>
 						{savingLabel}
 					</Text>
 				</Group>
@@ -99,7 +99,7 @@ export const AutosaveStatus = factory<AutosaveStatusFactory>((_props) => {
 					<Text span c="success" lh={0} {...getStyles("icon")}>
 						<IconCheck size="1em" aria-hidden />
 					</Text>
-					<Text size="sm" c="dimmed" {...getStyles("label")}>
+					<Text c="dimmed" {...getStyles("label")}>
 						{savedLabel}
 					</Text>
 				</Group>
@@ -107,7 +107,7 @@ export const AutosaveStatus = factory<AutosaveStatusFactory>((_props) => {
 
 			{status === "failed" && (
 				<Group gap="xs" {...getStyles("inner")}>
-					<Text size="sm" fw={500} c="danger" {...getStyles("label")}>
+					<Text fw={500} c="danger" {...getStyles("label")}>
 						<IconAlertCircle
 							size="1em"
 							aria-hidden
@@ -116,12 +116,12 @@ export const AutosaveStatus = factory<AutosaveStatusFactory>((_props) => {
 						{failedLabel}
 					</Text>
 					{error && (
-						<Text size="sm" c="dimmed" {...getStyles("error")}>
+						<Text c="dimmed" {...getStyles("error")}>
 							{error}
 						</Text>
 					)}
 					{onRetry && (
-						<Button variant="subtle" size="compact-sm" onClick={onRetry} {...getStyles("button")}>
+						<Button variant="subtle" size="compact" onClick={onRetry} {...getStyles("button")}>
 							{retryLabel}
 						</Button>
 					)}

@@ -101,7 +101,7 @@ export const EntityMultiSelect = factory<EntityMultiSelectFactory>((_props) => {
 				<PillsInput
 					id={inputId}
 					onClick={() => combobox.openDropdown()}
-					rightSection={entities.loading ? <Loader size="xs" /> : <Combobox.Chevron />}
+					rightSection={entities.loading ? <Loader size="1em" /> : <Combobox.Chevron />}
 					rightSectionPointerEvents="none"
 					{...others}
 				>

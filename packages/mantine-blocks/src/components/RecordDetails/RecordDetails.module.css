@@ -30,9 +30,9 @@
 
 .label {
 	padding: 0;
-	font-size: var(--mantine-font-size-xs);
+	font-size: var(--mantine-font-size-section-label);
 	font-weight: 500;
-	line-height: var(--mantine-line-height-xs);
+	line-height: var(--mantine-line-height-section-label);
 }
 
 .content {
@@ -42,5 +42,4 @@
 /* A long text's toggle, over the click area that edits it in place */
 .more {
 	z-index: 1;
-	font-size: var(--mantine-font-size-sm);
 }

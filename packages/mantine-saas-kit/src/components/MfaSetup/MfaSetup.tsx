@@ -225,7 +225,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 								<Text fw={500} {...getStyles("stepTitle")}>
 									{scanTitle}
 								</Text>
-								<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
+								<Text c="dimmed" {...getStyles("stepDescription")}>
 									{scanDescription}
 								</Text>
 							</div>
@@ -238,7 +238,7 @@ export const MfaSetup = factory<MfaSetupFactory>((_props) => {
 							<Text fw={500} {...getStyles("stepTitle")}>
 								{verifyTitle}
 							</Text>
-							<Text size="sm" c="dimmed" {...getStyles("stepDescription")}>
+							<Text c="dimmed" {...getStyles("stepDescription")}>
 								{verifyDescription(codeLength, formatNumber(codeLength, { locale }))}
 							</Text>
 						</div>

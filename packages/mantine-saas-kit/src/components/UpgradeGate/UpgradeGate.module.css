@@ -10,6 +10,7 @@
 
 .preview {
 	opacity: 0.4;
+	/* local-design: blurred enough to read as a glimpse, not as content */
 	filter: blur(3px);
 }
 

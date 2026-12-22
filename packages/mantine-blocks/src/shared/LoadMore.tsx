@@ -59,10 +59,8 @@ export function LoadMore({
 		if (pending) {
 			return (
 				<Group gap="xs" justify="center">
-					<Loader size="xs" />
-					<Text size="sm" c="dimmed">
-						{loadingLabel}
-					</Text>
+					<Loader size="1em" />
+					<Text c="dimmed">{loadingLabel}</Text>
 				</Group>
 			);
 		}
@@ -71,7 +69,7 @@ export function LoadMore({
 			return (
 				<Stack gap="xs" align="center">
 					{failure && (
-						<Text size="sm" c="danger" role="alert">
+						<Text c="danger" role="alert">
 							{failure}
 						</Text>
 					)}

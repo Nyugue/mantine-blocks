@@ -21,7 +21,7 @@
 	}
 
 	&:focus-visible {
-		outline-offset: -2px;
+		outline-offset: calc(var(--blocks-outline-width) * -1);
 	}
 }
 
@@ -38,6 +38,7 @@
 	border-bottom: 0;
 }
 
+/* local-design: the unread dot is a glyph, set beside the title's first line */
 .dot {
 	display: inline-block;
 	width: 0.5rem;
@@ -103,7 +104,7 @@
 	border-radius: var(--mantine-radius-default);
 }
 
-@container (max-width: 30em) {
+@container (width < 36em) {
 	.row .content {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);

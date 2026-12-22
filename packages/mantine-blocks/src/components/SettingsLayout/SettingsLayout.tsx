@@ -91,7 +91,6 @@ export const SettingsLayout = factory<SettingsLayoutFactory>((_props) => {
 
 				<div {...getStyles("content")}>
 					<Anchor
-						size="sm"
 						{...getStyles("back")}
 						renderRoot={(root) => <Link {...root} href={backHref} />}
 						onClick={(event) => onNavigate?.({ label: backLabel, href: backHref }, event)}

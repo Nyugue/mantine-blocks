@@ -155,12 +155,12 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 				style: current ? undefined : { borderColor: "var(--mantine-primary-color-filled)" },
 			})}
 		>
-			<Text size="xs" c="dimmed">
+			<Text size="detail" c="dimmed">
 				{label}
 			</Text>
 			<Text fw={500}>{summary.name}</Text>
 			{summary.price && (
-				<Text size="sm" c="dimmed">
+				<Text c="dimmed">
 					{priceLabel(formatMoney(summary.price.amount, currency, settings.locale), summary.price.interval)}
 				</Text>
 			)}
@@ -173,18 +173,18 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 				<Group gap="xs" wrap="nowrap" align="stretch" {...getStyles("plans")}>
 					{plan(from, fromLabel, true)}
 					<Center c="dimmed">
-						<IconArrowRight size="1.2em" aria-hidden />
+						<IconArrowRight size="1em" aria-hidden />
 					</Center>
 					{plan(to, toLabel, false)}
 				</Group>
 
 				{lines && lines.length > 0 && (
-					<Stack gap={6} {...getStyles("lines")}>
+					<Stack gap="xs" {...getStyles("lines")}>
 						{lines.map((line, index) => (
 							// biome-ignore lint/suspicious/noArrayIndexKey: lines are static and never reorder
 							<Group key={index} justify="space-between" gap="md" wrap="nowrap" {...getStyles("line")}>
-								<Text size="sm">{line.label}</Text>
-								<MoneyText size="sm" value={line.amount} currency={currency} />
+								<Text>{line.label}</Text>
+								<MoneyText value={line.amount} currency={currency} />
 							</Group>
 						))}
 					</Stack>
@@ -197,7 +197,7 @@ export const PlanChangeSummary = factory<PlanChangeSummaryFactory>((_props) => {
 						<MoneyText fw={600} value={dueToday} currency={currency} />
 					</Group>
 					{nextRenewal && (
-						<Text size="sm" c="dimmed" mt={4} {...getStyles("renewal")}>
+						<Text c="dimmed" mt="xs" {...getStyles("renewal")}>
 							{nextRenewalLabel(
 								formatMoney(nextRenewal.amount, currency, settings.locale),
 								formatDate(nextRenewal.renewsAt, "date", settings.locale, settings.timeZone, settings),

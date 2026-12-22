@@ -49,7 +49,7 @@ function Demo() {
         }}
       />
       {reason && (
-        <Text size="sm" c="dimmed">
+        <Text c="dimmed">
           Voided because: {reason}
         </Text>
       )}
@@ -98,11 +98,7 @@ function Demo() {
 					setReason(details.reason);
 				}}
 			/>
-			{reason && (
-				<Text size="sm" c="dimmed">
-					Voided because: {reason}
-				</Text>
-			)}
+			{reason && <Text c="dimmed">Voided because: {reason}</Text>}
 		</Group>
 	);
 }

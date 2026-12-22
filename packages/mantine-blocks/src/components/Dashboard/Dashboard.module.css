@@ -5,6 +5,7 @@
 	--report-margin: 12mm;
 }
 
+/* local-design: a printed report leaves out its filters' clear buttons and chevrons, in whichever inputs the app put there */
 :is(.pages, .root[data-printing]) :global(.mantine-Input-section[data-position="right"]) {
 	display: none;
 }
@@ -16,6 +17,7 @@
 .pages {
 	position: absolute;
 	top: 0;
+	/* local-design: the pages print from off the screen */
 	inset-inline-start: -1000rem;
 	visibility: hidden;
 	color: var(--mantine-color-text);
@@ -49,7 +51,7 @@
 	gap: var(--mantine-spacing-md);
 	justify-content: flex-end;
 	padding-top: var(--mantine-spacing-sm);
-	font-size: var(--mantine-font-size-xs);
+	font-size: var(--mantine-font-size-detail);
 	color: var(--mantine-color-dimmed);
 }
 

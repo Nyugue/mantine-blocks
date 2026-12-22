@@ -117,7 +117,7 @@ export const TrialEndingBanner = factory<TrialEndingBannerFactory>((_props) => {
 		<SystemBanner
 			__staticSelector="TrialEndingBanner"
 			tone={tone}
-			icon={icon ?? <IconHourglass size="1.25em" aria-hidden />}
+			icon={icon ?? <IconHourglass aria-hidden />}
 			action={action}
 			{...others}
 		>

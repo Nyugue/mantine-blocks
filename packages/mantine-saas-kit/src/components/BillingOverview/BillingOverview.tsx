@@ -179,7 +179,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 			<Group justify="space-between" align="flex-start" gap="md" {...getStyles("header")}>
 				<div>
 					<Group gap="xs">
-						<Title order={3} size="h4" {...getStyles("title")}>
+						<Title order={3} {...getStyles("title")}>
 							{plan}
 						</Title>
 						{status && (
@@ -189,7 +189,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 						)}
 					</Group>
 					{summary.length > 0 && (
-						<Text size="sm" c="dimmed" mt={4} {...getStyles("price")}>
+						<Text c="dimmed" mt="xs" {...getStyles("price")}>
 							{summary.join(" · ")}
 						</Text>
 					)}
@@ -203,15 +203,15 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 			</Group>
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert" mt="xs" {...getStyles("error")}>
+				<Text c="danger" role="alert" mt="xs" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}
 
 			{nextInvoice && (
 				<SimpleGrid cols={{ base: 1, xs: 2 }} mt="lg" {...getStyles("figures")}>
-					<Stat size="sm" label={nextInvoiceLabel} value={money(nextInvoice.amount)} />
-					<Stat size="sm" label={dueLabel} value={date(nextInvoice.dueAt)} />
+					<Stat label={nextInvoiceLabel} value={money(nextInvoice.amount)} />
+					<Stat label={dueLabel} value={date(nextInvoice.dueAt)} />
 				</SimpleGrid>
 			)}
 
@@ -220,7 +220,7 @@ export const BillingOverview = factory<BillingOverviewFactory>((_props) => {
 			{paymentMethod !== undefined && (
 				<>
 					<Divider my="lg" />
-					<Text size="sm" fw={500} mb="xs">
+					<Text fw={500} mb="xs">
 						{paymentMethodLabel}
 					</Text>
 					<PaymentMethodCard

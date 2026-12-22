@@ -13,7 +13,7 @@
 	flex: 1 1 0;
 	flex-direction: column;
 	gap: var(--mantine-spacing-xl);
-	min-width: min(100%, calc(26rem * var(--mantine-scale)));
+	min-width: min(100%, calc(var(--blocks-card-width) + 2 * var(--mantine-spacing-xl)));
 	padding: var(--mantine-spacing-xl);
 }
 
@@ -27,7 +27,7 @@
 	flex-direction: column;
 	justify-content: center;
 	width: 100%;
-	max-width: calc(25rem * var(--mantine-scale));
+	max-width: var(--blocks-card-width);
 	margin-inline: auto;
 }
 
@@ -51,7 +51,7 @@
 	background-color: var(--mantine-color-surface-muted);
 }
 
-@container (max-width: 48em) {
+@container (width < 48em) {
 	.main {
 		padding: var(--mantine-spacing-md);
 	}

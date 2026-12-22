@@ -215,17 +215,12 @@ export const MfaChallengeCard = factory<MfaChallengeCardFactory>((_props) => {
 				<Anchor
 					component="button"
 					type="button"
-					size="sm"
 					disabled={submission.pending}
 					onClick={() => switchMethod(method === "totp" ? "recovery" : "totp")}
 				>
 					{method === "totp" ? useRecoveryLabel : useAppLabel}
 				</Anchor>
-				{signInHref && (
-					<Anchor size="sm" renderRoot={(root) => <Link {...root} href={signInHref} />}>
-						{signInLabel}
-					</Anchor>
-				)}
+				{signInHref && <Anchor renderRoot={(root) => <Link {...root} href={signInHref} />}>{signInLabel}</Anchor>}
 			</Stack>
 		</AuthCard>
 	);

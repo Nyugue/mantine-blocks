@@ -173,7 +173,7 @@ export const RegionalSettings = factory<RegionalSettingsFactory>((_props) => {
 	const locale = saved ?? (now === null ? undefined : runtimeLocale);
 
 	const pending = (field: keyof RegionalSettingsValue) =>
-		saving.pending && saving.key === field ? <Loader size="xs" /> : undefined;
+		saving.pending && saving.key === field ? <Loader size="1em" /> : undefined;
 
 	return (
 		<Box {...getStyles("root")} {...others}>

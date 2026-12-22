@@ -103,7 +103,7 @@ function Issues() {
   return (
     <Stack>
       <FilterBar searchPlaceholder="Search issues">
-        <Text size="sm" c="dimmed">
+        <Text c="dimmed">
           {matching.length} of {issues.length} issues
         </Text>
       </FilterBar>
@@ -220,7 +220,7 @@ function Issues() {
 	return (
 		<Stack>
 			<FilterBar searchPlaceholder="Search issues">
-				<Text size="sm" c="dimmed">
+				<Text c="dimmed">
 					{matching.length} of {issues.length} issues
 				</Text>
 			</FilterBar>

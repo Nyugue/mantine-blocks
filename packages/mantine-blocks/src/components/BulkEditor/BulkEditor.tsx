@@ -211,9 +211,7 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 									<Table.Tr key={String(readPath(record, "id") ?? index)}>
 										{recordLabel && (
 											<Table.Td w="50%">
-												<Text size="sm" truncate>
-													{recordLabel(record)}
-												</Text>
+												<Text truncate>{recordLabel(record)}</Text>
 											</Table.Td>
 										)}
 										<Table.Td>
@@ -233,16 +231,8 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 
 					{(more > 0 || unchanged > 0) && (
 						<Stack gap={0}>
-							{more > 0 && (
-								<Text size="sm" c="dimmed">
-									{moreLabel(more, format(more))}
-								</Text>
-							)}
-							{unchanged > 0 && (
-								<Text size="sm" c="dimmed">
-									{unchangedLabel(unchanged, format(unchanged))}
-								</Text>
-							)}
+							{more > 0 && <Text c="dimmed">{moreLabel(more, format(more))}</Text>}
+							{unchanged > 0 && <Text c="dimmed">{unchangedLabel(unchanged, format(unchanged))}</Text>}
 						</Stack>
 					)}
 

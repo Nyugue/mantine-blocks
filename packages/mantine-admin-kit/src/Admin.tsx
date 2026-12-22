@@ -221,7 +221,7 @@ function AdminContext({ dataProvider, ...props }: CoreAdminContextProps) {
 
 function AdminLoading() {
 	return (
-		<Center mih="100dvh">
+		<Center pos="fixed" inset={0}>
 			<Loader />
 		</Center>
 	);

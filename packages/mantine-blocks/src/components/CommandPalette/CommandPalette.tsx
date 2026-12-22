@@ -288,7 +288,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 									description={variable.description}
 									leftSection={<IconVariable size="1em" aria-hidden />}
 									rightSection={
-										<Text size="xs" c="dimmed">
+										<Text size="detail" c="dimmed">
 											{formatNumber(variable.value, { locale })}
 										</Text>
 									}
@@ -312,13 +312,13 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 										renderRecord(record, { query: trimmed })
 									) : (
 										<Group gap="sm" wrap="nowrap" w="100%">
-											<EntityAvatar entity={record} size="sm" />
+											<EntityAvatar entity={record} />
 											<Box miw={0} flex={1}>
-												<Highlight highlight={trimmed} size="sm" truncate>
+												<Highlight highlight={trimmed} truncate>
 													{record.name}
 												</Highlight>
 												{record.description && (
-													<Text size="xs" truncate style={descriptionStyle}>
+													<Text size="detail" truncate style={descriptionStyle}>
 														{record.description}
 													</Text>
 												)}
@@ -333,10 +333,8 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 
 					{searching && !calculating && options.length === 0 && (
 						<Group gap="xs" justify="center" py="sm">
-							<Loader size="xs" />
-							<Text size="sm" c="dimmed">
-								{searchingLabel}
-							</Text>
+							<Loader size="1em" />
+							<Text c="dimmed">{searchingLabel}</Text>
 						</Group>
 					)}
 
@@ -374,7 +372,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 									leftSection={action.icon}
 									rightSection={
 										running.has(action.id) ? (
-											<Loader size="xs" />
+											<Loader size="1em" />
 										) : (
 											action.shortcut && <ShortcutHint keys={action.shortcut} />
 										)

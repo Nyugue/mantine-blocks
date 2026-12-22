@@ -153,15 +153,15 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 			{...others}
 		>
 			<Stack gap="md" {...getStyles("inner")}>
-				<ThemeIcon size="xl" radius="xl" variant="light" {...getStyles("icon")}>
-					<IconMail size="1.4em" aria-hidden />
+				<ThemeIcon size="display" radius="xl" variant="light" {...getStyles("icon")}>
+					<IconMail aria-hidden />
 				</ThemeIcon>
 
 				<div {...getStyles("header")}>
-					<Title id={`${id}-title`} order={1} size="h3" {...getStyles("title")}>
+					<Title id={`${id}-title`} order={1} size="display" {...getStyles("title")}>
 						{title}
 					</Title>
-					<Text id={`${id}-description`} size="sm" c="dimmed" mt={4} {...getStyles("description")}>
+					<Text id={`${id}-description`} c="dimmed" mt="xs" {...getStyles("description")}>
 						{description(email)}
 					</Text>
 				</div>
@@ -185,13 +185,13 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 				)}
 
 				{onBack && (
-					<Anchor component="button" type="button" size="sm" ta="center" onClick={onBack}>
+					<Anchor component="button" type="button" ta="center" onClick={onBack}>
 						{backLabel}
 					</Anchor>
 				)}
 
 				{signInHref && (
-					<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+					<Anchor ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
 						{signInLabel}
 					</Anchor>
 				)}

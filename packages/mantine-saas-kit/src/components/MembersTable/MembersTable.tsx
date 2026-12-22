@@ -176,7 +176,7 @@ function RoleCell({ member, roles, label, errorMessage, onChange }: RoleCellProp
 			value={role}
 			aria-label={label}
 			readOnly={pending}
-			rightSection={pending ? <Loader size="xs" /> : undefined}
+			rightSection={pending ? <Loader size="1em" /> : undefined}
 			error={failure}
 			onChange={(value) =>
 				value &&
@@ -351,7 +351,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 							<UserChip user={member.user} withEmail={member.user.email !== member.user.name} />
 							{/* The chip's baseline is its avatar's, so "You" takes the name's line height instead */}
 							{own(member) && (
-								<Text size="xs" c="dimmed" flex="none" lh="calc(var(--mantine-font-size-sm) * 1.35)">
+								<Text size="detail" c="dimmed" flex="none" lh="calc(var(--mantine-font-size-sm) * 1.35)">
 									{youLabel}
 								</Text>
 							)}
@@ -418,11 +418,9 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 						member.invite || member.mfa === undefined ? (
 							emptyValue
 						) : (
-							<Group gap={4} wrap="nowrap" c={member.mfa ? "success" : "warning"}>
+							<Group gap="xs" wrap="nowrap" c={member.mfa ? "success" : "warning"}>
 								{member.mfa ? <IconShieldCheck size="1em" aria-hidden /> : <IconShieldOff size="1em" aria-hidden />}
-								<Text size="sm" inherit>
-									{member.mfa ? mfaOnLabel : mfaOffLabel}
-								</Text>
+								<Text inherit>{member.mfa ? mfaOnLabel : mfaOffLabel}</Text>
 							</Group>
 						),
 				},
@@ -432,7 +430,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 					sortable,
 					hidden: !withLastActive,
 					visibleFrom: "xs",
-					render: (member) => <RelativeTime value={member.lastActiveAt} size="sm" />,
+					render: (member) => <RelativeTime value={member.lastActiveAt} />,
 				},
 				...extraColumns.map(
 					({ render, ...column }) =>
@@ -453,7 +451,7 @@ export const MembersTable = factory<MembersTableFactory>((_props) => {
 
 	return (
 		<Stack gap="sm">
-			<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} maw="20rem" />
+			<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} />
 			{table}
 		</Stack>
 	);

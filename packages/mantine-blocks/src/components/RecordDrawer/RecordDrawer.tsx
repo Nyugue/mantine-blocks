@@ -204,7 +204,7 @@ export const RecordDrawer = factory<RecordDrawerFactory>((_props) => {
 					<Group gap="xs" wrap="nowrap" {...getStyles("controls", { style: { flexShrink: 0 } })}>
 						{actions}
 						{record && (
-							<Text size="xs" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
+							<Text size="detail" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
 								{formatPosition(record, positionLabel, locale)}
 							</Text>
 						)}

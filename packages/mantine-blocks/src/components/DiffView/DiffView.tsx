@@ -113,11 +113,7 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 
 	const renderValue = (content: unknown, render: DiffChange["render"], kind: "before" | "after") => {
 		if (content == null || content === "") {
-			return (
-				<Text size="sm" c="dimmed">
-					{emptyValue}
-				</Text>
-			);
+			return <Text c="dimmed">{emptyValue}</Text>;
 		}
 
 		const shown = render ? render(content) : plainText(content);
@@ -125,10 +121,8 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 		const text = (
 			<Text
 				span
-				size="sm"
 				bg={`var(--mantine-color-${kind === "before" ? "danger" : "success"}-light)`}
-				px={6}
-				py={2}
+				px="xs"
 				style={{ borderRadius: "var(--mantine-radius-xs)", wordBreak: "break-word" }}
 			>
 				{shown}
@@ -136,7 +130,12 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 		);
 
 		return typeof shown === "string" && shown.length > 80 ? (
-			<Spoiler maxHeight={48} showLabel={showAllLabel} hideLabel={showLessLabel}>
+			<Spoiler
+				// eslint-disable-next-line blocks/no-local-design -- Spoiler takes its height in pixels: a long value's first two lines
+				maxHeight={48}
+				showLabel={showAllLabel}
+				hideLabel={showLessLabel}
+			>
 				{text}
 			</Spoiler>
 		) : (
@@ -157,9 +156,7 @@ export const DiffView = factory<DiffViewFactory>((_props) => {
 				{changeRows.map((row) => (
 					<Table.Tr key={row.field}>
 						<Table.Td>
-							<Text size="sm" c="dimmed">
-								{row.label}
-							</Text>
+							<Text c="dimmed">{row.label}</Text>
 						</Table.Td>
 						<Table.Td>{renderValue(row.before, row.render, "before")}</Table.Td>
 						<Table.Td>{renderValue(row.after, row.render, "after")}</Table.Td>

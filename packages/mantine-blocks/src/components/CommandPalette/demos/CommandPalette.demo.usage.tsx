@@ -90,7 +90,7 @@ function Demo() {
           Search
         </Button>
       </CommandPalette>
-      <Text size="sm" c="dimmed">
+      <Text c="dimmed">
         Opened: {opened?.name ?? "nothing"} · Invitations sent: {invited}
       </Text>
     </Group>
@@ -166,7 +166,7 @@ function Demo() {
 			>
 				<Button leftSection={<IconSearch size="1em" />}>Search</Button>
 			</CommandPalette>
-			<Text size="sm" c="dimmed">
+			<Text c="dimmed">
 				Opened: {opened?.name ?? "nothing"} · Invitations sent: {invited}
 			</Text>
 		</Group>

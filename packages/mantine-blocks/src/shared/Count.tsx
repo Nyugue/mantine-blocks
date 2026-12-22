@@ -7,14 +7,14 @@ export function Count({ value, variant = "badge" }: { value: number; variant?: "
 
 	if (variant === "text") {
 		return (
-			<Text span size="xs" c="dimmed">
+			<Text span size="detail" c="dimmed">
 				{formatNumber(value, { locale, compact: true })}
 			</Text>
 		);
 	}
 
 	return (
-		<Badge size="sm" variant="light" color="neutral">
+		<Badge variant="light" color="neutral">
 			{formatNumber(value, { locale, compact: true })}
 		</Badge>
 	);

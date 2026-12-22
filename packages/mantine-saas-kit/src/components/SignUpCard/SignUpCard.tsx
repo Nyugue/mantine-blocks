@@ -343,13 +343,13 @@ export const SignUpCard = factory<SignUpCardFactory>((_props) => {
 			)}
 
 			{terms && (
-				<Text size="xs" c="dimmed" ta="center" {...getStyles("terms")}>
+				<Text size="detail" c="dimmed" ta="center" {...getStyles("terms")}>
 					{terms}
 				</Text>
 			)}
 
 			{signInHref && (
-				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+				<Anchor ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
 					{signInLabel}
 				</Anchor>
 			)}

@@ -156,7 +156,7 @@ export const ApiScopesPicker = factory<ApiScopesPickerFactory>((_props) => {
 				<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} mb="xs" />
 			)}
 			{search.matches.length === 0 && (
-				<Text size="sm" c="dimmed" py="xs">
+				<Text c="dimmed" py="xs">
 					{nothingFoundLabel}
 				</Text>
 			)}

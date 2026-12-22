@@ -179,12 +179,13 @@ export const FilePreview = factory<FilePreviewFactory>((_props) => {
 		return {
 			type: "custom",
 			caption,
-			renderThumb: () => <Icon size={24} stroke={1.5} aria-hidden />,
+			renderThumb: () => <Icon stroke={1.5} aria-hidden />,
 			render: ({ active }) =>
 				kind === "pdf" ? (
 					active && <iframe src={file.url} title={file.name} {...getStyles("frame")} />
 				) : (
 					<div {...getStyles("file")}>
+						{/* eslint-disable-next-line blocks/no-local-design -- a file the viewer can't show stands for itself as its kind's icon, drawn large on the dark viewer */}
 						<Icon size={48} stroke={1.5} aria-hidden />
 						{kind === "audio" ? (
 							active && (
@@ -193,7 +194,7 @@ export const FilePreview = factory<FilePreviewFactory>((_props) => {
 							)
 						) : (
 							<>
-								<Text size="sm">{unsupportedLabel}</Text>
+								<Text>{unsupportedLabel}</Text>
 								<Button
 									component="a"
 									href={file.url}

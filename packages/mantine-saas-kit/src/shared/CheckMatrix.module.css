@@ -23,6 +23,7 @@
 	position: sticky;
 	inset-inline-start: 0;
 	z-index: 1;
+	/* local-design: the labels' column, as wide as CheckMatrix.tsx measures it to pick a layout */
 	width: calc(11rem * var(--mantine-scale));
 	background-color: var(--mantine-color-body);
 }

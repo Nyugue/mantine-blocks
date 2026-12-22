@@ -85,7 +85,7 @@ export function FormErrorSummary({ errors, labels, title, ...others }: FormError
 			title={title(entries.length)}
 			{...others}
 		>
-			<List listStyleType="none" spacing={4} size="sm">
+			<List listStyleType="none" spacing="xs">
 				{entries.map(([path, message]) => (
 					<List.Item key={path}>
 						<Anchor

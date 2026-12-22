@@ -148,7 +148,7 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 			<UnstyledButton aria-label={targetLabel(label)} bdrs="xl" {...getStyles("trigger")}>
 				<Group gap={0} wrap="nowrap">
 					{badge}
-					{pending ? <Loader size="xs" /> : <IconChevronDown size="1em" aria-hidden {...getStyles("icon")} />}
+					{pending ? <Loader size="1em" /> : <IconChevronDown size="1em" aria-hidden {...getStyles("icon")} />}
 				</Group>
 			</UnstyledButton>
 		);
@@ -206,7 +206,7 @@ export const StatusMenu = genericFactory<StatusMenuFactory>(
 							</Menu.Item>
 						))}
 						{failure && (
-							<Text size="xs" c="danger" px="sm" pb="xs" role="alert">
+							<Text size="detail" c="danger" px="sm" pb="xs" role="alert">
 								{failure}
 							</Text>
 						)}

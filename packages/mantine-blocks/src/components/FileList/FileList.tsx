@@ -171,11 +171,7 @@ export const FileList = factory<FileListFactory>((_props) => {
 
 	const list = (
 		<Stack {...(onUpload ? { gap: others.gap } : { ...getStyles("root"), ...others })}>
-			{files.length === 0 && (
-				<Text size="sm" c="dimmed">
-					{emptyLabel}
-				</Text>
-			)}
+			{files.length === 0 && <Text c="dimmed">{emptyLabel}</Text>}
 
 			{files.length > 0 && (
 				<div
@@ -191,7 +187,7 @@ export const FileList = factory<FileListFactory>((_props) => {
 
 						return (
 							<div key={file.id} {...getStyles("file")}>
-								<Icon size={18} color="var(--mantine-color-dimmed)" aria-hidden />
+								<Icon size="1lh" color="var(--mantine-color-dimmed)" aria-hidden />
 
 								<Group gap="xs" miw={0} wrap="nowrap">
 									{file.url === undefined ? (
@@ -200,7 +196,6 @@ export const FileList = factory<FileListFactory>((_props) => {
 										<Anchor
 											component="button"
 											type="button"
-											size="sm"
 											miw={0}
 											ta="start"
 											onClick={() => {
@@ -217,19 +212,19 @@ export const FileList = factory<FileListFactory>((_props) => {
 								{(withSize || withDate) && (
 									<div {...getStyles("meta")}>
 										{withSize && (
-											<Text size="xs" c="dimmed" ta="end" style={{ whiteSpace: "nowrap" }}>
+											<Text size="detail" c="dimmed" ta="end" style={{ whiteSpace: "nowrap" }}>
 												{file.size !== undefined && formatFileSize(file.size, locale)}
 											</Text>
 										)}
 
 										{withDate && (
-											<div>{file.date !== undefined && <DateText value={file.date} size="xs" c="dimmed" />}</div>
+											<div>{file.date !== undefined && <DateText value={file.date} size="detail" c="dimmed" />}</div>
 										)}
 									</div>
 								)}
 
 								{withActions && (
-									<Group gap={4} wrap="nowrap" justify="flex-end">
+									<Group gap="xs" wrap="nowrap" justify="flex-end">
 										{file.actions}
 									</Group>
 								)}
@@ -288,13 +283,13 @@ export const FileList = factory<FileListFactory>((_props) => {
 			)}
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert">
+				<Text c="danger" role="alert">
 					{failure}
 				</Text>
 			)}
 
 			{rejected.length > 0 && (
-				<Text size="sm" c="danger" role="alert">
+				<Text c="danger" role="alert">
 					{rejectLabel(rejected.join(", "))}
 				</Text>
 			)}

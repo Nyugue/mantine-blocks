@@ -40,7 +40,7 @@
 
 /* The inset panel keeps the banner still and scrolls the page under it */
 @media screen {
-	:global(.mantine-AppShell-root[data-variant="inset"]:not([data-mode="static"])) {
+	.root[data-variant="inset"]:not([data-mode="static"]) {
 		@mixin larger-than $mantine-breakpoint-sm {
 			& .main {
 				display: flex;

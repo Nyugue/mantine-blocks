@@ -28,7 +28,7 @@ export function useUndoable({ undoLabel, errorMessage }: { undoLabel: ReactNode;
 					<Group justify="space-between" wrap="nowrap" gap="xs">
 						<Text inherit>{message}</Text>
 						<Button
-							size="compact-sm"
+							size="compact"
 							variant="subtle"
 							onClick={async () => {
 								notifications.hide(id, store);

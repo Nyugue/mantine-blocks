@@ -217,7 +217,7 @@ export function operatorSection<Operator extends string>(
 
 	return {
 		leftSection: (
-			<Group gap="xs" wrap="nowrap" w="100%" h="100%" fz="var(--input-fz)">
+			<Group gap="xs" wrap="nowrap" w="100%" h="100%">
 				<OperatorMenu {...menu} place="section" w={`calc(${menuWidth})`} flex="none" {...getStyles("operator")} />
 				{after}
 			</Group>
@@ -228,9 +228,7 @@ export function operatorSection<Operator extends string>(
 }
 
 export function chipOperator<Operator extends string>(menu: OperatorMenuProps<Operator>, getStyles: FilterGetStyles) {
-	return (
-		menu.operators.length > 1 && <OperatorMenu {...menu} place="chip" size="xs" w="auto" {...getStyles("operator")} />
-	);
+	return menu.operators.length > 1 && <OperatorMenu {...menu} place="chip" w="auto" {...getStyles("operator")} />;
 }
 
 /** Shows a chip's whole label or value in a tooltip while it is cut short and pointed at or focused */

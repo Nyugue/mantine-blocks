@@ -1,6 +1,7 @@
 /* As wide as the longest option, measured by a hidden copy of the input holding every label, and never wider than its cell */
 .root {
 	display: inline-grid;
+	/* local-design: a short option still leaves a select room for its chevron and a word */
 	min-width: calc(8rem * var(--mantine-scale));
 	max-width: 100%;
 	vertical-align: middle;

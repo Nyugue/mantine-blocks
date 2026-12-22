@@ -86,7 +86,6 @@ export const BooleanFilter = factory<BooleanFilterFactory>((_props) => {
 					value={operator}
 					onChange={choose}
 					place="chipValue"
-					size="xs"
 					w="auto"
 					autoFocus={added}
 					{...getStyles("value")}

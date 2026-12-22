@@ -1,6 +1,6 @@
 /* In a table cell, a long name truncates at the measure text cells keep rather than widening its column */
 .root {
 	:where(td) & {
-		max-width: 25em;
+		max-width: var(--blocks-cell-width);
 	}
 }

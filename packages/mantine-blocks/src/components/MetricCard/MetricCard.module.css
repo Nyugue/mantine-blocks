@@ -16,15 +16,15 @@
 }
 
 .icon > svg[width="24"] {
-	width: 1.15em;
-	height: 1.15em;
+	width: var(--blocks-icon-size);
+	height: var(--blocks-icon-size);
 }
 
 .value {
-	font-size: var(--mantine-h2-font-size);
-	font-weight: var(--mantine-h2-font-weight);
-	line-height: var(--mantine-h2-line-height);
-	min-height: calc(var(--mantine-h2-font-size) * var(--mantine-h2-line-height));
+	font-size: var(--mantine-font-size-display);
+	font-weight: var(--mantine-heading-font-weight);
+	line-height: var(--mantine-line-height-display);
+	min-height: 1lh;
 }
 
 /* Beside the sparkline, the change keeps its width and the value takes the rest */

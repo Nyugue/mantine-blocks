@@ -99,11 +99,11 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 		<>
 			<ActionBar opened={opened} withinPortal={false} unstyled={unstyled} {...getStyles("root")} {...others}>
 				{failed ? (
-					<Text key="error" size="sm" fw={500} px="xs" c="danger" role="alert" {...getStyles("label")}>
+					<Text key="error" fw={500} px="xs" c="danger" role="alert" {...getStyles("label")}>
 						{error}
 					</Text>
 				) : (
-					<Text key="dirty" size="sm" fw={500} px="xs" {...getStyles("label")}>
+					<Text key="dirty" fw={500} px="xs" {...getStyles("label")}>
 						{dirtyLabel}
 					</Text>
 				)}

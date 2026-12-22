@@ -32,7 +32,7 @@ function Demo() {
 					setInvites((current) => [...current, ...emails.map((email) => ({ id: email, email, role }))]);
 				}}
 			/>
-			<Text size="sm">Invited {invites.map((invite) => invite.email).join(", ")}</Text>
+			<Text>Invited {invites.map((invite) => invite.email).join(", ")}</Text>
 		</Stack>
 	);
 }
@@ -70,7 +70,7 @@ function Demo() {
           setInvites((current) => [...current, ...emails.map((email) => ({ id: email, email, role }))]);
         }}
       />
-      <Text size="sm">Invited {invites.map((invite) => invite.email).join(", ")}</Text>
+      <Text>Invited {invites.map((invite) => invite.email).join(", ")}</Text>
     </Stack>
   );
 }

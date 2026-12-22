@@ -398,12 +398,12 @@ const DashboardToolbar = factory<DashboardToolbarFactory>((_props) => {
 
 			<Group gap="xs" ml="auto" justify="flex-end">
 				{failure ? (
-					<Text size="sm" c="danger" role="alert">
+					<Text c="danger" role="alert">
 						{failure}
 					</Text>
 				) : (
 					updatedAt !== null && (
-						<Text size="sm" c="dimmed">
+						<Text c="dimmed">
 							{labels.updatedLabel} <RelativeTime value={updatedAt} />
 						</Text>
 					)

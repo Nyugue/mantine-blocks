@@ -110,7 +110,7 @@ export const RelationFilter = factory<RelationFilterFactory>((_props) => {
 			menu={menu}
 			chipValue={
 				<ChipDropdown label={label} text={selected.map((entity) => entity.name).join(", ")} getStyles={getStyles}>
-					<EntityMultiSelect {...picker} w={240} />
+					<EntityMultiSelect {...picker} w="var(--blocks-popover-width)" />
 				</ChipDropdown>
 			}
 			getStyles={getStyles}

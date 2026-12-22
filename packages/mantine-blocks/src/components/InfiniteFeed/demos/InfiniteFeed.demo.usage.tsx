@@ -31,7 +31,7 @@ function Demo() {
           dayOf={(event) => event.at}
           renderItem={(event) => (
             <Group justify="space-between" wrap="nowrap">
-              <Text size="sm">{event.text}</Text>
+              <Text>{event.text}</Text>
               <Text size="xs" c="dimmed">
                 <RelativeTime value={event.at} />
               </Text>
@@ -77,7 +77,7 @@ function Demo() {
 					dayOf={(event) => event.at}
 					renderItem={(event) => (
 						<Group justify="space-between" wrap="nowrap">
-							<Text size="sm">{event.text}</Text>
+							<Text>{event.text}</Text>
 							<Text size="xs" c="dimmed">
 								<RelativeTime value={event.at} />
 							</Text>

@@ -155,23 +155,19 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 		>
 			<Stack gap="md">
 				{failure && (
-					<Text size="sm" c="danger" role="alert">
+					<Text c="danger" role="alert">
 						{failure}
 					</Text>
 				)}
 
 				<Group gap="sm" wrap="nowrap" {...getStyles("progress")}>
-					<Progress value={total === 0 ? 0 : (done / total) * 100} size="sm" flex={1} aria-label={progress} />
-					<Text size="xs" c="dimmed" aria-hidden>
+					<Progress value={total === 0 ? 0 : (done / total) * 100} flex={1} aria-label={progress} />
+					<Text size="detail" c="dimmed" aria-hidden>
 						{progress}
 					</Text>
 				</Group>
 
-				{complete && (
-					<Text size="sm" {...getStyles("completed")}>
-						{completedMessage}
-					</Text>
-				)}
+				{complete && <Text {...getStyles("completed")}>{completedMessage}</Text>}
 
 				<ul {...getStyles("steps")}>
 					{steps.map((step) => (
@@ -186,9 +182,9 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 							leftSection={
 								<span {...getStyles("icon")}>
 									{step.done ? (
-										<IconCircleCheckFilled size="1.25rem" role="img" aria-label={doneLabel} />
+										<IconCircleCheckFilled role="img" aria-label={doneLabel} />
 									) : (
-										<IconCircleDashed size="1.25rem" aria-hidden />
+										<IconCircleDashed aria-hidden />
 									)}
 								</span>
 							}

@@ -1,7 +1,7 @@
 .dropzone {
 	position: relative;
 	border-radius: var(--mantine-radius-default);
-	outline: calc(0.125rem * var(--mantine-scale)) dashed transparent;
+	outline: var(--blocks-outline-width) dashed transparent;
 	outline-offset: var(--mantine-spacing-xs);
 
 	&:where([data-accept]) {
@@ -30,7 +30,7 @@
 	display: contents;
 }
 
-@container (max-width: 30rem) {
+@container (width < 36em) {
 	.file {
 		grid-template-columns: auto minmax(0, 1fr);
 		column-gap: var(--mantine-spacing-sm);

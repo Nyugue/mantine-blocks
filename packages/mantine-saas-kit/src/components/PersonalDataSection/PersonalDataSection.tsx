@@ -192,13 +192,7 @@ export const PersonalDataSection = factory<PersonalDataSectionFactory>((_props) 
 						</ListRow>
 
 						{preparing && tracked.progress !== undefined && (
-							<Progress
-								value={tracked.progress}
-								size="sm"
-								mt="sm"
-								aria-label={exportLabel}
-								{...getStyles("progress")}
-							/>
+							<Progress value={tracked.progress} mt="sm" aria-label={exportLabel} {...getStyles("progress")} />
 						)}
 
 						{request.failure && (

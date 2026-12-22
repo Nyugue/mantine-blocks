@@ -13,7 +13,7 @@
 	gap: var(--mantine-spacing-md);
 }
 
-@container (min-width: 48em) {
+@container (width >= 48em) {
 	.inner {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 		column-gap: var(--mantine-spacing-xl);

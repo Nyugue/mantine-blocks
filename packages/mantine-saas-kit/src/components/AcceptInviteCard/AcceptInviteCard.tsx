@@ -158,7 +158,7 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 			<Stack gap="md" {...getStyles("inner")}>
 				<Group gap="md" wrap="nowrap" {...getStyles("header")}>
 					<Avatar
-						size="lg"
+						size="display"
 						radius="md"
 						src={workspace.logoUrl}
 						name={workspace.name}
@@ -166,11 +166,11 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 						{...getStyles("logo")}
 					/>
 					<div>
-						<Title order={1} size="h3" {...getStyles("title")}>
+						<Title order={1} size="display" {...getStyles("title")}>
 							{title(workspace.name)}
 						</Title>
 						{description && (
-							<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
+							<Text c="dimmed" mt="xs" {...getStyles("description")}>
 								{description}
 							</Text>
 						)}

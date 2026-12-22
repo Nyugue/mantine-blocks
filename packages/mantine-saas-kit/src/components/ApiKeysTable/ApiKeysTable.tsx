@@ -94,10 +94,8 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 					title: nameLabel,
 					render: (key) => (
 						<div>
-							<Text size="sm" fw={500}>
-								{key.name}
-							</Text>
-							<Text size="xs" c="dimmed" ff="monospace">
+							<Text fw={500}>{key.name}</Text>
+							<Text size="detail" c="dimmed" ff="monospace">
 								{key.hint}
 							</Text>
 						</div>
@@ -107,26 +105,20 @@ export const ApiKeysTable = factory<ApiKeysTableFactory>((_props) => {
 					accessor: "scopes",
 					title: accessLabel,
 					noWrap: false,
-					render: (key) => <TruncatedText value={accessOf(key)} size="sm" />,
+					render: (key) => <TruncatedText value={accessOf(key)} />,
 				},
 				{
 					accessor: "createdAt",
 					title: createdLabel,
 					hidden: !keys.some((key) => key.createdAt !== undefined),
-					render: (key) => <RelativeTime value={key.createdAt} size="sm" />,
+					render: (key) => <RelativeTime value={key.createdAt} />,
 				},
 				{
 					accessor: "lastUsedAt",
 					title: lastUsedLabel,
 					hidden: !keys.some((key) => key.lastUsedAt !== undefined),
 					render: (key) =>
-						key.lastUsedAt ? (
-							<RelativeTime value={key.lastUsedAt} size="sm" />
-						) : (
-							<Text size="sm" c="dimmed">
-								{neverLabel}
-							</Text>
-						),
+						key.lastUsedAt ? <RelativeTime value={key.lastUsedAt} /> : <Text c="dimmed">{neverLabel}</Text>,
 				},
 				...extraColumns,
 			]}

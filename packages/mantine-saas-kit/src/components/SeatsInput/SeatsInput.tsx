@@ -125,12 +125,12 @@ export const SeatsInput = factory<SeatsInputFactory>((_props) => {
 						{(limit || total) && (
 							<div aria-live="polite">
 								{total && (
-									<Text size="sm" fw={500} mt={6}>
+									<Text fw={500} mt="xs">
 										{total}
 									</Text>
 								)}
 								{limit && (
-									<Text size="xs" c="dimmed" mt={4}>
+									<Text size="detail" c="dimmed" mt="xs">
 										{limit}
 									</Text>
 								)}

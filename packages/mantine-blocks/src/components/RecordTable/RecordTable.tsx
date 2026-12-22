@@ -6,6 +6,7 @@ import {
 	type Factory,
 	Group,
 	genericFactory,
+	getSpacing,
 	type MantineBreakpoint,
 	Menu,
 	px,
@@ -13,12 +14,13 @@ import {
 	Table,
 	Text,
 	Tooltip,
+	UnstyledButton,
 	useMantineTheme,
 	useMatches,
 	useProps,
 	VisuallyHidden,
 } from "@mantine/core";
-import { IconChevronDown, IconDots } from "@tabler/icons-react";
+import { IconArrowUp, IconChevronDown, IconDots, IconSelector } from "@tabler/icons-react";
 import clsx from "clsx";
 import { DataTable, type DataTableColumn, type DataTableProps, getRecordId } from "mantine-datatable";
 import { type KeyboardEvent, type MouseEvent, type ReactNode, type Ref, useId, useRef, useState } from "react";
@@ -340,11 +342,7 @@ function RowMenuItems({ actions, onTrigger, onDownloadStart, onDownloadSettle, o
 					onClick={() => (download ? download() : onTrigger(action))}
 				>
 					{action.label}
-					{action.disabledReason && (
-						<Text size="xs" c="dimmed">
-							{action.disabledReason}
-						</Text>
-					)}
+					{action.disabledReason && <Text c="dimmed">{action.disabledReason}</Text>}
 				</Menu.Item>
 			)}
 		</RowDownload>
@@ -366,7 +364,7 @@ function RowActionsMenu({ label, pending, failure, onDownloadStart, ...items }: 
 				<Menu.Target>
 					<Tooltip label={failure ?? label} color={failure ? "danger" : undefined}>
 						<ActionIcon color={failure ? "danger" : "neutral"} aria-label={label} loading={pending || downloads > 0}>
-							<IconDots size="1.1em" aria-hidden />
+							<IconDots size="1em" aria-hidden />
 						</ActionIcon>
 					</Tooltip>
 				</Menu.Target>
@@ -459,7 +457,9 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const theme = useMantineTheme();
 	const { width, tableRef, cardsRef } = useTableWidth(given.tableRef);
 
-	const cards = Boolean(cardBreakpoint) && width > 0 && width < Number(px(theme.breakpoints[cardBreakpoint || "sm"]));
+	const narrowerThan = (breakpoint: MantineBreakpoint) =>
+		width > 0 && width < Number(px(theme.breakpoints[breakpoint]));
+	const cards = Boolean(cardBreakpoint) && narrowerThan(cardBreakpoint || "sm");
 	const undoable = useUndoable({ undoLabel, errorMessage });
 	const { pending, failure, key: runKey, run, clearFailure } = useAsyncAction<string>(errorMessage);
 
@@ -525,18 +525,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		visibleFrom,
 		...rest
 	}: RecordTableColumn<Row>) => {
-		const hide = visibleFrom && classes[visibleFrom];
-		const { cellsClassName } = rest;
-		const column = {
-			...rest,
-			...(hide && {
-				titleClassName: clsx(rest.titleClassName, hide),
-				cellsClassName:
-					typeof cellsClassName === "function"
-						? (record: Row, index: number) => clsx(cellsClassName(record, index), hide)
-						: clsx(cellsClassName, hide),
-			}),
-		};
+		const column = { ...rest, ...(visibleFrom && narrowerThan(visibleFrom) && { hidden: true }) };
 		const name = String(column.accessor);
 		const title = column.title ?? fieldLabel({ name });
 
@@ -561,13 +550,6 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	};
 
 	const identity = columns.findIndex(({ href }) => href !== undefined);
-	const responsive = columns.some(({ visibleFrom }) => visibleFrom !== undefined);
-
-	const breakpointClass = (accessor: unknown) => {
-		const from = columns.find((column) => column.accessor === accessor)?.visibleFrom;
-
-		return from && classes[from];
-	};
 	const opener = renderDetails && identity === -1 ? 0 : -1;
 	const cellOf = (column: DataTableColumn<Row>, record: Row, row: number) =>
 		column.render ? column.render(record, row) : (readPath(record, String(column.accessor)) as ReactNode);
@@ -758,29 +740,26 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		const previous = rows[index - 1];
 		const group = groupOf(record);
 		const open = !collapsed.includes(group);
-		const label = `${tableId}-group-${index}`;
 
 		if (groupBy === undefined || (previous !== undefined && groupOf(previous) === group)) {
 			return null;
 		}
 
 		return (
-			<Group gap="xs" wrap="nowrap">
-				<ActionIcon
-					size="sm"
-					aria-expanded={open}
-					aria-labelledby={`${label} ${label}-count`}
-					onClick={() => setCollapsed(open ? [...collapsed, group] : collapsed.filter((other) => other !== group))}
-				>
+			<UnstyledButton
+				aria-expanded={open}
+				onClick={() => setCollapsed(open ? [...collapsed, group] : collapsed.filter((other) => other !== group))}
+			>
+				<Group gap="xs" wrap="nowrap">
 					<IconChevronDown size="1em" aria-hidden style={open ? undefined : { transform: "rotate(-90deg)" }} />
-				</ActionIcon>
-				<Text span size="sm" fw={500} id={label}>
-					{groupColumn ? cellOf(shown(groupColumn), record, index) : group}
-				</Text>
-				<Text span size="sm" c="dimmed" id={`${label}-count`}>
-					{formatNumber(groupSizes.get(group) ?? 0, { locale })}
-				</Text>
-			</Group>
+					<Text span fw={500}>
+						{groupColumn ? cellOf(shown(groupColumn), record, index) : group}
+					</Text>
+					<Text span c="dimmed">
+						{formatNumber(groupSizes.get(group) ?? 0, { locale })}
+					</Text>
+				</Group>
+			</UnstyledButton>
 		);
 	};
 
@@ -825,7 +804,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		}
 
 		return (
-			<Group gap={2} justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
+			<Group gap="xs" justify="flex-end" wrap="nowrap" onClick={(event) => event.stopPropagation()}>
 				{folded ? (
 					<RowActionsMenu
 						actions={own}
@@ -862,8 +841,8 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			<DataTable
 				{...(pick(others, placeholderProps) as object)}
 				tableRef={tableRef}
-				className={clsx(responsive && classes.root, others.className)}
 				aria-busy
+				className={clsx(classes.table, others.className)}
 				noRecordsText=""
 				idAccessor="row"
 				records={placeholderRows}
@@ -875,17 +854,16 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				columns={[
 					...layout.effectiveColumns.map(
 						({ accessor, title, width, textAlign, hidden, titleClassName, cellsClassName }, column) => ({
-							// A function can't class a placeholder row, so the column's breakpoint does
 							accessor: String(accessor),
 							title,
 							width,
 							textAlign,
 							hidden,
 							titleClassName,
-							cellsClassName: typeof cellsClassName === "string" ? cellsClassName : breakpointClass(accessor),
+							cellsClassName: typeof cellsClassName === "string" ? cellsClassName : undefined,
 							render: ({ row }: { row: number }) => (
 								<Skeleton
-									height={12}
+									height="1em"
 									radius="xl"
 									width={`${45 + ((row * 3 + column * 5) % 7) * 7}%`}
 									display="inline-block"
@@ -893,7 +871,11 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 							),
 						}),
 					),
-					{ ...actionsColumn, hidden: !rowActions, render: () => <Skeleton height={28} width={28} /> },
+					{
+						...actionsColumn,
+						hidden: !rowActions,
+						render: () => <Skeleton height="var(--blocks-control-height)" width="var(--blocks-control-height)" />,
+					},
 				]}
 			/>
 		);
@@ -921,10 +903,17 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	) : (
 		<DataTable<Row>
 			pinLastColumn={withActions && wide}
+			sortIcons={{
+				sorted: <IconArrowUp size="1em" />,
+				unsorted: <IconSelector size="1em" className={classes.unsorted} />,
+			}}
 			{...(others as object)}
 			tableRef={tableRef}
 			records={rows}
-			className={clsx(classes.table, responsive && classes.root, others.className)}
+			className={clsx(classes.table, others.className)}
+			classNames={{ ...others.classNames, pagination: clsx(classes.pagination, others.classNames?.pagination) }}
+			style={[{ "--record-table-spacing": getSpacing(others.horizontalSpacing) }, others.style]}
+			selectionColumnClassName={clsx(classes.selector, others.selectionColumnClassName)}
 			customRowAttributes={rowAttributes}
 			rowFactory={groupBy === undefined ? others.rowFactory : groupedRow}
 			onRowClick={onRowClick}
@@ -964,7 +953,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 				/>
 			)}
 			{context && contextRecord && (
-				<Menu opened onChange={(opened) => !opened && closeContext()} position="bottom-start" offset={2}>
+				<Menu opened onChange={(opened) => !opened && closeContext()} position="bottom-start">
 					<Menu.Target>
 						<div style={{ position: "fixed", left: context.x, top: context.y }} />
 					</Menu.Target>

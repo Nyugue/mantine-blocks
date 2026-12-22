@@ -209,7 +209,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 					(icon || href) && (
 						<Group gap="xs" wrap="nowrap">
 							{href && (
-								<Anchor size="sm" data-report-hidden renderRoot={(root) => <Link {...root} href={href} />}>
+								<Anchor data-report-hidden renderRoot={(root) => <Link {...root} href={href} />}>
 									{linkLabel}
 								</Anchor>
 							)}
@@ -268,7 +268,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 
 	const change = withDelta && (
 		<Skeleton visible={loading} w={loading ? "40%" : undefined} className={classes.changeSlot}>
-			<Text size="sm" truncate={loading} {...getStyles("delta")}>
+			<Text truncate={loading} {...getStyles("delta")}>
 				<PercentDelta value={delta} goodWhen={goodWhen} />
 				{deltaLabel && (
 					<>
@@ -286,12 +286,10 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 		if (error) {
 			return (
 				<Group gap="xs" justify="space-between" wrap="nowrap" role="alert">
-					<Text size="sm" c="danger">
-						{error.message}
-					</Text>
+					<Text c="danger">{error.message}</Text>
 					{onRetry && (
 						<Button
-							size="compact-xs"
+							size="compact"
 							flex="none"
 							onClick={(event) => {
 								event.preventDefault();
@@ -339,7 +337,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 			{...others}
 		>
 			<Group justify="space-between" gap="xs" wrap="nowrap">
-				<Text size="sm" c="dimmed" {...getStyles("label")}>
+				<Text c="dimmed" {...getStyles("label")}>
 					{label}
 				</Text>
 				{icon && <div {...getStyles("icon")}>{icon}</div>}

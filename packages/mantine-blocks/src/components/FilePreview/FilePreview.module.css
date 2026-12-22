@@ -1,9 +1,11 @@
+/* local-design: the checkerboard behind a transparent image, in squares of its own */
 .slideImage {
 	background:
 		repeating-conic-gradient(light-dark(#fff, #2e2e2e) 0 25%, light-dark(#ececec, #3a3a3a) 0 50%) 50% / 1rem 1rem;
 }
 
 .frame {
+	/* local-design: a document keeps a page's width in a wide viewer */
 	width: min(72rem, 100%);
 	height: 100%;
 	border: 0;

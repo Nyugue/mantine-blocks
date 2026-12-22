@@ -277,7 +277,7 @@ export const InviteMembers = factory<InviteMembersFactory>((_props) => {
 				/>
 
 				{seatLimit != null && left !== undefined && (
-					<Text size="sm" c={left < 0 ? "danger" : "dimmed"} {...getStyles("seats")}>
+					<Text c={left < 0 ? "danger" : "dimmed"} {...getStyles("seats")}>
 						{left < 0
 							? overSeatsLabel(-left, format(-left))
 							: seatsLeftLabel(left, seatLimit, format(left), format(seatLimit))}

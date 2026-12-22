@@ -56,7 +56,7 @@ export const PercentDelta = factory<PercentDeltaFactory>((_props) => {
 			style={[tabularStyle, { whiteSpace: "nowrap" }, style]}
 			{...others}
 		>
-			{moved && <Arrow size="1em" aria-hidden style={{ verticalAlign: "-0.125em", marginInlineEnd: 2 }} />}
+			{moved && <Arrow size="1em" aria-hidden style={{ verticalAlign: "-0.125em" }} />}
 			{formatPercent(value, { decimals, locale: locale ?? settings.locale, signed: true })}
 		</Text>
 	);

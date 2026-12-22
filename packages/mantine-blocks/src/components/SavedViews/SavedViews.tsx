@@ -343,7 +343,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 		</>
 	);
 
-	const chevron = pending ? <Loader size="xs" /> : <IconChevronDown size="1em" aria-hidden />;
+	const chevron = pending ? <Loader size="1em" /> : <IconChevronDown size="1em" aria-hidden />;
 
 	const tab = (saved: SavedView) =>
 		saved === active && withActions ? (
@@ -424,7 +424,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 				</Tabs.List>
 			</Tabs>
 
-			<Popover opened={naming} onDismiss={close} position="bottom-end" shadow="md" width={260} trapFocus>
+			<Popover opened={naming} onDismiss={close} position="bottom-end" shadow="md" trapFocus>
 				<Popover.Target>
 					<Tooltip label={saveLabel} disabled={naming}>
 						<ActionIcon aria-label={saveLabel} onClick={() => (naming ? close() : setNaming(true))}>
@@ -460,7 +460,7 @@ export const SavedViews = factory<SavedViewsFactory>((_props) => {
 			</Popover>
 
 			{failure && !naming && (
-				<Text size="xs" c="danger" role="alert">
+				<Text c="danger" role="alert">
 					{failure}
 				</Text>
 			)}

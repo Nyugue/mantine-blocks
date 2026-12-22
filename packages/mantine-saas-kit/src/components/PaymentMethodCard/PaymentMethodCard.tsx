@@ -191,20 +191,16 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 	return (
 		<Paper {...getStyles("root")} {...others} withBorder={withBorder}>
 			<Group gap="md">
-				<ThemeIcon variant="light" color="neutral" size="lg" {...getStyles("icon")}>
-					{method?.type === "sepa_debit" ? (
-						<IconBuildingBank size="1.2em" aria-hidden />
-					) : (
-						<IconCreditCard size="1.2em" aria-hidden />
-					)}
+				<ThemeIcon variant="light" color="neutral" {...getStyles("icon")}>
+					{method?.type === "sepa_debit" ? <IconBuildingBank aria-hidden /> : <IconCreditCard aria-hidden />}
 				</ThemeIcon>
 
 				<Box flex="1 1 12rem" miw={0} {...getStyles("body")}>
-					<Text size="sm" fw={method ? 500 : undefined} c={method ? undefined : "dimmed"} {...getStyles("label")}>
+					<Text fw={method ? 500 : undefined} c={method ? undefined : "dimmed"} {...getStyles("label")}>
 						{label()}
 					</Text>
 					{(detail || expiryText) && (
-						<Text size="xs" c="dimmed" {...getStyles("details")}>
+						<Text size="detail" c="dimmed" {...getStyles("details")}>
 							{detail}
 							{detail && expiryText && " · "}
 							{expiryText && (
@@ -230,7 +226,7 @@ export const PaymentMethodCard = factory<PaymentMethodCardFactory>((_props) => {
 			</Group>
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert" mt="xs" {...getStyles("error")}>
+				<Text c="danger" role="alert" mt="xs" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}

@@ -200,19 +200,19 @@ function PersonRow({
 		}
 
 		if (!onLevelChange) {
-			return <Text size="sm">{current?.label ?? person.level}</Text>;
+			return <Text>{current?.label ?? person.level}</Text>;
 		}
 
 		const options = levels.filter((candidate) => !candidate.disabledReason);
 
 		return (
-			<Group gap={4} wrap="nowrap">
+			<Group gap="xs" wrap="nowrap">
 				<RowSelect
 					data={options}
 					value={level}
 					aria-label={levelSelectLabel(name)}
 					readOnly={pending}
-					rightSection={pending && key === levelKey ? <Loader size="xs" /> : undefined}
+					rightSection={pending && key === levelKey ? <Loader size="1em" /> : undefined}
 					onChange={(value) =>
 						value !== null &&
 						run(async () => {
@@ -482,11 +482,16 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 							/>
 						)}
 						{search.matches.length === 0 ? (
-							<Text size="sm" c="dimmed" mt="sm">
+							<Text c="dimmed" mt="sm">
 								{nothingFoundLabel}
 							</Text>
 						) : (
-							<ScrollList mah="17.5rem" mt={4} gap="sm" listProps={{ role: "list", "aria-labelledby": peopleId }}>
+							<ScrollList
+								mah="var(--blocks-scroll-height)"
+								mt="xs"
+								gap="sm"
+								listProps={{ role: "list", "aria-labelledby": peopleId }}
+							>
 								{search.matches.map((person) => (
 									<PersonRow
 										key={person.id}
@@ -516,11 +521,11 @@ export const ShareDialog = factory<ShareDialogFactory>((_props) => {
 							allowDeselect={false}
 							readOnly={!onGeneralAccessChange || changingAccess.pending}
 							leftSection={<AccessIcon size="1em" aria-hidden />}
-							rightSection={changingAccess.pending ? <Loader size="xs" /> : undefined}
+							rightSection={changingAccess.pending ? <Loader size="1em" /> : undefined}
 							renderOption={({ option }) => (
 								<div>
-									<Text size="sm">{option.label}</Text>
-									<Text size="xs" c="dimmed">
+									<Text>{option.label}</Text>
+									<Text size="detail" c="dimmed">
 										{accessChoices.find((choice) => choice.value === option.value)?.description}
 									</Text>
 								</div>

@@ -9,15 +9,15 @@
 	border-radius: var(--mantine-radius-default);
 
 	&:has(.trigger:focus-visible) {
-		outline: calc(0.125rem * var(--mantine-scale)) solid var(--mantine-primary-color-filled);
-		outline-offset: calc(0.125rem * var(--mantine-scale));
+		outline: var(--blocks-outline-width) solid var(--mantine-color-focus-ring);
+		outline-offset: var(--blocks-outline-width);
 	}
 }
 
 .value {
 	flex: 1;
 	min-width: 0;
-	font-size: var(--mantine-font-size-sm);
+	font-size: var(--blocks-control-font-size);
 }
 
 .trigger {
@@ -45,8 +45,7 @@
 	row-gap: var(--mantine-spacing-xs);
 	min-inline-size: 0;
 	/* The input spills around the value's line, its text where the value's was, so the rows around it stay put */
-	margin: calc((calc(2.25rem * var(--mantine-scale)) - 1lh) / -2)
-		calc((calc(2.25rem * var(--mantine-scale)) / 3 + calc(0.0625rem * var(--mantine-scale))) * -1);
+	margin: calc((var(--blocks-control-height) - 1lh) / -2) calc((var(--blocks-control-height) / 3 + 1px) * -1);
 	padding: 0;
 	border: 0;
 }
@@ -58,6 +57,7 @@
 
 .editor > :first-child {
 	flex: 1;
+	/* local-design: a short value's input keeps room for a few more characters */
 	min-width: 6rem;
 }
 

@@ -1,5 +1,6 @@
 import {
 	Avatar,
+	type AvatarProps,
 	Box,
 	Combobox,
 	Group,
@@ -68,7 +69,7 @@ export function EntityAvatar({
 	radius,
 }: {
 	entity: EntityOption;
-	size: MantineSize;
+	size?: AvatarProps["size"];
 	radius?: MantineSize;
 }) {
 	return (
@@ -162,7 +163,7 @@ export function EntityOptionBody({
 					{name}
 				</Highlight>
 				{description && (
-					<Text size="xs" c="dimmed" truncate>
+					<Text size="detail" c="dimmed" truncate>
 						{description}
 					</Text>
 				)}
@@ -189,7 +190,7 @@ export function EntityDropdown({
 	const option = (entity: EntityOption) => (
 		<Combobox.Option key={entity.id} value={entity.id} active={selected.has(entity.id)}>
 			<EntityOptionBody
-				avatar={<EntityAvatar entity={entity} size="sm" />}
+				avatar={<EntityAvatar entity={entity} />}
 				name={entity.name}
 				description={entity.description}
 				highlight={trimmed}
@@ -207,7 +208,7 @@ export function EntityDropdown({
 		if (loading) {
 			return (
 				<Group gap="xs" justify="center">
-					<Loader size="xs" />
+					<Loader size="1em" />
 					{searchingLabel}
 				</Group>
 			);
@@ -218,7 +219,7 @@ export function EntityDropdown({
 
 	return (
 		<Combobox.Dropdown>
-			<Combobox.Options mah={250} style={{ overflowY: "auto" }}>
+			<Combobox.Options mah="var(--blocks-scroll-height)" style={{ overflowY: "auto" }}>
 				{showingRecents && options.length > 0 ? (
 					<Combobox.Group label={recentLabel}>{options.map(option)}</Combobox.Group>
 				) : (

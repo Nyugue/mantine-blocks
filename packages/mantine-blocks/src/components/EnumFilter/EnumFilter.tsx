@@ -97,11 +97,7 @@ function OptionChecklist({
 				</Stack>
 			</ListScrollArea>
 
-			{search.matching.length === 0 && (
-				<Text size="sm" c="dimmed">
-					{nothingFoundLabel}
-				</Text>
-			)}
+			{search.matching.length === 0 && <Text c="dimmed">{nothingFoundLabel}</Text>}
 		</Stack>
 	);
 }
@@ -178,9 +174,7 @@ export const EnumFilter = factory<EnumFilterFactory>((_props) => {
 					<OptionChecklist {...checklist} />
 				</ChipDropdown>
 			}
-			labelSection={
-				listed && operators.length > 1 && <OperatorMenu {...menu} w="auto" size="xs" {...getStyles("operator")} />
-			}
+			labelSection={listed && operators.length > 1 && <OperatorMenu {...menu} w="auto" {...getStyles("operator")} />}
 			getStyles={getStyles}
 		>
 			{listed ? (

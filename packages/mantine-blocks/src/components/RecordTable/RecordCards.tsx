@@ -153,9 +153,9 @@ export function RecordCards<Row>({
 			allowDeselect={false}
 			leftSection={
 				sortStatus?.direction === "desc" ? (
-					<IconSortDescending size="1rem" aria-hidden />
+					<IconSortDescending size="1em" aria-hidden />
 				) : (
-					<IconSortAscending size="1rem" aria-hidden />
+					<IconSortAscending size="1em" aria-hidden />
 				)
 			}
 			onOptionSubmit={sort}
@@ -178,9 +178,9 @@ export function RecordCards<Row>({
 				<div className={classes.cards}>
 					{placeholders.map((row) => (
 						<Paper key={row} withBorder p="sm">
-							<Skeleton height={12} radius="xl" width={`${55 - row * 10}%`} />
-							<Skeleton height={10} radius="xl" width={`${70 + row * 8}%`} mt="sm" />
-							<Skeleton height={10} radius="xl" width="45%" mt="xs" />
+							<Skeleton height="1em" radius="xl" width={`${55 - row * 10}%`} />
+							<Skeleton height="1em" radius="xl" width={`${70 + row * 8}%`} mt="sm" />
+							<Skeleton height="1em" radius="xl" width="45%" mt="xs" />
 						</Paper>
 					))}
 				</div>
@@ -190,9 +190,17 @@ export function RecordCards<Row>({
 
 	if (records.length === 0) {
 		return (
-			<Paper ref={rootRef} withBorder className={className} mih={200} display="flex" style={{ alignItems: "center" }}>
+			<Paper
+				ref={rootRef}
+				withBorder
+				className={className}
+				// eslint-disable-next-line blocks/no-local-design -- as tall as the table's empty state, which mantine-datatable draws over a box of this height
+				mih={200}
+				display="flex"
+				style={{ alignItems: "center" }}
+			>
 				{emptyState ?? (
-					<Text c="dimmed" size="sm" ta="center" flex={1}>
+					<Text c="dimmed" ta="center" flex={1}>
 						{noRecordsText}
 					</Text>
 				)}
@@ -291,13 +299,7 @@ export function RecordCards<Row>({
 
 			{pages > 1 && page !== undefined && (
 				<Group justify="center" mt="md">
-					<Pagination
-						total={pages}
-						value={page}
-						onChange={onPageChange}
-						getControlProps={getPaginationControlProps}
-						size="sm"
-					/>
+					<Pagination total={pages} value={page} onChange={onPageChange} getControlProps={getPaginationControlProps} />
 				</Group>
 			)}
 		</Box>

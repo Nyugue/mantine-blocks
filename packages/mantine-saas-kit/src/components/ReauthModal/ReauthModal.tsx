@@ -252,7 +252,7 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 				}}
 			>
 				<Stack gap="md" {...getStyles("body")}>
-					<Text size="sm" c="dimmed" {...getStyles("description")}>
+					<Text c="dimmed" {...getStyles("description")}>
 						{onSubmit ? formDescription : providersDescription}
 					</Text>
 
@@ -306,7 +306,6 @@ export const ReauthModal = factory<ReauthModalFactory>((_props) => {
 						<Anchor
 							component="button"
 							type="button"
-							size="sm"
 							w="fit-content"
 							disabled={pending}
 							onClick={() => switchMethod(other)}

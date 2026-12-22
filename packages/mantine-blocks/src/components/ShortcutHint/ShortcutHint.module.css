@@ -1,11 +1,11 @@
 .root {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
+	gap: var(--mantine-spacing-xs);
 	vertical-align: middle;
 }
 
 .separator {
-	font-size: var(--mantine-font-size-xs);
+	font-size: var(--mantine-font-size-detail);
 	color: var(--mantine-color-dimmed);
 }

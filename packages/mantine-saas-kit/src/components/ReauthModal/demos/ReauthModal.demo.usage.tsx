@@ -34,11 +34,7 @@ function Demo() {
 			>
 				<Button>Show recovery codes</Button>
 			</ReauthModal>
-			{confirmed && (
-				<Text size="sm" c="dimmed">
-					Confirmed: the recovery codes would show now.
-				</Text>
-			)}
+			{confirmed && <Text c="dimmed">Confirmed: the recovery codes would show now.</Text>}
 		</Stack>
 	);
 }
@@ -80,7 +76,7 @@ function Demo() {
         <Button>Show recovery codes</Button>
       </ReauthModal>
       {confirmed && (
-        <Text size="sm" c="dimmed">
+        <Text c="dimmed">
           Confirmed: the recovery codes would show now.
         </Text>
       )}

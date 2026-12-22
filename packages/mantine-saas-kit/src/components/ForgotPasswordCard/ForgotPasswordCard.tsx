@@ -210,7 +210,7 @@ export const ForgotPasswordCard = factory<ForgotPasswordCardFactory>((_props) =>
 			</Button>
 
 			{signInHref && (
-				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+				<Anchor ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
 					{signInLabel}
 				</Anchor>
 			)}

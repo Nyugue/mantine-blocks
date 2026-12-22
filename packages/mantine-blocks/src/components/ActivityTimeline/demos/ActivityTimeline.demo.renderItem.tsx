@@ -19,7 +19,7 @@ function Demo() {
       items={items}
       renderItem={(item) => (
         <Group justify="space-between" wrap="nowrap">
-          <Text size="sm">
+          <Text>
             {item.title}
             {item.actor && <Text span c="dimmed" inherit>{" "}by {item.actor.name}</Text>}
           </Text>
@@ -43,7 +43,7 @@ function Demo() {
 			items={items}
 			renderItem={(item) => (
 				<Group justify="space-between" wrap="nowrap">
-					<Text size="sm">
+					<Text>
 						{item.title}
 						{item.actor && (
 							<Text span c="dimmed" inherit>

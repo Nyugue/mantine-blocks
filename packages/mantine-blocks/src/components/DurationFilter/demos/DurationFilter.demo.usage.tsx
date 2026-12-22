@@ -20,7 +20,7 @@ function Matches() {
   const { where } = useFilters();
   const names = tasks.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-  return <Text size="sm">{names.join(", ") || "No task"}</Text>;
+  return <Text>{names.join(", ") || "No task"}</Text>;
 }
 
 function Demo() {
@@ -49,7 +49,7 @@ function Matches() {
 	const { where } = useFilters();
 	const names = tasks.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-	return <Text size="sm">{names.join(", ") || "No task"}</Text>;
+	return <Text>{names.join(", ") || "No task"}</Text>;
 }
 
 function Demo() {

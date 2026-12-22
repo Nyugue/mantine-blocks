@@ -268,10 +268,10 @@ export const KanbanBoard = genericFactory<KanbanBoardFactory>(
 								{...getStyles("column")}
 							>
 								<Group justify="space-between" gap="xs" wrap="nowrap" {...getStyles("header")}>
-									<Text size="sm" fw={600} truncate>
+									<Text fw={600} truncate>
 										{column.label}
 									</Text>
-									<Text size="xs" c={overLimit ? "danger" : "dimmed"} fw={overLimit ? 600 : undefined}>
+									<Text size="detail" c={overLimit ? "danger" : "dimmed"} fw={overLimit ? 600 : undefined}>
 										{column.wipLimit === undefined ? format(count) : `${format(count)} / ${format(column.wipLimit)}`}
 									</Text>
 								</Group>

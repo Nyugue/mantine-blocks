@@ -149,8 +149,8 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 	};
 
 	const createIcon = (
-		<Avatar size="md" radius="sm" variant="default" {...getStyles("logo")}>
-			<IconPlus size="1.1em" aria-hidden />
+		<Avatar radius="sm" variant="default" {...getStyles("logo")}>
+			<IconPlus aria-hidden />
 		</Avatar>
 	);
 
@@ -162,7 +162,6 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 			description={workspace.description}
 			leftSection={
 				<Avatar
-					size="md"
 					radius="sm"
 					src={workspace.image}
 					name={workspace.icon ? undefined : workspace.name}
@@ -175,7 +174,7 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 			rightSection={
 				<Group gap="xs" wrap="nowrap">
 					{workspace.status}
-					{picking === workspace.id ? <Loader size="xs" /> : <IconChevronRight size="1em" aria-hidden />}
+					{picking === workspace.id ? <Loader size="1em" /> : <IconChevronRight size="1em" aria-hidden />}
 				</Group>
 			}
 			disabled={pending && picking !== workspace.id}
@@ -197,13 +196,13 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 				)}
 
 				{search.matches.length === 0 && (
-					<Text size="sm" c="dimmed" ta="center" py="xs">
+					<Text c="dimmed" ta="center" py="xs">
 						{nothingFoundLabel}
 					</Text>
 				)}
 
 				{workspaces.length > searchThreshold ? (
-					<ScrollList mah="22rem" gap="xs" {...getStyles("list")}>
+					<ScrollList mah="var(--blocks-scroll-height)" gap="xs" {...getStyles("list")}>
 						{search.matches.map(row)}
 					</ScrollList>
 				) : (
@@ -239,7 +238,6 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 						<Anchor
 							component="button"
 							type="button"
-							size="sm"
 							disabled={pending}
 							onClick={() => run(onSignOut)}
 							{...getStyles("signOut")}

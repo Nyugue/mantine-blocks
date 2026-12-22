@@ -1,139 +1,26 @@
-.root {
-	container-type: inline-size;
-	display: flex;
-	flex-direction: column;
-	gap: var(--mantine-spacing-xs);
-}
-
-/* A parent record's long name gives way before the title, down to its first characters */
+/* The arrow sits on the link's line, and a long name gives way before the title */
 .back {
-	flex: 0 1000 auto;
-	display: inline-grid;
-	grid-template-columns: auto minmax(0, auto);
-	align-items: center;
-	column-gap: calc(var(--mantine-spacing-xs) / 2);
-	font-size: inherit;
-}
-
-.backFloor {
-	display: block;
-	grid-column: 2;
-	height: 0;
-	white-space: nowrap;
-	visibility: hidden;
-}
-
-.row {
-	display: grid;
-	grid-template-columns: minmax(0, max-content) 1fr;
-	grid-template-areas: "heading actions";
-	align-items: center;
-	gap: var(--mantine-spacing-xs) var(--mantine-spacing-md);
-	min-height: calc(1.875rem * var(--mantine-scale));
-}
-
-/* The description takes the room left over, and goes under the title when too little is left: the status never shrinks */
-.heading {
-	grid-area: heading;
 	display: flex;
-	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--mantine-spacing-sm);
+	gap: var(--mantine-spacing-xs);
 	min-width: 0;
-}
-
-.titleLine {
-	display: flex;
-	flex: 0 1 auto;
-	align-items: center;
-	gap: var(--mantine-spacing-sm);
-	min-width: 0;
-
-	& > * {
-		flex: none;
-	}
-}
-
-/* The back link, a chevron, then the title, which shrinks first */
-.path {
-	display: flex;
-	flex: 0 1 auto;
-	align-items: center;
-	gap: var(--mantine-spacing-sm);
-	min-width: 0;
-	font-size: var(--mantine-font-size-sm);
-	line-height: var(--mantine-line-height-sm);
-}
-
-.title {
-	flex: 0 1 auto;
-	min-width: 0;
-	/* A one-word title, such as a reference, ends in an ellipsis too */
-	overflow-wrap: anywhere;
-	font-size: var(--mantine-font-size-sm);
-	font-weight: 500;
-	line-height: var(--mantine-line-height-sm);
-}
-
-/* Its clip leaves room for the focus ring of a control inside, such as `SavedViews`' */
-.description {
-	flex: 1 1 6em;
-	min-width: 0;
-	padding-block: var(--mantine-spacing-xs);
-	margin-block: calc(var(--mantine-spacing-xs) * -1);
-}
-
-/* The main action keeps its label: the others fold into the menu first */
-.actions {
-	grid-area: actions;
-
-	& > * {
-		flex: none;
-	}
 }
 
 /* Sized by the room left, never by its buttons, so they fold into the menu before the title shrinks */
 .overflow {
+	contain: inline-size;
 	flex: 1;
 	min-width: 0;
 	justify-content: flex-end;
-	contain: inline-size;
 }
 
-@container (max-width: 30em) {
-	.row {
-		grid-template-columns: minmax(0, 1fr);
-		grid-template-areas:
-			"heading"
-			"actions";
-	}
-
-	.heading .description {
-		flex-basis: 100%;
-		white-space: normal;
-	}
-
-	.row .actions {
-		flex-wrap: wrap;
-	}
-}
-
-/* The theme's default Tabs, pills, as links */
-.tabs {
-	display: flex;
-	gap: var(--mantine-spacing-xs);
-	overflow-x: auto;
-	scrollbar-width: none;
-}
-
+/* The links to the page's sections, as the theme's pill tabs */
 .tab {
 	display: flex;
-	flex: none;
 	align-items: center;
 	gap: var(--mantine-spacing-xs);
 	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
-	font-size: var(--mantine-font-size-sm);
-	line-height: 1;
+	font-size: inherit;
 	white-space: nowrap;
 	color: var(--mantine-color-dimmed);
 	border-radius: var(--mantine-radius-default);
@@ -141,10 +28,6 @@
 	@mixin hover {
 		background-color: var(--mantine-color-default-hover);
 		color: var(--mantine-color-text);
-	}
-
-	&:focus-visible {
-		outline-offset: -2px;
 	}
 
 	&[aria-current="page"] {

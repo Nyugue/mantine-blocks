@@ -164,7 +164,7 @@ export const ResetPasswordCard = factory<ResetPasswordCardFactory>((_props) => {
 			</Button>
 
 			{signInHref && (
-				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
+				<Anchor ta="center" renderRoot={(root) => <Link {...root} href={signInHref} />}>
 					{signInLabel}
 				</Anchor>
 			)}

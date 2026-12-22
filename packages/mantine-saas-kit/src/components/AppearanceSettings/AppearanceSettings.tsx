@@ -126,8 +126,8 @@ export const AppearanceSettings = factory<AppearanceSettingsFactory>((_props) =>
 						<Radio.Card key={scheme.value} value={scheme.value} p="xs" {...getStyles("option")}>
 							<Box mod={{ scheme: scheme.value }} {...getStyles("preview")} />
 							<Group gap="xs" wrap="nowrap" mt="xs" {...getStyles("optionLabel")}>
-								<Radio.Indicator size="xs" />
-								<Text size="sm">{scheme.label}</Text>
+								<Radio.Indicator />
+								<Text>{scheme.label}</Text>
 							</Group>
 						</Radio.Card>
 					))}

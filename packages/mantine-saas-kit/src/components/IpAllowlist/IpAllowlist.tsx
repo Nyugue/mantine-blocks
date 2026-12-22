@@ -284,7 +284,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 
 	const removeButton = (entry: IpAllowlistEntry, open?: () => void) => (
 		<ActionIcon aria-label={removeLabel(entry.value)} onClick={open}>
-			<IconTrash size="1.1em" aria-hidden />
+			<IconTrash aria-hidden />
 		</ActionIcon>
 	);
 
@@ -322,7 +322,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 				{current && currentIp && lettingIn.length === 0 && (
 					<Alert color="info" variant="light" role="status" {...getStyles("currentIp")}>
 						<Group justify="space-between" gap="sm">
-							<Text size="sm">{currentIpLabel(currentIp)}</Text>
+							<Text>{currentIpLabel(currentIp)}</Text>
 							{onAdd && (
 								<Button
 									loading={adding.pending && adding.key === "current"}
@@ -334,7 +334,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 							)}
 						</Group>
 						{adding.key === "current" && adding.failure && (
-							<Text size="sm" c="danger" mt="xs" role="alert" {...getStyles("error")}>
+							<Text c="danger" mt="xs" role="alert" {...getStyles("error")}>
 								{adding.failure}
 							</Text>
 						)}
@@ -388,11 +388,7 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 					withBorder={withBorder}
 					empty={
 						search.matches.length === 0 && (
-							<EmptyState
-								size="sm"
-								description={entries.length === 0 ? emptyLabel : nothingFoundLabel}
-								{...getStyles("empty")}
-							/>
+							<EmptyState description={entries.length === 0 ? emptyLabel : nothingFoundLabel} {...getStyles("empty")} />
 						)
 					}
 					{...getStyles("list")}
@@ -409,8 +405,8 @@ export const IpAllowlist = factory<IpAllowlistFactory>((_props) => {
 								label={entry.value}
 								description={entry.label}
 								leftSection={
-									<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-										<IconNetwork size="1.25em" aria-hidden />
+									<ThemeIcon variant="light" color="neutral" radius="md">
+										<IconNetwork aria-hidden />
 									</ThemeIcon>
 								}
 								rightSection={

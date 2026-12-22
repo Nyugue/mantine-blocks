@@ -99,8 +99,10 @@ function RecordValue({ field }: { field: FieldDefinition }) {
 export function PageSkeleton() {
 	return (
 		<Stack aria-busy>
-			<PageHeader title={<Skeleton h="1lh" w="16rem" />} />
-			<Skeleton h="12rem" />
+			<PageHeader title={<Skeleton h="1lh" w="40%" />} />
+			<Skeleton h="1lh" />
+			<Skeleton h="1lh" w="70%" />
+			<Skeleton h="1lh" w="50%" />
 		</Stack>
 	);
 }

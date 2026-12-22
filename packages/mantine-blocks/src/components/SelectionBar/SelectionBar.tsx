@@ -204,7 +204,7 @@ export const SelectionBar = factory<SelectionBarFactory>((_props) => {
 			{...getStyles("root")}
 			{...others}
 		>
-			<Text size="sm" fw={500} px="xs" {...getStyles("label")}>
+			<Text fw={500} px="xs" {...getStyles("label")}>
 				{label}
 			</Text>
 			{selection.canSelectAll && (

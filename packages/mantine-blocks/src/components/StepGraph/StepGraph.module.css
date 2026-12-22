@@ -24,8 +24,10 @@
 	justify-content: center;
 	padding: var(--mantine-spacing-xs) var(--mantine-spacing-md);
 	border-radius: var(--mantine-radius-default);
-	font-size: var(--mantine-font-size-sm);
+	/* A node picks its step, as a control does, where React Flow sets its own text smaller */
+	font-size: var(--blocks-control-font-size);
 	font-weight: 500;
+	/* local-design: a step's name may wrap to two lines in its node, set close */
 	line-height: 1.3;
 	text-align: center;
 	overflow-wrap: anywhere;
@@ -40,8 +42,8 @@
 	}
 
 	&:where(button):focus-visible {
-		outline: calc(0.125rem * var(--mantine-scale)) solid var(--mantine-primary-color-filled);
-		outline-offset: calc(0.125rem * var(--mantine-scale));
+		outline: var(--blocks-outline-width) solid var(--mantine-color-focus-ring);
+		outline-offset: var(--blocks-outline-width);
 	}
 }
 

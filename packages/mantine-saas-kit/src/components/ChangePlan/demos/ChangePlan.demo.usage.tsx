@@ -84,7 +84,7 @@ function Demo() {
 			>
 				<Button>Change plan</Button>
 			</ChangePlan>
-			<Text size="sm">
+			<Text>
 				On {current.plan.name}, billed {current.interval === "year" ? "yearly" : "monthly"}
 			</Text>
 		</Stack>
@@ -175,7 +175,7 @@ function Demo() {
       >
         <Button>Change plan</Button>
       </ChangePlan>
-      <Text size="sm">
+      <Text>
         On {current.plan.name}, billed {current.interval === "year" ? "yearly" : "monthly"}
       </Text>
     </Stack>

@@ -5,8 +5,8 @@ import {
 	type Factory,
 	factory,
 	type MantineColor,
-	type MantineSize,
 	Text,
+	type TextProps,
 	Tooltip,
 	useProps,
 	VisuallyHidden,
@@ -26,7 +26,7 @@ export interface TruncatedTextProps extends BoxProps, ElementProps<"div", "color
 	/** In middle mode, the characters kept after the cut for every `head` before it @default 4 */
 	tail?: number;
 	/** @default "sm" */
-	size?: MantineSize;
+	size?: TextProps["size"];
 	/** @default true in middle mode */
 	monospace?: boolean;
 	color?: MantineColor;
@@ -136,7 +136,7 @@ export const TruncatedText = factory<TruncatedTextFactory>((_props) => {
 	} as const;
 
 	return (
-		<Tooltip label={value} disabled={!overflowing} multiline maw={360} withArrow style={{ wordBreak: "break-word" }}>
+		<Tooltip label={value} disabled={!overflowing} multiline withArrow style={{ wordBreak: "break-word" }}>
 			<Box
 				miw={0}
 				display="inline-grid"

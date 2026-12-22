@@ -19,7 +19,7 @@ function Matches() {
   const { where } = useFilters();
   const names = customers.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-  return <Text size="sm">{names.join(", ") || "No customer"}</Text>;
+  return <Text>{names.join(", ") || "No customer"}</Text>;
 }
 
 function Demo() {
@@ -59,7 +59,7 @@ function Matches() {
 	const { where } = useFilters();
 	const names = customers.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-	return <Text size="sm">{names.join(", ") || "No customer"}</Text>;
+	return <Text>{names.join(", ") || "No customer"}</Text>;
 }
 
 function Demo() {

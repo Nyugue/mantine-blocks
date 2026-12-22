@@ -26,7 +26,7 @@ function Demo() {
           {customers.map((row, rowIndex) => (
             <Table.Tr key={row.id}>
               <Table.Td>
-                <Anchor component="button" size="sm" onClick={() => setIndex(rowIndex)}>
+                <Anchor component="button" onClick={() => setIndex(rowIndex)}>
                   {row.name}
                 </Anchor>
               </Table.Td>
@@ -85,7 +85,7 @@ function Demo() {
 					{customers.map((row, rowIndex) => (
 						<Table.Tr key={row.id}>
 							<Table.Td>
-								<Anchor component="button" size="sm" onClick={() => setIndex(rowIndex)}>
+								<Anchor component="button" onClick={() => setIndex(rowIndex)}>
 									{row.name}
 								</Anchor>
 							</Table.Td>

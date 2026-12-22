@@ -132,7 +132,7 @@ function CommentBody({ body, getStyles }: { body: string; getStyles: GetStylesAp
 	}
 
 	return (
-		<Text size="sm" {...getStyles("body")}>
+		<Text {...getStyles("body")}>
 			{parts}
 			{body.slice(end)}
 		</Text>
@@ -212,7 +212,7 @@ function CommentForm({
 			</Mentions>
 
 			{failure && (
-				<Text size="xs" c="danger" role="alert">
+				<Text size="detail" c="danger" role="alert">
 					{failure}
 				</Text>
 			)}
@@ -334,12 +334,11 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 							src={comment.author.avatarUrl}
 							name={comment.author.name}
 							color={comment.author.color ?? "initials"}
-							size="sm"
 						/>
 
 						<Box miw={0} flex={1} {...getStyles("content")}>
 							<Group gap="xs" justify="space-between" wrap="nowrap" {...getStyles("header")}>
-								<Text size="sm" c="dimmed" component="div" className={classes.byline}>
+								<Text c="dimmed" component="div" className={classes.byline}>
 									<Text span inherit c="var(--mantine-color-text)" fw={500} truncate {...getStyles("author")}>
 										{comment.author.name}
 									</Text>
@@ -352,7 +351,7 @@ export const CommentsThread = factory<CommentsThreadFactory>((_props) => {
 								{own && !editing && (onEdit || onDelete) && (
 									<Menu position="bottom-end">
 										<Menu.Target>
-											<ActionIcon size="sm" aria-label={actionsLabel}>
+											<ActionIcon size="compact" aria-label={actionsLabel}>
 												<IconDots size="1em" aria-hidden />
 											</ActionIcon>
 										</Menu.Target>

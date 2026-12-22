@@ -156,7 +156,7 @@ export const NotificationPreferences = factory<NotificationPreferencesFactory>((
 				getStyles={getStyles}
 			/>
 			{failure && (
-				<Text size="sm" c="danger" role="alert" p="xs" {...getStyles("error")}>
+				<Text c="danger" role="alert" p="xs" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}

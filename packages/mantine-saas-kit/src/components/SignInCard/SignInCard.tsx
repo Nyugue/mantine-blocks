@@ -310,7 +310,6 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 									{input}
 									{forgotPasswordHref && (
 										<Anchor
-											size="sm"
 											style={{ gridRow: 1, gridColumn: 2 }}
 											renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}
 										>
@@ -339,7 +338,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 
 					{other && (
 						<Stack gap="xs" align="center">
-							<Anchor component="button" type="button" size="sm" disabled={pending} onClick={() => setChosen(other)}>
+							<Anchor component="button" type="button" disabled={pending} onClick={() => setChosen(other)}>
 								{other === "link" ? useLinkLabel : usePasswordLabel}
 							</Anchor>
 						</Stack>
@@ -348,7 +347,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 			)}
 
 			{signUpHref && (
-				<Anchor size="sm" ta="center" renderRoot={(root) => <Link {...root} href={signUpHref} />}>
+				<Anchor ta="center" renderRoot={(root) => <Link {...root} href={signUpHref} />}>
 					{signUpLabel}
 				</Anchor>
 			)}

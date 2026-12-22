@@ -175,7 +175,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 					withBorder={withBorder}
 					empty={
 						passkeys.length === 0 && (
-							<EmptyState size="sm" description={emptyLabel} {...getStyles("empty")}>
+							<EmptyState description={emptyLabel} {...getStyles("empty")}>
 								{addButton && <EmptyState.Actions {...getStyles("actions")}>{addButton}</EmptyState.Actions>}
 							</EmptyState>
 						)
@@ -188,13 +188,13 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 								label={<TruncatedText value={passkey.name} mode="middle" monospace={false} display="grid" />}
 								description={describe(passkey)}
 								leftSection={
-									<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-										<IconKey size="1.25em" aria-hidden />
+									<ThemeIcon variant="light" color="neutral" radius="md">
+										<IconKey aria-hidden />
 									</ThemeIcon>
 								}
 								rightSection={
 									(onRename || onRemove) && (
-										<Group gap={4} wrap="nowrap">
+										<Group gap="xs" wrap="nowrap">
 											{onRename && (
 												<ConfirmAction
 													label={renameLabel(passkey.name)}
@@ -217,7 +217,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 																disabled={adding.pending}
 																onClick={open}
 															>
-																<IconPencil size="1.1em" aria-hidden />
+																<IconPencil aria-hidden />
 															</ActionIcon>
 														</Tooltip>
 													)}
@@ -240,7 +240,7 @@ export const PasskeysList = factory<PasskeysListFactory>((_props) => {
 																disabled={adding.pending}
 																onClick={open}
 															>
-																<IconTrash size="1.1em" aria-hidden />
+																<IconTrash aria-hidden />
 															</ActionIcon>
 														</Tooltip>
 													)}

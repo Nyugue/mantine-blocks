@@ -152,17 +152,17 @@ function MappingRow({
 		}
 
 		if (readOnly) {
-			return <Text size="sm">{role?.label ?? mapping.role}</Text>;
+			return <Text>{role?.label ?? mapping.role}</Text>;
 		}
 
 		return (
-			<Group gap={4} wrap="nowrap">
+			<Group gap="xs" wrap="nowrap">
 				<RowSelect
 					data={options}
 					value={mapping.role}
 					aria-label={roleSelectLabel(name)}
 					readOnly={action.pending}
-					rightSection={action.pending && own ? <Loader size="xs" /> : undefined}
+					rightSection={action.pending && own ? <Loader size="1em" /> : undefined}
 					onChange={(value) => value !== null && onRoleChange(value)}
 				/>
 				<ConfirmAction
@@ -175,7 +175,7 @@ function MappingRow({
 					{(open) => (
 						<Tooltip label={removeLabel(name)}>
 							<ActionIcon aria-label={removeLabel(name)} onClick={open}>
-								<IconTrash size="1.1em" aria-hidden />
+								<IconTrash aria-hidden />
 							</ActionIcon>
 						</Tooltip>
 					)}
@@ -192,8 +192,8 @@ function MappingRow({
 					label={name}
 					description={group?.description}
 					leftSection={
-						<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-							<IconUsersGroup size="1.25em" aria-hidden />
+						<ThemeIcon variant="light" color="neutral" radius="md">
+							<IconUsersGroup aria-hidden />
 						</ThemeIcon>
 					}
 				/>
@@ -362,11 +362,7 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 					withBorder={withBorder}
 					empty={
 						search.matches.length === 0 && (
-							<EmptyState
-								size="sm"
-								description={shown.length === 0 ? emptyLabel : nothingFoundMessage}
-								{...getStyles("empty")}
-							/>
+							<EmptyState description={shown.length === 0 ? emptyLabel : nothingFoundMessage} {...getStyles("empty")} />
 						)
 					}
 					{...getStyles("list")}

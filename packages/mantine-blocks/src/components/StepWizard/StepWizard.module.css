@@ -1,16 +1,16 @@
 /* Many steps scroll in one row, rather than squeezing or wrapping their labels */
-.root > [role="list"]:where([data-orientation="horizontal"]):not([data-wrap]) {
+.steps:where([data-orientation="horizontal"]):not([data-wrap]) {
 	overflow-x: auto;
 	scrollbar-width: thin;
 	/* Room for a step's focus ring */
-	margin: calc(-0.25rem * var(--mantine-scale));
-	padding: calc(0.25rem * var(--mantine-scale));
+	margin: calc(var(--blocks-outline-width) * -2);
+	padding: calc(var(--blocks-outline-width) * 2);
 
-	& :global(.mantine-Stepper-step) {
+	& .step {
 		flex: none;
 	}
 
-	& :global(.mantine-Stepper-separator) {
+	& .separator {
 		min-width: var(--mantine-spacing-xl);
 	}
 }

@@ -186,13 +186,7 @@ export function RecordTabButton({ label, count, icon, invalid }: RecordTabProps 
 					icon
 				)
 			}
-			rightSection={
-				count !== undefined && (
-					<Badge variant="default" size="sm">
-						{count}
-					</Badge>
-				)
-			}
+			rightSection={count !== undefined && <Badge variant="default">{count}</Badge>}
 		>
 			{tabLabel(label, translate)}
 		</Tabs.Tab>

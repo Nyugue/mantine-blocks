@@ -7,6 +7,8 @@
 .sectionLabel {
 	padding-inline: var(--mantine-spacing-sm);
 	margin-bottom: calc(var(--mantine-spacing-xs) / 2);
+	font-size: var(--mantine-font-size-section-label);
+	line-height: var(--mantine-line-height-section-label);
 }
 
 .sectionLabel[data-collapsible] {
@@ -14,7 +16,6 @@
 	align-items: center;
 	gap: calc(var(--mantine-spacing-xs) / 2);
 	color: var(--mantine-color-dimmed);
-	font-size: var(--mantine-font-size-sm);
 	font-weight: 500;
 	border-radius: var(--mantine-radius-default);
 
@@ -23,7 +24,7 @@
 	}
 
 	&:focus-visible {
-		outline-offset: -2px;
+		outline-offset: calc(var(--blocks-outline-width) * -1);
 	}
 }
 
@@ -36,8 +37,8 @@
 }
 
 .link {
-	--nl-padding-y: calc(0.25rem * var(--mantine-scale));
-	--nl-section-gap: calc(0.5rem * var(--mantine-scale));
+	--nl-padding-y: var(--mantine-spacing-xs);
+	--nl-section-gap: var(--mantine-spacing-sm);
 	--nl-bg: var(--mantine-color-neutral-light);
 	--nl-hover: var(--mantine-color-neutral-light-hover);
 	--nl-color: var(--mantine-color-text);
@@ -45,7 +46,7 @@
 	border-radius: var(--mantine-radius-default);
 
 	&:focus-visible {
-		outline-offset: -2px;
+		outline-offset: calc(var(--blocks-outline-width) * -1);
 	}
 
 	/* A finger needs a taller row than a pointer */
@@ -54,8 +55,8 @@
 	}
 
 	& [data-position="left"] svg {
-		width: calc(1rem * var(--mantine-scale));
-		height: calc(1rem * var(--mantine-scale));
+		width: var(--blocks-icon-size);
+		height: var(--blocks-icon-size);
 	}
 }
 

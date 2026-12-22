@@ -1,5 +1,6 @@
 import {
 	Badge,
+	Box,
 	Button,
 	Card,
 	type ElementProps,
@@ -13,7 +14,6 @@ import {
 	Stack,
 	type StylesApiProps,
 	Text,
-	ThemeIcon,
 	Title,
 	useProps,
 	useStyles,
@@ -224,30 +224,26 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 								<>
 									<div {...getStyles("header")}>
 										<Group gap="xs" justify="space-between">
-											<Title order={3} size="h4" {...getStyles("title")}>
+											<Title order={3} {...getStyles("title")}>
 												{plan.name}
 											</Title>
 											{plan.badge && <Badge variant="light">{plan.badge}</Badge>}
 										</Group>
 										{plan.description && (
-											<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
+											<Text c="dimmed" mt="xs" {...getStyles("description")}>
 												{plan.description}
 											</Text>
 										)}
 									</div>
 
 									<Group gap="xs" align="baseline" {...getStyles("price")}>
-										<Text fz="h1" fw={600} lh={1}>
+										<Text size="display" fw={600}>
 											{priceText(at(plan.price, shownInterval))}
 										</Text>
-										{period && (
-											<Text size="sm" c="dimmed">
-												{period}
-											</Text>
-										)}
+										{period && <Text c="dimmed">{period}</Text>}
 									</Group>
 
-									<List spacing={6} size="sm" center pl={0} {...getStyles("list")}>
+									<List spacing="xs" center pl={0} {...getStyles("list")}>
 										{plan.features.map((feature) => {
 											const { label, included = true } = typeof feature === "string" ? { label: feature } : feature;
 
@@ -256,9 +252,9 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 													key={label}
 													c={included ? undefined : "dimmed"}
 													icon={
-														<ThemeIcon size="xs" radius="xl" variant="light" color={included ? "success" : "neutral"}>
-															{included ? <IconCheck size="70%" aria-hidden /> : <IconMinus size="70%" aria-hidden />}
-														</ThemeIcon>
+														<Box component="span" display="flex" c={included ? "success" : "dimmed"}>
+															{included ? <IconCheck size="1em" aria-hidden /> : <IconMinus size="1em" aria-hidden />}
+														</Box>
 													}
 												>
 													{label}
@@ -289,7 +285,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 										{plan.actionLabel ?? selectLabel(plan.name)}
 									</Button>
 									{plan.disabledReason && (
-										<Text size="xs" c="dimmed" ta="center" mt={6}>
+										<Text size="detail" c="dimmed" ta="center" mt="xs">
 											{plan.disabledReason}
 										</Text>
 									)}
@@ -301,7 +297,7 @@ export const PricingTable = factory<PricingTableFactory>((_props) => {
 			</SimpleGrid>
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
+				<Text c="danger" role="alert" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}

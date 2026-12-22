@@ -89,17 +89,9 @@ export const DevTools = factory<DevToolsFactory>((_props) => {
 	return (
 		<>
 			<Tooltip label={label}>
-				<Indicator
-					inline
-					label={total}
-					size={16}
-					color="info"
-					disabled={total === 0}
-					{...getStyles("root")}
-					{...others}
-				>
+				<Indicator inline label={total} color="info" disabled={total === 0} {...getStyles("root")} {...others}>
 					<ActionIcon aria-label={label} onClick={toggle} {...getStyles("button")}>
-						<IconTool size="1rem" aria-hidden />
+						<IconTool aria-hidden />
 					</ActionIcon>
 				</Indicator>
 			</Tooltip>
@@ -122,7 +114,7 @@ export const DevTools = factory<DevToolsFactory>((_props) => {
 								leftSection={panel.icon}
 								rightSection={
 									Boolean(panel.badge) && (
-										<Badge size="xs" variant="light" color="info" circle>
+										<Badge variant="light" color="info" circle>
 											{panel.badge}
 										</Badge>
 									)

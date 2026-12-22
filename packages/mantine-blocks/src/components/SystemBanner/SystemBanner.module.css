@@ -1,7 +1,7 @@
-/* The message keeps a readable width, and the action drops under it when the banner is narrower */
+/* The message takes the room left, and the action drops under it when the message runs longer than one line beside it */
 .message {
 	--mantine-color-anchor: currentColor;
-	flex: 1 1 16rem;
+	flex: 1 1 auto;
 }
 
 .message a {

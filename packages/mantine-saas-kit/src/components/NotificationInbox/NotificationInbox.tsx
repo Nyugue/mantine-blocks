@@ -179,8 +179,8 @@ const actorIcons = { system: IconRobot, api_key: IconKey };
 function ActorAvatar({ actor, tone }: { actor: UserChipUser | undefined; tone: Tone | undefined }) {
 	if (actor === undefined) {
 		return (
-			<Avatar size="sm" color={tone ?? "neutral"} aria-hidden>
-				<IconBell size="1.1em" />
+			<Avatar color={tone ?? "neutral"} aria-hidden>
+				<IconBell />
 			</Avatar>
 		);
 	}
@@ -189,15 +189,14 @@ function ActorAvatar({ actor, tone }: { actor: UserChipUser | undefined; tone: T
 		const Icon = actorIcons[actor.type];
 
 		return (
-			<Avatar size="sm" radius="sm" color={tone ?? "neutral"} role="img" aria-label={actor.name}>
-				<Icon size="1.1em" aria-hidden />
+			<Avatar radius="sm" color={tone ?? "neutral"} role="img" aria-label={actor.name}>
+				<Icon aria-hidden />
 			</Avatar>
 		);
 	}
 
 	return (
 		<Avatar
-			size="sm"
 			src={actor.avatarUrl}
 			name={actor.name}
 			color={tone ?? actor.color ?? "initials"}
@@ -306,7 +305,7 @@ function NotificationRow({
 			}
 			description={notification.body}
 			leftSection={<ActorAvatar actor={notification.actor} tone={notification.tone} />}
-			rightSection={<RelativeTime value={notification.createdAt} unitDisplay="narrow" size="xs" c="dimmed" />}
+			rightSection={<RelativeTime value={notification.createdAt} unitDisplay="narrow" size="detail" c="dimmed" />}
 			classNames={{ root: classes.content, body: classes.body, label: classes.title }}
 		/>
 	);
@@ -338,7 +337,7 @@ function NotificationRow({
 					<Menu position="bottom-end">
 						<Menu.Target>
 							<ActionIcon aria-label={actionsLabel(notification.title)}>
-								{pending ? <Loader size="xs" color="neutral" /> : <IconDots size="1.1em" aria-hidden />}
+								{pending ? <Loader size="1em" color="neutral" /> : <IconDots aria-hidden />}
 							</ActionIcon>
 						</Menu.Target>
 						<Menu.Dropdown>{items}</Menu.Dropdown>
@@ -347,7 +346,7 @@ function NotificationRow({
 			)}
 
 			{failure && (
-				<Text size="xs" c="danger" role="alert" {...getStyles("error")}>
+				<Text size="detail" c="danger" role="alert" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}
@@ -406,12 +405,11 @@ function NotificationDetail({
 			<Group justify="space-between" gap="sm" wrap="nowrap" {...getStyles("detailHeader")}>
 				<Group gap="xs" wrap="nowrap" miw={0}>
 					{notification.href === undefined ? (
-						<Text size="sm" fw={500} truncate>
+						<Text fw={500} truncate>
 							{notification.title}
 						</Text>
 					) : (
 						<Anchor
-							size="sm"
 							fw={500}
 							c="var(--mantine-color-text)"
 							truncate
@@ -420,9 +418,9 @@ function NotificationDetail({
 							{notification.title}
 						</Anchor>
 					)}
-					<RelativeTime value={notification.createdAt} size="xs" c="dimmed" style={{ flex: "none" }} />
+					<RelativeTime value={notification.createdAt} size="detail" c="dimmed" style={{ flex: "none" }} />
 				</Group>
-				<Group gap={4} wrap="nowrap">
+				<Group gap="xs" wrap="nowrap">
 					{onReadChange && (
 						<Tooltip label={readLabel}>
 							<ActionIcon
@@ -430,14 +428,14 @@ function NotificationDetail({
 								disabled={pending}
 								onClick={() => run(() => onReadChange(notification, !read))}
 							>
-								{read ? <IconMail size="1rem" aria-hidden /> : <IconMailOpened size="1rem" aria-hidden />}
+								{read ? <IconMail aria-hidden /> : <IconMailOpened aria-hidden />}
 							</ActionIcon>
 						</Tooltip>
 					)}
 					{onArchive && (
 						<Tooltip label={archiveLabel}>
 							<ActionIcon aria-label={archiveLabel} disabled={pending} onClick={() => archive(onArchive)}>
-								<IconArchive size="1rem" aria-hidden />
+								<IconArchive aria-hidden />
 							</ActionIcon>
 						</Tooltip>
 					)}
@@ -446,12 +444,12 @@ function NotificationDetail({
 
 			<Stack gap="md" p="md">
 				{failure && (
-					<Text size="sm" c="danger" role="alert">
+					<Text c="danger" role="alert">
 						{failure}
 					</Text>
 				)}
 
-				{details ?? (notification.body && <Text size="sm">{notification.body}</Text>)}
+				{details ?? (notification.body && <Text>{notification.body}</Text>)}
 			</Stack>
 		</Stack>
 	);
@@ -567,7 +565,6 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 
 		return notifications.length === 0 ? (
 			<EmptyState
-				size="sm"
 				icon={<IconInbox aria-hidden />}
 				title={emptyTitle}
 				description={emptyDescription}
@@ -575,7 +572,6 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 			/>
 		) : (
 			<EmptyState
-				size="sm"
 				icon={<IconCircleCheck aria-hidden />}
 				title={noUnreadTitle}
 				description={noUnreadDescription}
@@ -597,7 +593,7 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 			{onMarkAllRead && (
 				<Button
 					variant="subtle"
-					leftSection={<IconChecks size="1.1em" aria-hidden />}
+					leftSection={<IconChecks aria-hidden />}
 					loading={readAll.pending}
 					disabled={!hasUnread}
 					onClick={() => readAll.run(onMarkAllRead)}
@@ -704,7 +700,7 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 			{!renderDetails && toolbar}
 
 			{(readAll.failure || reading.failure) && (
-				<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
+				<Text c="danger" role="alert" {...getStyles("error")}>
 					{readAll.failure ?? reading.failure}
 				</Text>
 			)}

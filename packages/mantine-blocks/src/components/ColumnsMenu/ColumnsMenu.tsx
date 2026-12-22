@@ -265,7 +265,7 @@ export const ColumnsMenu = factory<ColumnsMenuFactory>((_props) => {
 				</ListScrollArea>
 
 				{search.matching.length === 0 && (
-					<Text size="sm" c="dimmed" p="calc(var(--mantine-spacing-xs) / 2)">
+					<Text c="dimmed" p="calc(var(--mantine-spacing-xs) / 2)">
 						{nothingFoundLabel}
 					</Text>
 				)}

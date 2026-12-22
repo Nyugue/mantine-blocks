@@ -10,11 +10,12 @@
 		"typecheck": "react-router typegen && tsc -p tsconfig.json",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"check": "biome check . && eslint .",
+		"check": "biome check . && eslint . && node scripts/check-css.mjs",
 		"format": "biome check --write --unsafe . && eslint --fix . && biome check --write .",
 		"verify": "pnpm typecheck && pnpm check && pnpm test && node scripts/docgen.mjs --check && pnpm build && pnpm -r --if-present run verify && react-router build",
 		"prepare": "lefthook install",
-		"docgen": "node scripts/docgen.mjs"
+		"docgen": "node scripts/docgen.mjs",
+		"visual": "node scripts/visual.mjs"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",

@@ -32,11 +32,11 @@ export function AuthCard({ getStyles, title, description, failure, onSubmit, chi
 	const content = (
 		<Stack gap="md" {...getStyles("inner")}>
 			<div {...getStyles("header")}>
-				<Title order={1} size="h3" {...getStyles("title")}>
+				<Title order={1} size="display" {...getStyles("title")}>
 					{title}
 				</Title>
 				{description && (
-					<Text size="sm" c="dimmed" mt={4} {...getStyles("description")}>
+					<Text c="dimmed" mt="xs" {...getStyles("description")}>
 						{description}
 					</Text>
 				)}

@@ -39,7 +39,7 @@ function Demo() {
         statusNamespace="step"
         onNodeClick={(node) => setPicked(node.id)}
       />
-      <Text size="sm" c="dimmed" ta="center">
+      <Text c="dimmed" ta="center">
         {picked ? \`Picked: \${picked}\` : "Pick a step"}
       </Text>
     </>
@@ -77,7 +77,7 @@ function Demo(props: Partial<StepGraphProps>) {
 				onNodeClick={(node) => setPicked(node.id)}
 				{...props}
 			/>
-			<Text size="sm" c="dimmed" ta="center">
+			<Text c="dimmed" ta="center">
 				{picked ? `Picked: ${picked}` : "Pick a step"}
 			</Text>
 		</>

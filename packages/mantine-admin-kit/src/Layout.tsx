@@ -65,12 +65,12 @@ export const Layout = factory<LayoutFactory>((_props) => {
 	});
 
 	const root = home
-		? { label: translate("mantine-admin-kit.page.home", { _: "Home" }), icon: <IconHome size={18} /> }
-		: { label: translate("ra.page.dashboard"), icon: <IconLayoutDashboard size={18} /> };
+		? { label: translate("mantine-admin-kit.page.home", { _: "Home" }), icon: <IconHome /> }
+		: { label: translate("ra.page.dashboard"), icon: <IconLayoutDashboard /> };
 	const inbox = {
 		label: translate("mantine-admin-kit.page.inbox", { _: "Inbox" }),
 		href: `${basename}/inbox`,
-		icon: <IconInbox size={18} />,
+		icon: <IconInbox />,
 		badge: unread || undefined,
 	};
 	const top: SidebarNavItem[] = [

@@ -108,7 +108,7 @@ function ChangeList({
 	const rows = useChangeRows(changes, fields);
 
 	return (
-		<DataList size="sm" gap={4} {...others}>
+		<DataList gap="xs" {...others}>
 			{rows.map((row) => (
 				<DataList.Item key={row.field}>
 					<DataList.ItemLabel c="dimmed">{row.label}</DataList.ItemLabel>
@@ -149,7 +149,7 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 
 	return (
 		<>
-			<Text size="sm" c="dimmed" {...getStyles("title")}>
+			<Text c="dimmed" {...getStyles("title")}>
 				{item.actor && (
 					<>
 						<Text span inherit c="var(--mantine-color-text)" fw={500} {...getStyles("actor")}>
@@ -162,7 +162,7 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 					<Button
 						variant="subtle"
 						color="neutral"
-						size="compact-xs"
+						size="compact"
 						aria-expanded={opened}
 						aria-controls={listId}
 						rightSection={<IconChevronDown size="1em" aria-hidden style={{ rotate: opened ? "180deg" : undefined }} />}
@@ -178,11 +178,7 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 					<ChangeList id={listId} changes={item.changes} fields={fields} {...getStyles("changeList")} />
 				</Collapse>
 			)}
-			{item.body && (
-				<Text size="sm" {...getStyles("body")}>
-					{item.body}
-				</Text>
-			)}
+			{item.body && <Text {...getStyles("body")}>{item.body}</Text>}
 		</>
 	);
 }

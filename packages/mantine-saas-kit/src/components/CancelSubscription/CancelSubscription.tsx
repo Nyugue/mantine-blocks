@@ -276,14 +276,10 @@ export const CancelSubscription = factory<CancelSubscriptionFactory>((_props) =>
 					</>
 				)}
 
-				{step === "offer" && offered && (
-					<Text size="sm" {...getStyles("offer")}>
-						{offered.description}
-					</Text>
-				)}
+				{step === "offer" && offered && <Text {...getStyles("offer")}>{offered.description}</Text>}
 
 				{step === "confirm" && (
-					<Text size="sm" {...getStyles("consequence")}>
+					<Text {...getStyles("consequence")}>
 						{consequence(
 							endsAt == null ? undefined : formatDate(endsAt, "date", settings.locale, settings.timeZone, settings),
 						)}

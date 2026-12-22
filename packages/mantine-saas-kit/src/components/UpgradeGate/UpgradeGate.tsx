@@ -128,7 +128,7 @@ export const UpgradeGate = factory<UpgradeGateFactory>((_props) => {
 			>
 				{button && <EmptyState.Actions {...getStyles("actions")}>{button}</EmptyState.Actions>}
 				{failure && (
-					<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
+					<Text c="danger" role="alert" {...getStyles("error")}>
 						{failure}
 					</Text>
 				)}

@@ -77,9 +77,7 @@ function Demo() {
 				search={<CommandPalette shortcut={null} />}
 				userMenu={<UserMenu user={user} />}
 			>
-				<Text size="sm" c="dimmed">
-					Collapse the sidebar with the burger or mod+B.
-				</Text>
+				<Text c="dimmed">Collapse the sidebar with the burger or mod+B.</Text>
 			</AppFrame>
 		</Box>
 	);
@@ -142,7 +140,7 @@ function App() {
       currentPath={pathname}
       userMenu={<UserMenu user={user} />}
     >
-      <Text size="sm" c="dimmed">
+      <Text c="dimmed">
         Collapse the sidebar with the burger or mod+B.
       </Text>
     </AppFrame>

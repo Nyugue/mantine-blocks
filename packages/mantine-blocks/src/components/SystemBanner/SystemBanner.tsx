@@ -50,8 +50,8 @@ export type SystemBannerFactory = Factory<{
 }>;
 
 const looks: Record<SystemBannerKind | "default", { tone: Tone; variant: "filled" | "light"; icon?: ReactNode }> = {
-	impersonation: { tone: "danger", variant: "filled", icon: <IconUserShield size="1.25em" aria-hidden /> },
-	environment: { tone: "info", variant: "light", icon: <IconFlask size="1.25em" aria-hidden /> },
+	impersonation: { tone: "danger", variant: "filled", icon: <IconUserShield aria-hidden /> },
+	environment: { tone: "info", variant: "light", icon: <IconFlask aria-hidden /> },
 	default: { tone: "info", variant: "light" },
 };
 
@@ -104,7 +104,7 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 
 	const end = isAction(action) ? (
 		<Button
-			size="compact-sm"
+			size="compact"
 			color={color}
 			variant={look.variant === "filled" ? "white" : "filled"}
 			loading={pending}
@@ -129,7 +129,7 @@ export const SystemBanner = factory<SystemBannerFactory>((_props) => {
 			{...others}
 		>
 			<Group gap="sm" justify="space-between" {...getStyles("inner")}>
-				<Text size="sm" inherit {...getStyles("message")}>
+				<Text inherit {...getStyles("message")}>
 					{children}
 					{failure && (
 						<Text span inherit fw={500} display="block" role="alert" {...getStyles("error")}>

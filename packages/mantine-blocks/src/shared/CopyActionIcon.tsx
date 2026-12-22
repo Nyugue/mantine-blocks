@@ -1,14 +1,13 @@
 import {
 	ActionIcon,
 	type ActionIconProps,
-	CheckIcon,
 	type ElementProps,
 	Tooltip,
 	type TooltipProps,
 	VisuallyHidden,
 } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
-import { IconCopy } from "@tabler/icons-react";
+import { IconCheck, IconCopy } from "@tabler/icons-react";
 
 export interface CopyProps {
 	/** Accessible name and tooltip of the button @default "Copy" */
@@ -71,7 +70,7 @@ export function CopyActionIcon({
 				onCopy?.(value);
 			}}
 		>
-			{clipboard.copied ? <CheckIcon size="0.8em" /> : <IconCopy size="1em" />}
+			{clipboard.copied ? <IconCheck size="1em" /> : <IconCopy size="1em" />}
 		</ActionIcon>
 	);
 

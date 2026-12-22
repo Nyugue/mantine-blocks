@@ -194,11 +194,9 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	};
 
 	const avatar = current ? (
-		<EntityAvatar entity={current} size="sm" radius="sm" />
+		<EntityAvatar entity={current} radius="sm" />
 	) : (
-		<Avatar size="sm" radius="sm">
-			{withAll && <IconStack2 size="1.1em" aria-hidden />}
-		</Avatar>
+		<Avatar radius="sm">{withAll && <IconStack2 aria-hidden />}</Avatar>
 	);
 
 	const target = collapsed ? (
@@ -217,7 +215,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		<UnstyledButton
 			ref={mergedRef}
 			w="100%"
-			p={4}
+			p="xs"
 			aria-label={label}
 			onClick={() => combobox.toggleDropdown()}
 			{...getStyles("root")}
@@ -225,7 +223,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		>
 			<Group gap="sm" wrap="nowrap">
 				{avatar}
-				<Text size="sm" fw={500} truncate flex={1} {...getStyles("label")}>
+				<Text fw={500} truncate flex={1} {...getStyles("label")}>
 					{name}
 				</Text>
 				<IconSelector size="1em" aria-hidden {...getStyles("icon")} />
@@ -237,7 +235,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		<Combobox.Option key={id} value={id} active={active} disabled={pending}>
 			<EntityOptionBody avatar={avatar} name={name} description={entry?.description} highlight={entry ? words : ""}>
 				{entry?.status}
-				{pending && id === picked ? <Loader size="xs" /> : active && <IconCheck size="1em" aria-hidden />}
+				{pending && id === picked ? <Loader size="1em" /> : active && <IconCheck size="1em" aria-hidden />}
 			</EntityOptionBody>
 		</Combobox.Option>
 	);
@@ -252,7 +250,7 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 				onOptionSubmit={pick}
 			>
 				<Combobox.Target targetType="button">{target}</Combobox.Target>
-				<Combobox.Dropdown miw={collapsed ? "16rem" : undefined} maw="min(24rem, calc(100vw - 2rem))">
+				<Combobox.Dropdown miw={collapsed ? "var(--blocks-popover-width)" : undefined}>
 					{searchable && (
 						<Combobox.Search
 							value={search}
@@ -267,37 +265,31 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 						/>
 					)}
 					{failure && (
-						<Text size="xs" c="danger" role="alert" px="xs" py="xs" {...getStyles("error")}>
+						<Text size="detail" c="danger" role="alert" px="xs" py="xs" {...getStyles("error")}>
 							{failure}
 						</Text>
 					)}
-					<Combobox.Options aria-label={label} mah="20rem" style={{ overflowY: "auto" }}>
+					<Combobox.Options aria-label={label} mah="var(--blocks-scroll-height)" style={{ overflowY: "auto" }}>
 						{withAll &&
 							words === "" &&
 							option(
 								all,
 								tenant === null,
-								<Avatar size="sm" radius="sm">
-									<IconStack2 size="1.1em" aria-hidden />
+								<Avatar radius="sm">
+									<IconStack2 aria-hidden />
 								</Avatar>,
 								allLabel,
 							)}
 						{matching.map((entry) =>
-							option(
-								entry.id,
-								entry.id === tenant,
-								<EntityAvatar entity={entry} size="sm" radius="sm" />,
-								entry.name,
-								entry,
-							),
+							option(entry.id, entry.id === tenant, <EntityAvatar entity={entry} radius="sm" />, entry.name, entry),
 						)}
 						{matching.length === 0 && <Combobox.Empty>{nothingFoundLabel}</Combobox.Empty>}
 						{onCreate &&
 							option(
 								createValue,
 								false,
-								<Avatar size="sm" radius="sm" variant="transparent">
-									<IconPlus size="1.1em" aria-hidden />
+								<Avatar radius="sm" variant="transparent">
+									<IconPlus aria-hidden />
 								</Avatar>,
 								createLabel,
 							)}

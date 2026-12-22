@@ -21,7 +21,7 @@ function Demo() {
   return (
     <Stack maw={260}>
       <TenantSwitcher tenants={tenants} value={tenant} onChange={setTenant}{{props}} />
-      <Text size="sm" c="dimmed">
+      <Text c="dimmed">
         Showing: {tenant ?? "every tenant"}
       </Text>
     </Stack>
@@ -43,9 +43,7 @@ function Demo(props: Partial<TenantSwitcherProps>) {
 			<Box w={props.collapsed ? "fit-content" : undefined}>
 				<TenantSwitcher tenants={tenants} value={tenant} onChange={setTenant} {...props} />
 			</Box>
-			<Text size="sm" c="dimmed">
-				Showing: {tenant ?? "every tenant"}
-			</Text>
+			<Text c="dimmed">Showing: {tenant ?? "every tenant"}</Text>
 		</Stack>
 	);
 }

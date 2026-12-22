@@ -28,11 +28,7 @@ function MoneyDisplay({ value, field }: FieldDisplayProps) {
 	const minorUnits = useMinorUnits(field);
 
 	return (
-		<MoneyText
-			value={typeof value === "number" ? Math.round(value * minorUnits) : null}
-			currency={field.currency}
-			size="sm"
-		/>
+		<MoneyText value={typeof value === "number" ? Math.round(value * minorUnits) : null} currency={field.currency} />
 	);
 }
 

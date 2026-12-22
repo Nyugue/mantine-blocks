@@ -131,7 +131,7 @@ function AddFilter({ fields, label, searchPlaceholder, nothingFoundLabel, onAdd,
 				</Button>
 			</Combobox.Target>
 
-			<Combobox.Dropdown miw={search.searchable ? "14rem" : undefined}>
+			<Combobox.Dropdown>
 				{search.searchable && (
 					<Combobox.Search
 						aria-label={searchPlaceholder}
@@ -283,7 +283,7 @@ export const FilterBar = factory<FilterBarFactory>((_props) => {
 							{advancedLabel}
 						</Button>
 					</Popover.Target>
-					<Popover.Dropdown maw="calc(100vw - 2 * var(--mantine-spacing-md))" {...getStyles("dropdown")}>
+					<Popover.Dropdown {...getStyles("dropdown")}>
 						<AdvancedFilterBuilder />
 					</Popover.Dropdown>
 				</Popover>

@@ -37,7 +37,7 @@ function Demo() {
           rules={rules}
         />
         <Button variant="filled" type="submit">Save</Button>
-        {saved && <Text size="sm">Password changed</Text>}
+        {saved && <Text>Password changed</Text>}
       </Stack>
     </form>
   );
@@ -67,7 +67,7 @@ function Demo() {
 				<Button variant="filled" type="submit">
 					Save
 				</Button>
-				{saved && <Text size="sm">Password changed</Text>}
+				{saved && <Text>Password changed</Text>}
 			</Stack>
 		</form>
 	);

@@ -11,6 +11,7 @@ import {
 	Loader,
 	Menu,
 	OverflowList,
+	Stack,
 	type StylesApiProps,
 	Text,
 	Title,
@@ -94,9 +95,9 @@ export interface PageHeaderProps extends BoxProps, StylesApiProps<PageHeaderFact
 	back?: Pick<PageTab, "label" | "href">;
 	/** Beside the title, such as a `StatusBadge` or a `StatusMenu` */
 	status?: ReactNode;
-	/** After the title, such as an identifier and dates, or under it in a narrow container */
+	/** After the title, such as an identifier and dates, or under it when it doesn't fit beside */
 	description?: ReactNode;
-	/** Ghost buttons, or links for those with an `href`, the last one the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first; in a narrow container, they go under the title. */
+	/** Ghost buttons, or links for those with an `href`, the last one the page's main action. While the page is open, the command palette lists them under the title or their `group`, and their shortcuts work. When they don't fit, the others move into a menu, first ones first. */
 	actions?: PageAction[];
 	/** Before the main action, such as the trigger of `ExportDialog` */
 	children?: ReactNode;
@@ -309,7 +310,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 								<Menu.Item
 									color={action.tone}
 									leftSection={action.icon}
-									rightSection={running(action) ? <Loader size="xs" /> : undefined}
+									rightSection={running(action) ? <Loader size="1em" /> : undefined}
 									onClick={() => trigger(action)}
 									{...link(action)}
 								>
@@ -350,35 +351,30 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 	const secondary = actions.slice(0, -1);
 
 	return (
-		<Box {...getStyles("root")} {...others}>
-			<div {...getStyles("row")}>
-				<div {...getStyles("heading")}>
-					<div className={classes.titleLine}>
-						<div className={classes.path}>
-							{back && (
-								<Anchor c="dimmed" data-report-hidden renderRoot={linkRoot(Link, back)} {...getStyles("back")}>
-									<IconArrowLeft size="1em" aria-hidden />
-									<TruncatedText value={back.label} />
-									<span className={classes.backFloor} aria-hidden>
-										{back.label.slice(0, 10)}
-									</span>
-								</Anchor>
-							)}
-							<Title order={order} lineClamp={1} {...getStyles("title")}>
-								{title}
-							</Title>
-						</div>
-						{status}
-					</div>
+		<Stack gap="xs" {...getStyles("root")} {...others}>
+			<Group gap="md" {...getStyles("row")}>
+				<Group gap="sm" miw={0} {...getStyles("heading")}>
+					<Group gap="sm" wrap="nowrap" miw={0}>
+						{back && (
+							<Anchor c="dimmed" data-report-hidden renderRoot={linkRoot(Link, back)} {...getStyles("back")}>
+								<IconArrowLeft size="1em" aria-hidden />
+								<TruncatedText value={back.label} />
+							</Anchor>
+						)}
+						<Title order={order} lineClamp={1} {...getStyles("title")}>
+							{title}
+						</Title>
+						{status && <Box flex="none">{status}</Box>}
+					</Group>
 					{description && (
-						<Text size="sm" c="dimmed" component="div" truncate {...getStyles("description")}>
+						<Text c="dimmed" component="div" miw={0} {...getStyles("description")}>
 							{description}
 						</Text>
 					)}
-				</div>
+				</Group>
 
 				{(main || children || stepping || recordPosition) && (
-					<Group gap="xs" wrap="nowrap" {...getStyles("actions")}>
+					<Group gap="xs" wrap="nowrap" justify="flex-end" flex={1} {...getStyles("actions")}>
 						<OverflowList<PageAction>
 							data={secondary}
 							gap="xs"
@@ -389,11 +385,11 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 							className={classes.overflow}
 						/>
 						{children}
-						{main && button(main)}
+						{main && <Box flex="none">{button(main)}</Box>}
 						{(recordPosition || stepping) && (
-							<Group gap="xs" wrap="nowrap">
+							<Group gap="xs" wrap="nowrap" flex="none">
 								{recordPosition && (
-									<Text size="xs" c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
+									<Text c="dimmed" {...getStyles("position", { style: { whiteSpace: "nowrap" } })}>
 										{formatPosition(recordPosition, positionLabel, locale)}
 									</Text>
 								)}
@@ -407,10 +403,10 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 						)}
 					</Group>
 				)}
-			</div>
+			</Group>
 
 			{tabs && tabs.length > 0 && (
-				<Box component="nav" aria-label={tabsLabel} {...getStyles("tabs")}>
+				<Group component="nav" gap="xs" aria-label={tabsLabel} {...getStyles("tabs")}>
 					{tabs.map((tab) => (
 						<UnstyledButton
 							key={tab.href}
@@ -422,11 +418,11 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 							{tab.badge !== undefined && <Count value={tab.badge} />}
 						</UnstyledButton>
 					))}
-				</Box>
+				</Group>
 			)}
 
 			{failure && (
-				<Text size="sm" c="danger" role="alert">
+				<Text c="danger" role="alert">
 					{failure}
 				</Text>
 			)}
@@ -440,7 +436,7 @@ export const PageHeader = factory<PageHeaderFactory>((_props) => {
 					errorMessage={errorMessage}
 				/>
 			)}
-		</Box>
+		</Stack>
 	);
 });
 

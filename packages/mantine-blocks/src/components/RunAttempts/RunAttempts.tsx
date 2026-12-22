@@ -82,9 +82,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 					color={colourOf(attempt.status) ?? "neutral"}
 					title={
 						<Group gap="xs">
-							<Text size="sm" fw={500}>
-								{attemptTitle(attempt.number, formatNumber(attempt.number, { locale }))}
-							</Text>
+							<Text fw={500}>{attemptTitle(attempt.number, formatNumber(attempt.number, { locale }))}</Text>
 							<StatusBadge namespace={statusNamespace} colors={runColors} value={attempt.status}>
 								{statusLabels[attempt.status]}
 							</StatusBadge>
@@ -95,7 +93,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 						renderAttempt(attempt)
 					) : (
 						<>
-							<Text size="xs" c="dimmed">
+							<Text size="detail" c="dimmed">
 								{attempt.startedAt != null && <DateText value={attempt.startedAt} format="datetime" />}
 								{attempt.startedAt != null && attempt.duration != null && " · "}
 								{attempt.duration != null && formatElapsed(attempt.duration, locale)}
@@ -104,9 +102,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 								<Progress
 									value={(attempt.duration / longest) * 100}
 									color={colourOf(attempt.status) ?? "neutral"}
-									size="xs"
 									mt="xs"
-									maw={240}
 									aria-hidden
 								/>
 							)}
@@ -114,7 +110,7 @@ export const RunAttempts = factory<RunAttemptsFactory>((_props) => {
 								<Code
 									block
 									mt="xs"
-									mah={160}
+									mah="var(--blocks-scroll-height)"
 									style={{ overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
 								>
 									{attempt.error}

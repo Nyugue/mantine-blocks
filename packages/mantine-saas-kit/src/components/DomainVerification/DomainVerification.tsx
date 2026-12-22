@@ -163,8 +163,8 @@ function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
 				label={domain.domain}
 				description={description}
 				leftSection={
-					<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-						<IconWorld size="1.25em" aria-hidden />
+					<ThemeIcon variant="light" color="neutral" radius="md">
+						<IconWorld aria-hidden />
 					</ThemeIcon>
 				}
 				rightSection={
@@ -185,7 +185,7 @@ function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
 								{(open) => (
 									<Tooltip label={removeLabel(domain.domain)}>
 										<ActionIcon aria-label={removeLabel(domain.domain)} onClick={open}>
-											<IconTrash size="1.1em" aria-hidden />
+											<IconTrash aria-hidden />
 										</ActionIcon>
 									</Tooltip>
 								)}
@@ -199,9 +199,7 @@ function DomainRow({ domain, description, props, getStyles }: DomainRowProps) {
 				<Stack gap="sm" mt="sm" {...getStyles("verification")}>
 					{record && (
 						<>
-							<Text size="sm" c="dimmed">
-								{recordDescription}
-							</Text>
+							<Text c="dimmed">{recordDescription}</Text>
 							<Grid gap="sm">
 								<Grid.Col span={{ base: 12, sm: 2 }}>
 									<CopyField label={recordTypeLabel} value={record.type} />
@@ -303,7 +301,7 @@ export const DomainVerification = factory<DomainVerificationFactory>((_props) =>
 			<Stack gap="md">
 				<RowList
 					withBorder={withBorder}
-					empty={domains.length === 0 && <EmptyState size="sm" description={emptyLabel} {...getStyles("empty")} />}
+					empty={domains.length === 0 && <EmptyState description={emptyLabel} {...getStyles("empty")} />}
 					{...getStyles("list")}
 				>
 					{domains.map((domain) => (

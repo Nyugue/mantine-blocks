@@ -235,7 +235,7 @@ export const ExportDialog = factory<ExportDialogFactory>((_props) => {
 					)}
 
 					<Input.Wrapper label={columnsLabel} labelElement="div">
-						<Text size="sm" c="dimmed" {...getStyles("columns")}>
+						<Text c="dimmed" {...getStyles("columns")}>
 							{shown.map((column) => column.title).join(", ")}
 						</Text>
 					</Input.Wrapper>

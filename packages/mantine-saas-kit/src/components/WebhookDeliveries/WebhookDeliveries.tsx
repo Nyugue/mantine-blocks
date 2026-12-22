@@ -181,14 +181,14 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 				<Stack key={delivery.id} p="lg" gap="md">
 					<Group justify="space-between" align="flex-start" wrap="nowrap">
 						<div>
-							<Text size="xs" c="dimmed">
+							<Text size="detail" c="dimmed">
 								{eventLabel}
 							</Text>
-							<Title order={3} size="h5" ff="monospace" style={{ overflowWrap: "anywhere" }}>
+							<Title order={3} ff="monospace" style={{ overflowWrap: "anywhere" }}>
 								{breakAfterSeparators(delivery.event)}
 							</Title>
 							{delivery.endpoint && (
-								<Text size="sm" c="dimmed" style={{ overflowWrap: "anywhere" }}>
+								<Text c="dimmed" style={{ overflowWrap: "anywhere" }}>
 									{delivery.endpoint}
 								</Text>
 							)}
@@ -209,7 +209,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 					</Group>
 
 					{failure && replaying === delivery.id && (
-						<Text size="sm" c="danger" role="alert">
+						<Text c="danger" role="alert">
 							{failure}
 						</Text>
 					)}
@@ -220,7 +220,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 							<DateText value={delivery.sentAt} format="datetime" />
 						</RecordDetails.Item>
 						<RecordDetails.Item label={nextRetryLabel}>
-							{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} size="sm" />}
+							{delivery.nextRetryAt != null && <RelativeTime value={delivery.nextRetryAt} />}
 						</RecordDetails.Item>
 						<RecordDetails.Item label={responseLabel}>
 							{delivery.responseStatus != null && (
@@ -230,16 +230,14 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 						<RecordDetails.Item label={attemptLabel}>{delivery.attempt}</RecordDetails.Item>
 						<RecordDetails.Item label={durationLabel}>
 							{delivery.duration != null && (
-								<Text size="sm" style={tabularStyle}>
-									{formatElapsed(delivery.duration, locale)}
-								</Text>
+								<Text style={tabularStyle}>{formatElapsed(delivery.duration, locale)}</Text>
 							)}
 						</RecordDetails.Item>
 					</RecordDetails>
 
 					{delivery.request != null && (
 						<div>
-							<Text size="sm" fw={500} mb="xs">
+							<Text fw={500} mb="xs">
 								{requestLabel}
 							</Text>
 							<JsonViewer value={delivery.request} defaultExpandDepth={5} />
@@ -248,7 +246,7 @@ export const WebhookDeliveries = factory<WebhookDeliveriesFactory>((_props) => {
 
 					{delivery.response != null && (
 						<div>
-							<Text size="sm" fw={500} mb="xs">
+							<Text fw={500} mb="xs">
 								{responseLabel}
 							</Text>
 							<JsonViewer value={delivery.response} defaultExpandDepth={5} />

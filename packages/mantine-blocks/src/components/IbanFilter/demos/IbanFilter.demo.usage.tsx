@@ -19,7 +19,7 @@ function Matches() {
   const { where } = useFilters();
   const names = payees.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-  return <Text size="sm">{names.join(", ") || "No payee"}</Text>;
+  return <Text>{names.join(", ") || "No payee"}</Text>;
 }
 
 function Demo() {
@@ -47,7 +47,7 @@ function Matches() {
 	const { where } = useFilters();
 	const names = payees.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-	return <Text size="sm">{names.join(", ") || "No payee"}</Text>;
+	return <Text>{names.join(", ") || "No payee"}</Text>;
 }
 
 function Demo() {

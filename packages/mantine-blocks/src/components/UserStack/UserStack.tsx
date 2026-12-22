@@ -100,7 +100,6 @@ export const UserStack = factory<UserStackFactory>((_props) => {
 					}
 					withArrow
 					multiline
-					maw={240}
 				>
 					<Avatar size={size} role="img" aria-label={more ? `${names}. ${more}` : names} {...getStyles("avatar")}>
 						{/* Three digits overflow a small avatar, and the tooltip gives the count */}+{Math.min(hidden.length, 99)}

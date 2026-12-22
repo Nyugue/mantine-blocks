@@ -17,7 +17,7 @@ export function ScrollList({ gap, listProps, children, ...others }: ScrollListPr
 			style={{ "--scrollarea-content-min-width": "0" } as CSSProperties}
 			{...others}
 		>
-			<Stack gap={gap} p={4} {...listProps}>
+			<Stack gap={gap} p="xs" {...listProps}>
 				{children}
 			</Stack>
 		</ScrollArea.Autosize>

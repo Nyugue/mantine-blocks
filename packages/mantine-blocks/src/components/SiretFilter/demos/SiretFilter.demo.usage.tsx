@@ -19,7 +19,7 @@ function Matches() {
   const { where } = useFilters();
   const names = sites.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-  return <Text size="sm">{names.join(", ") || "No site"}</Text>;
+  return <Text>{names.join(", ") || "No site"}</Text>;
 }
 
 function Demo() {
@@ -47,7 +47,7 @@ function Matches() {
 	const { where } = useFilters();
 	const names = sites.filter((record) => matchFilters(record, where)).map((record) => record.name);
 
-	return <Text size="sm">{names.join(", ") || "No site"}</Text>;
+	return <Text>{names.join(", ") || "No site"}</Text>;
 }
 
 function Demo() {

@@ -135,7 +135,6 @@ function RelatedRecords() {
 						sort={other.sort}
 						empty={
 							<EmptyState
-								size="sm"
 								icon={iconOf(other.name)}
 								title={translate("mantine-admin-kit.navigation.no_results", {
 									name: resourceName(other.name, 0),

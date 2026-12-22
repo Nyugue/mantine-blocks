@@ -223,7 +223,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 								display="grid"
 								fw={500}
 							/>
-							<TruncatedText value={endpoint.url} mode="middle" size="xs" c="dimmed" />
+							<TruncatedText value={endpoint.url} mode="middle" size="detail" c="dimmed" />
 						</div>
 					),
 				},
@@ -234,9 +234,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 					visibleFrom: "xs",
 					render: (endpoint) =>
 						endpoint.events.length === 0 ? (
-							<Text size="sm" c="dimmed">
-								{allEventsLabel}
-							</Text>
+							<Text c="dimmed">{allEventsLabel}</Text>
 						) : (
 							<OverflowList
 								data={endpoint.events}
@@ -247,7 +245,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 									<Popover withArrow shadow="md">
 										<Popover.Target>
 											<Button
-												size="compact-xs"
+												size="compact"
 												style={tabularStyle}
 												aria-label={moreEventsLabel(hidden.length, formatNumber(hidden.length, { locale }))}
 												onClick={(event) => event.stopPropagation()}
@@ -280,12 +278,10 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 										{statusLabels[endpoint.lastStatus]}
 									</StatusBadge>
 								)}
-								<RelativeTime value={endpoint.lastDeliveryAt} size="sm" />
+								<RelativeTime value={endpoint.lastDeliveryAt} />
 							</Group>
 						) : (
-							<Text size="sm" c="dimmed">
-								{neverLabel}
-							</Text>
+							<Text c="dimmed">{neverLabel}</Text>
 						),
 				},
 				{
@@ -296,7 +292,7 @@ export const WebhooksTable = factory<WebhooksTableFactory>((_props) => {
 
 						if (!onToggle || !allowed) {
 							return (
-								<Text size="sm" c={endpoint.enabled ? undefined : "dimmed"}>
+								<Text c={endpoint.enabled ? undefined : "dimmed"}>
 									{endpoint.enabled ? enabledLabel : disabledLabel}
 								</Text>
 							);

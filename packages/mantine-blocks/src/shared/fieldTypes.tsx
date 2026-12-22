@@ -124,7 +124,7 @@ export const blank = (value: unknown) => value === null || value === undefined |
 
 // One word, such as a reference, a host or an email, keeps both ends when cut, since such values often share their start
 const Cut = ({ value }: { value: string }) => (
-	<TruncatedText value={value} size="sm" mode={/\s/.test(value) ? "end" : "middle"} monospace={false} />
+	<TruncatedText value={value} mode={/\s/.test(value) ? "end" : "middle"} monospace={false} />
 );
 
 export function TextDisplay({ value }: FieldDisplayProps) {
@@ -132,11 +132,11 @@ export function TextDisplay({ value }: FieldDisplayProps) {
 }
 
 function NumberDisplay({ value }: FieldDisplayProps) {
-	return <NumberText value={typeof value === "number" ? value : null} size="sm" />;
+	return <NumberText value={typeof value === "number" ? value : null} />;
 }
 
 function MoneyDisplay({ value, field }: FieldDisplayProps) {
-	return <MoneyText value={typeof value === "number" ? value : null} currency={field.currency} size="sm" />;
+	return <MoneyText value={typeof value === "number" ? value : null} currency={field.currency} />;
 }
 
 interface BadgeListProps {
@@ -157,14 +157,14 @@ function BadgeList({ values, labelOf, renderBadge }: BadgeListProps) {
 	return (
 		<OverflowList
 			data={values}
-			gap={4}
+			gap="xs"
 			minVisibleItems={1}
 			renderItem={renderBadge}
 			renderOverflow={(hidden) => {
 				const names = hidden.map(labelOf).join(", ");
 
 				return (
-					<Tooltip label={names} multiline maw={280}>
+					<Tooltip label={names} multiline>
 						<Badge variant="light" color="neutral" style={{ flexShrink: 0 }}>
 							+{hidden.length}
 							<VisuallyHidden>: {names}</VisuallyHidden>
@@ -188,7 +188,7 @@ export function OptionDisplay({ value, field }: FieldDisplayProps) {
 	}
 
 	if (statusNamespace === undefined && !field.options?.some((option) => option.color)) {
-		return <TruncatedText value={values.map(labelOf).join(", ")} size="sm" />;
+		return <TruncatedText value={values.map(labelOf).join(", ")} />;
 	}
 
 	return (
@@ -222,11 +222,11 @@ function BooleanDisplay({ value }: FieldDisplayProps) {
 }
 
 export function DateDisplay({ value }: FieldDisplayProps) {
-	return <DateText value={blank(value) ? null : (value as DateLike)} size="sm" />;
+	return <DateText value={blank(value) ? null : (value as DateLike)} />;
 }
 
 export function DateTimeDisplay({ value }: FieldDisplayProps) {
-	return <DateText value={blank(value) ? null : (value as DateLike)} format="datetime" size="sm" />;
+	return <DateText value={blank(value) ? null : (value as DateLike)} format="datetime" />;
 }
 
 const code = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
@@ -256,7 +256,7 @@ function TimezoneDisplay({ value }: FieldDisplayProps) {
 const identifier = (value: unknown, format: (value: string) => string) => {
 	const known = code(value);
 
-	return known ? <CopyableText value={format(known)} size="sm" monospace /> : emptyValue;
+	return known ? <CopyableText value={format(known)} monospace /> : emptyValue;
 };
 
 function IbanDisplay({ value }: FieldDisplayProps) {
@@ -285,7 +285,7 @@ function AddressDisplay({ value }: FieldDisplayProps) {
 	const { line1, line2, postalCode, city, region } = value as AddressValue;
 	const parts = [line1, line2, [postalCode, city].filter(Boolean).join(" "), region, country].filter(Boolean);
 
-	return parts.length === 0 ? emptyValue : <TruncatedText value={parts.join(", ")} size="sm" />;
+	return parts.length === 0 ? emptyValue : <TruncatedText value={parts.join(", ")} />;
 }
 
 function DurationDisplay({ value }: FieldDisplayProps) {
@@ -369,7 +369,6 @@ function link(value: unknown, href: (value: string) => string | undefined, exter
 	return (
 		<Anchor
 			href={to}
-			size="sm"
 			{...(external && { target: "_blank", rel: "noreferrer" })}
 			onClick={(event) => event.stopPropagation()}
 		>
@@ -574,7 +573,7 @@ function ColorDisplay({ value }: FieldDisplayProps) {
 
 	return (
 		<Group gap="xs" wrap="nowrap">
-			<ColorSwatch color={colour} size={14} />
+			<ColorSwatch color={colour} size="1em" />
 			<Code>{colour}</Code>
 		</Group>
 	);
@@ -650,7 +649,7 @@ function FileFieldInput(props: FieldTypeInputProps) {
 }
 
 function FileDisplay({ value }: FieldDisplayProps) {
-	return value instanceof File ? <TruncatedText value={value.name} size="sm" /> : emptyValue;
+	return value instanceof File ? <TruncatedText value={value.name} /> : emptyValue;
 }
 
 function RelationFieldFilter({

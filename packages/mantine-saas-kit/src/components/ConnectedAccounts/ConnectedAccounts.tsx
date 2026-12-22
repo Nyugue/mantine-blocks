@@ -192,7 +192,7 @@ export const ConnectedAccounts = factory<ConnectedAccountsFactory>((_props) => {
 								}
 								leftSection={
 									provider.icon && (
-										<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
+										<ThemeIcon variant="light" color="neutral" radius="md">
 											{provider.icon}
 										</ThemeIcon>
 									)

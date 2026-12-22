@@ -231,7 +231,7 @@ function ConfirmContent({
 		<form noValidate onSubmit={confirm}>
 			<Stack gap={compact ? "sm" : "md"} {...getStyles("body")}>
 				{consequence && (
-					<Text size="sm" component="div" {...getStyles("description")}>
+					<Text component="div" {...getStyles("description")}>
 						{consequence}
 					</Text>
 				)}
@@ -283,17 +283,10 @@ function ConfirmContent({
 							me="auto"
 						/>
 					)}
-					<Button size={compact ? "xs" : undefined} onClick={close} disabled={pending}>
+					<Button onClick={close} disabled={pending}>
 						{cancelLabel}
 					</Button>
-					<Button
-						variant="filled"
-						color={tone}
-						size={compact ? "xs" : undefined}
-						loading={pending}
-						disabled={blocked}
-						type="submit"
-					>
+					<Button variant="filled" color={tone} loading={pending} disabled={blocked} type="submit">
 						{confirmLabel ?? label}
 					</Button>
 				</Group>
@@ -393,13 +386,13 @@ export const ConfirmAction = factory<ConfirmActionFactory>((_props) => {
 				trapFocus
 				withArrow
 				shadow="md"
-				width={300}
+				width="var(--blocks-popover-width)"
 			>
 				<Popover.Target>{trigger}</Popover.Target>
 				<Popover.Dropdown>
 					<Stack gap="sm">
 						{title !== null && (
-							<Text fw={600} size="sm" {...getStyles("title")}>
+							<Text fw={600} {...getStyles("title")}>
 								{title ?? label}
 							</Text>
 						)}

@@ -48,7 +48,7 @@ function Demo() {
 						{onboarding.id}
 					</Text>
 					<Group justify="space-between" gap="xs" wrap="nowrap">
-						<Text size="sm" fw={500} truncate>
+						<Text fw={500} truncate>
 							{onboarding.customer}
 						</Text>
 						<Avatar name={onboarding.owner} color="initials" size="sm" />
@@ -109,7 +109,7 @@ function Demo() {
             {onboarding.id}
           </Text>
           <Group justify="space-between" gap="xs" wrap="nowrap">
-            <Text size="sm" fw={500} truncate>
+            <Text fw={500} truncate>
               {onboarding.customer}
             </Text>
             <Avatar name={onboarding.owner} color="initials" size="sm" />

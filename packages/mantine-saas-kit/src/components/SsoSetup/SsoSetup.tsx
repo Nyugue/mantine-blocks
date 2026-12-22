@@ -364,7 +364,7 @@ export const SsoSetup = factory<SsoSetupFactory>((_props) => {
 				<Text fw={500} {...getStyles("sectionTitle")}>
 					{title}
 				</Text>
-				<Text size="sm" c="dimmed" {...getStyles("sectionDescription")}>
+				<Text c="dimmed" {...getStyles("sectionDescription")}>
 					{description}
 				</Text>
 			</div>

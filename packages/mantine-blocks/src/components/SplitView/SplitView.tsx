@@ -181,7 +181,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 		}
 
 		if (typeof emptyDetail === "string") {
-			return <EmptyState size="sm" m="auto" description={emptyDetail} />;
+			return <EmptyState m="auto" description={emptyDetail} />;
 		}
 
 		return emptyDetail;
@@ -237,7 +237,7 @@ export const SplitView = genericFactory<SplitViewFactory>(<Item,>(_props: SplitV
 				<div {...getStyles("back")}>
 					<Button
 						variant="subtle"
-						size="compact-sm"
+						size="compact"
 						leftSection={<IconArrowLeft size="1em" aria-hidden />}
 						onClick={() => select(null)}
 					>

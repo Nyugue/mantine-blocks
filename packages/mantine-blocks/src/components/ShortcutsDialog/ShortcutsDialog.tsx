@@ -132,7 +132,7 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 					{byGroup(shortcuts).map(([group, items]) => (
 						<Stack key={group ?? ""} gap="xs" {...getStyles("section")}>
 							{group && (
-								<Text component="h3" size="sm" fw={600} c="dimmed" m={0} {...getStyles("sectionLabel")}>
+								<Text component="h3" fw={600} c="dimmed" m={0} {...getStyles("sectionLabel")}>
 									{group}
 								</Text>
 							)}
@@ -143,7 +143,7 @@ export const ShortcutsDialog = factory<ShortcutsDialogFactory>((_props) => {
 									wrap="nowrap"
 									{...getStyles("item")}
 								>
-									<Text size="sm">{item.description}</Text>
+									<Text>{item.description}</Text>
 									<ShortcutHint keys={item.keys} />
 								</Group>
 							))}

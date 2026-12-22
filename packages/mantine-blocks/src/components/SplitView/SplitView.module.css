@@ -24,11 +24,11 @@
 
 	&:where([aria-current]) {
 		background-color: var(--mantine-primary-color-light);
-		box-shadow: inset 3px 0 0 var(--mantine-primary-color-filled);
+		box-shadow: inset var(--blocks-outline-width) 0 0 var(--mantine-primary-color-filled);
 	}
 
 	&:focus-visible {
-		outline-offset: -2px;
+		outline-offset: calc(var(--blocks-outline-width) * -1);
 	}
 }
 
@@ -59,7 +59,7 @@
 	}
 }
 
-@container (max-width: 40em) {
+@container (width < 48em) {
 	.list {
 		width: 100%;
 		border-inline-end: 0;

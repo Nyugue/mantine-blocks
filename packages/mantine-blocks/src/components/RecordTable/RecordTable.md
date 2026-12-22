@@ -45,6 +45,8 @@ import { RecordTable } from "mantine-blocks";
 
 <!-- props:end -->
 
+A container that pads what it holds, such as a list page filling the frame's panel, sets `--record-table-bleed` to that padding: a table in it then runs to its edges, and its first and last cells keep their text in line with the container's.
+
 ## DataTable props
 
 `RecordTable` passes every other prop to [mantine-datatable's `DataTable`](https://icflorescu.github.io/mantine-datatable/), whose docs show each in use.

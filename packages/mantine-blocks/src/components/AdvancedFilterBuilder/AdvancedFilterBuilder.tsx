@@ -143,6 +143,7 @@ function Rows({ group, onChange, nested, fields, newCondition, blank, labels, ge
 					onChange={(next) => next && onChange(groupOf(next as Conjunction, children))}
 					allowDeselect={false}
 					comboboxProps={{ withinPortal: false }}
+					// eslint-disable-next-line blocks/no-local-design -- the connector keeps one width from rule to rule, so the fields line up
 					w="5rem"
 					{...getStyles("connector")}
 				/>
@@ -150,7 +151,13 @@ function Rows({ group, onChange, nested, fields, newCondition, blank, labels, ge
 		}
 
 		return (
-			<Text size="sm" c="dimmed" w="5rem" pl="xs" {...getStyles("connector", { style: { flexShrink: 0 } })}>
+			<Text
+				c="dimmed"
+				// eslint-disable-next-line blocks/no-local-design -- the connector keeps one width from rule to rule, so the fields line up
+				w="5rem"
+				pl="xs"
+				{...getStyles("connector", { style: { flexShrink: 0 } })}
+			>
 				{index === 0 ? !nested && labels.whereLabel : labels[`${conjunction}Label`]}
 			</Text>
 		);
@@ -235,6 +242,7 @@ function ConditionRow({
 				}}
 				allowDeselect={false}
 				comboboxProps={{ withinPortal: false }}
+				// eslint-disable-next-line blocks/no-local-design -- the field keeps one width from rule to rule, so the operators line up
 				w="9rem"
 				{...getStyles("field")}
 			/>

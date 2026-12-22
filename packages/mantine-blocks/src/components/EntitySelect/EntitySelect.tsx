@@ -94,7 +94,7 @@ export const EntitySelect = factory<EntitySelectFactory>((_props) => {
 
 	const rightSection = () => {
 		if (entities.loading) {
-			return <Loader size="xs" />;
+			return <Loader size="1em" />;
 		}
 
 		if (selected && !disabled) {
@@ -117,7 +117,7 @@ export const EntitySelect = factory<EntitySelectFactory>((_props) => {
 					value={opened ? entities.query : (selected?.name ?? "")}
 					placeholder={selected?.name ?? placeholder}
 					disabled={disabled}
-					leftSection={selected && !opened ? <EntityAvatar entity={selected} size="xs" /> : <IconSearch size="1em" />}
+					leftSection={selected && !opened ? <EntityAvatar entity={selected} size="1em" /> : <IconSearch size="1em" />}
 					rightSection={rightSection()}
 					rightSectionPointerEvents={selected && !entities.loading ? "all" : "none"}
 					onChange={(event) => {

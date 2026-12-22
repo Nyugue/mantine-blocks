@@ -23,7 +23,7 @@ function Demo() {
       title="Identity checks"
       items={reviews}
       defaultValue="rev_1"
-      emptyDetail={<Text c="dimmed" size="sm" m="auto">Pick a check to review it.</Text>}
+      emptyDetail={<Text c="dimmed" m="auto">Pick a check to review it.</Text>}
       renderItem={(review) => (
         <ListRow
           label={review.customer}
@@ -96,7 +96,7 @@ function Demo() {
 			items={reviews}
 			defaultValue="rev_1"
 			emptyDetail={
-				<Text c="dimmed" size="sm" m="auto">
+				<Text c="dimmed" m="auto">
 					Pick a check to review it.
 				</Text>
 			}

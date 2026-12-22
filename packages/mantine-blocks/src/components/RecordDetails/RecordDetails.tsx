@@ -99,9 +99,7 @@ function LongText({ value, showMoreLabel, showLessLabel }: LongTextProps) {
 			transitionDuration={0}
 			classNames={{ control: classes.more }}
 		>
-			<Text size="sm" style={{ whiteSpace: "pre-wrap" }}>
-				{value}
-			</Text>
+			<Text style={{ whiteSpace: "pre-wrap" }}>{value}</Text>
 		</Spoiler>
 	);
 }

@@ -60,7 +60,7 @@ export function AdminNotifications({ store }: { store: NotificationsStore }) {
 					<Group justify="space-between" wrap="nowrap" gap="xs">
 						<Text inherit>{text}</Text>
 						<Button
-							size="compact-sm"
+							size="compact"
 							variant="subtle"
 							onClick={() => {
 								settle(true);

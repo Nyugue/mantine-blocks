@@ -16,7 +16,7 @@ function Demo() {
         <Text fw={600}>Acme Logistics</Text>
         <FavoriteToggle favoriteLabel="Acme Logistics" href="/customers/acme" />
       </Group>
-      <Text size="sm" c="dimmed">
+      <Text c="dimmed">
         {favorites.length} favorites
       </Text>
     </>
@@ -33,9 +33,7 @@ function Demo() {
 				<Text fw={600}>Acme Logistics</Text>
 				<FavoriteToggle favoriteLabel="Acme Logistics" href="/customers/acme" />
 			</Group>
-			<Text size="sm" c="dimmed">
-				{favorites.length} favorites
-			</Text>
+			<Text c="dimmed">{favorites.length} favorites</Text>
 		</>
 	);
 }

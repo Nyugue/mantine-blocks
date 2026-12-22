@@ -103,7 +103,7 @@ export const RecoveryCodes = factory<RecoveryCodesFactory>((_props) => {
 		<Box {...getStyles("root")} {...others}>
 			<Stack gap="md">
 				{description && (
-					<Text size="sm" c="dimmed" {...getStyles("description")}>
+					<Text c="dimmed" {...getStyles("description")}>
 						{description}
 					</Text>
 				)}

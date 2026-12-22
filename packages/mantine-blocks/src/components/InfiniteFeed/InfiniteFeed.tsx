@@ -110,7 +110,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 	const end = () => {
 		if (items.length === 0 && emptyLabel) {
 			return (
-				<Text size="sm" c="dimmed" ta="center" py="lg">
+				<Text c="dimmed" ta="center" py="lg">
 					{emptyLabel}
 				</Text>
 			);
@@ -118,7 +118,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 
 		return (
 			endLabel && (
-				<Text size="sm" c="dimmed" ta="center">
+				<Text c="dimmed" ta="center">
 					{endLabel}
 				</Text>
 			)
@@ -130,7 +130,7 @@ export const InfiniteFeed = genericFactory<InfiniteFeedFactory>(<Item,>(_props: 
 			{groups.map((group) => (
 				<Box key={group.key} {...getStyles("group")}>
 					{group.label && (
-						<Text size="xs" fw={600} c="dimmed" mb="xs" {...getStyles("label")}>
+						<Text size="section-label" fw={600} c="dimmed" mb="xs" {...getStyles("label")}>
 							{group.label}
 						</Text>
 					)}

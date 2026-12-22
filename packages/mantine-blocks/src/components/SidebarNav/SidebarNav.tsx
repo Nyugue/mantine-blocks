@@ -199,7 +199,7 @@ function useTruncated<Element extends HTMLElement>(text: string) {
 /** The full label in a tooltip, while the sidebar cuts it */
 function LabelTooltip({ label, truncated, children }: { label: string; truncated: boolean; children: ReactElement }) {
 	return (
-		<Tooltip label={label} disabled={!truncated} position="right" withArrow multiline maw={320}>
+		<Tooltip label={label} disabled={!truncated} position="right" withArrow multiline>
 			{children}
 		</Tooltip>
 	);
@@ -320,7 +320,7 @@ function NavItem(props: NavItemProps) {
 					{!collapsed && (
 						<Menu position="bottom-end" opened={actionsOpened} onChange={setActionsOpened}>
 							<Menu.Target>
-								<ActionIcon size="sm" tabIndex={-1} aria-label={actionsLabel(item.label)} className={classes.more}>
+								<ActionIcon tabIndex={-1} aria-label={actionsLabel(item.label)} className={classes.more}>
 									<IconDots size="1em" aria-hidden />
 								</ActionIcon>
 							</Menu.Target>
@@ -390,12 +390,7 @@ function NavSection({
 					{...getStyles("sectionLabel")}
 				>
 					{section.label}
-					<IconCaretDownFilled
-						size="0.75em"
-						aria-hidden
-						className={classes.chevron}
-						data-folded={folded || undefined}
-					/>
+					<IconCaretDownFilled size="1em" aria-hidden className={classes.chevron} data-folded={folded || undefined} />
 				</UnstyledButton>
 			);
 		}
@@ -403,7 +398,6 @@ function NavSection({
 		return (
 			<Text
 				id={labelId}
-				size="sm"
 				fw={500}
 				c="dimmed"
 				{...getStyles("sectionLabel", { className: collapsed ? classes.hidden : undefined })}

@@ -1,37 +1,3 @@
-.root {
-	container-type: inline-size;
-}
-
-@container (width < 36em) {
-	.xs {
-		display: none;
-	}
-}
-
-@container (width < 48em) {
-	.sm {
-		display: none;
-	}
-}
-
-@container (width < 62em) {
-	.md {
-		display: none;
-	}
-}
-
-@container (width < 75em) {
-	.lg {
-		display: none;
-	}
-}
-
-@container (width < 88em) {
-	.xl {
-		display: none;
-	}
-}
-
 .cards {
 	display: flex;
 	flex-direction: column;
@@ -48,7 +14,6 @@
 .cardHeading {
 	flex: 1;
 	min-width: 0;
-	font-size: var(--mantine-font-size-sm);
 	font-weight: 500;
 	overflow-wrap: anywhere;
 }
@@ -59,7 +24,6 @@
 	gap: calc(var(--mantine-spacing-xs) / 2) var(--mantine-spacing-md);
 	align-items: center;
 	margin: var(--mantine-spacing-xs) 0 0;
-	font-size: var(--mantine-font-size-sm);
 }
 
 .cardField {
@@ -67,7 +31,6 @@
 }
 
 .cardField dt {
-	font-size: var(--mantine-font-size-xs);
 	color: var(--mantine-color-dimmed);
 }
 
@@ -80,12 +43,14 @@
 .cardSelect {
 	display: flex;
 
+	/* local-design: a finger gets a 44px target around the checkbox */
 	@media (pointer: coarse) {
 		padding: 0.75rem;
 		margin: -0.75rem;
 	}
 }
 
+/* local-design: a finger gets a 44px target around a card's links */
 @media (pointer: coarse) {
 	:is(.cardHeading, .cardField) :is(a, [data-underline]) {
 		position: relative;
@@ -102,14 +67,30 @@
 	}
 }
 
+/* A table set in a container's padding, such as a list page's (`--record-table-bleed` on the container), runs to the container's edges, its first and last cells keeping their text in line with the container's */
+.table {
+	margin-inline: calc(var(--record-table-bleed, 0rem) * -1);
+}
+
+.table :is(th, td):first-child {
+	padding-inline-start: max(
+		var(--table-horizontal-spacing, var(--mantine-spacing-xs)),
+		var(--record-table-bleed, 0rem)
+	);
+}
+
+.table :is(th, td):last-child {
+	padding-inline-end: max(var(--table-horizontal-spacing, var(--mantine-spacing-xs)), var(--record-table-bleed, 0rem));
+}
+
+/* mantine-datatable pads its pagination inline itself, from the table's spacing */
+.pagination {
+	padding-inline: max(var(--record-table-spacing), var(--record-table-bleed, 0rem));
+}
+
 .table thead th {
 	color: var(--mantine-color-dimmed);
 	font-weight: 500;
-}
-
-/* A badge's label can shrink to nothing, so the table's layout would cut a lone one */
-.table tbody td > :global(.mantine-Badge-root) {
-	min-width: max-content;
 }
 
 /* Rows read as a list: rounded where a row is hovered, selected or grouped */
@@ -124,7 +105,7 @@
 }
 
 /* A column's sort arrows show once it is sorted, or while its header is pointed at or focused */
-.table thead th:not(:hover, :focus-within) :global(.mantine-datatable-header-cell-sortable-unsorted-icon) {
+.table thead th:not(:hover, :focus-within) .unsorted {
 	opacity: 0;
 }
 
@@ -145,18 +126,18 @@
 /* A row's checkbox shows faintly until the row is in hand, then on every row once one is picked; a finger can't hover, so it sees them all */
 @media (hover: hover) {
 	.table:not(:has(tbody input:checked)) {
-		& :global(.mantine-datatable-row-selector-cell) > * {
+		& tbody .selector > * {
 			opacity: 0.5;
 			transition: opacity 100ms;
 		}
 
-		& tr:is(:hover, :focus-within) :global(.mantine-datatable-row-selector-cell) > * {
+		& tbody tr:is(:hover, :focus-within) .selector > * {
 			opacity: 1;
 		}
 	}
 }
 
-/* On each cell, since a pinned one paints over its row */
+/* local-design: Mantine's 2px focus ring, drawn on each cell, since a pinned one paints over its row */
 .table tbody tr[data-row-index]:focus-visible {
 	--ring: var(--mantine-primary-color-filled);
 

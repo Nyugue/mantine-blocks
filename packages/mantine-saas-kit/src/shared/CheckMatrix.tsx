@@ -224,7 +224,7 @@ export function CheckMatrix<R extends Row, C extends Item>({
 						<Table.Th scope="row" fw="normal" {...getStyles("label")}>
 							{header(row)}
 							{row.description && (
-								<Text size="xs" c="dimmed" {...getStyles("description")}>
+								<Text size="detail" c="dimmed" {...getStyles("description")}>
 									{row.description}
 								</Text>
 							)}
@@ -246,7 +246,7 @@ export function CheckMatrix<R extends Row, C extends Item>({
 												onChange={() => onToggle(row, column)}
 											/>
 										) : (
-											<Text size="sm" c="dimmed">
+											<Text c="dimmed">
 												<span aria-hidden>{emptyValue}</span>
 												{unavailableLabel && <VisuallyHidden>{unavailableLabel}</VisuallyHidden>}
 											</Text>
@@ -267,6 +267,7 @@ export function CheckMatrix<R extends Row, C extends Item>({
 				<Table.ScrollContainer
 					type="native"
 					minWidth={`${labelWidth + columns.length * columnWidth}rem`}
+					// eslint-disable-next-line blocks/no-local-design -- a matrix taller than the window scrolls in it, so its header and labels stay in view
 					maxHeight="75dvh"
 				>
 					{table}

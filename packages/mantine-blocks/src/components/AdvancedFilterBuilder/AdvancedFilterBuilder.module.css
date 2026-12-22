@@ -1,6 +1,7 @@
 /* Narrow, a condition stacks its value under its field. In a shrink-to-fit popover, the builder is 40rem wide. */
 .root {
 	container-type: inline-size;
+	/* local-design: in a popover that shrinks to fit, the builder's own width */
 	contain-intrinsic-inline-size: 40rem;
 }
 
@@ -8,8 +9,9 @@
 	container-type: inline-size;
 }
 
-@container (width < 30rem) {
+@container (width < 36em) {
 	.field {
+		/* local-design: the field takes the row beside the connector, as wide as AdvancedFilterBuilder.tsx sets it */
 		flex: 1 1 calc(100% - 5rem - var(--mantine-spacing-xs));
 	}
 }

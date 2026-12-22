@@ -1,5 +1,5 @@
-import { Center, Stack, Text } from "@mantine/core";
-import { SignInCard, type SignInCardProps } from "mantine-saas-kit";
+import { Text } from "@mantine/core";
+import { SignInCard, type SignInCardProps, SignInSplit } from "mantine-saas-kit";
 import { useAuthProvider, useDefaultTitle, useLogin, useTranslate } from "ra-core";
 
 export type LoginProps = Partial<SignInCardProps>;
@@ -33,23 +33,18 @@ export function Login(props: LoginProps) {
 	};
 
 	return (
-		<Center component="main" mih="100dvh" p="md">
-			<Stack w="100%" maw={400} gap="lg">
-				<Text fw={600} size="lg" ta="center">
-					{title}
-				</Text>
-				<SignInCard
-					title={translate("ra.auth.sign_in")}
-					emailLabel={translate("ra.auth.email")}
-					passwordLabel={translate("ra.auth.password")}
-					submitLabel={translate("ra.auth.sign_in")}
-					invalidEmailMessage={translate("ra.validation.email")}
-					errorMessage={translate("ra.auth.sign_in_error")}
-					onSubmit={({ method, email, password }) => signIn({ method, email, username: email, password })}
-					onProvider={(provider) => signIn({ provider })}
-					{...props}
-				/>
-			</Stack>
-		</Center>
+		<SignInSplit logo={<Text fw={600}>{title}</Text>}>
+			<SignInCard
+				title={translate("ra.auth.sign_in")}
+				emailLabel={translate("ra.auth.email")}
+				passwordLabel={translate("ra.auth.password")}
+				submitLabel={translate("ra.auth.sign_in")}
+				invalidEmailMessage={translate("ra.validation.email")}
+				errorMessage={translate("ra.auth.sign_in_error")}
+				onSubmit={({ method, email, password }) => signIn({ method, email, username: email, password })}
+				onProvider={(provider) => signIn({ provider })}
+				{...props}
+			/>
+		</SignInSplit>
 	);
 }

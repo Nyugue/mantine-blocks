@@ -80,7 +80,7 @@ export const DateRangeInput = factory<DateRangeInputFactory>((_props) => {
 				</InputBase>
 			</Popover.Target>
 
-			<Popover.Dropdown maw="calc(100vw - 2 * var(--mantine-spacing-md))">
+			<Popover.Dropdown>
 				<DateRangePicker value={range} onChange={setRange} presets={presets} fromLabel={fromLabel} toLabel={toLabel} />
 			</Popover.Dropdown>
 		</Popover>

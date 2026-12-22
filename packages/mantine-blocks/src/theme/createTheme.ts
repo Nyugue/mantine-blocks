@@ -1,7 +1,9 @@
 import {
 	ActionIcon,
+	Alert,
 	Anchor,
 	AppShell,
+	Avatar,
 	Badge,
 	Button,
 	Card,
@@ -12,6 +14,7 @@ import {
 	DEFAULT_THEME,
 	Drawer,
 	defaultVariantColorsResolver,
+	Highlight,
 	Input,
 	type MantineRadius,
 	type MantineThemeOverride,
@@ -22,11 +25,16 @@ import {
 	NumberInput,
 	Pill,
 	PillsInputField,
+	Popover,
 	Radio,
 	rem,
 	SegmentedControl,
 	Table,
 	Tabs,
+	Text,
+	ThemeIcon,
+	Title,
+	Tooltip,
 	Typography,
 	type VariantColorsResolver,
 	virtualColor,
@@ -44,6 +52,7 @@ import pillsClasses from "./Pills.module.css";
 import sizes from "./Sizes.module.css";
 import tabsClasses from "./Tabs.module.css";
 import "./print.css";
+import "./text.css";
 import typographyClasses from "./Typography.module.css";
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "danger";
@@ -243,7 +252,30 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 			primaryColor: "primary",
 			primaryShade: filledShade,
 			black: neutral.dark[8],
-			headings: { fontWeight: "600" },
+			// The app's titles, as small as its text as Linear's: a page's, a section's and a card's set apart by their weight and place
+			headings: {
+				fontWeight: "600",
+				sizes: {
+					h1: {
+						fontSize: "var(--mantine-font-size-sm)",
+						fontWeight: "500",
+						lineHeight: "var(--mantine-line-height-sm)",
+					},
+					h2: { fontSize: "var(--mantine-font-size-sm)", lineHeight: "var(--mantine-line-height-sm)" },
+					h3: { fontSize: "var(--mantine-font-size-md)", lineHeight: "var(--mantine-line-height-md)" },
+				},
+			},
+			// The text roles a block names in `size`: a secondary line, a label over a group of rows, and a figure or a page's title standing on its own
+			fontSizes: {
+				detail: "var(--mantine-font-size-xs)",
+				"section-label": "var(--mantine-font-size-xs)",
+				display: rem(24),
+			},
+			lineHeights: {
+				detail: "var(--mantine-line-height-xs)",
+				"section-label": "var(--mantine-line-height-xs)",
+				display: "1.3",
+			},
 			fontWeights: { medium: "500" },
 			...(cornerRadius !== undefined && { defaultRadius: cornerRadius }),
 			luminanceThreshold: 0.179,
@@ -262,13 +294,44 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				),
 			},
 			components: {
-				...sized("sm", ["Pagination", "Toggle", "Slider", "RangeSlider", "Rating", "Stepper"]),
+				...sized("sm", [
+					"Pagination",
+					"Toggle",
+					"Slider",
+					"RangeSlider",
+					"Rating",
+					"Stepper",
+					"Progress",
+					"ProgressRoot",
+					"Burger",
+					"List",
+					"EmptyState",
+					"Stat",
+				]),
+				// An indicator holds a count
+				Indicator: { defaultProps: { size: 16 } },
 				Kbd: { defaultProps: { size: "xs" } },
+				// An avatar beside a line of text, such as a menu's or a row's, and `size="display"` heading a card
+				Avatar: Avatar.extend({ defaultProps: { size: "sm" }, classNames: { placeholder: iconSections.avatar } }),
+				// An icon heading a row of two lines, such as a session's or a passkey's, and `size="display"` heading a card
+				ThemeIcon: ThemeIcon.extend({ defaultProps: { size: "lg" }, classNames: { root: iconSections.themeIcon } }),
+				Alert: Alert.extend({ classNames: { icon: iconSections.section } }),
+				// Text is the controls' size, so a block never sets one
+				Text: Text.extend({ defaultProps: { size: "sm" } }),
+				Highlight: Highlight.extend({ defaultProps: { size: "sm" } }),
+				Tooltip: Tooltip.extend({
+					styles: (_theme, { multiline }) => ({
+						tooltip: multiline ? { maxWidth: "var(--blocks-popover-width)" } : {},
+					}),
+				}),
+				// A dropdown never runs off a narrow screen
+				Popover: Popover.extend({ styles: { dropdown: { maxWidth: "calc(100vw - 2 * var(--mantine-spacing-md))" } } }),
 				Input: Input.extend({ classNames: { wrapper: sizes.input, input: sizes.inputField } }),
 				SegmentedControl: SegmentedControl.extend({ classNames: { root: sizes.segmentedControl } }),
 				Badge: Badge.extend({
 					defaultProps: { size: "sm", tt: "none", fw: 500 },
-					styles: { root: { letterSpacing: 0 } },
+					// A label never shrinks out of sight, such as a lone status in a narrow table column
+					styles: { root: { letterSpacing: 0, minWidth: "max-content" } },
 					vars: (_theme, { size }) => ({
 						root: {
 							"--badge-fz":
@@ -282,6 +345,13 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				// A button that completes a task, such as a form's submit, says `variant="filled"`; every other one is quiet
 				Button: Button.extend({
 					defaultProps: { variant: "default" },
+					// `size="compact"` sits in a line of text and takes its size, as Mantine's compact sizes do at sm
+					vars: (_theme, { size }) => ({
+						root:
+							size === "compact"
+								? { "--button-height": "1.8em", "--button-padding-x": "0.6em", "--button-fz": "inherit" }
+								: {},
+					}),
 					classNames: {
 						root: `${buttonClasses.root} ${buttonClasses.raised} ${sizes.button}`,
 						section: iconSections.section,
@@ -309,6 +379,20 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				ActionIcon: ActionIcon.extend({
 					classNames: { root: buttonClasses.raised, icon: iconSections.actionIcon },
 					defaultProps: { variant: "subtle", color: "neutral", size: "input-xs" },
+					// `size="compact"` sits in a line of text, as Mantine's sm does beside sm text
+					vars: (_theme, { size }) => ({ root: size === "compact" ? { "--ai-size": "1.6em" } : {} }),
+				}),
+				// `size="display"` is a figure or a page's own title, such as a sign-in card's, which Title doesn't resolve as Text does
+				Title: Title.extend({
+					vars: (_theme, { size }) => ({
+						root:
+							size === "display"
+								? {
+										"--title-fz": "var(--mantine-font-size-display)",
+										"--title-lh": "var(--mantine-line-height-display)",
+									}
+								: {},
+					}),
 				}),
 				CloseButton: CloseButton.extend({ defaultProps: { variant: "transparent" }, classNames: closeButtonClasses }),
 				InputClearButton: { defaultProps: { "aria-label": "Clear" } },
@@ -326,7 +410,7 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 				}),
 				NumberInput: NumberInput.extend({ styles: { input: tabularStyle } }),
 				...Object.fromEntries(dayPickers.map((name) => [name, dayPicker])),
-				...(accentColor && { Anchor: Anchor.extend({ defaultProps: { c: "accent" } }) }),
+				Anchor: Anchor.extend({ defaultProps: { size: "sm", ...(accentColor && { c: "accent" }) } }),
 				...(cardShadow && { Card: Card.extend({ defaultProps: { shadow: cardShadow } }) }),
 			},
 			...(page && { surfaces: { light: { page: page.light }, dark: { page: page.dark } } }),
@@ -363,6 +447,28 @@ export const cssVariablesResolver: CSSVariablesResolver = ({ other }) => {
 
 	return {
 		variables: {
+			// The height and the text of every control, for a block's own, such as a filter chip or an inline edit's value
+			"--blocks-control-height": rem(30),
+			"--blocks-control-font-size": "var(--mantine-font-size-sm)",
+			// The weight of a focus ring, a drop target's outline and the current row's mark
+			"--blocks-outline-width": rem(2),
+			// An icon beside text, such as a navigation link's
+			"--blocks-icon-size": "1.15em",
+			// A card standing on a page of its own, such as a sign-in form
+			"--blocks-card-width": rem(400),
+			// The width a page of forms or prose keeps, such as a settings page
+			"--blocks-measure": rem(720),
+			// A column beside others, such as a board's or a settings page's navigation
+			"--blocks-column-width": rem(256),
+			// The most a table cell's text runs on one line before it truncates
+			"--blocks-cell-width": "25em",
+			// A floating box's width for a few lines or a picker, such as a multiline tooltip, a confirmation or a filter's picker
+			"--blocks-popover-width": rem(280),
+			// The height a list or a code block scrolls past, such as a dropdown's options or an error's trace
+			"--blocks-scroll-height": rem(280),
+			// An avatar or an icon heading a card of its own, such as an invitation's
+			"--avatar-size-display": rem(48),
+			"--ti-size-display": rem(48),
 			"--mantine-datatable-border-color-light": "var(--mantine-color-border)",
 			"--mantine-datatable-border-color-dark": "var(--mantine-color-border)",
 			"--mantine-datatable-selection-color-light": selectedRow,

@@ -31,7 +31,7 @@ function Demo() {
 				}}
 				onCreate={() => setCreated((count) => count + 1)}
 			/>
-			<Text size="sm" c="dimmed">
+			<Text c="dimmed">
 				{created === 0 ? `Working in ${workspace}` : `"Create a workspace" picked ${created} times`}
 			</Text>
 		</Stack>
@@ -71,7 +71,7 @@ function Demo() {
         }}
         onCreate={() => setCreated((count) => count + 1)}
       />
-      <Text size="sm" c="dimmed">
+      <Text c="dimmed">
         {created === 0 ? \`Working in \${workspace}\` : \`"Create a workspace" picked \${created} times\`}
       </Text>
     </Stack>

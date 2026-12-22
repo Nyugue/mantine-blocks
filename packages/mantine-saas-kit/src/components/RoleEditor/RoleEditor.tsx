@@ -255,7 +255,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 			>
 				<Stack gap="md" {...getStyles("body")}>
 					{readOnlyReason && (
-						<Alert variant="light" color="neutral" icon={<IconLock size="1.1em" aria-hidden />}>
+						<Alert variant="light" color="neutral" icon={<IconLock aria-hidden />}>
 							{readOnlyReason}
 						</Alert>
 					)}
@@ -289,7 +289,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 								<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} />
 							)}
 							{search.matches.length === 0 ? (
-								<Text size="sm" c="dimmed" py="xs">
+								<Text c="dimmed" py="xs">
 									{nothingFoundLabel}
 								</Text>
 							) : (

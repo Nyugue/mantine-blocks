@@ -108,8 +108,8 @@ function SessionRow({
 				label={joined(session.device, session.browser)}
 				description={joined(session.location, session.ip)}
 				leftSection={
-					<ThemeIcon variant="light" color="neutral" size="lg" radius="md">
-						<Icon size="1.25em" aria-hidden />
+					<ThemeIcon variant="light" color="neutral" radius="md">
+						<Icon aria-hidden />
 					</ThemeIcon>
 				}
 				rightSection={
@@ -118,7 +118,7 @@ function SessionRow({
 							{currentLabel}
 						</Badge>
 					) : (
-						<RelativeTime value={session.lastActiveAt} size="xs" c="dimmed" />
+						<RelativeTime value={session.lastActiveAt} size="detail" c="dimmed" />
 					)
 				}
 			>

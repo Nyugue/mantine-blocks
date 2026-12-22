@@ -26,9 +26,7 @@ function Demo() {
 					return { secret: "trk_live_4f9a1c7e2b8d6035a9e1f4c2" };
 				}}
 			/>
-			<Text size="sm" c="dimmed">
-				Keys: {names.join(", ")}
-			</Text>
+			<Text c="dimmed">Keys: {names.join(", ")}</Text>
 		</Stack>
 	);
 }
@@ -60,7 +58,7 @@ function Demo() {
           return { secret: "trk_live_4f9a1c7e2b8d6035a9e1f4c2" };
         }}
       />
-      <Text size="sm" c="dimmed">
+      <Text c="dimmed">
         Keys: {names.join(", ")}
       </Text>
     </Stack>

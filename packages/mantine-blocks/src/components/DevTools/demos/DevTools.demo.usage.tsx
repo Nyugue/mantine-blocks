@@ -28,7 +28,7 @@ function Demo() {
           label: "Environment",
           icon: <IconWorld size={16} />,
           content: (
-            <Text size="sm">
+            <Text>
               API <Code>https://api.example.com</Code>, build <Code>4f2c9e1</Code>
             </Text>
           ),
@@ -59,7 +59,7 @@ function Demo() {
 					label: "Environment",
 					icon: <IconWorld size={16} />,
 					content: (
-						<Text size="sm">
+						<Text>
 							API <Code>https://api.example.com</Code>, build <Code>4f2c9e1</Code>
 						</Text>
 					),

@@ -104,20 +104,18 @@ export const UsageMeter = factory<UsageMeterFactory>((_props) => {
 
 	return (
 		<Box {...getStyles("root")} {...others}>
-			<Group justify="space-between" gap="sm" wrap="nowrap" mb={6} {...getStyles("header")}>
-				<Text id={id} size="sm" fw={500} {...getStyles("label")}>
+			<Group justify="space-between" gap="sm" wrap="nowrap" mb="xs" {...getStyles("header")}>
+				<Text id={id} fw={500} {...getStyles("label")}>
 					{label}
 				</Text>
-				<Group gap="0.3em" wrap="nowrap" c={tone ?? "dimmed"} {...getStyles("value", { style: tabularStyle })}>
+				<Group gap="xs" wrap="nowrap" c={tone ?? "dimmed"} {...getStyles("value", { style: tabularStyle })}>
 					{tone && <IconAlertTriangle size="1em" aria-hidden />}
-					<Text size="sm" fw={tone ? 500 : undefined}>
-						{amount}
-					</Text>
+					<Text fw={tone ? 500 : undefined}>{amount}</Text>
 				</Group>
 			</Group>
 
 			{limited && (
-				<Progress.Root size="sm" {...getStyles("bar")}>
+				<Progress.Root {...getStyles("bar")}>
 					<Progress.Section
 						value={Math.min(ratio, 1) * 100}
 						color={tone}
@@ -128,7 +126,7 @@ export const UsageMeter = factory<UsageMeterFactory>((_props) => {
 			)}
 
 			{description && (
-				<Text size="xs" c="dimmed" mt={6} {...getStyles("description")}>
+				<Text size="detail" c="dimmed" mt="xs" {...getStyles("description")}>
 					{description}
 				</Text>
 			)}

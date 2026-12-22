@@ -170,7 +170,7 @@ function PictureCropper({
 				/>
 			</ImageCropper>
 			{failure && (
-				<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
+				<Text c="danger" role="alert" {...getStyles("error")}>
 					{failure}
 				</Text>
 			)}
@@ -330,7 +330,7 @@ export const PictureInput = factory<PictureInputFactory>((_props) => {
 							<Tooltip label={label}>
 								<ActionIcon
 									variant="default"
-									size="sm"
+									size="compact"
 									radius="xl"
 									pos="absolute"
 									bottom={corner}
@@ -341,7 +341,7 @@ export const PictureInput = factory<PictureInputFactory>((_props) => {
 									{...(onClick && { onClick })}
 									{...getStyles("control")}
 								>
-									<IconPencil size="0.9em" aria-hidden />
+									<IconPencil aria-hidden />
 								</ActionIcon>
 							</Tooltip>
 						);
@@ -368,7 +368,7 @@ export const PictureInput = factory<PictureInputFactory>((_props) => {
 			</Box>
 
 			{error && !cropping && (
-				<Text size="sm" c="danger" role="alert" {...getStyles("error")}>
+				<Text c="danger" role="alert" {...getStyles("error")}>
 					{error}
 				</Text>
 			)}

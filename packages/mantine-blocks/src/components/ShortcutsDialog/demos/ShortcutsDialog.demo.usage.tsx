@@ -44,8 +44,8 @@ function FailedPayments({ withAmounts }: { withAmounts: boolean }) {
           bdrs="sm"
           bg={index === selected ? "var(--mantine-color-default-hover)" : undefined}
         >
-          <Text size="sm">{payment.customer}</Text>
-          <Text size="sm" c={retried.includes(index) ? "success" : "dimmed"}>
+          <Text>{payment.customer}</Text>
+          <Text c={retried.includes(index) ? "success" : "dimmed"}>
             {retried.includes(index) ? "Retrying" : failed(payment.amount)}
           </Text>
         </Group>
@@ -62,7 +62,7 @@ function Demo() {
   return (
     <Stack>
       <Group justify="space-between">
-        <Text size="sm" c="dimmed">
+        <Text c="dimmed">
           Focus the list and press j, k or r. Press ? for every shortcut.
         </Text>
         <ShortcutsDialog>
@@ -111,8 +111,8 @@ function FailedPayments({ withAmounts }: { withAmounts: boolean }) {
 					bdrs="sm"
 					bg={index === selected ? "var(--mantine-color-default-hover)" : undefined}
 				>
-					<Text size="sm">{payment.customer}</Text>
-					<Text size="sm" c={retried.includes(index) ? "success" : "dimmed"}>
+					<Text>{payment.customer}</Text>
+					<Text c={retried.includes(index) ? "success" : "dimmed"}>
 						{retried.includes(index) ? "Retrying" : failed(payment.amount)}
 					</Text>
 				</Group>
@@ -129,9 +129,7 @@ function Demo() {
 	return (
 		<Stack>
 			<Group justify="space-between">
-				<Text size="sm" c="dimmed">
-					Focus the list and press j, k or r. Press ? for every shortcut.
-				</Text>
+				<Text c="dimmed">Focus the list and press j, k or r. Press ? for every shortcut.</Text>
 				<ShortcutsDialog>
 					<Button>Keyboard shortcuts</Button>
 				</ShortcutsDialog>

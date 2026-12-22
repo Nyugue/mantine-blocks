@@ -43,7 +43,7 @@ function Demo() {
 		>
 			<AsyncState query={[plan, usage]}>
 				{([current, used]) => (
-					<Text size="sm">
+					<Text>
 						{used.seats} of {current.seats} seats used on the {current.name} plan
 					</Text>
 				)}
@@ -83,7 +83,7 @@ function Demo() {
 		>
 			<AsyncState query={[plan, usage]}>
 				{([current, used]) => (
-					<Text size="sm">
+					<Text>
 						{used.seats} of {current.seats} seats used on the {current.name} plan
 					</Text>
 				)}

@@ -171,7 +171,7 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 					</UnstyledButton>
 				) : (
 					<UnstyledButton aria-label={targetLabel(user)} bdrs="xl" {...getStyles("trigger")}>
-						<Avatar src={user.avatarUrl} name={user.name} color={user.color ?? "initials"} size="sm" />
+						<Avatar src={user.avatarUrl} name={user.name} color={user.color ?? "initials"} />
 					</UnstyledButton>
 				)}
 			</Menu.Target>
@@ -197,11 +197,8 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 					<>
 						<Menu.Divider />
 						<Group justify="space-between" wrap="nowrap" gap="md" px="sm" py="xs" {...getStyles("colorScheme")}>
-							<Text size="sm" id={colorSchemeId}>
-								{colorSchemeLabel}
-							</Text>
+							<Text id={colorSchemeId}>{colorSchemeLabel}</Text>
 							<SegmentedControl
-								size="xs"
 								aria-labelledby={colorSchemeId}
 								value={colorScheme}
 								onChange={(value) => setColorScheme(value as MantineColorScheme)}
@@ -219,7 +216,7 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 					<>
 						<Menu.Divider />
 						<Menu.Item
-							leftSection={pending ? <Loader size="xs" /> : <IconLogout size="1em" aria-hidden />}
+							leftSection={pending ? <Loader size="1em" /> : <IconLogout size="1em" aria-hidden />}
 							disabled={pending}
 							closeMenuOnClick={false}
 							onClick={() => signOut(onSignOut)}
@@ -227,7 +224,7 @@ export const UserMenu = factory<UserMenuFactory>((_props) => {
 							{signOutLabel}
 						</Menu.Item>
 						{failure && (
-							<Text size="xs" c="danger" px="sm" pb="xs" role="alert">
+							<Text size="detail" c="danger" px="sm" pb="xs" role="alert">
 								{failure}
 							</Text>
 						)}

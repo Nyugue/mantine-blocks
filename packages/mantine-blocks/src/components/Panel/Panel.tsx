@@ -123,11 +123,11 @@ export const Panel = factory<PanelFactory>((_props) => {
 					<div {...getStyles("header")}>
 						{header ?? (
 							<>
-								<Title order={2} size="h6" {...getStyles("title")}>
+								<Title order={2} {...getStyles("title")}>
 									{title}
 								</Title>
 								{description && (
-									<Text size="sm" c="dimmed" {...getStyles("description")}>
+									<Text c="dimmed" {...getStyles("description")}>
 										{description}
 									</Text>
 								)}

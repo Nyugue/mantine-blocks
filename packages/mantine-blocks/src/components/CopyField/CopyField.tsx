@@ -41,7 +41,6 @@ export const CopyField = factory<CopyFieldFactory>((_props) => {
 			rightSectionPointerEvents="all"
 			rightSection={
 				<CopyActionIcon
-					size="sm"
 					value={value}
 					copyLabel={copyLabel}
 					copiedLabel={copiedLabel}

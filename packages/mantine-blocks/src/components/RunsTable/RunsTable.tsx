@@ -171,7 +171,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 
 						const status = run.error ? (
 							<>
-								<Tooltip label={run.error} multiline maw={320} events={{ hover: true, focus: true, touch: true }}>
+								<Tooltip label={run.error} multiline events={{ hover: true, focus: true, touch: true }}>
 									{badge}
 								</Tooltip>
 								<VisuallyHidden>{run.error}</VisuallyHidden>
@@ -187,8 +187,9 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 						return (
 							<Group gap="xs" wrap="nowrap">
 								{status}
-								<Progress value={run.progress} color={colorOf(run.status)} size="sm" w={64} aria-hidden />
-								<Text size="xs" c="dimmed" style={tabularStyle}>
+								{/* eslint-disable-next-line blocks/no-local-design -- a cell gives a bar no width of its own, so it keeps a short one beside its percent */}
+								<Progress value={run.progress} color={colorOf(run.status)} w={64} aria-hidden />
+								<Text size="detail" c="dimmed" style={tabularStyle}>
 									{formatPercent(run.progress / 100, { locale, decimals: 0 })}
 								</Text>
 							</Group>
@@ -202,7 +203,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 					visibleFrom: "sm",
 					render: (run) =>
 						retried(run) ? (
-							<Text size="sm" style={tabularStyle}>
+							<Text style={tabularStyle}>
 								{run.maxAttempts === undefined
 									? formatNumber(run.attempt, { locale })
 									: attemptOfLabel(
@@ -218,7 +219,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 					accessor: "startedAt",
 					title: startedLabel,
 					visibleFrom: "sm",
-					render: (run) => <RelativeTime value={run.startedAt} size="sm" />,
+					render: (run) => <RelativeTime value={run.startedAt} />,
 				},
 				{
 					accessor: "duration",
@@ -226,7 +227,7 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 					textAlign: "right",
 					visibleFrom: "xs",
 					render: (run) => (
-						<Text size="sm" style={tabularStyle}>
+						<Text style={tabularStyle}>
 							{run.duration == null && run.startedAt != null && runningStatuses.includes(run.status) ? (
 								<Elapsed since={run.startedAt} locale={locale} />
 							) : (

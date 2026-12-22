@@ -61,7 +61,7 @@ export function MoreValues({ names }: { names: string[] }) {
 	const text = names.join(", ");
 
 	return (
-		<Tooltip label={text} multiline maw={280}>
+		<Tooltip label={text} multiline>
 			<span>
 				+{names.length}
 				<VisuallyHidden>: {text}</VisuallyHidden>

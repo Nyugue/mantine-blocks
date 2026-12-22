@@ -23,14 +23,14 @@ function Demo() {
     >
       {payments.map((payment) => (
         <Group key={payment.customer} justify="space-between" px="md" py="xs">
-          <Text size="sm">{payment.customer}</Text>
+          <Text>{payment.customer}</Text>
           <MoneyText value={payment.amount} size="sm" />
         </Group>
       ))}
 
       <Panel.Footer>
         <Group justify="space-between">
-          <Text size="sm" c="dimmed">Total</Text>
+          <Text c="dimmed">Total</Text>
           <MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
         </Group>
       </Panel.Footer>
@@ -57,16 +57,14 @@ function Demo(props: Partial<PanelProps>) {
 		<Panel scrollable h={280} actions={<Button>Retry all</Button>} {...props}>
 			{payments.map((payment) => (
 				<Group key={payment.customer} justify="space-between" px="md" py="xs">
-					<Text size="sm">{payment.customer}</Text>
+					<Text>{payment.customer}</Text>
 					<MoneyText value={payment.amount} size="sm" />
 				</Group>
 			))}
 
 			<Panel.Footer>
 				<Group justify="space-between">
-					<Text size="sm" c="dimmed">
-						Total
-					</Text>
+					<Text c="dimmed">Total</Text>
 					<MoneyText value={payments.reduce((total, payment) => total + payment.amount, 0)} size="sm" fw={500} />
 				</Group>
 			</Panel.Footer>

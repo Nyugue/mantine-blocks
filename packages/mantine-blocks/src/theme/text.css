@@ -1,0 +1,4 @@
+/* Text outside a `Text`, such as a block's own markup, is the controls' size too */
+body {
+	font-size: var(--mantine-font-size-sm);
+}

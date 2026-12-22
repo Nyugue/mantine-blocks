@@ -287,7 +287,7 @@ function Step({ data }: NodeProps<Node<StepData>>) {
 				)}
 			</svg>
 
-			<Tooltip label={node.label} disabled={!clamped} multiline maw={320} withArrow>
+			<Tooltip label={node.label} disabled={!clamped} multiline withArrow>
 				{onClick ? (
 					<UnstyledButton
 						data-type={type}
@@ -370,13 +370,13 @@ function ZoomControls({ labels, ...others }: { labels: { in: string; out: string
 	return (
 		<Panel position="top-right">
 			<ActionIcon.Group {...others}>
-				<ActionIcon variant="default" size="md" aria-label={labels.out} onClick={() => void zoomOut()}>
+				<ActionIcon variant="default" aria-label={labels.out} onClick={() => void zoomOut()}>
 					<IconMinus size="1em" aria-hidden />
 				</ActionIcon>
-				<ActionIcon variant="default" size="md" aria-label={labels.in} onClick={() => void zoomIn()}>
+				<ActionIcon variant="default" aria-label={labels.in} onClick={() => void zoomIn()}>
 					<IconPlus size="1em" aria-hidden />
 				</ActionIcon>
-				<ActionIcon variant="default" size="md" aria-label={labels.fit} onClick={() => void fitView(fitOptions)}>
+				<ActionIcon variant="default" aria-label={labels.fit} onClick={() => void fitView(fitOptions)}>
 					<IconMaximize size="1em" aria-hidden />
 				</ActionIcon>
 			</ActionIcon.Group>

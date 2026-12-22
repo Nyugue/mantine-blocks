@@ -4,10 +4,12 @@ import {
 	factory,
 	Group,
 	Stepper,
+	type StepperFactory,
 	type StepperProps,
 	type StepperStepProps,
 	Text,
 	useProps,
+	useResolvedStylesApi,
 } from "@mantine/core";
 import { useUncontrolled } from "@mantine/hooks";
 import clsx from "clsx";
@@ -96,6 +98,12 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 		errorMessage,
 		...others
 	} = useProps("StepWizard", defaultProps, _props);
+
+	const { resolvedClassNames } = useResolvedStylesApi<StepperFactory>({
+		classNames: others.classNames,
+		styles: others.styles,
+		props: others,
+	});
 
 	const elements = Children.toArray(children).filter(isValidElement);
 	const steps = elements.filter((child): child is ReactElement<StepWizardStepProps> => child.type === StepWizardStep);
@@ -216,6 +224,12 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 			allowNextStepsSelect={false}
 			{...others}
 			className={clsx(classes.root, others.className)}
+			classNames={{
+				...resolvedClassNames,
+				steps: clsx(classes.steps, resolvedClassNames?.steps),
+				step: clsx(classes.step, resolvedClassNames?.step),
+				separator: clsx(classes.separator, resolvedClassNames?.separator),
+			}}
 			renderRoot={({ children: stepper, ...root }) => (
 				<form {...root} noValidate onSubmit={submit}>
 					{stepper}
@@ -223,7 +237,7 @@ export const StepWizard = factory<StepWizardFactory>((_props) => {
 					{!finished && (
 						<Group justify="flex-end" gap="sm" mt="xl">
 							{failure && (
-								<Text size="sm" c="danger" role="alert" mr="auto">
+								<Text c="danger" role="alert" mr="auto">
 									{failure}
 								</Text>
 							)}
