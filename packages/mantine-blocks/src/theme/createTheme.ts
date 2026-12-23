@@ -227,6 +227,8 @@ const variantColorResolver: VariantColorsResolver = (input) => {
 	return colors;
 };
 
+const withinScreen = { maxWidth: "calc(100vw - 2 * var(--mantine-spacing-md))" };
+
 export function createTheme<H extends Record<string, string> = Record<never, string>>(
 	{
 		hues: appHues = {} as H,
@@ -325,7 +327,7 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 					}),
 				}),
 				// A dropdown never runs off a narrow screen
-				Popover: Popover.extend({ styles: { dropdown: { maxWidth: "calc(100vw - 2 * var(--mantine-spacing-md))" } } }),
+				Popover: Popover.extend({ styles: { dropdown: withinScreen } }),
 				Input: Input.extend({ classNames: { wrapper: sizes.input, input: sizes.inputField } }),
 				SegmentedControl: SegmentedControl.extend({ classNames: { root: sizes.segmentedControl } }),
 				Badge: Badge.extend({
@@ -358,7 +360,10 @@ export function createTheme<H extends Record<string, string> = Record<never, str
 					},
 					...(buttonShadow && { styles: { root: { boxShadow: buttonShadow } } }),
 				}),
-				Menu: Menu.extend({ classNames: { item: menuClasses.item, itemSection: iconSections.section } }),
+				Menu: Menu.extend({
+					classNames: { item: menuClasses.item, itemSection: iconSections.section },
+					styles: { dropdown: withinScreen },
+				}),
 				Pill: Pill.extend({ classNames: { remove: pillsClasses.remove } }),
 				PillsInputField: PillsInputField.extend({ classNames: { field: pillsClasses.field } }),
 				Tabs: Tabs.extend({

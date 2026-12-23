@@ -1,6 +1,6 @@
 .named {
 	display: block;
-	flex: 1;
+	width: 100%;
 	min-width: 0;
 	padding: calc(var(--mantine-spacing-xs) / 2) var(--mantine-spacing-xs);
 	border-radius: var(--mantine-radius-default);
