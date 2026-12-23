@@ -583,40 +583,41 @@ function GeneralPage() {
 						workspace && (
 							<SchemaForm
 								key={workspace.id}
-								fields={[
-									{ name: "name", label: "Name", type: "text", required: true },
-									{
-										name: "sharers",
-										label: "Who can share",
-										type: "enum",
-										required: true,
-										options: [
-											{ value: "members", label: "Every member" },
-											{ value: "admins", label: "Admins only" },
-										],
-									},
-									{
-										name: "publicLinks",
-										label: "Public links",
-										type: "boolean",
-										description: "Anyone on the internet with the link can open a record shared this way.",
-									},
-									{
-										name: "defaultAccess",
-										label: "Access to new records",
-										type: "enum",
-										required: true,
-										description: "Who can open a new record until someone shares it further.",
-										options: [
-											{ value: "restricted", label: "Only the people it's shared with" },
-											{ value: "workspace", label: "Everyone in the workspace" },
-											{ value: "link", label: "Anyone with the link" },
-										],
-									},
-								]}
 								sections={[
-									{ title: "Workspace", fields: ["name"] },
-									{ title: "Sharing", fields: ["sharers", "publicLinks", "defaultAccess"] },
+									{ title: "Workspace", fields: [{ name: "name", label: "Name", type: "text", required: true }] },
+									{
+										title: "Sharing",
+										fields: [
+											{
+												name: "sharers",
+												label: "Who can share",
+												type: "enum",
+												required: true,
+												options: [
+													{ value: "members", label: "Every member" },
+													{ value: "admins", label: "Admins only" },
+												],
+											},
+											{
+												name: "publicLinks",
+												label: "Public links",
+												type: "boolean",
+												description: "Anyone on the internet with the link can open a record shared this way.",
+											},
+											{
+												name: "defaultAccess",
+												label: "Access to new records",
+												type: "enum",
+												required: true,
+												description: "Who can open a new record until someone shares it further.",
+												options: [
+													{ value: "restricted", label: "Only the people it's shared with" },
+													{ value: "workspace", label: "Everyone in the workspace" },
+													{ value: "link", label: "Anyone with the link" },
+												],
+											},
+										],
+									},
 								]}
 								defaultValues={{ name: workspace.name, ...shared }}
 								onSubmit={async ({ name, ...settings }) => {
@@ -761,7 +762,7 @@ function ProfilePage() {
 								}}
 							/>
 							<SchemaForm
-								fields={[
+								sections={[
 									{ name: "name", label: "Name", type: "text", required: true },
 									{
 										name: "email",

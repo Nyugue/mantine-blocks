@@ -76,6 +76,7 @@ export const saasKitNavigation = [
 			"MfaChallengeCard",
 			"ReauthModal",
 			"WorkspacePicker",
+			"CreateWorkspaceCard",
 			"NewPasswordInput",
 		],
 	},

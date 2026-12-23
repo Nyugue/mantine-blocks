@@ -89,6 +89,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 	const [draft, setDraft] = useState<unknown>(value);
 	const [failure, setFailure] = useState<{ message: string | null } | null>(null);
 	const [pending, startTransition] = useTransition();
+	const [, startOpening] = useTransition();
 	const [shown, show] = useOptimistic(value);
 
 	const id = useId();
@@ -124,7 +125,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 		setDraft(shown);
 		setFailure(null);
 		refocus.current = saveOnChange ? "open" : "input";
-		setEditing(true);
+		startOpening(() => setEditing(true));
 	};
 
 	const close = (fromKeyboard: boolean) => {

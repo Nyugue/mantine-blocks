@@ -9,6 +9,7 @@ export * from "./components/CheckEmailCard/index.js";
 export * from "./components/ConnectedAccounts/index.js";
 export * from "./components/CreateApiKey/index.js";
 export * from "./components/CreateWebhook/index.js";
+export * from "./components/CreateWorkspaceCard/index.js";
 export * from "./components/DomainVerification/index.js";
 export * from "./components/ForgotPasswordCard/index.js";
 export * from "./components/GroupRoleMapping/index.js";

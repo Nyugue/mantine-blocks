@@ -1,23 +1,6 @@
 import type { MantineDemo } from "@mantinex/demo";
 import { z } from "zod";
-import type { FieldDefinition } from "../../../core/filters";
 import { SchemaForm } from "../SchemaForm";
-
-const fields: FieldDefinition[] = [
-	{ name: "name", label: "Name", type: "text" },
-	{ name: "email", label: "Billing email", type: "email", description: "Invoices and receipts go here" },
-	{
-		name: "plan",
-		label: "Plan",
-		type: "enum",
-		options: [
-			{ value: "starter", label: "Starter" },
-			{ value: "team", label: "Team" },
-			{ value: "business", label: "Business" },
-		],
-	},
-	{ name: "seats", label: "Seats", type: "number" },
-];
 
 const schema = z.object({
 	name: z.string().trim().min(1, "Enter the company name"),
@@ -44,10 +27,16 @@ function Demo() {
 	return (
 		<SchemaForm
 			schema={schema}
-			fields={fields}
 			sections={[
-				{ title: "Company", description: "Shown on invoices", fields: ["name", "email"] },
-				{ title: "Subscription", fields: ["plan", "seats"] },
+				{
+					title: "Company",
+					description: "Shown on invoices",
+					fields: ["name", { name: "email", label: "Billing email", description: "Invoices and receipts go here" }],
+				},
+				{
+					title: "Subscription",
+					fields: ["plan", "seats"],
+				},
 			]}
 			defaultValues={customer}
 			onSubmit={save}
@@ -59,20 +48,7 @@ const code = `
 import { SchemaForm } from "mantine-blocks";
 import { z } from "zod";
 
-const plans = [
-  { value: "starter", label: "Starter" },
-  { value: "team", label: "Team" },
-  { value: "business", label: "Business" },
-];
-
 const customer = { id: "cus_8f2KqL", name: "Acme Logistics", email: "billing@acme.example", plan: "team", seats: 12 };
-
-const fields = [
-  { name: "name", label: "Name", type: "text" },
-  { name: "email", label: "Billing email", type: "email", description: "Invoices and receipts go here" },
-  { name: "plan", label: "Plan", type: "enum", options: plans },
-  { name: "seats", label: "Seats", type: "number" },
-];
 
 const schema = z.object({
   name: z.string().trim().min(1, "Enter the company name"),
@@ -95,10 +71,19 @@ function Demo() {
   return (
     <SchemaForm
       schema={schema}
-      fields={fields}
       sections={[
-        { title: "Company", description: "Shown on invoices", fields: ["name", "email"] },
-        { title: "Subscription", fields: ["plan", "seats"] },
+        {
+          title: "Company",
+          description: "Shown on invoices",
+          fields: [
+            "name",
+            { name: "email", label: "Billing email", description: "Invoices and receipts go here" },
+          ],
+        },
+        {
+          title: "Subscription",
+          fields: ["plan", "seats"],
+        },
       ]}
       defaultValues={customer}
       onSubmit={save}

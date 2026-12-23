@@ -1,5 +1,7 @@
 export type {
+	SchemaFieldName,
 	SchemaFormFactory,
+	SchemaFormField,
 	SchemaFormProps,
 	SchemaFormSection,
 	SchemaFormStylesNames,

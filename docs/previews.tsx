@@ -134,6 +134,7 @@ import {
 	ConnectedAccounts,
 	CreateApiKey,
 	CreateWebhook,
+	CreateWorkspaceCard,
 	DomainVerification,
 	ForgotPasswordCard,
 	InviteMembers,
@@ -317,11 +318,16 @@ const schemaForm = (
 	<Zoom factor={0.6}>
 		<SchemaForm
 			schema={z.object({ name: z.string(), email: z.string() })}
-			fields={[
-				{ name: "name", label: "Name", type: "text", filterable: true },
-				{ name: "email", label: "Billing email", type: "text", filterable: true },
+			sections={[
+				{
+					title: "Company",
+					description: "Shown on invoices",
+					fields: [
+						{ name: "name", label: "Name", type: "text" },
+						{ name: "email", label: "Billing email", type: "text" },
+					],
+				},
 			]}
-			sections={[{ title: "Company", description: "Shown on invoices", fields: ["name", "email"] }]}
 			defaultValues={{ name: "Acme", email: "billing@acme.com" }}
 			onSubmit={noop}
 		/>
@@ -1198,6 +1204,11 @@ const componentPreviews: Record<string, ReactNode> = {
 				]}
 				onPick={noop}
 			/>
+		</Zoom>
+	),
+	CreateWorkspaceCard: (
+		<Zoom factor={0.45}>
+			<CreateWorkspaceCard defaultName="Acme" onSubmit={noop} workspacesHref="#" maw={380} mx="auto" />
 		</Zoom>
 	),
 	SignInSplit: (

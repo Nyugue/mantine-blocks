@@ -24,6 +24,7 @@ import type { FieldDefinition } from "../../core/filters";
 import { type Trigger, useAsyncAction, withTrigger } from "../../shared/asyncAction";
 import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
 import { fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
+import { unplacedErrors } from "../../shared/unplacedErrors";
 import type { Tone } from "../../theme/createTheme";
 import { FieldInput } from "../FieldInput/FieldInput";
 import { PermissionGate } from "../PermissionGate/PermissionGate";
@@ -228,6 +229,7 @@ function ConfirmContent({
 	);
 
 	const creatingMore = withCreateMore && fields.length > 0;
+	const refusal = failure ?? unplacedErrors(form.errors, fields);
 
 	return (
 		<form noValidate onSubmit={confirm}>
@@ -271,9 +273,9 @@ function ConfirmContent({
 						onChange={(event) => setReasonText(event.currentTarget.value)}
 					/>
 				)}
-				{failure && (
+				{refusal && (
 					<Alert color="danger" variant="light" title={errorTitle} {...getStyles("error")}>
-						{failure}
+						{refusal}
 					</Alert>
 				)}
 				<Group justify="flex-end" gap="sm" {...getStyles("actions")}>

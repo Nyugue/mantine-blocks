@@ -26,7 +26,7 @@ const exampleApps = [
 		base: "/examples/saas",
 		source: "docs/examples/saas/SaasApp.tsx",
 		storage: {},
-		paths: ["/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/two-factor", "/invite"],
+		paths: ["/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/two-factor", "/invite", "/new-workspace"],
 		// The app keeps its session in memory, so these open through its own navigation once signed in
 		signedInPaths: [
 			"",

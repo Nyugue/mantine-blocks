@@ -2,7 +2,7 @@ import type { MantineDemo } from "@mantinex/demo";
 import type { FieldDefinition } from "../../../core/filters";
 import { SchemaForm } from "../SchemaForm";
 
-const fields: FieldDefinition[] = [
+const companyFields: FieldDefinition[] = [
 	{ name: "name", label: "Company name", type: "text", required: true },
 	{ name: "siret", label: "SIRET", type: "siret", required: true },
 	{ name: "iban", label: "IBAN", type: "iban" },
@@ -14,7 +14,7 @@ function Demo() {
 		<SchemaForm
 			mode="create"
 			cols={2}
-			fields={fields}
+			sections={companyFields}
 			errorSummary="top"
 			submitLabel="Create company"
 			onSubmit={() => {
@@ -29,7 +29,7 @@ function Demo() {
 const code = `
 import { SchemaForm } from "mantine-blocks";
 
-const fields = [
+const companyFields = [
   { name: "name", label: "Company name", type: "text", required: true },
   { name: "siret", label: "SIRET", type: "siret", required: true },
   { name: "iban", label: "IBAN", type: "iban" },
@@ -41,7 +41,7 @@ function Demo() {
     <SchemaForm
       mode="create"
       cols={2}
-      fields={fields}
+      sections={companyFields}
       errorSummary="top"
       submitLabel="Create company"
       onSubmit={() => {

@@ -1,6 +1,6 @@
 import { type Factory, factory, useProps } from "@mantine/core";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
-import { type FieldTypeInputProps, useFieldTypes } from "../../shared/fieldTypes";
+import { FieldSuspense, type FieldTypeInputProps, useFieldTypes } from "../../shared/fieldTypes";
 
 export interface FieldInputProps
 	extends Partial<Omit<FieldDefinition, "type" | "label" | "sortable" | "filterable" | "visibleWhen">>,
@@ -39,17 +39,21 @@ export const FieldInput = factory<FieldInputFactory>((_props) => {
 		return null;
 	}
 
+	const shownLabel = label ?? (ariaLabel || !field.name ? undefined : fieldLabel(field));
+
 	return (
-		<Input
-			field={field}
-			label={label ?? (ariaLabel || !field.name ? undefined : fieldLabel(field))}
-			aria-label={ariaLabel}
-			value={value}
-			onChange={onChange}
-			error={error}
-			required={field.required}
-			data-path={dataPath}
-		/>
+		<FieldSuspense label={shownLabel}>
+			<Input
+				field={field}
+				label={shownLabel}
+				aria-label={ariaLabel}
+				value={value}
+				onChange={onChange}
+				error={error}
+				required={field.required}
+				data-path={dataPath}
+			/>
+		</FieldSuspense>
 	);
 });
 

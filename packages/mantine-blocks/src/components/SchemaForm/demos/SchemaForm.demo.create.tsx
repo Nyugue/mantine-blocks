@@ -2,7 +2,7 @@ import type { MantineDemo } from "@mantinex/demo";
 import type { FieldDefinition } from "../../../core/filters";
 import { SchemaForm } from "../SchemaForm";
 
-const fields: FieldDefinition[] = [
+const customerFields: FieldDefinition[] = [
 	{ name: "name", label: "Name", type: "text", required: true },
 	{ name: "email", label: "Email", type: "email", required: true, placeholder: "name@company.example" },
 	{ name: "seats", label: "Seats", type: "number", min: 1, max: 500 },
@@ -27,7 +27,7 @@ function Demo() {
 			mode="create"
 			cols={2}
 			fullWidth={["name"]}
-			fields={fields}
+			sections={customerFields}
 			defaultValues={{ seats: 5, trial: false }}
 			submitLabel="Create customer"
 			onCancel={() => {}}
@@ -39,7 +39,7 @@ function Demo() {
 const code = `
 import { SchemaForm } from "mantine-blocks";
 
-const fields = [
+const customerFields = [
   { name: "name", label: "Name", type: "text", required: true },
   { name: "email", label: "Email", type: "email", required: true, placeholder: "name@company.example" },
   { name: "seats", label: "Seats", type: "number", min: 1, max: 500 },
@@ -62,7 +62,7 @@ function Demo() {
       mode="create"
       cols={2}
       fullWidth={["name"]}
-      fields={fields}
+      sections={customerFields}
       defaultValues={{ seats: 5, trial: false }}
       submitLabel="Create customer"
       onCancel={close}

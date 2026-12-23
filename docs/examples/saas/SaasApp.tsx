@@ -20,6 +20,7 @@ import { api } from "./api";
 import {
 	ForgotPasswordPage,
 	InvitePage,
+	NewWorkspacePage,
 	ResetPasswordPage,
 	SignInPage,
 	SignUpPage,
@@ -216,6 +217,7 @@ export default function SaasApp() {
 						<Route path="two-factor" element={<TwoFactorPage />} />
 						<Route path="invite" element={<InvitePage />} />
 						<Route path="workspaces" element={<WorkspacesPage />} />
+						<Route path="new-workspace" element={<NewWorkspacePage />} />
 					</Route>
 					<Route path="*" element={<AppLayout />} />
 				</Routes>

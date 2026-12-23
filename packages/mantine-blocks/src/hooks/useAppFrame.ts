@@ -95,6 +95,11 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 		onResizeEnd: (sizes) => setDraggedWidth(sizes.navbar),
 	});
 
+	const resetWidth = () => {
+		resize.navbar.reset();
+		setDraggedWidth(undefined);
+	};
+
 	const burgerLabel = () => {
 		if (phone) {
 			return opened ? closeNavigationLabel : openNavigationLabel;
@@ -120,6 +125,6 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 			p: "sm",
 			style: { "--app-frame-sidebar-width": rem(draggedWidth ?? sidebarWidth) },
 		},
-		resize: railed ? undefined : resize,
+		resize: railed ? undefined : { ...resize, navbar: { ...resize.navbar, reset: resetWidth } },
 	};
 }

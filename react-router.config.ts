@@ -53,6 +53,7 @@ export default {
 		"/examples/saas/two-factor",
 		"/examples/saas/invite",
 		"/examples/saas/workspaces",
+		"/examples/saas/new-workspace",
 		"/examples/saas/inbox",
 		"/examples/saas/jobs",
 		"/examples/saas/settings",

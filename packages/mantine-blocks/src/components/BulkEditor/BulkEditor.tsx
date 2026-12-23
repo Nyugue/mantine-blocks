@@ -22,9 +22,10 @@ import { readPath } from "../../core/path";
 import type { RecordSelection, SelectionTarget } from "../../hooks/useRecordSelection";
 import { useAsyncAction, withTrigger } from "../../shared/asyncAction";
 import { type DialogStateProps, useDialogState } from "../../shared/dialogState";
-import { blank, useFieldTypes } from "../../shared/fieldTypes";
+import { blank } from "../../shared/fieldTypes";
 import { useFilterScope } from "../../shared/filterScope";
 import { useFormatSettings } from "../../theme/BlocksProvider";
+import { FieldInput } from "../FieldInput/FieldInput";
 import { FieldValue } from "../FieldValue/FieldValue";
 
 export type BulkEditorStylesNames = "body" | "controls" | "preview" | "error" | "actions";
@@ -126,7 +127,6 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const [value, setValue] = useState<unknown>(null);
 
 	const scope = useFilterScope();
-	const fieldType = useFieldTypes();
 	const [{ locale }] = useFormatSettings();
 	const format = (count: number) => formatNumber(count, { locale });
 
@@ -135,8 +135,6 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 	const name = picked ?? fields[0] ?? "";
 	const choices = fields.flatMap((candidate) => scope?.fields.find((field) => field.name === candidate) ?? []);
 	const field = choices.find((candidate) => candidate.name === name);
-	const type = field && fieldType(field.type);
-	const Input = type?.input;
 
 	const ready = !blank(value);
 	const records = selection.props.selectedRecords;
@@ -199,8 +197,15 @@ export const BulkEditor = genericFactory<BulkEditorFactory>(<Row,>(_props: BulkE
 								setValue(null);
 							}}
 						/>
-						{field && Input && (
-							<Input key={field.name} field={field} label={valueLabel} value={value} onChange={setValue} />
+						{field && (
+							<FieldInput
+								key={field.name}
+								{...field}
+								required={false}
+								label={valueLabel}
+								value={value}
+								onChange={setValue}
+							/>
 						)}
 					</Group>
 

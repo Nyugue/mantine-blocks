@@ -15,14 +15,22 @@ import {
 	useStyles,
 } from "@mantine/core";
 import { schemaResolver, useForm } from "@mantine/form";
-import { type ReactNode, type Ref, useState } from "react";
+import { type ReactNode, type Ref, useMemo, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { formatNumber } from "../../core/format";
-import { readPath } from "../../core/path";
+import { type FieldPath, readPath } from "../../core/path";
+import { jsonSchemaOf, type SchemaField, schemaField } from "../../core/schemaFields";
 import { type LeaveMessages, leaveDefaults, useUnsavedChangesGuard } from "../../hooks/useUnsavedChangesGuard";
 import { useMutate } from "../../shared/asyncAction";
 import { FormErrorSummary } from "../../shared/FormErrorSummary";
-import { type FieldErrorMessages, fieldErrorDefaults, fieldErrors, useFieldTypes } from "../../shared/fieldTypes";
+import {
+	blank,
+	type FieldErrorMessages,
+	fieldErrorDefaults,
+	fieldErrors,
+	useFieldTypes,
+} from "../../shared/fieldTypes";
+import { unplacedErrors } from "../../shared/unplacedErrors";
 import { useFormatSettings } from "../../theme/BlocksProvider";
 import { FieldInput } from "../FieldInput/FieldInput";
 import { FormSection } from "../FormSection/FormSection";
@@ -32,15 +40,24 @@ export type StandardSchema = Parameters<typeof schemaResolver>[0];
 
 export type SchemaOutput<S extends StandardSchema> = NonNullable<S["~standard"]["types"]>["output"];
 
+export type SchemaFieldName<S extends StandardSchema> = [S] extends [never]
+	? string
+	: FieldPath<NonNullable<S["~standard"]["types"]>["input"]>;
+
 /** What a form saves: its schema's output, or without one the values of its fields */
 // biome-ignore lint/suspicious/noExplicitAny: the values of any fields
 export type SchemaFormValues<S extends StandardSchema> = [S] extends [never] ? Record<string, any> : SchemaOutput<S>;
 
-export interface SchemaFormSection {
-	title: ReactNode;
+export type SchemaFormField<S extends StandardSchema = never> = [S] extends [never]
+	? FieldDefinition
+	: SchemaFieldName<S> | (Partial<FieldDefinition> & { name: SchemaFieldName<S> });
+
+export interface SchemaFormSection<S extends StandardSchema = never> {
+	/** Left out for a form of a single group */
+	title?: ReactNode;
+	/** Under the title */
 	description?: ReactNode;
-	/** Names from `fields`, in their order in the section */
-	fields: string[];
+	fields: SchemaFormField<S>[];
 }
 
 export type SchemaFormStylesNames = "root" | "header" | "errorSummary" | "section" | "fields" | "footer" | "actions";
@@ -51,16 +68,14 @@ export interface SchemaFormProps<S extends StandardSchema = never>
 		LeaveMessages,
 		StylesApiProps<SchemaFormFactory>,
 		ElementProps<"form", "onSubmit" | "children"> {
-	/** Checks the values further than their fields do: a Zod, Valibot or any Standard Schema. Its output is saved over the values. */
+	/** Checks the values further than their fields do: a Zod, Valibot or any Standard Schema. Its output is saved over the values, and the fields' names must be its keys. One that describes itself as JSON Schema, such as Zod's, also gives its fields their type, `required`, `min`, `max` and options. */
 	schema?: S;
-	/** Labels and types, as for `FilterScope` and tables. Each field's input comes from its type, a `required` one must be filled, and its type's `validate` checks the value. */
-	fields: FieldDefinition[];
-	/** The groups of fields, each a `FormSection`. Only these fields are edited and saved. @default every field whose type has an input, in one group without a title */
-	sections?: SchemaFormSection[];
+	/** The fields, or groups of them, `{ title, description, fields }`, each a `FormSection` when it has a title. With a `schema`, a field can be its name alone. Each field's input comes from its type, a `required` one must be filled, and its type's `validate` checks the value. */
+	sections: SchemaFormSection<S>[] | SchemaFormField<S>[];
 	/** Lays the fields out side by side from the `sm` breakpoint up @default 1 */
 	cols?: number;
 	/** Names of the fields that take the whole row when there are several columns, such as a title or a long text */
-	fullWidth?: string[];
+	fullWidth?: SchemaFieldName<S>[];
 	/** The saved record, or a new record's starting values. Change the form's `key` to start over from other values. */
 	defaultValues?: Record<string, unknown>;
 	/** Saves the values. Throw to keep the form with the message, and give the error `errors`, a message per field, to show them on their fields. */
@@ -108,10 +123,10 @@ const defaultProps = {
 	...fieldErrorDefaults,
 } satisfies Partial<SchemaFormProps>;
 
-function valuesOf(record: Record<string, unknown> | undefined, names: string[]) {
+function valuesOf(entries: [path: string, value: unknown][]) {
 	const values: Record<string, unknown> = {};
 
-	for (const path of names) {
+	for (const [path, value] of entries) {
 		const keys = path.split(".");
 		const last = keys.pop() as string;
 		let target = values;
@@ -121,10 +136,42 @@ function valuesOf(record: Record<string, unknown> | undefined, names: string[]) 
 			target = target[key] as Record<string, unknown>;
 		}
 
-		target[last] = readPath(record, path);
+		target[last] = value;
 	}
 
 	return values;
+}
+
+interface FormSectionFields extends Omit<SchemaFormSection, "fields"> {
+	fields: SchemaField[];
+}
+
+type AnyField = SchemaFormField<StandardSchema>;
+
+function sectionsOf(
+	sections: (AnyField | SchemaFormSection<StandardSchema>)[],
+	schema: StandardSchema | undefined,
+): FormSectionFields[] {
+	const json = schema && jsonSchemaOf(schema);
+
+	const whole = (given: AnyField): SchemaField => {
+		const own = typeof given === "string" ? { name: given } : given;
+		const definition = { ...(json && schemaField(json, own.name)), ...own };
+
+		if (definition.type === undefined) {
+			throw new Error(`SchemaForm: give the field "${own.name}" a type, since its schema doesn't say one`);
+		}
+
+		return { ...definition, type: definition.type };
+	};
+
+	const groups = sections.filter((entry) => typeof entry === "object" && "fields" in entry);
+
+	if (groups.length === 0) {
+		return [{ fields: (sections as AnyField[]).map(whole) }];
+	}
+
+	return groups.map((group) => ({ ...group, fields: group.fields.map(whole) }));
 }
 
 export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardSchema>(_props: SchemaFormProps<S>) => {
@@ -133,8 +180,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 	const props = useProps("SchemaForm", defaultProps, _props);
 	const {
 		schema,
-		fields,
-		sections,
+		sections: typedSections,
 		cols,
 		fullWidth,
 		defaultValues,
@@ -179,23 +225,37 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 
 	const [failure, setFailure] = useState<ReactNode>(null);
 
+	const sections = useMemo(
+		() => sectionsOf(typedSections as Parameters<typeof sectionsOf>[0], schema),
+		[typedSections, schema],
+	);
+
 	const fieldType = useFieldTypes();
 	const [{ locale }] = useFormatSettings();
-	const edited = sections
-		? sections.flatMap((section) => section.fields)
-		: fields.filter((field) => fieldType(field.type)?.input).map((field) => field.name);
-	const shown = (values: Record<string, unknown>) =>
-		fields.filter((field) => edited.includes(field.name) && (field.visibleWhen?.(values) ?? true));
+	const fields = sections.flatMap((section) => section.fields).filter((field) => fieldType(field.type)?.input);
+	const shown = (values: Record<string, unknown>) => fields.filter((field) => field.visibleWhen?.(values) ?? true);
 
 	const kept = (values: Record<string, unknown>) =>
 		valuesOf(
-			values,
-			shown(values).map((field) => field.name),
+			shown(values).flatMap((field): [string, unknown][] => {
+				const value = readPath(values, field.name);
+
+				if (!blank(value)) {
+					return [[field.name, value]];
+				}
+
+				// A cleared input holds "" or null, which an optional key refuses. An edit keeps it, since leaving the key out would leave the old value.
+				if (mode === "create" && field.optional) {
+					return [];
+				}
+
+				return [[field.name, field.nullable ? null : value]];
+			}),
 		);
 
 	const form = useForm({
 		mode: "controlled",
-		initialValues: valuesOf(defaultValues, edited),
+		initialValues: valuesOf(fields.map(({ name }) => [name, readPath(defaultValues, name)])),
 		validate: async (values) => ({
 			...fieldErrors(shown(values), values, fieldType, { requiredError, invalidError }),
 			...(schema && (await schemaResolver(schema)(kept(values)))),
@@ -242,6 +302,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 	);
 
 	const visible = shown(form.values);
+	const refusal = failure ?? (errorSummary ? null : unplacedErrors(form.errors, visible));
 
 	const summary = errorSummary && (
 		<FormErrorSummary
@@ -254,20 +315,19 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 	);
 	const grid = { cols: { base: 1, sm: cols }, spacing: "md" };
 
-	const input = (name: string) => {
-		const field = visible.find((candidate) => candidate.name === name);
-
-		if (!field || !fieldType(field.type)?.input) {
+	const input = (field: SchemaField) => {
+		if (!visible.includes(field)) {
 			return null;
 		}
 
+		const { name } = field;
 		const { value, onChange, error } = form.getInputProps(name);
 
 		const control = (
 			<FieldInput key={name} {...field} value={value} onChange={onChange} error={error} data-path={name} />
 		);
 
-		return fullWidth?.includes(name) ? (
+		return (fullWidth as string[] | undefined)?.includes(name) ? (
 			<Box key={name} style={{ gridColumn: "1 / -1" }}>
 				{control}
 			</Box>
@@ -284,31 +344,30 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 					{children}
 				</Box>
 			)}
-			{sections ? (
-				sections.map((section) => (
-					<FormSection
-						key={section.fields.join()}
-						title={section.title}
-						description={section.description}
-						{...getStyles("section")}
-					>
-						<SimpleGrid {...grid} {...getStyles("fields")}>
-							{section.fields.map(input)}
-						</SimpleGrid>
+			{sections.map((section) => {
+				const key = section.fields.map((field) => field.name).join();
+
+				const inputs = (
+					<SimpleGrid key={key} {...grid} {...getStyles("fields")}>
+						{section.fields.map(input)}
+					</SimpleGrid>
+				);
+
+				return section.title === undefined ? (
+					inputs
+				) : (
+					<FormSection key={key} title={section.title} description={section.description} {...getStyles("section")}>
+						{inputs}
 					</FormSection>
-				))
-			) : (
-				<SimpleGrid {...grid} {...getStyles("fields")}>
-					{edited.map(input)}
-				</SimpleGrid>
-			)}
+				);
+			})}
 
 			{mode === "create" ? (
 				<Stack gap="md" mt="xl" {...getStyles("footer")}>
 					{errorSummary === "bottom" && summary}
-					{failure && (
+					{refusal && (
 						<Alert color="danger" variant="light">
-							{failure}
+							{refusal}
 						</Alert>
 					)}
 					<Group justify="flex-end" {...getStyles("actions")}>
@@ -328,7 +387,7 @@ export const SchemaForm = genericFactory<SchemaFormFactory>(<S extends StandardS
 					<SaveBar
 						dirty={form.isDirty()}
 						saving={form.submitting}
-						error={failure}
+						error={refusal}
 						onDiscard={() => {
 							setFailure(null);
 							form.reset();

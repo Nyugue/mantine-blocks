@@ -801,6 +801,26 @@ export const api = {
 	workspaces: {
 		list: async () => copy(workspaces),
 		current: async () => db.workspace,
+		create: async (name: string) => {
+			await wait();
+
+			if (workspaces.some((workspace) => workspace.name === name)) {
+				fail("Another workspace has this name. Pick another one.");
+			}
+
+			const id = `ws_${nextId++}`;
+
+			workspaces.push({ id, name, description: "Owner" });
+			db.subscriptions[id] = {
+				plan: "pro",
+				interval: "month",
+				status: "trialing",
+				renewsAt: new Date(now + 14 * day),
+				trialEndsAt: new Date(now + 14 * day),
+				seats: 1,
+			};
+			db.workspace = id;
+		},
 		rename: async (name: string) => {
 			await wait();
 			const workspace = workspaces.find((candidate) => candidate.id === db.workspace);

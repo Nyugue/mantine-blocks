@@ -20,8 +20,7 @@ import {
 	useProps,
 	VisuallyHidden,
 } from "@mantine/core";
-import { TimePicker } from "@mantine/dates";
-import { type ComponentType, type ReactElement, type ReactNode, useCallback, useState } from "react";
+import { type ComponentType, lazy, type ReactElement, type ReactNode, Suspense, useCallback, useState } from "react";
 import { AddressFilter } from "../components/AddressFilter/AddressFilter";
 import { AddressInput, type AddressValue } from "../components/AddressInput/AddressInput";
 import { BooleanFilter } from "../components/BooleanFilter/BooleanFilter";
@@ -30,7 +29,6 @@ import { CountryFilter } from "../components/CountryFilter/CountryFilter";
 import { CountrySelect } from "../components/CountrySelect/CountrySelect";
 import { CurrencyFilter } from "../components/CurrencyFilter/CurrencyFilter";
 import { CurrencySelect } from "../components/CurrencySelect/CurrencySelect";
-import { DateFilter } from "../components/DateFilter/DateFilter";
 import { DateText } from "../components/DateText/DateText";
 import { DurationFilter } from "../components/DurationFilter/DurationFilter";
 import { DurationInput } from "../components/DurationInput/DurationInput";
@@ -72,8 +70,6 @@ import {
 } from "../core/identifiers";
 import { readPath } from "../core/path";
 import { useBlocksSettings, useFormatSettings, useHydrated } from "../theme/BlocksProvider";
-import { DateFieldInput } from "./DateFieldInput";
-import { DateTimeFieldInput } from "./DateTimeFieldInput";
 import { isEmail } from "./email";
 import { inputProps } from "./fieldInputProps";
 import { booleanLabelDefaults } from "./filterShell";
@@ -422,19 +418,6 @@ function PhoneFieldInput(props: FieldTypeInputProps) {
 	return <PhoneInput {...inputProps(props)} value={text(props.value)} onChange={(next) => props.onChange(next)} />;
 }
 
-function TimeFieldInput(props: FieldTypeInputProps) {
-	return (
-		<TimePicker
-			{...inputProps(props)}
-			clearable
-			min={typeof props.field.min === "string" ? props.field.min : undefined}
-			max={typeof props.field.max === "string" ? props.field.max : undefined}
-			value={text(props.value)}
-			onChange={props.onChange}
-		/>
-	);
-}
-
 function NumberFieldInput(props: FieldTypeInputProps) {
 	return (
 		<NumberInput
@@ -659,6 +642,12 @@ function RelationFieldFilter({
 }: Omit<RelationFilterProps, "options"> & Pick<FieldDefinition, "options" | "resource">) {
 	return <RelationFilter {...props} options={entities(options)} />;
 }
+
+// The calendars load with the first date field on screen, so an app without dates never downloads them
+const DateFilter = lazy(async () => ({ default: (await import("../components/DateFilter/DateFilter")).DateFilter }));
+const DateFieldInput = lazy(async () => ({ default: (await import("./DateFieldInput")).DateFieldInput }));
+const DateTimeFieldInput = lazy(async () => ({ default: (await import("./DateTimeFieldInput")).DateTimeFieldInput }));
+const TimeFieldInput = lazy(async () => ({ default: (await import("./TimeFieldInput")).TimeFieldInput }));
 
 export const builtInFieldTypes: Record<string, FieldTypeDefinition> = {
 	text: { operators: fieldOperators.text, filter: TextFilter, display: TextDisplay, input: TextFieldInput },
@@ -921,6 +910,10 @@ export function fieldErrors(
 	return errors;
 }
 
+export function FieldSuspense({ label, children }: { label?: ReactNode; children: ReactNode }) {
+	return <Suspense fallback={<TextInput label={label} disabled />}>{children}</Suspense>;
+}
+
 export function FieldFilter({ field, variant }: { field: FieldDefinition; variant: "field" | "chip" }) {
 	const type = useFieldTypes()(field.type);
 	const Filter = filterOf(field, type);
@@ -930,19 +923,21 @@ export function FieldFilter({ field, variant }: { field: FieldDefinition; varian
 	}
 
 	return (
-		// eslint-disable-next-line react-hooks/static-components -- an existing component, picked by the field's type
-		<Filter
-			field={field.name}
-			label={fieldLabel(field)}
-			variant={variant}
-			operators={
-				field.required
-					? type.operators.filter((operator) => operator !== "isEmpty" && operator !== "isNotEmpty")
-					: type.operators
-			}
-			options={field.options}
-			currency={field.currency}
-			resource={field.resource}
-		/>
+		<FieldSuspense label={variant === "field" ? fieldLabel(field) : undefined}>
+			{/* eslint-disable-next-line react-hooks/static-components -- an existing component, picked by the field's type */}
+			<Filter
+				field={field.name}
+				label={fieldLabel(field)}
+				variant={variant}
+				operators={
+					field.required
+						? type.operators.filter((operator) => operator !== "isEmpty" && operator !== "isNotEmpty")
+						: type.operators
+				}
+				options={field.options}
+				currency={field.currency}
+				resource={field.resource}
+			/>
+		</FieldSuspense>
 	);
 }

@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AsyncState } from "mantine-blocks";
 import {
 	AcceptInviteCard,
+	CreateWorkspaceCard,
 	ForgotPasswordCard,
 	MfaChallengeCard,
 	passwordRules,
@@ -206,6 +207,7 @@ export function WorkspacesPage() {
 				workspaces={workspaces.data ?? []}
 				name={session.data?.name}
 				email={session.data?.email}
+				createHref={`${base}/new-workspace`}
 				onPick={async (id) => {
 					await api.workspaces.switch(id);
 					navigate(base);
@@ -217,5 +219,19 @@ export function WorkspacesPage() {
 				}}
 			/>
 		</AsyncState>
+	);
+}
+
+export function NewWorkspacePage() {
+	const navigate = useNavigate();
+
+	return (
+		<CreateWorkspaceCard
+			workspacesHref={`${base}/workspaces`}
+			onSubmit={async ({ name }) => {
+				await api.workspaces.create(name);
+				navigate(base);
+			}}
+		/>
 	);
 }
