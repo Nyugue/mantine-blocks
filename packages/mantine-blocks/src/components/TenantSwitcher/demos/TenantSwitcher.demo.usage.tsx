@@ -1,4 +1,4 @@
-import { Box, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import type { MantineDemo } from "@mantinex/demo";
 import { useState } from "react";
 import type { EntityOption } from "../../../shared/entitySearch";
@@ -40,9 +40,7 @@ function Demo(props: Partial<TenantSwitcherProps>) {
 
 	return (
 		<Stack maw={260}>
-			<Box w={props.collapsed ? "fit-content" : undefined}>
-				<TenantSwitcher tenants={tenants} value={tenant} onChange={setTenant} {...props} />
-			</Box>
+			<TenantSwitcher tenants={tenants} value={tenant} onChange={setTenant} {...props} />
 			<Text c="dimmed">Showing: {tenant ?? "every tenant"}</Text>
 		</Stack>
 	);
@@ -54,7 +52,6 @@ export const usage: MantineDemo = {
 	code,
 	controls: [
 		{ prop: "withAll", type: "boolean", initialValue: true, libraryValue: false },
-		{ prop: "collapsed", type: "boolean", initialValue: false, libraryValue: false },
 		{ prop: "placeholder", type: "string", initialValue: "Pick a tenant", libraryValue: "Pick a tenant" },
 	],
 };

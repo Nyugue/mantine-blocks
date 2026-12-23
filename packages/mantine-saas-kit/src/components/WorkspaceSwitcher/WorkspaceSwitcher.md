@@ -18,7 +18,6 @@ import { WorkspaceSwitcher } from "mantine-saas-kit";
 
 | Prop                | Type                         | Default                          | Description                                                                                                                             |
 | ------------------- | ---------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `collapsed`         | `boolean`                    |                                  | Shows the avatar only, as `AppFrame` does while its sidebar is collapsed                                                                |
 | `createLabel`       | `string`                     | `"Create a workspace"`           |                                                                                                                                         |
 | `defaultValue`      | `string \| null`             |                                  |                                                                                                                                         |
 | `errorMessage`      | `React.ReactNode`            | `"That didn't work. Try again."` | Shown when `onChange` throws something other than an Error                                                                              |

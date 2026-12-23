@@ -10,7 +10,6 @@ import {
 	factory,
 	Group,
 	ScrollArea,
-	Stack,
 	type StylesApiProps,
 	Text,
 	Tooltip,
@@ -57,13 +56,13 @@ export interface AppFrameProps
 	currentPath?: string;
 	/** Runs on a click on a sidebar link, after closing the sidebar on phones */
 	onNavigate?: SidebarNavProps["onNavigate"];
-	/** A `TenantSwitcher` in place of the title, which the frame shows as its avatar while the sidebar is collapsed */
-	switcher?: ReactElement<{ collapsed?: boolean }>;
+	/** A `TenantSwitcher` in place of the title, cut to its avatar while the sidebar is collapsed */
+	switcher?: ReactElement;
 	/** A `CommandPalette` without a trigger, in place of the frame's own: the frame gives it a search button beside the sidebar's toggle, and the sidebar's sections as places unless it has `navigation` of its own */
 	search?: ReactElement<{ children?: ReactNode; navigation?: SidebarNavSection[]; shortcut?: Shortcut | null }>;
 	/** Shows the search button and its ⌘K palette, of the sidebar's places and the page's actions @default true */
 	withSearch?: boolean;
-	/** A `UserMenu` at the bottom of the sidebar, which the frame shows with the user's name unless the sidebar is collapsed */
+	/** A `UserMenu` at the bottom of the sidebar, which the frame shows with the user's name, cut to the avatar while the sidebar is collapsed */
 	userMenu?: ReactElement<Pick<UserMenuProps, "position" | "withName">>;
 	/** A `DevTools`, beside the user menu at the bottom of the sidebar */
 	devTools?: ReactNode;
@@ -186,6 +185,9 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 	const { ref: bannerRef, height: bannerHeight } = useElementSize();
 
 	const rail = frame.nav.collapsed;
+	// Fills the rail, which cuts what follows it
+	const leadingMinWidth = rail ? "100%" : 0;
+	const { style: navbarStyle, ...navbarProps } = frame.navbarProps;
 	const bannerOffset = banner ? bannerHeight : 0;
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new page starts at its top
@@ -217,9 +219,8 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 					{shortcut && <ShortcutHint keys={shortcut} />}
 				</Group>
 			}
-			position={rail ? "right" : undefined}
 		>
-			<ActionIcon aria-label={searchLabel}>
+			<ActionIcon aria-label={searchLabel} display={rail && !switcher ? "none" : undefined}>
 				<IconSearch aria-hidden />
 			</ActionIcon>
 		</Tooltip>
@@ -237,10 +238,13 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 					<ShortcutHint keys="mod+B" />
 				</Group>
 			}
-			position={rail ? "right" : undefined}
 		>
 			<ActionIcon aria-label={toggleLabel} aria-expanded={frame.burger["aria-expanded"]} onClick={frame.burger.onClick}>
-				{rail ? <IconLayoutSidebarLeftExpand aria-hidden /> : <IconLayoutSidebarLeftCollapse aria-hidden />}
+				{frame.burger["aria-expanded"] ? (
+					<IconLayoutSidebarLeftCollapse aria-hidden />
+				) : (
+					<IconLayoutSidebarLeftExpand aria-hidden />
+				)}
 			</ActionIcon>
 		</Tooltip>
 	);
@@ -280,36 +284,32 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 				</AppShell.Header>
 			)}
 
-			<AppShell.Navbar p="sm" aria-label={sidebarLabel} {...getStyles("navbar")}>
+			<AppShell.Navbar aria-label={sidebarLabel} {...navbarProps} {...getStyles("navbar", { style: navbarStyle })}>
 				<AppShell.Section {...getStyles("section")}>
-					{rail ? (
-						<>
-							<Stack mb="sm" gap="xs" align="center">
-								{sidebarToggle}
-								{searchTrigger}
-							</Stack>
-							{switcher && cloneElement(switcher, { collapsed: true })}
-						</>
-					) : (
-						<Group gap="xs" wrap="nowrap">
-							<Box flex={1} miw={0}>
-								{switcher ? (
-									cloneElement(switcher, { collapsed: false })
-								) : (
-									<Text component="div" fw={600} pl="xs" truncate {...getStyles("title")}>
-										{title}
-									</Text>
-								)}
+					<Group gap="xs" wrap="nowrap">
+						{switcher ? (
+							<Box flex={1} miw={leadingMinWidth}>
+								{switcher}
 							</Box>
-							<Group gap="xs" wrap="nowrap">
-								{searchTrigger}
-								{sidebarToggle}
-							</Group>
-						</Group>
-					)}
+						) : (
+							<Text
+								component="div"
+								fw={600}
+								pl="xs"
+								flex={1}
+								truncate
+								display={rail ? "none" : undefined}
+								{...getStyles("title")}
+							>
+								{title}
+							</Text>
+						)}
+						{searchTrigger}
+						{sidebarToggle}
+					</Group>
 				</AppShell.Section>
 
-				<AppShell.Section grow component={ScrollArea} my="md" {...getStyles("section")}>
+				<AppShell.Section grow component={ScrollArea} scrollbars="y" my="md" {...getStyles("section")}>
 					<SidebarNav
 						sections={sections}
 						currentPath={atBottom ? undefined : currentPath}
@@ -330,28 +330,17 @@ export const AppFrame = factory<AppFrameFactory>((_props) => {
 								mb="xs"
 							/>
 						)}
-						{rail ? (
-							<Stack gap="xs" align="center">
-								{devTools}
-								{userMenu &&
-									cloneElement(userMenu, {
-										position: userMenu.props.position ?? "right-end",
-										withName: userMenu.props.withName ?? false,
+						<Group gap="sm" wrap="nowrap">
+							{userMenu && (
+								<Box flex={1} miw={leadingMinWidth}>
+									{cloneElement(userMenu, {
+										position: userMenu.props.position ?? "top-start",
+										withName: userMenu.props.withName ?? true,
 									})}
-							</Stack>
-						) : (
-							<Group gap="sm" wrap="nowrap">
-								{userMenu && (
-									<Box flex={1} miw={0}>
-										{cloneElement(userMenu, {
-											position: userMenu.props.position ?? "top-start",
-											withName: userMenu.props.withName ?? true,
-										})}
-									</Box>
-								)}
-								{devTools}
-							</Group>
-						)}
+								</Box>
+							)}
+							{devTools}
+						</Group>
 					</AppShell.Section>
 				)}
 			</AppShell.Navbar>

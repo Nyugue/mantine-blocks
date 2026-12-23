@@ -1,35 +1,32 @@
 import { SimpleGrid } from "@mantine/core";
 import { IconAspectRatio, IconCamera, IconMessage, IconNotes } from "@tabler/icons-react";
 import { Create, Edit, ResourceInput, ResourceTable, TabbedForm } from "mantine-admin-kit";
-import { Panel } from "mantine-blocks";
 import { ReferenceManyCountBase, ReferenceManyFieldBase } from "ra-core";
 
 export function ProductEdit() {
 	return (
 		<Edit>
-			<Panel>
-				<TabbedForm>
-					<TabbedForm.Tab label="Image" icon={<IconCamera />}>
-						<ImageInputs />
-					</TabbedForm.Tab>
-					<TabbedForm.Tab label="Details" path="details" icon={<IconAspectRatio />}>
-						<DetailInputs />
-					</TabbedForm.Tab>
-					<TabbedForm.Tab label="Description" path="description" icon={<IconNotes />}>
-						<ResourceInput source="description" />
-					</TabbedForm.Tab>
-					<TabbedForm.Tab
-						label="Reviews"
-						path="reviews"
-						icon={<IconMessage />}
-						count={<ReferenceManyCountBase reference="reviews" target="product_id" />}
-					>
-						<ReferenceManyFieldBase reference="reviews" target="product_id">
-							<ResourceTable omit={["product_id"]} bulkActionButtons={false} />
-						</ReferenceManyFieldBase>
-					</TabbedForm.Tab>
-				</TabbedForm>
-			</Panel>
+			<TabbedForm>
+				<TabbedForm.Tab label="Image" icon={<IconCamera />}>
+					<ImageInputs />
+				</TabbedForm.Tab>
+				<TabbedForm.Tab label="Details" path="details" icon={<IconAspectRatio />}>
+					<DetailInputs />
+				</TabbedForm.Tab>
+				<TabbedForm.Tab label="Description" path="description" icon={<IconNotes />}>
+					<ResourceInput source="description" />
+				</TabbedForm.Tab>
+				<TabbedForm.Tab
+					label="Reviews"
+					path="reviews"
+					icon={<IconMessage />}
+					count={<ReferenceManyCountBase reference="reviews" target="product_id" />}
+				>
+					<ReferenceManyFieldBase reference="reviews" target="product_id">
+						<ResourceTable omit={["product_id"]} bulkActionButtons={false} />
+					</ReferenceManyFieldBase>
+				</TabbedForm.Tab>
+			</TabbedForm>
 		</Edit>
 	);
 }
@@ -37,19 +34,17 @@ export function ProductEdit() {
 export function ProductCreate() {
 	return (
 		<Create>
-			<Panel>
-				<TabbedForm defaultValues={{ sales: 0 }}>
-					<TabbedForm.Tab label="Details">
-						<DetailInputs />
-					</TabbedForm.Tab>
-					<TabbedForm.Tab label="Image" path="image">
-						<ImageInputs />
-					</TabbedForm.Tab>
-					<TabbedForm.Tab label="Description" path="description">
-						<ResourceInput source="description" />
-					</TabbedForm.Tab>
-				</TabbedForm>
-			</Panel>
+			<TabbedForm defaultValues={{ sales: 0 }}>
+				<TabbedForm.Tab label="Details">
+					<DetailInputs />
+				</TabbedForm.Tab>
+				<TabbedForm.Tab label="Image" path="image">
+					<ImageInputs />
+				</TabbedForm.Tab>
+				<TabbedForm.Tab label="Description" path="description">
+					<ResourceInput source="description" />
+				</TabbedForm.Tab>
+			</TabbedForm>
 		</Create>
 	);
 }

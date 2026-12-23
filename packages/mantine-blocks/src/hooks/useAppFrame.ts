@@ -2,18 +2,20 @@ import {
 	em,
 	getBreakpointValue,
 	type MantineBreakpoint,
+	rem,
 	useAppShellResize,
 	useMantineTheme,
 	useProps,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import { usePreference } from "../shared/stores";
+import { usePeek } from "./usePeek";
 import { useShortcut } from "./useShortcut";
 
 export interface AppFrameOptions {
 	/** Width of the full sidebar @default 240 */
 	sidebarWidth?: number | string;
-	/** Width of the collapsed rail @default 48 */
+	/** Width of the collapsed rail, which opens over the page on hover or focus @default 48 */
 	railWidth?: number | string;
 	/** Below it, the burger opens the navbar over the page instead of collapsing it to a rail @default "sm" */
 	breakpoint?: MantineBreakpoint;
@@ -76,11 +78,16 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 	const [collapsed, setCollapsed] = usePreference(storageKey, false);
 	const [draggedWidth, setDraggedWidth] = usePreference<number | undefined>(`${storageKey}-width`, undefined);
 
-	const toggleCollapsed = () => setCollapsed((current) => !current);
+	const railed = collapsed && !phone;
+
+	const { peeking, close: closePeek, targetProps } = usePeek(railed);
+
+	const toggleCollapsed = () => {
+		closePeek();
+		setCollapsed((current) => !current);
+	};
 
 	useShortcut("mod+B", toggleCollapsed, { description: shortcutDescription });
-
-	const railed = collapsed && !phone;
 
 	const resize = useAppShellResize({
 		navbar: railed ? undefined : { min: sidebarMinWidth, max: sidebarMaxWidth, label: resizeLabel },
@@ -106,7 +113,13 @@ export function useAppFrame(options: AppFrameOptions = {}) {
 			"aria-label": burgerLabel(),
 			"aria-expanded": phone ? opened : !railed,
 		},
-		nav: { collapsed: railed, onNavigate: close },
+		nav: { collapsed: railed && !peeking, onNavigate: close },
+		navbarProps: {
+			...targetProps,
+			mod: { railed, peeking },
+			p: "sm",
+			style: { "--app-frame-sidebar-width": rem(draggedWidth ?? sidebarWidth) },
+		},
 		resize: railed ? undefined : resize,
 	};
 }

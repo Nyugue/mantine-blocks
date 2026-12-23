@@ -41,6 +41,28 @@
 	}
 }
 
+/* `useAppFrame`'s rail opens over the page: its parts take their full width at once, and the sidebar's edge uncovers them */
+.navbar[data-railed] {
+	overflow: clip;
+	transition-property: transform, top, height, width, box-shadow;
+}
+
+.navbar[data-peeking] {
+	--app-shell-navbar-width: var(--app-frame-sidebar-width);
+
+	box-shadow:
+		0 0 0 1px var(--mantine-color-default-border),
+		var(--mantine-shadow-md);
+
+	& .section {
+		min-width: calc(var(--app-frame-sidebar-width) - 2 * var(--mantine-spacing-sm));
+	}
+}
+
+.navbar[data-railed]:not([data-peeking]) .section {
+	overflow: clip;
+}
+
 @media print {
 	.root .navbar,
 	.root .header,

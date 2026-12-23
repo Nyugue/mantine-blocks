@@ -4,6 +4,7 @@ const catalogues = ["/components", "/saas-kit"];
 const exampleApps = [
 	{
 		base: "/examples/ecommerce",
+		source: "docs/examples/ecommerce/EcommerceApp.tsx",
 		// The app's auth provider keeps the signed-in email in local storage
 		storage: { "posters-galore.email": "demo@example.test" },
 		paths: [
@@ -23,6 +24,7 @@ const exampleApps = [
 	},
 	{
 		base: "/examples/saas",
+		source: "docs/examples/saas/SaasApp.tsx",
 		storage: {},
 		paths: ["/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/two-factor", "/invite"],
 		// The app keeps its session in memory, so these open through its own navigation once signed in
@@ -54,6 +56,9 @@ const exampleApps = [
 ];
 
 const storage = Object.assign({}, ...exampleApps.map((app) => app.storage));
+
+/** The example app a path belongs to, if any */
+export const appOf = (path) => exampleApps.find(({ base }) => path === base || path.startsWith(`${base}/`));
 
 const signedInApp = (path) => exampleApps.find((app) => app.signedInPaths.some((own) => app.base + own === path));
 

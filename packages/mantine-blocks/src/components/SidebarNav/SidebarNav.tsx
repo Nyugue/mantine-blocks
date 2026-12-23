@@ -4,12 +4,10 @@ import {
 	type BoxProps,
 	Center,
 	Collapse,
-	Divider,
 	type ElementProps,
 	type Factory,
 	factory,
 	type GetStylesApi,
-	Group,
 	Indicator,
 	Menu,
 	NavLink,
@@ -20,7 +18,7 @@ import {
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { IconCaretDownFilled, IconCheck, IconDots } from "@tabler/icons-react";
+import { IconCaretDownFilled, IconDots } from "@tabler/icons-react";
 import {
 	type CSSProperties,
 	type KeyboardEvent,
@@ -81,7 +79,7 @@ export interface SidebarNavProps extends BoxProps, StylesApiProps<SidebarNavFact
 	currentPath?: string;
 	/** Runs when a link is clicked, such as to close the navigation on a phone */
 	onNavigate?: (item: SidebarNavItem, event: MouseEvent<HTMLElement>) => void;
-	/** Shows icons only, with each label in a tooltip and groups as menus, such as from `useAppFrame` */
+	/** Shows icons only, each row staying where it is with its label, such as from `useAppFrame`, which opens the sidebar on hover */
 	collapsed?: boolean;
 	/** Accessible name of the navigation @default "Main navigation" */
 	label?: string;
@@ -129,59 +127,25 @@ interface NavItemProps {
 	linkStyles: { className?: string; style?: CSSProperties };
 }
 
-const railClassNames = { root: classes.rail, section: classes.railSection, body: classes.hidden };
+/** An item's icon, with a dot for its count in the rail */
+function ItemIcon({ item, rail }: { item: SidebarNavItem; rail: boolean }) {
+	const dotted = rail && links([item]).some((link) => Boolean(link.badge));
 
-function RailIcon({ item, dot }: { item: SidebarNavItem; dot: boolean }) {
 	return (
-		<Indicator disabled={!dot}>
+		<Indicator disabled={!dotted}>
 			<Center>{item.icon ?? item.label.charAt(0)}</Center>
 		</Indicator>
 	);
 }
 
-function RailGroup({ item, current, onNavigate, linkStyles }: NavItemProps) {
-	const { linkComponent: Link } = useBlocksSettings();
-	const children = links(item.items ?? []);
-
-	return (
-		<Menu position="right-start" trigger="click-hover">
-			<Menu.Target>
-				<NavLink
-					component="button"
-					type="button"
-					label={item.label}
-					leftSection={<RailIcon item={item} dot={children.some((child) => Boolean(child.badge))} />}
-					active={contains(item, current)}
-					classNames={railClassNames}
-					{...linkStyles}
-				/>
-			</Menu.Target>
-			<Menu.Dropdown>
-				<Menu.Label>{item.label}</Menu.Label>
-				{children.map((child) => (
-					<Menu.Item
-						key={keyOf(child)}
-						aria-current={child === current ? "page" : undefined}
-						rightSection={child === current && <IconCheck size="1em" aria-hidden />}
-						onClick={(event) => onNavigate?.(child, event)}
-						renderRoot={(root) => <Link {...root} href={child.href} />}
-					>
-						{child.label}
-					</Menu.Item>
-				))}
-			</Menu.Dropdown>
-		</Menu>
-	);
-}
-
-/** Whether the text of the element the ref is on is cut, as it changes width */
-function useTruncated<Element extends HTMLElement>(text: string) {
+/** Whether the text of the element the ref is on is cut, as it changes width. */
+function useTruncated<Element extends HTMLElement>(text: string, enabled: boolean) {
 	const [element, setElement] = useState<Element | null>(null);
 	const [truncated, setTruncated] = useState(false);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new label is measured again
 	useEffect(() => {
-		if (!element) {
+		if (!element || !enabled) {
 			return;
 		}
 
@@ -190,9 +154,9 @@ function useTruncated<Element extends HTMLElement>(text: string) {
 		observer.observe(element);
 
 		return () => observer.disconnect();
-	}, [element, text]);
+	}, [element, text, enabled]);
 
-	return { ref: setElement, truncated };
+	return { ref: setElement, truncated: enabled && truncated };
 }
 
 /** The full label in a tooltip, while the sidebar cuts it */
@@ -209,7 +173,7 @@ function NavItem(props: NavItemProps) {
 	const [actionsOpened, setActionsOpened] = useState(false);
 
 	const { linkComponent: Link } = useBlocksSettings();
-	const { ref: labelRef, truncated } = useTruncated<HTMLSpanElement>(item.label);
+	const { ref: labelRef, truncated } = useTruncated<HTMLSpanElement>(item.label, !collapsed);
 
 	const label = (
 		<span ref={labelRef} className={classes.label}>
@@ -217,9 +181,7 @@ function NavItem(props: NavItemProps) {
 		</span>
 	);
 
-	if (item.items && collapsed) {
-		return <RailGroup {...props} />;
-	}
+	const icon = (collapsed || item.icon) && <ItemIcon item={item} rail={collapsed} />;
 
 	if (item.items) {
 		return (
@@ -231,8 +193,10 @@ function NavItem(props: NavItemProps) {
 						{label}
 					</LabelTooltip>
 				}
-				leftSection={item.icon}
+				leftSection={icon}
 				noWrap
+				active={collapsed && contains(item, current)}
+				classNames={{ children: classes.children }}
 				defaultOpened={item.defaultOpened || contains(item, current)}
 				{...linkStyles}
 			>
@@ -248,7 +212,7 @@ function NavItem(props: NavItemProps) {
 	const actions = item.actions ?? [];
 
 	const trailing = actions.length > 0 ? <span className={classes.trailing}>{count}</span> : count;
-	const withActionsMenu = actions.length > 0 && !collapsed;
+	const withActionsMenu = actions.length > 0;
 
 	const openActions = (event: KeyboardEvent<HTMLElement>) => {
 		if (event.shiftKey && event.key === "F10") {
@@ -258,51 +222,25 @@ function NavItem(props: NavItemProps) {
 	};
 
 	const link = (
-		<NavLink
-			label={
-				collapsed ? (
-					<>
-						{item.label} {count}
-					</>
-				) : (
-					label
-				)
-			}
-			leftSection={collapsed ? <RailIcon item={item} dot={Boolean(item.badge)} /> : item.icon}
-			rightSection={collapsed ? undefined : trailing}
-			noWrap
-			classNames={collapsed ? railClassNames : undefined}
-			active={active}
-			aria-current={active ? "page" : undefined}
-			aria-keyshortcuts={withActionsMenu ? "Shift+F10" : undefined}
-			onClick={(event) => onNavigate?.(item, event)}
-			onKeyDown={withActionsMenu ? openActions : undefined}
-			renderRoot={(root) => <Link {...root} href={item.href} />}
-			{...linkStyles}
-		/>
-	);
-
-	const shown = collapsed ? (
-		<Tooltip
-			label={
-				<Group gap="xs" wrap="nowrap">
-					{item.label}
-					{count}
-				</Group>
-			}
-			position="right"
-			withArrow
-		>
-			{link}
-		</Tooltip>
-	) : (
 		<LabelTooltip label={item.label} truncated={truncated}>
-			{link}
+			<NavLink
+				label={label}
+				leftSection={icon}
+				rightSection={trailing}
+				noWrap
+				active={active}
+				aria-current={active ? "page" : undefined}
+				aria-keyshortcuts={withActionsMenu ? "Shift+F10" : undefined}
+				onClick={(event) => onNavigate?.(item, event)}
+				onKeyDown={withActionsMenu ? openActions : undefined}
+				renderRoot={(root) => <Link {...root} href={item.href} />}
+				{...linkStyles}
+			/>
 		</LabelTooltip>
 	);
 
-	if (actions.length === 0) {
-		return shown;
+	if (!withActionsMenu) {
+		return link;
 	}
 
 	const menuItems = actions.map((action) => (
@@ -315,17 +253,15 @@ function NavItem(props: NavItemProps) {
 		<Menu position="bottom-start">
 			<Menu.ContextMenu>
 				<div className={classes.item}>
-					{shown}
-					{!collapsed && (
-						<Menu position="bottom-end" opened={actionsOpened} onChange={setActionsOpened}>
-							<Menu.Target>
-								<ActionIcon tabIndex={-1} aria-label={actionsLabel(item.label)} className={classes.more}>
-									<IconDots size="1em" aria-hidden />
-								</ActionIcon>
-							</Menu.Target>
-							<Menu.Dropdown>{menuItems}</Menu.Dropdown>
-						</Menu>
-					)}
+					{link}
+					<Menu position="bottom-end" opened={actionsOpened} onChange={setActionsOpened}>
+						<Menu.Target>
+							<ActionIcon tabIndex={-1} aria-label={actionsLabel(item.label)} className={classes.more}>
+								<IconDots size="1em" aria-hidden />
+							</ActionIcon>
+						</Menu.Target>
+						<Menu.Dropdown>{menuItems}</Menu.Dropdown>
+					</Menu>
 				</div>
 			</Menu.ContextMenu>
 			<Menu.Dropdown>{menuItems}</Menu.Dropdown>
@@ -336,7 +272,6 @@ function NavItem(props: NavItemProps) {
 interface NavSectionProps {
 	section: SidebarNavSection;
 	labelId: string;
-	divided: boolean;
 	current: SidebarNavItem | undefined;
 	collapsed: boolean;
 	onNavigate: SidebarNavProps["onNavigate"];
@@ -344,23 +279,12 @@ interface NavSectionProps {
 	getStyles: GetStylesApi<SidebarNavFactory>;
 }
 
-function NavSection({
-	section,
-	labelId,
-	divided,
-	current,
-	collapsed,
-	onNavigate,
-	actionsLabel,
-	getStyles,
-}: NavSectionProps) {
+function NavSection({ section, labelId, current, collapsed, onNavigate, actionsLabel, getStyles }: NavSectionProps) {
 	const foldable = section.collapsible === true && section.label !== undefined;
 
 	const [folded, setFolded] = usePreference(foldable ? `sidebar:${section.label}` : undefined, false);
 
-	const opened = collapsed || !folded;
-	const foldedCurrent =
-		!opened && current !== undefined && links(section.items).includes(current) ? current : undefined;
+	const foldedCurrent = folded && current !== undefined && links(section.items).includes(current) ? current : undefined;
 
 	const item = (navItem: SidebarNavItem) => (
 		<NavItem
@@ -379,11 +303,11 @@ function NavSection({
 			return null;
 		}
 
-		if (foldable && !collapsed) {
+		if (foldable) {
 			return (
 				<UnstyledButton
 					id={labelId}
-					aria-expanded={opened}
+					aria-expanded={!folded}
 					onClick={() => setFolded(!folded)}
 					mod={{ collapsible: true }}
 					{...getStyles("sectionLabel")}
@@ -395,12 +319,7 @@ function NavSection({
 		}
 
 		return (
-			<Text
-				id={labelId}
-				fw={500}
-				c="dimmed"
-				{...getStyles("sectionLabel", { className: collapsed ? classes.hidden : undefined })}
-			>
+			<Text id={labelId} {...getStyles("sectionLabel")}>
 				{section.label}
 			</Text>
 		);
@@ -412,12 +331,11 @@ function NavSection({
 			aria-labelledby={section.label ? labelId : undefined}
 			{...getStyles("section")}
 		>
-			{divided && <Divider mb="xs" />}
 			{label()}
 			{foldable ? (
 				<>
 					{foldedCurrent && item(foldedCurrent)}
-					<Collapse expanded={opened}>{section.items.map(item)}</Collapse>
+					<Collapse expanded={!folded}>{section.items.map(item)}</Collapse>
 				</>
 			) : (
 				section.items.map(item)
@@ -444,6 +362,7 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 		unstyled,
 		vars,
 		attributes,
+		mod,
 		...others
 	} = props;
 
@@ -465,13 +384,12 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 	const current = currentItem(sections, currentPath);
 
 	return (
-		<Box component="nav" aria-label={label} {...getStyles("root")} {...others}>
+		<Box component="nav" aria-label={label} mod={[{ rail: collapsed }, mod]} {...getStyles("root")} {...others}>
 			{sections.map((section, index) => (
 				<NavSection
 					key={section.label ?? section.items.map(keyOf).join()}
 					section={section}
 					labelId={`${id}-${index}`}
-					divided={collapsed && index > 0}
 					current={current}
 					collapsed={collapsed}
 					onNavigate={onNavigate}

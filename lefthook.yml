@@ -2,11 +2,11 @@ pre-commit:
   commands:
     check:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,css,md}"
-      run: pnpm exec biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      run: node_modules/.bin/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
     layout:
       glob: "*.{ts,tsx}"
-      run: pnpm exec eslint --fix --no-warn-ignored {staged_files} && pnpm exec biome check --write --no-errors-on-unmatched {staged_files}
+      run: node_modules/.bin/eslint --fix --no-warn-ignored {staged_files} && node_modules/.bin/biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
     docgen:
       glob: "packages/{mantine-blocks,mantine-saas-kit}/src/**/*.{ts,tsx}"
@@ -16,11 +16,11 @@ pre-push:
   commands:
     check:
       glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,css,md}"
-      run: pnpm exec biome check --no-errors-on-unmatched --files-ignore-unknown=true {push_files}
+      run: node_modules/.bin/biome check --no-errors-on-unmatched --files-ignore-unknown=true {push_files}
     layout:
       glob: "*.{ts,tsx}"
-      run: pnpm exec eslint --no-warn-ignored {push_files}
+      run: node_modules/.bin/eslint --no-warn-ignored {push_files}
     typecheck:
-      run: pnpm typecheck
+      run: node --run typecheck
     test:
-      run: pnpm test
+      run: node --run test

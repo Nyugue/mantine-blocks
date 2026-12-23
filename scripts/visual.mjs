@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Screenshots every docs demo and example app page, compares them with the accepted ones and writes a report: pnpm visual [--base URL] [paths...], then pnpm visual --accept
+// Screenshots the docs demos and example app pages whose sources changed since they were accepted, compares them and writes a report: pnpm visual [--all] [--base URL] [paths...], then pnpm visual --accept
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -17,11 +17,16 @@ import { createServer } from "node:http";
 import { extname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
-import { pagePaths, visitPages } from "./pages.mjs";
+import { appOf, pagePaths, visitPages } from "./pages.mjs";
+import { hashSources } from "./sources.mjs";
 
 const { values, positionals } = parseArgs({
 	allowPositionals: true,
-	options: { base: { type: "string" }, accept: { type: "boolean", default: false } },
+	options: {
+		base: { type: "string" },
+		accept: { type: "boolean", default: false },
+		all: { type: "boolean", default: false },
+	},
 });
 
 const root = ".cache/visual";
@@ -31,14 +36,20 @@ const changes = join(root, "changes");
 // What pages fetch from other hosts, such as an example's product photos, kept after the first run
 const assets = join(root, "assets");
 const report = join(root, "report.html");
+// The hash of each page's sources when its screenshots were last accepted or last matched
+const sources = join(root, "sources.json");
 // A docs demo, inside the page's content column, so an app's own code tabs aren't taken for one
 const demo = '[class*="component-module__main"] :has(> [class*=CodeHighlightTabs-root]) > :first-child';
+// Phones run the example apps alone, which show the blocks on whole pages
 const viewports = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } };
 // Tabs per viewport: a page spends most of its time waiting for the network and its loaders to settle
 const tabs = 4;
 // The time every page reads, so relative dates and generated data hold still
 const now = new Date("2026-12-22T14:00:00Z");
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const slugOf = (path) => path.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
+const pageOf = (name) => name.replace(/-\d+\.\w+\.png$/, "");
+const readSources = () => (existsSync(sources) ? JSON.parse(readFileSync(sources, "utf8")) : {});
 const share = (ratio) => (ratio < 0.0001 ? "<0.01%" : `${(ratio * 100).toFixed(2)}%`);
 
 function accept() {
@@ -47,19 +58,20 @@ function accept() {
 		process.exit(1);
 	}
 
-	const { full } = JSON.parse(readFileSync(join(current, "run.json"), "utf8"));
-
-	if (full) {
-		rmSync(accepted, { recursive: true, force: true });
-	}
+	const { hashes, gone } = JSON.parse(readFileSync(join(current, "run.json"), "utf8"));
 
 	mkdirSync(accepted, { recursive: true });
+
+	for (const name of gone) {
+		rmSync(join(accepted, name), { force: true });
+	}
 
 	for (const name of readdirSync(current).filter((file) => file.endsWith(".png"))) {
 		cpSync(join(current, name), join(accepted, name));
 	}
 
-	console.log(`Accepted ${full ? "every screenshot" : "the last run's screenshots"}`);
+	writeFileSync(sources, JSON.stringify({ ...readSources(), ...hashes }));
+	console.log("Accepted the last run's screenshots");
 }
 
 const types = {
@@ -102,8 +114,8 @@ async function serveBuild() {
 }
 
 // Shoots until two screenshots in a row match, so a page still loading isn't taken for a change
-// The docs' sticky header would cover the top of a demo scrolled under it
-const hideDocsHeader = ".Shell-module__header { visibility: hidden !important; }";
+// The docs' sticky header would cover the top of a demo scrolled under it, and @mantinex/demo's prop controls aren't the block's
+const demoStyles = ".Shell-module__header { visibility: hidden !important; } .m_de00ac9 { display: none !important; }";
 
 const shotOf = (target) => target.screenshot({ animations: "disabled", caret: "hide" });
 
@@ -199,12 +211,12 @@ async function shootTab(browser, base, paths, viewport) {
 	const page = await context.newPage();
 
 	await visitPages(page, base, paths, async (path) => {
-		const name = path.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "");
+		const name = slugOf(path);
 		const demos = await page.locator(demo).all();
 		const targets = demos.length > 0 ? demos : [page];
 
 		if (demos.length > 0) {
-			await page.addStyleTag({ content: hideDocsHeader });
+			await page.addStyleTag({ content: demoStyles });
 		}
 
 		for (const [index, target] of targets.entries()) {
@@ -345,31 +357,32 @@ ${changed.map(item).join("\n")}${list("New", added)}${list("Gone", gone)}`,
 }
 
 async function run(browser, base) {
-	const full = positionals.length === 0;
-	const paths = full ? await pagePaths(await browser.newPage(), base) : positionals;
+	const everyPath = await pagePaths(await browser.newPage(), base);
+	const hashes = await hashSources([...new Set([...everyPath, ...positionals])]);
+	const known = readSources();
+	// A page whose sources can't be traced always runs
+	const stale = (path) => hashes[path] === undefined || hashes[path] !== known[path];
+	const paths = positionals.length > 0 ? positionals : everyPath.filter((path) => values.all || stale(path));
 
 	rmSync(current, { recursive: true, force: true });
 	mkdirSync(current, { recursive: true });
-	writeFileSync(join(current, "run.json"), JSON.stringify({ full, paths }));
 
-	await Promise.all(Object.keys(viewports).map((viewport) => shoot(browser, base, paths, viewport)));
+	await Promise.all([shoot(browser, base, paths, "desktop"), shoot(browser, base, paths.filter(appOf), "mobile")]);
 
 	const taken = readdirSync(current).filter((file) => file.endsWith(".png"));
-
-	if (!existsSync(accepted)) {
-		console.log(
-			`${taken.length} screenshots in ${current}. None accepted yet: look at them, then run pnpm visual --accept`,
-		);
-
-		return 0;
-	}
-
-	const before = new Set(readdirSync(accepted));
-	const slugs = paths.map((path) => path.replace(/[^\w]+/g, "-").replace(/^-|-$/g, ""));
+	const before = new Set(existsSync(accepted) ? readdirSync(accepted) : []);
+	const shot = new Set(paths.map(slugOf));
+	const listed = new Set(everyPath.map(slugOf));
 	const added = taken.filter((name) => !before.has(name));
-	const gone = [...before].filter(
-		(name) => !taken.includes(name) && (full || slugs.some((slug) => new RegExp(`^${slug}-\\d+\\.`).test(name))),
-	);
+	const gone = [...before].filter((name) => {
+		const page = pageOf(name);
+
+		return shot.has(page) ? !taken.includes(name) : positionals.length === 0 && !listed.has(page);
+	});
+	const shotHashes = Object.fromEntries(paths.map((path) => [path, hashes[path]]));
+
+	writeFileSync(join(current, "run.json"), JSON.stringify({ hashes: shotHashes, gone }));
+
 	const changed = await compare(
 		browser,
 		taken.filter((name) => before.has(name)),
@@ -377,12 +390,21 @@ async function run(browser, base) {
 
 	writeReport({ changed, added, gone });
 
+	// A page that still looks as accepted needn't run again until its sources change
+	const differing = new Set([...changed.map(({ name }) => name), ...added, ...gone].map(pageOf));
+	const matching = Object.entries(shotHashes).filter(([path]) => !differing.has(slugOf(path)));
+
+	mkdirSync(root, { recursive: true });
+	writeFileSync(sources, JSON.stringify({ ...known, ...Object.fromEntries(matching) }));
+
 	for (const { name, ratio, resized } of changed) {
 		console.log(`${(resized ? "resized" : share(ratio)).padStart(7)}  ${name}`);
 	}
 
+	const skipped = positionals.length > 0 || values.all ? "" : ", the rest unchanged since they were accepted";
+
 	console.log(
-		`\n${taken.length} screenshots: ${changed.length} changed, ${added.length} new, ${gone.length} gone. Each change side by side in ${changes}, all in ${report}`,
+		`\n${paths.length} of ${everyPath.length} pages ran${skipped}. ${taken.length} screenshots: ${changed.length} changed, ${added.length} new, ${gone.length} gone. Each change side by side in ${changes}, all in ${report}`,
 	);
 
 	return changed.length + gone.length > 0 ? 1 : 0;

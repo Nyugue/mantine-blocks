@@ -9,15 +9,14 @@ import {
 	Loader,
 	type StylesApiProps,
 	Text,
-	Tooltip,
 	UnstyledButton,
 	useCombobox,
 	useProps,
 	useStyles,
 } from "@mantine/core";
-import { useMergedRef, useUncontrolled } from "@mantine/hooks";
+import { useUncontrolled } from "@mantine/hooks";
 import { IconCheck, IconPlus, IconSelector, IconStack2 } from "@tabler/icons-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { createValue, EntityAvatar, type EntityOption, EntityOptionBody } from "../../shared/entitySearch";
@@ -39,8 +38,6 @@ export interface TenantSwitcherProps
 	withAll?: boolean;
 	/** Adds an entry at the end of the list that runs it, such as opening a form to create a tenant */
 	onCreate?: () => void;
-	/** Shows the avatar only, as `AppFrame` does while its sidebar is collapsed */
-	collapsed?: boolean;
 	/** Adds a search box over the list @default true */
 	searchable?: boolean;
 	/** Names the switcher and its list of tenants for screen readers @default "Tenants" */
@@ -101,7 +98,6 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		onChange,
 		withAll,
 		onCreate,
-		collapsed,
 		searchable,
 		label,
 		allLabel,
@@ -139,9 +135,6 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	const [search, setSearch] = useState("");
 	const [opened, setOpened] = useState(false);
 
-	const buttonRef = useRef<HTMLButtonElement>(null);
-
-	const mergedRef = useMergedRef(ref, buttonRef);
 	const { pending, failure, key: picked, run, clearFailure } = useAsyncAction<string>(errorMessage);
 
 	const close = () => {
@@ -199,21 +192,9 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 		<Avatar radius="sm">{withAll && <IconStack2 aria-hidden />}</Avatar>
 	);
 
-	const target = collapsed ? (
+	const target = (
 		<UnstyledButton
-			ref={mergedRef}
-			display="flex"
-			mx="auto"
-			aria-label={name}
-			onClick={() => combobox.toggleDropdown()}
-			{...getStyles("root")}
-			{...others}
-		>
-			{avatar}
-		</UnstyledButton>
-	) : (
-		<UnstyledButton
-			ref={mergedRef}
+			ref={ref}
 			w="100%"
 			p="xs"
 			aria-label={label}
@@ -241,63 +222,60 @@ export const TenantSwitcher = factory<TenantSwitcherFactory>((_props) => {
 	);
 
 	return (
-		<>
-			<Combobox
-				store={combobox}
-				position={collapsed ? "right-start" : "bottom-start"}
-				width="max-content"
-				middlewares={collapsed ? undefined : atLeastTarget}
-				onOptionSubmit={pick}
-			>
-				<Combobox.Target targetType="button">{target}</Combobox.Target>
-				<Combobox.Dropdown miw={collapsed ? "var(--blocks-popover-width)" : undefined}>
-					{searchable && (
-						<Combobox.Search
-							value={search}
-							placeholder={searchPlaceholder}
-							aria-label={searchPlaceholder}
-							onChange={(event) => {
-								const next = event.currentTarget.value;
+		<Combobox
+			store={combobox}
+			position="bottom-start"
+			width="max-content"
+			middlewares={atLeastTarget}
+			onOptionSubmit={pick}
+		>
+			<Combobox.Target targetType="button">{target}</Combobox.Target>
+			<Combobox.Dropdown>
+				{searchable && (
+					<Combobox.Search
+						value={search}
+						placeholder={searchPlaceholder}
+						aria-label={searchPlaceholder}
+						onChange={(event) => {
+							const next = event.currentTarget.value;
 
-								flushSync(() => setSearch(next));
-								combobox.selectFirstOption();
-							}}
-						/>
-					)}
-					{failure && (
-						<Text size="detail" c="danger" role="alert" px="xs" py="xs" {...getStyles("error")}>
-							{failure}
-						</Text>
-					)}
-					<Combobox.Options aria-label={label} mah="var(--blocks-scroll-height)" style={{ overflowY: "auto" }}>
-						{withAll &&
-							words === "" &&
-							option(
-								all,
-								tenant === null,
-								<Avatar radius="sm">
-									<IconStack2 aria-hidden />
-								</Avatar>,
-								allLabel,
-							)}
-						{matching.map((entry) =>
-							option(entry.id, entry.id === tenant, <EntityAvatar entity={entry} radius="sm" />, entry.name, entry),
+							flushSync(() => setSearch(next));
+							combobox.selectFirstOption();
+						}}
+					/>
+				)}
+				{failure && (
+					<Text size="detail" c="danger" role="alert" px="xs" py="xs" {...getStyles("error")}>
+						{failure}
+					</Text>
+				)}
+				<Combobox.Options aria-label={label} mah="var(--blocks-scroll-height)" style={{ overflowY: "auto" }}>
+					{withAll &&
+						words === "" &&
+						option(
+							all,
+							tenant === null,
+							<Avatar radius="sm">
+								<IconStack2 aria-hidden />
+							</Avatar>,
+							allLabel,
 						)}
-						{matching.length === 0 && <Combobox.Empty>{nothingFoundLabel}</Combobox.Empty>}
-						{onCreate &&
-							option(
-								createValue,
-								false,
-								<Avatar radius="sm" variant="transparent">
-									<IconPlus aria-hidden />
-								</Avatar>,
-								createLabel,
-							)}
-					</Combobox.Options>
-				</Combobox.Dropdown>
-			</Combobox>
-			{collapsed && <Tooltip target={buttonRef} label={name} position="right" disabled={opened} />}
-		</>
+					{matching.map((entry) =>
+						option(entry.id, entry.id === tenant, <EntityAvatar entity={entry} radius="sm" />, entry.name, entry),
+					)}
+					{matching.length === 0 && <Combobox.Empty>{nothingFoundLabel}</Combobox.Empty>}
+					{onCreate &&
+						option(
+							createValue,
+							false,
+							<Avatar radius="sm" variant="transparent">
+								<IconPlus aria-hidden />
+							</Avatar>,
+							createLabel,
+						)}
+				</Combobox.Options>
+			</Combobox.Dropdown>
+		</Combobox>
 	);
 });
 

@@ -9,14 +9,14 @@
 	margin-bottom: calc(var(--mantine-spacing-xs) / 2);
 	font-size: var(--mantine-font-size-section-label);
 	line-height: var(--mantine-line-height-section-label);
+	color: var(--mantine-color-dimmed);
+	font-weight: 500;
 }
 
 .sectionLabel[data-collapsible] {
 	display: flex;
 	align-items: center;
 	gap: calc(var(--mantine-spacing-xs) / 2);
-	color: var(--mantine-color-dimmed);
-	font-weight: 500;
 	border-radius: var(--mantine-radius-default);
 
 	@mixin hover {
@@ -103,22 +103,38 @@
 	}
 }
 
-.rail {
-	--nl-padding-y: var(--mantine-spacing-xs);
+/* The full sidebar cut to its icons, each part in its place, so nothing moves as the rail opens */
+.root[data-rail] {
+	& .link {
+		overflow-x: clip;
+	}
 
-	justify-content: center;
-	padding-inline: 0;
-}
+	& .label,
+	& .link [data-position="right"] {
+		opacity: 0;
+	}
 
-.railSection {
-	margin-inline-end: 0;
-}
+	& .children {
+		visibility: hidden;
+	}
 
-.hidden {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	& .more {
+		display: none;
+	}
+
+	/* A line stands for the label */
+	& .sectionLabel {
+		position: relative;
+		overflow: hidden;
+		white-space: nowrap;
+		color: transparent;
+
+		&::before {
+			content: "";
+			position: absolute;
+			inset-inline: 0;
+			top: 50%;
+			border-top: 1px solid var(--mantine-color-default-border);
+		}
+	}
 }
