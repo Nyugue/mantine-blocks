@@ -12,6 +12,11 @@ pre-commit:
       glob: "packages/{mantine-blocks,mantine-saas-kit}/src/**/*.{ts,tsx}"
       run: node scripts/docgen.mjs --stage
 
+commit-msg:
+  commands:
+    emoji:
+      run: node scripts/commit-message.mjs {1}
+
 pre-push:
   commands:
     check:

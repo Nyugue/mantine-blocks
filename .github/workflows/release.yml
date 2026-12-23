@@ -24,3 +24,25 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
       - run: pnpm verify
       - run: pnpm -r stage publish --no-git-checks --tag ${{ github.event.release.prerelease && 'next' || 'latest' }}
+
+  notes:
+    if: github.event.release.body == ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          pnpm exec git-cliff --current --offline --output notes.md
+          gh release edit "$TAG" --notes-file notes.md
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}

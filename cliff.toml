@@ -1,0 +1,26 @@
+# Release notes from the emoji each commit starts with, which scripts/commit-message.mjs checks. An emoji in no group here stays out of the notes.
+[changelog]
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits | unique(attribute="message") %}
+- {{ commit.message | split(pat="\n") | first | trim }}\
+{% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = false
+filter_unconventional = false
+commit_preprocessors = [{ pattern = '^([^\x00-\x7F]+)\s*', replace = "${1} " }]
+# The numbers order the sections
+commit_parsers = [
+	{ message = '^💥', group = "<!-- 0 -->Breaking changes" },
+	{ message = '^✨', group = "<!-- 1 -->Added" },
+	{ message = '^(🐛|🩹|🚑|🔒)', group = "<!-- 2 -->Fixed" },
+	{ message = '^⚡', group = "<!-- 3 -->Faster" },
+	{ message = '^(💄|💅|♿)', group = "<!-- 4 -->Design" },
+	{ message = '^(🗑|🔥)', group = "<!-- 5 -->Removed" },
+	{ message = '.*', skip = true },
+]
