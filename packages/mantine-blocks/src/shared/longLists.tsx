@@ -6,7 +6,7 @@ import { type ReactNode, useState } from "react";
 export const searchThreshold = 7;
 
 /** The height a long list scrolls within */
-export const listMaxHeight = "15rem";
+export const listMaxHeight = "var(--blocks-scroll-height)";
 
 /** The pills a multiple input shows before "+N" */
 export const maxDisplayedValues = 3;

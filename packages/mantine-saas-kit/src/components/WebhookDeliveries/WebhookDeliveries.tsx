@@ -86,6 +86,7 @@ export type WebhookDeliveriesFactory = Factory<{
 }>;
 
 const defaultProps = {
+	// eslint-disable-next-line blocks/no-local-design -- tall enough for a delivery's request and response, which the app changes with `mah` or `h`
 	mah: "30rem",
 	emptyDetail: "Pick a delivery to see what was sent and what came back",
 	statusNamespace: "delivery",

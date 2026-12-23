@@ -38,6 +38,7 @@ import {
 } from "@tabler/icons-react";
 import {
 	type DateLike,
+	formatNumber,
 	InfiniteFeed,
 	ListRow,
 	RelativeTime,
@@ -47,6 +48,7 @@ import {
 	type UserChipUser,
 	useAsyncAction,
 	useBlocksSettings,
+	useFormatSettings,
 	useUndoable,
 } from "mantine-blocks";
 import { type ReactNode, useOptimistic, useState } from "react";
@@ -104,8 +106,8 @@ export interface NotificationInboxProps
 	onMarkAllRead?: () => unknown;
 	/** Opens a notification beside the list, under its title, which links to its `href`, and its actions, and marks it read; in a narrow container it takes the list's place. Return what it's about, such as its record, or nothing to show its `body`. Give the inbox a height, such as `h`, for the two to scroll apart. */
 	renderDetails?: (notification: InboxNotification) => ReactNode;
-	/** The unread filter's label while some are unread, from their count @default (count) => `${count} unread` */
-	unreadCountLabel?: (count: number) => string;
+	/** The unread filter's label while some are unread, from their count @default (count, formatted) => `${formatted} unread` */
+	unreadCountLabel?: (count: number, formatted: string) => string;
 	/** Says an archive is done, beside its Undo button, given `onUnarchive` @default "Notification archived" */
 	archivedMessage?: ReactNode;
 	/** @default "Undo" */
@@ -168,7 +170,7 @@ const defaultProps = {
 	emptyTitle: "No notifications yet",
 	emptyDescription: "What needs your attention lands here.",
 	noUnreadTitle: "You're all caught up",
-	unreadCountLabel: (count: number) => `${count} unread`,
+	unreadCountLabel: (_count: number, formatted: string) => `${formatted} unread`,
 	archivedMessage: "Notification archived",
 	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
@@ -520,6 +522,7 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 	});
 	const [openedId, setOpenedId] = useState<SplitViewValue>(null);
 
+	const [{ locale }] = useFormatSettings();
 	const readAll = useAsyncAction(errorMessage);
 	const reading = useAsyncAction(errorMessage);
 	const undoable = useUndoable({ undoLabel, errorMessage });
@@ -587,7 +590,9 @@ export const NotificationInbox = factory<NotificationInboxFactory>((_props) => {
 			<Tabs value={shown} onChange={(value) => value && setShown(value as NotificationInboxFilter)}>
 				<Tabs.List aria-label={filterLabel}>
 					<Tabs.Tab value="all">{allLabel}</Tabs.Tab>
-					<Tabs.Tab value="unread">{unreadCount > 0 ? unreadCountLabel(unreadCount) : unreadLabel}</Tabs.Tab>
+					<Tabs.Tab value="unread">
+						{unreadCount > 0 ? unreadCountLabel(unreadCount, formatNumber(unreadCount, { locale })) : unreadLabel}
+					</Tabs.Tab>
 				</Tabs.List>
 			</Tabs>
 			{onMarkAllRead && (

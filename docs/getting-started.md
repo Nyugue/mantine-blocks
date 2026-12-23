@@ -89,17 +89,12 @@ Besides Mantine's provider props, `BlocksProvider` takes the theme options and t
 
 ### Links
 
-`linkComponent` gets the link's `href`, its children and Mantine's props, so your router's link fits behind a small adapter:
+`linkComponent` gets the link's address as both `href` and `to`, with its children and Mantine's props, so your router's `Link` fits as it is:
 
 ```tsx
-import type { ComponentProps } from "react";
 import { Link } from "react-router";
 
-function RouterLink({ href = "", ...others }: ComponentProps<"a">) {
-	return <Link to={href} {...others} />;
-}
-
-<BlocksProvider linkComponent={RouterLink}>{/* Your app */}</BlocksProvider>;
+<BlocksProvider linkComponent={Link}>{/* Your app */}</BlocksProvider>;
 ```
 
 These blocks render their links through it:
@@ -155,11 +150,12 @@ Blocks keep their shared state in stores, and `stores` swaps any of them for one
 | Store           | Holds                                                                                                                     |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `preferences`   | What blocks remember for a user, by key: saved views, column layouts, the sidebar, and the theme and formats once changed |
+| `favorites`     | The pages the user starred, which the sidebar lists, from `createFavoritesStore`                                          |
 | `notifications` | The toasts that `notifications.show` adds, from `createNotificationsStore`                                                |
 | `actions`       | What the command palette lists, from `createActionStore`                                                                  |
 | `shortcuts`     | What the shortcuts dialog lists, from `createShortcutStore`                                                               |
 
-Without a `preferences` store, blocks keep them in the browser's local storage. To keep them on your backend, fill a store when the user loads and save it when it changes:
+Without a `preferences` or `favorites` store, blocks keep them in the browser's local storage. To keep them on your backend, fill a store when the user loads and save it when it changes:
 
 ```tsx
 import { BlocksProvider, createPreferencesStore } from "mantine-blocks";

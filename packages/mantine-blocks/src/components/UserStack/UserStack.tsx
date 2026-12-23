@@ -38,6 +38,7 @@ export type UserStackFactory = Factory<{
 const defaultProps = {
 	max: 3,
 	size: "sm",
+	// eslint-disable-next-line blocks/no-local-design -- the avatars overlap by a sliver, so each face shows
 	spacing: 4,
 	moreLabel: (_: number, formatted: string) => `And ${formatted} more`,
 } satisfies Partial<UserStackProps>;

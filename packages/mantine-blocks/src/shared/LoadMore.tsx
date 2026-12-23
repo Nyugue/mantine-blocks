@@ -41,19 +41,19 @@ export function LoadMore({
 
 	const loadMore = () => onLoadMore && run(onLoadMore);
 
-	const loadAtEnd = useEffectEvent(() => {
-		if (canLoad && !manual && !failure && loadedAt.current !== itemCount) {
-			loadedAt.current = itemCount;
+	const loadAtEnd = useEffectEvent((count: number) => {
+		if (canLoad && !manual && !failure && loadedAt.current !== count) {
+			loadedAt.current = count;
 			loadMore();
 		}
 	});
 
-	// Loads when the end comes into view, then again once the last load has finished and brought its items
+	// Loads when the end comes into view, then again once the last load has finished and brought its items while the end is still in view
 	useEffect(() => {
-		if (atEnd) {
-			loadAtEnd();
+		if (atEnd && !pending) {
+			loadAtEnd(itemCount);
 		}
-	}, [atEnd]);
+	}, [atEnd, pending, itemCount]);
 
 	const content = () => {
 		if (pending) {

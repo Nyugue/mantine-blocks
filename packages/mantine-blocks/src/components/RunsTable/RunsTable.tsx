@@ -58,8 +58,13 @@ export type RunsTableProps = Omit<RecordTableProps<Run>, "columns" | "records" |
 	statusLabel?: string;
 	/** @default "Attempt" */
 	attemptLabel?: string;
-	/** A run's attempt out of the most it gets, both formatted @default (attempt, maxAttempts) => `${attempt} / ${maxAttempts}` */
-	attemptOfLabel?: (attempt: string, maxAttempts: string) => string;
+	/** A run's attempt out of the most it gets @default (attempt, maxAttempts, formattedAttempt, formattedMaxAttempts) => `${formattedAttempt} / ${formattedMaxAttempts}` */
+	attemptOfLabel?: (
+		attempt: number,
+		maxAttempts: number,
+		formattedAttempt: string,
+		formattedMaxAttempts: string,
+	) => string;
 	/** @default "Started" */
 	startedLabel?: string;
 	/** @default "Duration" */
@@ -87,7 +92,8 @@ const defaultProps = {
 	nameLabel: "Run",
 	statusLabel: "Status",
 	attemptLabel: "Attempt",
-	attemptOfLabel: (attempt: string, maxAttempts: string) => `${attempt} / ${maxAttempts}`,
+	attemptOfLabel: (_attempt: number, _maxAttempts: number, formattedAttempt: string, formattedMaxAttempts: string) =>
+		`${formattedAttempt} / ${formattedMaxAttempts}`,
 	startedLabel: "Started",
 	durationLabel: "Duration",
 	downloadLabel: (name: string) => `Download ${name}`,
@@ -207,6 +213,8 @@ export const RunsTable = factory<RunsTableFactory>((_props) => {
 								{run.maxAttempts === undefined
 									? formatNumber(run.attempt, { locale })
 									: attemptOfLabel(
+											run.attempt ?? 1,
+											run.maxAttempts,
 											formatNumber(run.attempt ?? 1, { locale }),
 											formatNumber(run.maxAttempts, { locale }),
 										)}

@@ -44,7 +44,7 @@ export function Home() {
 					members.length > 0 && (
 						<Stack key={group ?? ""} gap="xs">
 							{group && <Title order={2}>{translate(group, { _: group })}</Title>}
-							<SimpleGrid type="container" cols={{ base: 1, "30em": 2, "50em": 3, "70em": 4 }}>
+							<SimpleGrid type="container" cols={{ base: 1, "36em": 2, "48em": 3, "75em": 4 }}>
 								{members.map(({ name }) => (
 									<ResourceCount key={name} resource={name} icon={iconOf(name)} />
 								))}

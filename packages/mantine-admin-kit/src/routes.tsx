@@ -1,6 +1,7 @@
 import {
 	type CreatePathParams,
 	type Identifier,
+	type RedirectionSideEffect,
 	Resource,
 	ResourceContextProvider,
 	type ResourceProps,
@@ -40,6 +41,18 @@ export const toRecord =
 
 		return page === "edit" ? `${record}/edit` : record;
 	};
+
+export function recordRedirect(redirect: RedirectionSideEffect | undefined) {
+	if (redirect === "show") {
+		return toRecord("show");
+	}
+
+	if (redirect === "edit") {
+		return toRecord("edit");
+	}
+
+	return redirect;
+}
 
 /** Moves a link that ra-core made to a record, such as a reference's, to the kit's address for it */
 export function useRecordLink() {

@@ -189,7 +189,10 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 						{...planChangeSummaryProps}
 						{...chosen.summary}
 						currency={currency}
-						{...getStyles("summary")}
+						{...getStyles("summary", {
+							className: planChangeSummaryProps?.className,
+							style: planChangeSummaryProps?.style,
+						})}
 					/>
 				) : (
 					<PricingTable
@@ -203,7 +206,7 @@ export const ChangePlan = factory<ChangePlanFactory>((_props) => {
 						currency={currency}
 						onSelect={pick}
 						errorMessage={errorMessage}
-						{...getStyles("plans")}
+						{...getStyles("plans", { className: pricingTableProps?.className, style: pricingTableProps?.style })}
 					/>
 				)}
 

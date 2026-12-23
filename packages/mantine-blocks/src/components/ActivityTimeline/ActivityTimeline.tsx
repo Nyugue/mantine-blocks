@@ -95,18 +95,14 @@ function ChangeValue({ value, render }: { value: unknown; render?: (value: unkno
 }
 
 function ChangeList({
-	changes,
-	fields,
+	rows,
 	...others
 }: {
-	changes: DiffChange[];
-	fields?: FieldDefinition[];
+	rows: ReturnType<typeof useChangeRows>;
 	id: string;
 	className: string;
 	style: CSSProperties;
 }) {
-	const rows = useChangeRows(changes, fields);
-
 	return (
 		<DataList gap="xs" {...others}>
 			{rows.map((row) => (
@@ -143,8 +139,9 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 	const listId = useId();
 
 	const [{ locale }] = useFormatSettings();
+	const rows = useChangeRows(item.changes ?? [], fields);
 
-	const count = item.changes?.length ?? 0;
+	const count = rows.length;
 	const formatted = formatNumber(count, { locale });
 
 	return (
@@ -173,9 +170,9 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 					</Button>
 				)}
 			</Text>
-			{item.changes && count > 0 && (
+			{count > 0 && (
 				<Collapse expanded={opened}>
-					<ChangeList id={listId} changes={item.changes} fields={fields} {...getStyles("changeList")} />
+					<ChangeList id={listId} rows={rows} {...getStyles("changeList")} />
 				</Collapse>
 			)}
 			{item.body && <Text {...getStyles("body")}>{item.body}</Text>}

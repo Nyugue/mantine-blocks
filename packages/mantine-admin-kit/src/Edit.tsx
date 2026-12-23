@@ -15,7 +15,7 @@ import { PageFavorite } from "./favorites";
 import { useListLink, useRecordActions } from "./pageActions";
 import { useRecordPage } from "./recent";
 import { useSaved } from "./resourceActions";
-import { toRecord } from "./routes";
+import { recordRedirect, toRecord } from "./routes";
 import { PageSkeleton } from "./Show";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
@@ -41,7 +41,7 @@ export function Edit<RecordType extends RaRecord = any>({
 }: EditProps<RecordType>) {
 	const { hasShow } = useResourceDefinition(props);
 	const resource = useResourceContext(props) ?? "";
-	const target = redirect ?? (hasShow ? toRecord("show") : "list");
+	const target = recordRedirect(redirect) ?? (hasShow ? toRecord("show") : "list");
 	const onSuccess = useSaved(resource, "updated", target, mutationMode);
 
 	return (

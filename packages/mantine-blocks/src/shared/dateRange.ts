@@ -3,9 +3,9 @@ import { type DateStringValue, useDatesContext } from "@mantine/dates";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat.js";
 import localizedFormat from "dayjs/plugin/localizedFormat.js";
-import { useState } from "react";
 import { type DateRange, isSameDateRange, resolveDateRange } from "../core/dateRange";
 import type { DateFormat } from "../core/format";
+import { useNow } from "../hooks/useNow";
 import { useFormatSettings } from "../theme/BlocksProvider";
 
 dayjs.extend(localizedFormat);
@@ -49,13 +49,21 @@ export function useDateRangePresets(presets: DateRangePreset[] | undefined) {
 	return useProps("DateRangePicker", { presets: defaultPresets }, { presets }).presets;
 }
 
+/** The range's dates. One relative to now is `null` until the clock is read after mount, so the server and the browser render the same days. */
 export function useResolvedDateRange(range: DateRange | null | undefined) {
-	const [now] = useState(() => Date.now());
-
+	const now = useNow();
 	const [{ timeZone }] = useFormatSettings();
 	const { getFirstDayOfWeek } = useDatesContext();
 
-	return range ? resolveDateRange(range, { now, timeZone, firstDayOfWeek: getFirstDayOfWeek() }) : {};
+	if (!range) {
+		return {};
+	}
+
+	if (now === null) {
+		return "from" in range || "to" in range ? range : null;
+	}
+
+	return resolveDateRange(range, { now, timeZone, firstDayOfWeek: getFirstDayOfWeek() });
 }
 
 function formatDates(
@@ -89,7 +97,7 @@ export function useDateRangeText(
 	labels: Required<OpenRangeLabels>,
 ) {
 	const [{ locale }] = useFormatSettings();
-	const { from, to } = useResolvedDateRange(range);
+	const { from, to } = useResolvedDateRange(range) ?? {};
 
 	return (
 		(range && presets.find((preset) => isSameDateRange(preset.value, range))?.label) ||

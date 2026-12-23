@@ -15,9 +15,10 @@ import {
 } from "@mantine/core";
 import { IconCircleCheckFilled, IconCircleDashed } from "@tabler/icons-react";
 import type { ElementType, ReactNode } from "react";
+import { formatNumber } from "../../core/format";
 import { useAsyncAction } from "../../shared/asyncAction";
 import { linkRoot } from "../../shared/linkRoot";
-import { useBlocksSettings } from "../../theme/BlocksProvider";
+import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import { ListRow } from "../ListRow/ListRow";
 import { Panel, type PanelProps } from "../Panel/Panel";
 import classes from "./OnboardingChecklist.module.css";
@@ -52,8 +53,8 @@ export interface OnboardingChecklistProps
 	onDismiss?: () => unknown;
 	/** Shown over the steps once all of them are done. Without it, the checklist renders nothing then. */
 	completedMessage?: ReactNode;
-	/** Beside the bar, from the steps done and their number @default (done, total) => `${done} of ${total} done` */
-	progressLabel?: (done: number, total: number) => string;
+	/** Beside the bar, from the steps done and their number @default (done, total, formattedDone, formattedTotal) => `${formattedDone} of ${formattedTotal} done` */
+	progressLabel?: (done: number, total: number, formattedDone: string, formattedTotal: string) => string;
 	/** Names a done step's icon to screen readers @default "Done" */
 	doneLabel?: string;
 	/** Accessible name of the close button @default "Dismiss" */
@@ -70,7 +71,8 @@ export type OnboardingChecklistFactory = Factory<{
 
 const defaultProps = {
 	title: "Get started",
-	progressLabel: (done: number, total: number) => `${done} of ${total} done`,
+	progressLabel: (_done: number, _total: number, formattedDone: string, formattedTotal: string) =>
+		`${formattedDone} of ${formattedTotal} done`,
 	doneLabel: "Done",
 	dismissLabel: "Dismiss",
 	errorMessage: "That didn't work. Try again.",
@@ -134,11 +136,12 @@ export const OnboardingChecklist = factory<OnboardingChecklistFactory>((_props) 
 	});
 
 	const { linkComponent } = useBlocksSettings();
+	const [{ locale }] = useFormatSettings();
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 
 	const total = steps.length;
 	const done = steps.filter((step) => step.done).length;
-	const progress = progressLabel(done, total);
+	const progress = progressLabel(done, total, formatNumber(done, { locale }), formatNumber(total, { locale }));
 	const complete = total > 0 && done === total;
 
 	if (complete && !completedMessage) {

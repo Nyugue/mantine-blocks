@@ -40,7 +40,7 @@ export const AdminPagesContext = createContext<AdminPages>({
 });
 
 export function DashboardPage({ definition }: { definition: DashboardDefinition }) {
-	const { name, label, icon: _, component: Component, ...props } = definition;
+	const { name, label, icon: _icon, group: _group, component: Component, ...props } = definition;
 
 	if (Component) {
 		return <Component />;

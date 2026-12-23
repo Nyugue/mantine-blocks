@@ -4,7 +4,7 @@ import { DataTable, type DataTableProps, ListStorageKeyContext } from "./DataTab
 import { listColumns, type ResourceDefinition, useDefinition, useDefinitionOf } from "./defineResource";
 import { useRecordPage } from "./pageActions";
 import { titleOf } from "./record";
-import { useCreatePath } from "./routes";
+import { toRecord, useCreatePath } from "./routes";
 
 export type ResourceTableProps = Omit<DataTableProps, "children"> & {
 	/** Fields of the definition it leaves out, such as the one that points at the page's record */
@@ -47,7 +47,8 @@ function DefinedTable({ omit = [], bulkActionButtons, ...props }: Omit<ResourceT
 	const titled = listed.find(({ field }) => field.name === title)?.field ?? listed[0]?.field;
 	const recordPath =
 		page && ((record: RaRecord) => createPath({ resource: definition.name, id: record.id, type: page }));
-	const onRowClick: DataTableProps["onRowClick"] = page && (({ record }) => redirect(page, definition.name, record.id));
+	const onRowClick: DataTableProps["onRowClick"] =
+		page && (({ record }) => redirect(toRecord(page), definition.name, record.id));
 	const columns = listed.map(({ field, hidden }) => (
 		<DataTable.Col
 			key={field.name}

@@ -241,7 +241,7 @@ export function formatElapsed(milliseconds: number | Empty, locale?: string) {
 		return formatUnits([["millisecond", Math.round(milliseconds)]], locale);
 	}
 
-	if (milliseconds < 10_000) {
+	if (milliseconds < 9_950) {
 		return formatUnits([["second", Math.round(milliseconds / 100) / 10]], locale, 1);
 	}
 

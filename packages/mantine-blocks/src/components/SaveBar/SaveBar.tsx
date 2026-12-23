@@ -5,7 +5,6 @@ import {
 	Button,
 	type Factory,
 	factory,
-	rem,
 	type StylesApiProps,
 	Text,
 	useProps,
@@ -117,7 +116,13 @@ export const SaveBar = factory<SaveBarFactory>((_props) => {
 					{saveLabel}
 				</Button>
 			</ActionBar>
-			<Box aria-hidden h={rem(80)} />
+			{/* Room under the form while the bar floats over its end: the bar's height and its distance from the bottom */}
+			{opened && (
+				<Box
+					aria-hidden
+					h="calc(var(--blocks-control-height) + 2 * var(--mantine-spacing-xs) + var(--mantine-spacing-xl))"
+				/>
+			)}
 			{!saving && leaveModal}
 		</>
 	);

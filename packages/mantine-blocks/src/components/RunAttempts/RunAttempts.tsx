@@ -50,7 +50,9 @@ export type RunAttemptsFactory = Factory<{
 
 const defaultProps = {
 	statusNamespace: "run",
+	// eslint-disable-next-line blocks/no-local-design -- a run's attempts are a compact list under its status, smaller than the theme's timeline
 	bulletSize: 14,
+	// eslint-disable-next-line blocks/no-local-design -- as above
 	lineWidth: 2,
 	attemptTitle: (_number: number, formattedNumber: string) => `Attempt ${formattedNumber}`,
 } satisfies Partial<RunAttemptsProps>;

@@ -40,8 +40,7 @@ import classes from "./SidebarNav.module.css";
 export interface SidebarNavAction {
 	label: string;
 	icon?: ReactNode;
-	/** May be async */
-	run: () => unknown;
+	run: () => void;
 }
 
 export interface SidebarNavItem {

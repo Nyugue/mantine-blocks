@@ -341,7 +341,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 					{stats.length > 0 && (
 						<SimpleGrid
 							type="container"
-							cols={{ base: 1, "30rem": 2, "50rem": Math.min(stats.length, 4) }}
+							cols={{ base: 1, "36em": 2, "48em": Math.min(stats.length, 4) }}
 							{...statsProps}
 							{...getStyles("stats", { className: statsProps?.className, style: statsProps?.style })}
 						>
@@ -354,7 +354,7 @@ export const Dashboard = factory<DashboardFactory>((_props) => {
 					{charts.length > 0 && (
 						<SimpleGrid
 							type="container"
-							cols={{ base: 1, "36rem": Math.min(charts.length, 2) }}
+							cols={{ base: 1, "36em": Math.min(charts.length, 2) }}
 							{...chartsProps}
 							{...getStyles("charts", { className: chartsProps?.className, style: chartsProps?.style })}
 						>

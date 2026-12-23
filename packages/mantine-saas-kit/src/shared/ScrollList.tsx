@@ -13,7 +13,7 @@ export function ScrollList({ gap, listProps, children, ...others }: ScrollListPr
 		<ScrollArea.Autosize
 			scrollbars="y"
 			offsetScrollbars="present"
-			m={-4}
+			m="calc(var(--mantine-spacing-xs) / -2)"
 			style={{ "--scrollarea-content-min-width": "0" } as CSSProperties}
 			{...others}
 		>

@@ -42,7 +42,7 @@ export type WorkspacePickerStylesNames =
 export interface WorkspacePickerProps
 	extends BoxProps,
 		StylesApiProps<WorkspacePickerFactory>,
-		ElementProps<"form", "onSubmit" | "title" | "name"> {
+		ElementProps<"div", "title" | "onSubmit"> {
 	/** The workspaces the user belongs to, each a row */
 	workspaces: Workspace[];
 	/** Opens the picked workspace's id. It may be async: its row shows a loader, the others wait, and the card shows the error if it throws. */
@@ -76,7 +76,7 @@ export interface WorkspacePickerProps
 
 export type WorkspacePickerFactory = Factory<{
 	props: WorkspacePickerProps;
-	ref: HTMLFormElement;
+	ref: HTMLDivElement;
 	stylesNames: WorkspacePickerStylesNames;
 }>;
 
@@ -195,7 +195,7 @@ export const WorkspacePicker = factory<WorkspacePickerFactory>((_props) => {
 					/>
 				)}
 
-				{search.matches.length === 0 && (
+				{search.searching && search.matches.length === 0 && (
 					<Text c="dimmed" ta="center" py="xs">
 						{nothingFoundLabel}
 					</Text>

@@ -51,7 +51,7 @@
 
 	/* A finger needs a taller row than a pointer */
 	@media (pointer: coarse) {
-		--nl-padding-y: var(--mantine-spacing-xs);
+		--nl-padding-y: var(--mantine-spacing-sm);
 	}
 
 	& [data-position="left"] svg {

@@ -157,6 +157,7 @@ export function CheckMatrix<R extends Row, C extends Item>({
 					value={column.value}
 					onChange={setPickedColumn}
 					allowDeselect={false}
+					// eslint-disable-next-line blocks/no-local-design -- as wide as its longest option, as `RowSelect` is
 					w={`calc(min(${longest}ch + ${anyLocked ? 4.25 : 2.5}rem, 50cqi))`}
 					comboboxProps={{ width: "max-content", position: "bottom-end" }}
 					leftSection={
@@ -266,6 +267,7 @@ export function CheckMatrix<R extends Row, C extends Item>({
 			{layout === "scroll" ? (
 				<Table.ScrollContainer
 					type="native"
+					// eslint-disable-next-line blocks/no-local-design -- each column keeps its width, and the matrix scrolls sideways past them
 					minWidth={`${labelWidth + columns.length * columnWidth}rem`}
 					// eslint-disable-next-line blocks/no-local-design -- a matrix taller than the window scrolls in it, so its header and labels stay in view
 					maxHeight="75dvh"

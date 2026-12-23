@@ -83,7 +83,7 @@ export interface GroupRoleMappingProps
 	/** @default "Pick a group" */
 	groupPlaceholder?: string;
 	/** Shown when a search, of the list or of the groups to map, matches no group @default "No group found" */
-	nothingFoundMessage?: ReactNode;
+	nothingFoundLabel?: string;
 	/** @default "Role" */
 	roleLabel?: string;
 	/** @default "Pick a role" */
@@ -108,7 +108,7 @@ const defaultProps = {
 	removeConsequence: "At the next sync, its people lose this role unless another group gives it to them.",
 	groupLabel: "Group",
 	groupPlaceholder: "Pick a group",
-	nothingFoundMessage: "No group found",
+	nothingFoundLabel: "No group found",
 	roleLabel: "Role",
 	rolePlaceholder: "Pick a role",
 	addLabel: "Map group",
@@ -229,7 +229,7 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 		removeConsequence,
 		groupLabel,
 		groupPlaceholder,
-		nothingFoundMessage,
+		nothingFoundLabel,
 		roleLabel,
 		rolePlaceholder,
 		addLabel,
@@ -320,7 +320,7 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 									value={group}
 									onChange={setPickedGroup}
 									searchable
-									nothingFoundMessage={nothingFoundMessage}
+									nothingFoundMessage={nothingFoundLabel}
 									readOnly={adding.pending}
 									error={adding.failure}
 								/>
@@ -362,7 +362,7 @@ export const GroupRoleMapping = factory<GroupRoleMappingFactory>((_props) => {
 					withBorder={withBorder}
 					empty={
 						search.matches.length === 0 && (
-							<EmptyState description={shown.length === 0 ? emptyLabel : nothingFoundMessage} {...getStyles("empty")} />
+							<EmptyState description={shown.length === 0 ? emptyLabel : nothingFoundLabel} {...getStyles("empty")} />
 						)
 					}
 					{...getStyles("list")}

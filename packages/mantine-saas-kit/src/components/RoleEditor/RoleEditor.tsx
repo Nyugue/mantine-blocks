@@ -288,7 +288,7 @@ export const RoleEditor = factory<RoleEditorFactory>((_props) => {
 							{search.searchable && (
 								<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} />
 							)}
-							{search.matches.length === 0 ? (
+							{search.searching && search.matches.length === 0 ? (
 								<Text c="dimmed" py="xs">
 									{nothingFoundLabel}
 								</Text>

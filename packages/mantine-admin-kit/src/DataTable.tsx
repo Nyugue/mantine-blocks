@@ -156,13 +156,13 @@ export function DataTable<RecordType extends RaRecord = any>({
 					loadingLabel: translate("ra.page.loading"),
 				})}
 				{...(!infinite &&
-					known > smallestPage && {
+					known > Math.min(perPage, smallestPage) && {
 						totalRecords: known,
 						page,
 						onPageChange: setPage,
 						recordsPerPage: perPage,
 						onRecordsPerPageChange: setPerPage,
-						recordsPerPageOptions: pageSizes,
+						recordsPerPageOptions: [...new Set([...pageSizes, perPage])].toSorted((a, b) => a - b),
 						recordsPerPageLabel: translate("ra.navigation.page_rows_per_page"),
 						paginationText: ({ from, to, totalRecords }: { from: number; to: number; totalRecords: number }) =>
 							translate(partial ? "ra.navigation.partial_page_range_info" : "ra.navigation.page_range_info", {

@@ -23,7 +23,7 @@ export type InvoicesTableProps = TableBlockProps<Invoice> & {
 	onDownload?: (invoice: Invoice) => Promise<Blob> | Blob;
 	/** Colours come from `BlocksProvider`'s `statuses` under this name @default "invoice" */
 	statusNamespace?: string;
-	/** Shown in the status badges, by status @default the status in words */
+	/** Shown in the status badges, by status, over the defaults @default { paid: "Paid", due: "Due", overdue: "Overdue" } */
 	statusLabels?: Record<string, string>;
 	/** @default "Invoice" */
 	numberLabel?: string;
@@ -44,14 +44,13 @@ export type InvoicesTableFactory = Factory<{
 
 const defaultProps = {
 	statusNamespace: "invoice",
+	statusLabels: { paid: "Paid", due: "Due", overdue: "Overdue" } as Record<string, string>,
 	numberLabel: "Invoice",
 	dateLabel: "Date",
 	amountLabel: "Amount",
 	statusLabel: "Status",
 	downloadLabel: (number: string) => `Download ${number}`,
 } satisfies Partial<InvoicesTableProps>;
-
-const noLabels: Record<string, string> = {};
 
 export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 	"use memo";
@@ -60,7 +59,7 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 		invoices,
 		onDownload,
 		statusNamespace,
-		statusLabels = noLabels,
+		statusLabels,
 		numberLabel,
 		dateLabel,
 		amountLabel,
@@ -71,7 +70,7 @@ export const InvoicesTable = factory<InvoicesTableFactory>((_props) => {
 		...others
 	} = useProps("InvoicesTable", defaultProps, _props);
 
-	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
+	const statusOptions = Object.entries({ ...defaultProps.statusLabels, ...statusLabels }).map(([value, label]) => ({
 		value,
 		label,
 		color: saasStatuses.invoice[value as keyof typeof saasStatuses.invoice],

@@ -218,6 +218,8 @@ function ConfirmContent({
 			const [first] = fields;
 
 			form.reset();
+			setTyped("");
+			setReasonText("");
 
 			if (first) {
 				form.getInputNode(first.name)?.focus();

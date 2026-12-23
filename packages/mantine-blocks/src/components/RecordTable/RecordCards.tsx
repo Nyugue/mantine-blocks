@@ -217,8 +217,6 @@ export function RecordCards<Row>({
 					const id = idOf(record);
 					const header = groupHeader?.(record, index);
 					const expandable = rowExpansion && (rowExpansion.expandable?.({ record, index }) ?? true);
-					const controlled = rowExpansion?.expanded !== undefined;
-
 					const click = (event: MouseEvent) => {
 						if ((event.target as Element).closest(interactive)) {
 							return;
@@ -226,7 +224,7 @@ export function RecordCards<Row>({
 
 						onRowClick?.({ record, index, event });
 
-						if (expandable && !controlled) {
+						if (expandable) {
 							toggle(id);
 						}
 					};
@@ -240,7 +238,7 @@ export function RecordCards<Row>({
 									withBorder
 									p="sm"
 									className={classes.card}
-									mod={{ clickable: Boolean(onRowClick) || Boolean(expandable && !controlled) }}
+									mod={{ clickable: Boolean(onRowClick) || Boolean(expandable) }}
 									onClick={click}
 								>
 									<Group gap="sm" wrap="nowrap">

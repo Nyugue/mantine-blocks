@@ -310,6 +310,7 @@ export const MetricCard = factory<MetricCardFactory>((_props) => {
 						{value}
 						{change}
 					</Group>
+					{/* eslint-disable-next-line blocks/no-local-design -- a sparkline is a strip of a set height under the value, which the chart takes in pixels */}
 					<Skeleton visible={loading} h={sparklineHeight} {...getStyles("sparkline")}>
 						{Sparkline && Array.isArray(data) && (
 							<Sparkline data={data} metric={{ ...props, chartHeight: sparklineHeight }} />

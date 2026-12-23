@@ -4,8 +4,8 @@ import type { BulkAction } from "mantine-blocks";
 import {
 	type RaRecord,
 	type UseBulkDeleteControllerParams,
-	useBulkDeleteController,
 	useCanAccess,
+	useDeleteMany,
 	useGetMany,
 	useListContext,
 	useNotify,
@@ -17,34 +17,16 @@ import { type ResourceDefinition, useResourceName } from "./defineResource";
 import { useAllowedActions } from "./pageActions";
 import { isCommand, type ResourceCommand, useActionForm, useNotifyDone } from "./resourceActions";
 
-/** The Delete action of a `DataTable`'s `bulkActions`, empty when deleting isn't allowed. It asks first, unless given `mutationMode: "undoable"`, which offers to undo instead. */
+/** The Delete action of a `DataTable`'s `bulkActions`, empty when deleting isn't allowed. It asks first and its dialog waits for the server, unless given `mutationMode: "undoable"`, which offers to undo instead. */
 export function useBulkDeleteAction(params: UseBulkDeleteControllerParams = {}): BulkAction[] {
 	const resource = useResourceContext(params) ?? "";
 	const { data, selectedIds, onUnselectItems } = useListContext();
 	const notify = useNotify();
 	const notifyDone = useNotifyDone(resource);
+	const [deleteMany] = useDeleteMany();
 	const mutationMode = params.mutationMode ?? "pessimistic";
 	const undoable = mutationMode === "undoable";
-	const { handleDelete } = useBulkDeleteController({
-		...params,
-		mutationMode,
-		mutationOptions: {
-			onSuccess: () => {
-				if (undoable) {
-					notifyDone(
-						"deleted",
-						selectedIds.map((id) => data?.find((record) => record.id === id) ?? { id }),
-						params.successMessage,
-					);
-				} else if (params.successMessage) {
-					notify(params.successMessage, { type: "info", messageArgs: { smart_count: selectedIds.length } });
-				}
-
-				onUnselectItems(true);
-			},
-			...params.mutationOptions,
-		},
-	});
+	const { meta, ...mutationOptions } = params.mutationOptions ?? {};
 	const { canAccess } = useCanAccess({ action: "delete", resource });
 	const translate = useTranslate();
 	const resourceName = useResourceName();
@@ -69,7 +51,34 @@ export function useBulkDeleteAction(params: UseBulkDeleteControllerParams = {}):
 					smart_count: count,
 				}),
 			}),
-			run: handleDelete,
+			run: () =>
+				deleteMany(
+					resource,
+					{ ids: selectedIds, meta },
+					{
+						mutationMode,
+						// The dialog shows a failure, and an undoable delete has no dialog to wait in
+						returnPromise: !undoable,
+						onSuccess: () => {
+							if (undoable) {
+								notifyDone(
+									"deleted",
+									selectedIds.map((id) => data?.find((record) => record.id === id) ?? { id }),
+									params.successMessage,
+								);
+							} else if (params.successMessage) {
+								notify(params.successMessage, { type: "info", messageArgs: { smart_count: count } });
+							}
+
+							onUnselectItems(true);
+						},
+						...(undoable && {
+							onError: (error: unknown) =>
+								notify(error instanceof Error ? error.message : "ra.notification.http_error", { type: "error" }),
+						}),
+						...mutationOptions,
+					},
+				),
 		},
 	];
 }

@@ -28,19 +28,11 @@ export interface DetailPageProps
 			| "recordPosition"
 			| "previousHref"
 			| "nextHref"
-			| "order"
-			| "moreLabel"
-			| "tabsLabel"
-			| "undoLabel"
-			| "errorMessage"
-			| "previousLabel"
-			| "nextLabel"
-			| "positionLabel"
 		>,
 		StylesApiProps<DetailPageFactory>,
 		ElementProps<"div", "title" | "children"> {
-	/** Before the header's main action, as `PageHeader`'s `children` */
-	headerChildren?: ReactNode;
+	/** `PageHeader`'s other props, such as its labels, its title's `order` and its `children`, before its main action */
+	headerProps?: Partial<PageHeaderProps>;
 	/** The page, such as `Panel`s */
 	children?: ReactNode;
 	/** Beside the page, such as the record's `RecordDetails`, or under the header on a small screen */
@@ -68,15 +60,7 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 		recordPosition,
 		previousHref,
 		nextHref,
-		order,
-		moreLabel,
-		tabsLabel,
-		undoLabel,
-		errorMessage,
-		previousLabel,
-		nextLabel,
-		positionLabel,
-		headerChildren,
+		headerProps,
 		children,
 		aside,
 		classNames,
@@ -107,6 +91,7 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 	return (
 		<Stack gap="md" {...getStyles("root")} {...others}>
 			<PageHeader
+				{...headerProps}
 				title={title}
 				back={back}
 				status={status}
@@ -117,18 +102,8 @@ export const DetailPage = factory<DetailPageFactory>((_props) => {
 				recordPosition={recordPosition}
 				previousHref={previousHref}
 				nextHref={nextHref}
-				order={order}
-				moreLabel={moreLabel}
-				tabsLabel={tabsLabel}
-				undoLabel={undoLabel}
-				errorMessage={errorMessage}
-				previousLabel={previousLabel}
-				nextLabel={nextLabel}
-				positionLabel={positionLabel}
-				{...getStyles("header")}
-			>
-				{headerChildren}
-			</PageHeader>
+				{...getStyles("header", { className: headerProps?.className, style: headerProps?.style })}
+			/>
 
 			{/* Beside the page once the page is the theme's sm breakpoint wide, and first under the header before */}
 			<Grid type="container" {...getStyles("body")}>

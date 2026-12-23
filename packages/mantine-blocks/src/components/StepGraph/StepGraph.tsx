@@ -88,7 +88,9 @@ export type StepGraphFactory = Factory<{
 
 const defaultProps = {
 	direction: "down",
+	// eslint-disable-next-line blocks/no-local-design -- React Flow lays its nodes out in pixels
 	nodeSize: { width: 180, height: 56 },
+	// eslint-disable-next-line blocks/no-local-design -- React Flow draws in a box of a set height
 	h: 420,
 	withControls: true,
 	zoomInLabel: "Zoom in",

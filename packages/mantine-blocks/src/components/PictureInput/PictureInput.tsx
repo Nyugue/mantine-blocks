@@ -318,7 +318,10 @@ export const PictureInput = factory<PictureInputFactory>((_props) => {
 
 	const error = tooLarge ? tooLargeMessage : failure;
 	// Centres the pen on a round avatar's edge, where it meets the diagonal
-	const corner = cropShape === "circle" && radius === undefined ? "calc(14.6% - var(--ai-size) / 2)" : -4;
+	const corner =
+		cropShape === "circle" && radius === undefined
+			? "calc(14.6% - var(--ai-size) / 2)"
+			: "calc(var(--mantine-spacing-xs) / -2)";
 
 	return (
 		<Group gap="md" wrap="nowrap" {...getStyles("root")} {...others}>

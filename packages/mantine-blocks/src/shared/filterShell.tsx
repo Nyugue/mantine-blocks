@@ -244,7 +244,7 @@ function useCutTooltip(text: string) {
 	const hide = () => setOpened(false);
 
 	return {
-		tooltip: { label: text, opened, multiline: true, maw: 360, withArrow: true, style: { wordBreak: "break-word" } },
+		tooltip: { label: text, opened, multiline: true, withArrow: true, style: { wordBreak: "break-word" } },
 		handlers: { onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide },
 	} as const;
 }

@@ -98,7 +98,8 @@ export const DateRangePicker = factory<DateRangePickerFactory>((_props) => {
 	const months = useMatches({ base: 1, sm: 2 });
 	const { locale, firstDayOfWeek, weekendDays, labelSeparator } = useDatesContext();
 	const [{ dateFormat = "medium" }] = useFormatSettings();
-	const { from = null, to = null } = useResolvedDateRange(range);
+	const resolved = useResolvedDateRange(range);
+	const { from = null, to = null } = resolved ?? {};
 
 	const setDates = (nextFrom: DateStringValue | null, nextTo: DateStringValue | null) =>
 		setRange(nextFrom || nextTo ? { ...(nextFrom && { from: nextFrom }), ...(nextTo && { to: nextTo }) } : null);
@@ -160,7 +161,7 @@ export const DateRangePicker = factory<DateRangePickerFactory>((_props) => {
 
 					<DatesProvider settings={{ locale, firstDayOfWeek, weekendDays, labelSeparator, consistentWeeks: true }}>
 						<DatePicker
-							key={calendarKey}
+							key={resolved ? calendarKey : "resolving"}
 							type="range"
 							allowSingleDateInRange
 							numberOfColumns={months}

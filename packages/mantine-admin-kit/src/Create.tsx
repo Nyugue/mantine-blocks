@@ -11,7 +11,7 @@ import {
 import type { ReactNode } from "react";
 import { useListLink } from "./pageActions";
 import { useSaved } from "./resourceActions";
-import { toRecord } from "./routes";
+import { recordRedirect, toRecord } from "./routes";
 
 // biome-ignore lint/suspicious/noExplicitAny: ra-core's default record type
 export interface CreateProps<RecordType extends Omit<RaRecord, "id"> = any>
@@ -40,7 +40,7 @@ export function Create<RecordType extends Omit<RaRecord, "id"> = any>({
 	const { hasShow, hasEdit } = useResourceDefinition(props);
 	const resource = useResourceContext(props) ?? "";
 	const page = pageAfterSaving(hasShow, hasEdit);
-	const target = redirect ?? (page === "list" ? "list" : toRecord(page));
+	const target = recordRedirect(redirect) ?? (page === "list" ? "list" : toRecord(page));
 	const onSuccess = useSaved(resource, "created", target, props.mutationMode);
 
 	return (

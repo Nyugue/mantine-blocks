@@ -121,7 +121,7 @@ export const InlineEdit = genericFactory<InlineEditFactory>(<Value,>(_props: Inl
 	}, [editing]);
 
 	const open = () => {
-		setDraft(value);
+		setDraft(shown);
 		setFailure(null);
 		refocus.current = saveOnChange ? "open" : "input";
 		setEditing(true);

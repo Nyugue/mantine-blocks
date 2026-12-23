@@ -29,7 +29,7 @@ import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
 import { useRegisterActions } from "../../hooks/useActions";
 import { type Action, type ActionForm, asks, confirmProps } from "../../shared/actions";
-import { useAsyncAction } from "../../shared/asyncAction";
+import { useKeyedActions } from "../../shared/asyncAction";
 import { useColumnLayout } from "../../shared/columnLayout";
 import { displayColumn } from "../../shared/fieldColumn";
 import { useFieldTypes } from "../../shared/fieldTypes";
@@ -168,6 +168,7 @@ const defaultProps = {
 	withRowBorders: false,
 	highlightOnHover: true,
 	horizontalSpacing: "sm",
+	// eslint-disable-next-line blocks/no-local-design -- a row's checkbox fits the table's compact rows
 	selectionCheckboxProps: { size: "xs" },
 	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
@@ -177,6 +178,7 @@ const defaultProps = {
 	moreActionsLabel: "More actions",
 	undoLabel: "Undo",
 	errorMessage: "That didn't work. Try again.",
+	noRecordsText: "No records",
 	noMatchText: "Nothing matches these filters",
 	loadMoreLabel: "Load more",
 	loadingLabel: "Loading",
@@ -317,7 +319,7 @@ function RowDownload({ action, onStart, onSettle, onError, children }: RowDownlo
 interface RowMenuItemsProps {
 	actions: RowAction[];
 	onTrigger: (action: RowAction) => void;
-	onDownloadStart: () => void;
+	onDownloadStart: (action: RowAction) => void;
 	onDownloadSettle?: () => void;
 	onDownloadError: (action: RowAction, error: unknown) => void;
 }
@@ -329,7 +331,7 @@ function RowMenuItems({ actions, onTrigger, onDownloadStart, onDownloadSettle, o
 		<RowDownload
 			key={action.label}
 			action={action}
-			onStart={onDownloadStart}
+			onStart={() => onDownloadStart(action)}
 			onSettle={onDownloadSettle}
 			onError={(error) => onDownloadError(action, error)}
 		>
@@ -371,8 +373,8 @@ function RowActionsMenu({ label, pending, failure, onDownloadStart, ...items }: 
 				<Menu.Dropdown>
 					<RowMenuItems
 						{...items}
-						onDownloadStart={() => {
-							onDownloadStart();
+						onDownloadStart={(action) => {
+							onDownloadStart(action);
 							setDownloads((count) => count + 1);
 						}}
 						onDownloadSettle={() => setDownloads((count) => count - 1)}
@@ -461,7 +463,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 		width > 0 && width < Number(px(theme.breakpoints[breakpoint]));
 	const cards = Boolean(cardBreakpoint) && narrowerThan(cardBreakpoint || "sm");
 	const undoable = useUndoable({ undoLabel, errorMessage });
-	const { pending, failure, key: runKey, run, clearFailure } = useAsyncAction<string>(errorMessage);
+	const { pending, failures, run, clearFailure } = useKeyedActions(errorMessage);
 
 	const others = {
 		...given,
@@ -490,22 +492,23 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const folded = cards || counts.some((count) => count > inlineRowActions);
 
 	const keyOf = (record: Row, action: RowAction) => `${idOf(record)}:${action.label}`;
-	const pendingOf = (record: Row, action: RowAction) => pending && runKey === keyOf(record, action);
-	const failureOf = (record: Row, action: RowAction) => (runKey === keyOf(record, action) ? failure : null);
+	const pendingOf = (record: Row, action: RowAction) => pending.has(keyOf(record, action));
+	const failureOf = (record: Row, action: RowAction) => failures.get(keyOf(record, action)) ?? null;
+	const startDownload = (record: Row, action: RowAction) => clearFailure(keyOf(record, action));
 	const failDownload = (record: Row, action: RowAction, error: unknown) =>
-		run(() => Promise.reject(error), keyOf(record, action));
+		run(keyOf(record, action), () => Promise.reject(error));
 
 	const trigger = (record: Row, action: RowAction) => {
 		const { run: act } = action;
 
 		if (asks(action)) {
-			clearFailure();
+			clearFailure(keyOf(record, action));
 
 			return setConfirming({ key: keyOf(record, action), action, opened: true });
 		}
 
 		if (act) {
-			run(() => act({}), keyOf(record, action));
+			run(keyOf(record, action), () => act({}));
 		}
 	};
 
@@ -608,7 +611,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	});
 
 	// mantine-datatable's empty state needs room below the header
-	const minHeight = ownMinHeight ?? (others.records?.length === 0 ? 200 : undefined);
+	const minHeight = ownMinHeight ?? (others.records?.length === 0 ? "var(--blocks-scroll-height)" : undefined);
 
 	const layout = useColumnLayout<Row>({ columns: typed, storageKey });
 
@@ -812,7 +815,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 						pending={own.some((action) => pendingOf(record, action))}
 						failure={own.map((action) => failureOf(record, action)).find(Boolean)}
 						onTrigger={(action) => trigger(record, action)}
-						onDownloadStart={clearFailure}
+						onDownloadStart={(action) => startDownload(record, action)}
 						onDownloadError={(action, error) => failDownload(record, action, error)}
 					/>
 				) : (
@@ -823,7 +826,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 							pending={pendingOf(record, action)}
 							failure={failureOf(record, action)}
 							onTrigger={() => trigger(record, action)}
-							onDownloadStart={clearFailure}
+							onDownloadStart={() => startDownload(record, action)}
 							onDownloadError={(error) => failDownload(record, action, error)}
 						/>
 					))
@@ -895,7 +898,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 			renderCard={renderCard}
 			groupHeader={groupBy === undefined ? undefined : groupHeader}
 			hidden={hidden}
-			noRecordsText={noRecordsText ?? "No records"}
+			noRecordsText={noRecordsText}
 			sortLabel={sortLabel}
 			onRowClick={onRowClick}
 			rootRef={cardsRef}
@@ -961,7 +964,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 						<RowMenuItems
 							actions={actions.get(contextRecord) ?? []}
 							onTrigger={(action) => trigger(contextRecord, action)}
-							onDownloadStart={clearFailure}
+							onDownloadStart={(action) => startDownload(contextRecord, action)}
 							onDownloadError={(action, error) => failDownload(contextRecord, action, error)}
 						/>
 					</Menu.Dropdown>
