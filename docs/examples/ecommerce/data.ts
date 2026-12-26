@@ -44,8 +44,21 @@ function commentOn({ id, rating }: Review) {
 
 const toTenth = (centimetres: number) => Math.round(centimetres * 10) / 10;
 
+const toCents = (dollars: number) => Math.round(dollars * 100);
+
+const totalsInCents = <Row extends { total_ex_taxes: number; delivery_fees: number; taxes: number; total: number }>(
+	row: Row,
+) => ({
+	...row,
+	total_ex_taxes: toCents(row.total_ex_taxes),
+	delivery_fees: toCents(row.delivery_fees),
+	taxes: toCents(row.taxes),
+	total: toCents(row.total),
+});
+
 const tidied = (product: Product) => ({
 	...product,
+	price: toCents(product.price),
 	width: toTenth(product.width),
 	height: toTenth(product.height),
 	description: pick(descriptions, product.id),
@@ -59,6 +72,9 @@ export function readable(data: Db): Db {
 			name: upperFirst(category.name),
 		})),
 		products: data.products.map(tidied),
+		orders: data.orders.map(totalsInCents),
+		invoices: data.invoices.map(totalsInCents),
+		customers: data.customers.map((customer) => ({ ...customer, total_spent: toCents(customer.total_spent) })),
 		reviews: data.reviews.map((review) => ({ ...review, comment: commentOn(review) })),
 	};
 }

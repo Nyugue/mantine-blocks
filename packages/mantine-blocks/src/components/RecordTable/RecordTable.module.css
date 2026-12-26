@@ -67,6 +67,14 @@
 	}
 }
 
+.group {
+	background-color: var(--mantine-color-hover);
+}
+
+.group > td {
+	border-radius: var(--mantine-radius-default);
+}
+
 /* A table set in a container's padding, such as a list page's (`--record-table-bleed` on the container), runs to the container's edges, its first and last cells keeping their text in line with the container's */
 .table {
 	margin-inline: calc(var(--record-table-bleed, 0rem) * -1);
@@ -91,17 +99,6 @@
 .table thead th {
 	color: var(--mantine-color-dimmed);
 	font-weight: 500;
-}
-
-/* Rows read as a list: rounded where a row is hovered, selected or grouped */
-.table tbody tr > td:first-child {
-	border-start-start-radius: var(--mantine-radius-default);
-	border-end-start-radius: var(--mantine-radius-default);
-}
-
-.table tbody tr > td:last-child {
-	border-start-end-radius: var(--mantine-radius-default);
-	border-end-end-radius: var(--mantine-radius-default);
 }
 
 /* A column's sort arrows show once it is sorted, or while its header is pointed at or focused */
@@ -162,10 +159,6 @@
 			inset 0 2px 0 var(--ring),
 			inset 0 -2px 0 var(--ring);
 	}
-}
-
-.group {
-	background-color: var(--mantine-color-hover);
 }
 
 .cardGroup {

@@ -60,6 +60,8 @@ export interface SidebarNavItem {
 	shortcut?: Shortcut[];
 	/** A link's menu, from its "…" button, a right-click or Shift+F10, such as "Remove from favorites" */
 	actions?: SidebarNavAction[];
+	/** Leaves the item out, and its `items` with it, such as a page the user may not open */
+	hidden?: boolean;
 }
 
 export interface SidebarNavSection {
@@ -73,7 +75,7 @@ export interface SidebarNavSection {
 export type SidebarNavStylesNames = "root" | "section" | "sectionLabel" | "link";
 
 export interface SidebarNavProps extends BoxProps, StylesApiProps<SidebarNavFactory>, ElementProps<"nav"> {
-	/** Each `{ label, items, collapsible }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut, actions }`. `matchPath` keeps an item current on every page under it, `badge` shows a count, `items` makes it a group, which `defaultOpened` starts open, and a link's `actions`, each `{ label, icon, run }`, open from its \"…\" button, a right-click or Shift+F10. `CommandPalette` finds an item by its `keywords` and shows its `shortcut`, which your app binds. */
+	/** Each `{ label, items, collapsible }`, where an item is `{ label, href, matchPath, icon, badge, items, defaultOpened, keywords, shortcut, actions, hidden }`. `matchPath` keeps an item current on every page under it, `badge` shows a count, `items` makes it a group, which `defaultOpened` starts open, and a link's `actions`, each `{ label, icon, run }`, open from its \"…\" button, a right-click or Shift+F10. `hidden` leaves an item out, such as a page the user may not open. `CommandPalette` finds an item by its `keywords` and shows its `shortcut`, which your app binds. */
 	sections: SidebarNavSection[];
 	/** The current page's path, from your router. The item whose `matchPath` or `href` is its longest prefix is the current page. */
 	currentPath?: string;
@@ -98,6 +100,25 @@ const defaultProps = {
 	actionsLabel: (label) => `Actions for ${label}`,
 } satisfies Partial<SidebarNavProps>;
 
+const shownItems = (items: SidebarNavItem[]): SidebarNavItem[] =>
+	items.flatMap((item) => {
+		if (item.hidden) {
+			return [];
+		}
+
+		if (!item.items) {
+			return [item];
+		}
+
+		const children = shownItems(item.items);
+
+		return children.length > 0 ? [{ ...item, items: children }] : [];
+	});
+
+/** The sections without their hidden items, nor the groups and sections those leave empty */
+export const shownSections = (sections: SidebarNavSection[]) =>
+	sections.map((section) => ({ ...section, items: shownItems(section.items) })).filter(({ items }) => items.length > 0);
+
 const links = (items: SidebarNavItem[]): SidebarNavItem[] =>
 	items.flatMap((item) => (item.items ? links(item.items) : [item]));
 
@@ -107,7 +128,7 @@ export function currentItem(sections: SidebarNavSection[], currentPath: string |
 	const matches = (path: string) =>
 		path !== "" && currentPath !== undefined && (currentPath === path || currentPath.startsWith(`${path}/`));
 
-	return sections
+	return shownSections(sections)
 		.flatMap((section) => links(section.items))
 		.filter((item) => matches(pathOf(item)))
 		.sort((first, second) => pathOf(second).length - pathOf(first).length)[0];
@@ -381,11 +402,12 @@ export const SidebarNav = factory<SidebarNavFactory>((_props) => {
 
 	const id = useId();
 
-	const current = currentItem(sections, currentPath);
+	const shown = shownSections(sections);
+	const current = currentItem(shown, currentPath);
 
 	return (
 		<Box component="nav" aria-label={label} mod={[{ rail: collapsed }, mod]} {...getStyles("root")} {...others}>
-			{sections.map((section, index) => (
+			{shown.map((section, index) => (
 				<NavSection
 					key={section.label ?? section.items.map(keyOf).join()}
 					section={section}

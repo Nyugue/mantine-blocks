@@ -6,7 +6,6 @@ import {
 	FilterScope,
 	type FilterState,
 	useFieldTypes,
-	useFormatSettings,
 } from "mantine-blocks";
 import { removeEmpty, useListContext, useTranslate, useTranslateLabel } from "ra-core";
 import { use, useMemo, useState } from "react";
@@ -48,18 +47,17 @@ export const ResourceFilterBar = factory<ResourceFilterBarFactory>((_props) => {
 	);
 
 	const fieldType = useFieldTypes();
-	const [{ currency }] = useFormatSettings();
 
 	const valuesOf = (state: FilterState): FilterValues =>
-		removeEmpty(toFilterValues(state, filterValues, fields, { fieldType, currency }));
+		removeEmpty(toFilterValues(state, filterValues, fields, fieldType));
 
-	const [state, setState] = useState(() => toFilterState(filterValues, fields, { fieldType, currency }));
+	const [state, setState] = useState(() => toFilterState(filterValues, fields, fieldType));
 
 	if (filterValues !== seen) {
 		setSeen(filterValues);
 
 		if (!sent && !same(valuesOf(state), filterValues)) {
-			setState(toFilterState(filterValues, fields, { fieldType, currency }));
+			setState(toFilterState(filterValues, fields, fieldType));
 		}
 	}
 

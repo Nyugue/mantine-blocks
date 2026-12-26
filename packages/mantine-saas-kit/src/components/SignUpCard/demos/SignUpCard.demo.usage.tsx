@@ -28,7 +28,6 @@ function Demo() {
 
 	return (
 		<SignUpCard
-			maw={380}
 			mx="auto"
 			description="taken@example.com already has an account."
 			passwordRules={rules}
@@ -83,7 +82,6 @@ function Demo() {
 
   return (
     <SignUpCard
-      maw={380}
       mx="auto"
       description="taken@example.com already has an account."
       passwordRules={rules}

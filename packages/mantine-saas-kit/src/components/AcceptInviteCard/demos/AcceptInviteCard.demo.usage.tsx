@@ -20,7 +20,6 @@ function Demo() {
 
 	return (
 		<AcceptInviteCard
-			maw={400}
 			mx="auto"
 			workspace={{ name: "Acme" }}
 			invitedBy={{ name: "Ada Moreau", email: "ada@acme.com" }}
@@ -66,7 +65,6 @@ function Demo() {
 
   return (
     <AcceptInviteCard
-      maw={400}
       mx="auto"
       workspace={{ name: "Acme" }}
       invitedBy={{ name: "Ada Moreau", email: "ada@acme.com" }}

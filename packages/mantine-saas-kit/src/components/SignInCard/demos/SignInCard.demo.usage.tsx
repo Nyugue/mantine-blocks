@@ -26,7 +26,6 @@ function Demo() {
 
 	return (
 		<SignInCard
-			maw={380}
 			mx="auto"
 			description="The password is demo."
 			methods={["password", "link"]}
@@ -84,7 +83,6 @@ function Demo() {
 
   return (
     <SignInCard
-      maw={380}
       mx="auto"
       description="The password is demo."
       methods={["password", "link"]}

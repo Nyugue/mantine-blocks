@@ -1,7 +1,6 @@
 import { type Factory, factory, Stack, useProps } from "@mantine/core";
 import {
 	conditionOf,
-	currencyFractionDigits,
 	Dashboard,
 	type DashboardMetric,
 	type DashboardProps,
@@ -139,7 +138,7 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 	const createPath = useCreatePath();
 	const translate = useTranslate();
 	const { pathname } = useLocation();
-	const [{ currency, locale, timeZone }] = useFormatSettings();
+	const [{ locale, timeZone }] = useFormatSettings();
 	const [value, setValue] = usePreference<FilterState>(storageKey, props.defaultValue ?? lastThirtyDays);
 	const { canAccess } = useCanAccessResources({
 		action: "list",
@@ -159,7 +158,6 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 		}
 
 		const money = field?.type === "money";
-		const units = money ? 10 ** currencyFractionDigits(field.currency ?? currency, locale) : 1;
 		const chart = (card.type ?? "number") !== "number";
 		const byDay = period !== undefined && (sum !== undefined || chart || Boolean(card.withSparkline));
 		const filterOf = (where: FilterNode | undefined) => {
@@ -192,7 +190,7 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 				const amount = (record: RaRecord) => (sum === undefined ? 1 : Number(valueAt(record, sum)) || 0);
 
 				if (!byDay) {
-					return Math.round(records.reduce((total, record) => total + amount(record), 0) * units);
+					return records.reduce((total, record) => total + amount(record), 0);
 				}
 
 				const range = period === undefined ? undefined : (conditionOf(where, "period")?.value as Days | undefined);
@@ -220,7 +218,7 @@ export const ResourceDashboard = factory<ResourceDashboardFactory>((_props) => {
 					.sort(([first], [second]) => first.localeCompare(second))
 					.map(([start, total]) => ({
 						day: (bucket === "month" ? monthLabel : dayLabel).format(new Date(`${start}T00:00:00Z`)),
-						value: Math.round(total * units),
+						value: total,
 					}));
 			},
 			href: resources[resource]?.hasList

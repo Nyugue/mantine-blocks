@@ -1,4 +1,4 @@
-import { type Factory, factory, Group, Loader, Stack, Text, useProps } from "@mantine/core";
+import { type Factory, Group, genericFactory, Loader, Stack, Text, useProps } from "@mantine/core";
 import {
 	IconMail,
 	IconShieldCheck,
@@ -20,7 +20,7 @@ import {
 	UserChip,
 	useAsyncAction,
 } from "mantine-blocks";
-import { type ReactNode, useOptimistic } from "react";
+import { type ReactNode, type Ref, useOptimistic } from "react";
 import { gatedAction } from "../../shared/access";
 import type { MemberStatus, Role, WorkspaceInvite, WorkspaceMember } from "../../shared/members";
 import { RowSelect } from "../../shared/RowSelect";
@@ -37,34 +37,35 @@ export type MemberAction =
 	| "reactivate"
 	| "remove";
 
-export type MembersTableProps = Omit<
-	TableBlockProps<WorkspaceMember>,
-	"renderDetails" | "detailsTitle" | "inlineRowActions" | "onSuspend"
-> & {
-	members: WorkspaceMember[];
+export type MembersTableProps<
+	Member extends WorkspaceMember = WorkspaceMember,
+	Invite extends WorkspaceInvite = WorkspaceInvite,
+> = Omit<TableBlockProps<Member>, "renderDetails" | "detailsTitle" | "inlineRowActions" | "onSuspend"> & {
+	/** Your own records work, with their own types of `id` and `role`, which the callbacks get back */
+	members: Member[];
 	/** Listed before the members, as invited */
-	invites?: WorkspaceInvite[];
+	invites?: Invite[];
 	roles: Role[];
 	/** Their own row can't change its role or be removed */
-	currentUserId?: WorkspaceMember["id"];
+	currentUserId?: Member["id"];
 	/** Changes a role from its row. It may be async: the row shows the new role until it settles, and the error if it throws. */
-	onRoleChange?: (member: WorkspaceMember, role: string) => unknown;
+	onRoleChange?: (member: Member, role: string) => unknown;
 	/** Adds a menu item to invites, which may be async */
-	onResendInvite?: (invite: WorkspaceInvite) => unknown;
+	onResendInvite?: (invite: Invite) => unknown;
 	/** Adds a menu item to invites, which asks first and may be async */
-	onRevokeInvite?: (invite: WorkspaceInvite) => unknown;
+	onRevokeInvite?: (invite: Invite) => unknown;
 	/** Adds a menu item to members with two-factor on, which asks first and may be async */
-	onResetMfa?: (member: WorkspaceMember) => unknown;
+	onResetMfa?: (member: Member) => unknown;
 	/** Adds a menu item to active members, which asks first and may be async */
-	onSuspend?: (member: WorkspaceMember) => unknown;
+	onSuspend?: (member: Member) => unknown;
 	/** Adds a menu item to suspended members, which may be async */
-	onReactivate?: (member: WorkspaceMember) => unknown;
+	onReactivate?: (member: Member) => unknown;
 	/** Adds a menu item to other members, which asks first and may be async */
-	onRemove?: (member: WorkspaceMember) => unknown;
+	onRemove?: (member: Member) => unknown;
 	/** How many actions a row shows as buttons. When a row on the page has more, every row shows one menu of all its actions. @default 1 */
 	inlineRowActions?: number;
 	/** Whether the user may take the actions it has handlers for, for all of them or each action and member or invite */
-	access?: ActionAccess | ((action: MemberAction, subject: WorkspaceMember | WorkspaceInvite) => ActionAccess);
+	access?: ActionAccess | ((action: MemberAction, subject: Member | Invite) => ActionAccess);
 	/** Adds a search box over the rows, by name and email @default true from 8 members and invites */
 	searchable?: boolean;
 	/** @default "Search members" */
@@ -117,13 +118,18 @@ export type MembersTableProps = Omit<
 	removeConsequence?: (name: string) => ReactNode;
 };
 
-type MemberRow =
-	| (WorkspaceMember & { invite?: undefined })
-	| (Omit<WorkspaceMember, "status"> & { status: "invited"; invite: WorkspaceInvite });
+interface MemberRow<Member, Invite> extends Omit<WorkspaceMember, "status"> {
+	status: MemberStatus;
+	member?: Member;
+	invite?: Invite;
+}
 
 export type MembersTableFactory = Factory<{
 	props: MembersTableProps;
 	ref: HTMLTableElement;
+	signature: <Member extends WorkspaceMember = WorkspaceMember, Invite extends WorkspaceInvite = WorkspaceInvite>(
+		props: MembersTableProps<Member, Invite> & { ref?: Ref<HTMLTableElement> },
+	) => React.JSX.Element;
 }>;
 
 const defaultProps = {
@@ -156,15 +162,15 @@ const defaultProps = {
 } satisfies Partial<MembersTableProps>;
 
 interface RoleCellProps {
-	member: WorkspaceMember;
+	value: string;
 	roles: Role[];
 	label: string;
 	errorMessage: ReactNode;
-	onChange: (member: WorkspaceMember, role: string) => unknown;
+	onChange: (role: string) => unknown;
 }
 
-function RoleCell({ member, roles, label, errorMessage, onChange }: RoleCellProps) {
-	const [role, setRole] = useOptimistic(member.role);
+function RoleCell({ value, roles, label, errorMessage, onChange }: RoleCellProps) {
+	const [role, setRole] = useOptimistic(value);
 
 	const { pending, failure, run } = useAsyncAction(errorMessage);
 
@@ -178,283 +184,289 @@ function RoleCell({ member, roles, label, errorMessage, onChange }: RoleCellProp
 			readOnly={pending}
 			rightSection={pending ? <Loader size="1em" /> : undefined}
 			error={failure}
-			onChange={(value) =>
-				value &&
+			onChange={(picked) =>
+				picked &&
 				run(async () => {
-					setRole(value);
-					await onChange(member, value);
+					setRole(picked);
+					await onChange(picked);
 				})
 			}
 		/>
 	);
 }
 
-const noInvites: WorkspaceInvite[] = [];
+const noInvites: never[] = [];
 
-export const MembersTable = factory<MembersTableFactory>((_props) => {
-	"use memo";
+export const MembersTable = genericFactory<MembersTableFactory>(
+	<Member extends WorkspaceMember, Invite extends WorkspaceInvite>(_props: MembersTableProps<Member, Invite>) => {
+		"use memo";
 
-	const {
-		members,
-		invites = noInvites,
-		roles,
-		currentUserId,
-		onRoleChange,
-		onResendInvite,
-		onRevokeInvite,
-		onResetMfa,
-		onSuspend,
-		onReactivate,
-		onRemove,
-		access,
-		statusNamespace,
-		statusLabels,
-		memberLabel,
-		roleLabel,
-		statusLabel,
-		mfaLabel,
-		lastActiveLabel,
-		youLabel,
-		mfaOnLabel,
-		mfaOffLabel,
-		roleSelectLabel,
-		ownRoleReason,
-		resendInviteLabel,
-		revokeInviteLabel,
-		revokeInviteConsequence,
-		resetMfaLabel,
-		resetMfaConsequence,
-		suspendLabel,
-		suspendConsequence,
-		reactivateLabel,
-		removeLabel,
-		removeConsequence,
-		searchable,
-		searchPlaceholder,
-		nothingFoundLabel,
-		errorMessage,
-		extraColumns = [],
-		rowActions,
-		...others
-	} = useProps("MembersTable", defaultProps, _props);
+		type Row = MemberRow<Member, Invite>;
 
-	const rows: MemberRow[] = [
-		...invites.map(
-			(invite): MemberRow => ({
-				id: `invite:${invite.id}`,
-				user: { name: invite.email, email: invite.email },
-				role: invite.role,
-				status: "invited",
-				invite,
-			}),
-		),
-		...members,
-	];
+		const {
+			members,
+			invites = noInvites,
+			roles,
+			currentUserId,
+			onRoleChange,
+			onResendInvite,
+			onRevokeInvite,
+			onResetMfa,
+			onSuspend,
+			onReactivate,
+			onRemove,
+			access,
+			statusNamespace,
+			statusLabels,
+			memberLabel,
+			roleLabel,
+			statusLabel,
+			mfaLabel,
+			lastActiveLabel,
+			youLabel,
+			mfaOnLabel,
+			mfaOffLabel,
+			roleSelectLabel,
+			ownRoleReason,
+			resendInviteLabel,
+			revokeInviteLabel,
+			revokeInviteConsequence,
+			resetMfaLabel,
+			resetMfaConsequence,
+			suspendLabel,
+			suspendConsequence,
+			reactivateLabel,
+			removeLabel,
+			removeConsequence,
+			searchable,
+			searchPlaceholder,
+			nothingFoundLabel,
+			errorMessage,
+			extraColumns = [],
+			rowActions,
+			...others
+		} = useProps("MembersTable", defaultProps, _props);
 
-	const search = useListSearch(rows, (row) => `${row.user.name} ${row.user.email ?? ""}`, searchable);
-
-	const roleOf = (member: MemberRow) => roles.find((role) => role.value === member.role);
-	const own = (member: MemberRow) => !member.invite && currentUserId !== undefined && member.id === currentUserId;
-
-	const actionsOf = (member: MemberRow): (RowAction | false | null | undefined)[] => {
-		const { invite } = member;
-		const extra = invite ? [] : (rowActions?.(member) ?? []);
-
-		if (own(member)) {
-			return extra;
-		}
-
-		const name = member.user.name;
-
-		if (invite) {
-			return [
-				onResendInvite &&
-					gatedAction(access, "resendInvite", invite, {
-						label: resendInviteLabel(name),
-						icon: <IconMail size="1em" aria-hidden />,
-						run: () => onResendInvite(invite),
-					}),
-				onRevokeInvite &&
-					gatedAction(access, "revokeInvite", invite, {
-						label: revokeInviteLabel(name),
-						icon: <IconX size="1em" aria-hidden />,
-						tone: "danger",
-						confirm: revokeInviteConsequence,
-						run: () => onRevokeInvite(invite),
-					}),
-			];
-		}
-
-		if (roleOf(member)?.disabledReason) {
-			return extra;
-		}
-
-		return [
-			member.mfa &&
-				onResetMfa &&
-				gatedAction(access, "resetMfa", member, {
-					label: resetMfaLabel(name),
-					icon: <IconShieldOff size="1em" aria-hidden />,
-					confirm: resetMfaConsequence,
-					run: () => onResetMfa(member),
+		const rows: Row[] = [
+			...invites.map(
+				(invite): Row => ({
+					id: `invite:${invite.id}`,
+					user: { name: invite.email, email: invite.email },
+					role: invite.role,
+					status: "invited",
+					invite,
 				}),
-			member.status === "active" &&
-				onSuspend &&
-				gatedAction(access, "suspend", member, {
-					label: suspendLabel(name),
-					icon: <IconUserPause size="1em" aria-hidden />,
-					confirm: suspendConsequence(name),
-					run: () => onSuspend(member),
-				}),
-			member.status === "suspended" &&
-				onReactivate &&
-				gatedAction(access, "reactivate", member, {
-					label: reactivateLabel(name),
-					icon: <IconUserCheck size="1em" aria-hidden />,
-					run: () => onReactivate(member),
-				}),
-			onRemove &&
-				gatedAction(access, "remove", member, {
-					label: removeLabel(name),
-					icon: <IconUserMinus size="1em" aria-hidden />,
-					tone: "danger",
-					confirm: removeConsequence(name),
-					run: () => onRemove(member),
-				}),
-			...extra,
+			),
+			...members.map((member): Row => ({ ...member, status: member.status ?? "active", member })),
 		];
-	};
 
-	const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
-		value,
-		label,
-		color: saasStatuses.member[value as keyof typeof saasStatuses.member],
-	}));
-	const withMfa = members.some((member) => member.mfa !== undefined);
-	const sortable = others.onSortStatusChange !== undefined;
-	const withLastActive = members.some((member) => member.lastActiveAt !== undefined);
+		const search = useListSearch(rows, (row) => `${row.user.name} ${row.user.email ?? ""}`, searchable);
 
-	const table = (
-		<RecordTable<MemberRow>
-			records={search.matches}
-			errorMessage={errorMessage}
-			{...(others as object)}
-			{...(search.searching && { noRecordsText: nothingFoundLabel })}
-			rowActions={actionsOf}
-			columns={[
-				{
-					accessor: "user",
-					title: memberLabel,
-					sortable,
-					render: (member) => (
-						<Group gap="xs" wrap="nowrap" align="flex-start">
-							<UserChip user={member.user} withEmail={member.user.email !== member.user.name} />
-							{/* The chip's baseline is its avatar's, so "You" takes the name's line height instead */}
-							{own(member) && (
-								<Text size="detail" c="dimmed" flex="none" lh="calc(var(--mantine-font-size-sm) * 1.35)">
-									{youLabel}
-								</Text>
-							)}
-						</Group>
-					),
-				},
-				{
-					accessor: "role",
-					title: roleLabel,
-					sortable,
-					visibleFrom: "xs",
-					render: (member) => {
-						const role = roleOf(member);
-						const label = role?.label ?? member.role;
+		const roleOf = (row: Row) => roles.find((role) => role.value === row.role);
+		const own = (row: Row) => !row.invite && currentUserId !== undefined && row.id === currentUserId;
 
-						if (role?.disabledReason) {
-							return <Locked label={role.label} reason={role.disabledReason} />;
-						}
+		const actionsOf = (row: Row): (RowAction | false | null | undefined)[] => {
+			const { invite, member } = row;
+			const extra = (member && rowActions?.(member)) ?? [];
 
-						if (own(member)) {
-							return <Locked label={label} reason={ownRoleReason} />;
-						}
+			if (own(row)) {
+				return extra;
+			}
 
-						if (!onRoleChange || member.invite) {
-							return label;
-						}
+			const name = row.user.name;
 
-						const { allowed, disabledReason } = accessTo(access, "roleChange", member);
+			if (invite) {
+				return [
+					onResendInvite &&
+						gatedAction(access, "resendInvite", invite, {
+							label: resendInviteLabel(name),
+							icon: <IconMail size="1em" aria-hidden />,
+							run: () => onResendInvite(invite),
+						}),
+					onRevokeInvite &&
+						gatedAction(access, "revokeInvite", invite, {
+							label: revokeInviteLabel(name),
+							icon: <IconX size="1em" aria-hidden />,
+							tone: "danger",
+							confirm: revokeInviteConsequence,
+							run: () => onRevokeInvite(invite),
+						}),
+				];
+			}
 
-						if (!allowed) {
-							return label;
-						}
+			if (!member || roleOf(row)?.disabledReason) {
+				return extra;
+			}
 
-						if (disabledReason) {
-							return <Locked label={label} reason={disabledReason} />;
-						}
+			return [
+				row.mfa &&
+					onResetMfa &&
+					gatedAction(access, "resetMfa", member, {
+						label: resetMfaLabel(name),
+						icon: <IconShieldOff size="1em" aria-hidden />,
+						confirm: resetMfaConsequence,
+						run: () => onResetMfa(member),
+					}),
+				row.status === "active" &&
+					onSuspend &&
+					gatedAction(access, "suspend", member, {
+						label: suspendLabel(name),
+						icon: <IconUserPause size="1em" aria-hidden />,
+						confirm: suspendConsequence(name),
+						run: () => onSuspend(member),
+					}),
+				row.status === "suspended" &&
+					onReactivate &&
+					gatedAction(access, "reactivate", member, {
+						label: reactivateLabel(name),
+						icon: <IconUserCheck size="1em" aria-hidden />,
+						run: () => onReactivate(member),
+					}),
+				onRemove &&
+					gatedAction(access, "remove", member, {
+						label: removeLabel(name),
+						icon: <IconUserMinus size="1em" aria-hidden />,
+						tone: "danger",
+						confirm: removeConsequence(name),
+						run: () => onRemove(member),
+					}),
+				...extra,
+			];
+		};
 
-						return (
-							<RoleCell
-								member={member}
-								roles={roles}
-								label={roleSelectLabel(member.user.name)}
-								errorMessage={errorMessage}
-								onChange={onRoleChange}
-							/>
-						);
-					},
-				},
-				{
-					accessor: "status",
-					title: statusLabel,
-					type: "enum",
-					options: statusOptions,
-					statusNamespace,
-					sortable,
-					visibleFrom: "xs",
-				},
-				{
-					accessor: "mfa",
-					title: mfaLabel,
-					hidden: !withMfa,
-					visibleFrom: "xs",
-					render: (member) =>
-						member.invite || member.mfa === undefined ? (
-							emptyValue
-						) : (
-							<Group gap="xs" wrap="nowrap" c={member.mfa ? "success" : "warning"}>
-								{member.mfa ? <IconShieldCheck size="1em" aria-hidden /> : <IconShieldOff size="1em" aria-hidden />}
-								<Text inherit>{member.mfa ? mfaOnLabel : mfaOffLabel}</Text>
+		const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
+			value,
+			label,
+			color: saasStatuses.member[value as keyof typeof saasStatuses.member],
+		}));
+		const withMfa = members.some((member) => member.mfa !== undefined);
+		const sortable = others.onSortStatusChange !== undefined;
+		const withLastActive = members.some((member) => member.lastActiveAt !== undefined);
+
+		const table = (
+			<RecordTable<Row>
+				records={search.matches}
+				errorMessage={errorMessage}
+				{...(others as object)}
+				{...(search.searching && { noRecordsText: nothingFoundLabel })}
+				rowActions={actionsOf}
+				columns={[
+					{
+						accessor: "user",
+						title: memberLabel,
+						sortable,
+						render: (row) => (
+							<Group gap="xs" wrap="nowrap" align="flex-start">
+								<UserChip user={row.user} withEmail={row.user.email !== row.user.name} />
+								{/* The chip's baseline is its avatar's, so "You" takes the name's line height instead */}
+								{own(row) && (
+									<Text size="detail" c="dimmed" flex="none" lh="calc(var(--mantine-font-size-sm) * 1.35)">
+										{youLabel}
+									</Text>
+								)}
 							</Group>
 						),
-				},
-				{
-					accessor: "lastActiveAt",
-					title: lastActiveLabel,
-					sortable,
-					hidden: !withLastActive,
-					visibleFrom: "xs",
-					render: (member) => <RelativeTime value={member.lastActiveAt} />,
-				},
-				...extraColumns.map(
-					({ render, ...column }) =>
-						({
-							...column,
-							...(render && {
-								render: (member: MemberRow, index: number) => (member.invite ? null : render(member, index)),
-							}),
-						}) as RecordTableColumn<MemberRow>,
-				),
-			]}
-		/>
-	);
+					},
+					{
+						accessor: "role",
+						title: roleLabel,
+						sortable,
+						visibleFrom: "xs",
+						render: (row) => {
+							const role = roleOf(row);
+							const label = role?.label ?? row.role;
 
-	if (!search.searchable) {
-		return table;
-	}
+							if (role?.disabledReason) {
+								return <Locked label={role.label} reason={role.disabledReason} />;
+							}
 
-	return (
-		<Stack gap="sm">
-			<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} />
-			{table}
-		</Stack>
-	);
-});
+							if (own(row)) {
+								return <Locked label={label} reason={ownRoleReason} />;
+							}
+
+							const { member } = row;
+
+							if (!onRoleChange || !member) {
+								return label;
+							}
+
+							const { allowed, disabledReason } = accessTo(access, "roleChange", member);
+
+							if (!allowed) {
+								return label;
+							}
+
+							if (disabledReason) {
+								return <Locked label={label} reason={disabledReason} />;
+							}
+
+							return (
+								<RoleCell
+									value={member.role}
+									roles={roles}
+									label={roleSelectLabel(row.user.name)}
+									errorMessage={errorMessage}
+									onChange={(role) => onRoleChange(member, role)}
+								/>
+							);
+						},
+					},
+					{
+						accessor: "status",
+						title: statusLabel,
+						type: "enum",
+						options: statusOptions,
+						statusNamespace,
+						sortable,
+						visibleFrom: "xs",
+					},
+					{
+						accessor: "mfa",
+						title: mfaLabel,
+						hidden: !withMfa,
+						visibleFrom: "xs",
+						render: (row) =>
+							row.invite || row.mfa === undefined ? (
+								emptyValue
+							) : (
+								<Group gap="xs" wrap="nowrap" c={row.mfa ? "success" : "warning"}>
+									{row.mfa ? <IconShieldCheck size="1em" aria-hidden /> : <IconShieldOff size="1em" aria-hidden />}
+									<Text inherit>{row.mfa ? mfaOnLabel : mfaOffLabel}</Text>
+								</Group>
+							),
+					},
+					{
+						accessor: "lastActiveAt",
+						title: lastActiveLabel,
+						sortable,
+						hidden: !withLastActive,
+						visibleFrom: "xs",
+						render: (row) => <RelativeTime value={row.lastActiveAt} />,
+					},
+					...extraColumns.map(
+						({ render, ...column }) =>
+							({
+								...column,
+								...(render && {
+									render: (row: Row, index: number) => (row.member ? render(row.member, index) : null),
+								}),
+							}) as RecordTableColumn<Row>,
+					),
+				]}
+			/>
+		);
+
+		if (!search.searchable) {
+			return table;
+		}
+
+		return (
+			<Stack gap="sm">
+				<SearchInput value={search.query} onChange={search.setQuery} placeholder={searchPlaceholder} />
+				{table}
+			</Stack>
+		);
+	},
+);
 
 MembersTable.displayName = "mantine-saas-kit/MembersTable";

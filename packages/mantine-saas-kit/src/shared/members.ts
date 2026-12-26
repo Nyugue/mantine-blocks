@@ -16,8 +16,8 @@ export interface WorkspaceMember {
 	user: UserChipUser;
 	/** The `value` of one of the roles */
 	role: string;
-	/** Invites come through `MembersTable`'s `invites` */
-	status: Exclude<MemberStatus, "invited">;
+	/** Invites come through `MembersTable`'s `invites` @default "active" */
+	status?: Exclude<MemberStatus, "invited">;
 	/** Adds the two-factor column to `MembersTable` */
 	mfa?: boolean;
 	/** Adds the last active column to `MembersTable` */

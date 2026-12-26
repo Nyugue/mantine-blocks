@@ -129,6 +129,7 @@ import {
 	AppearanceSettings,
 	BillingOverview,
 	CancelSubscription,
+	ChangePassword,
 	ChangePlan,
 	CheckEmailCard,
 	ConnectedAccounts,
@@ -140,6 +141,7 @@ import {
 	InviteMembers,
 	InvoicesTable,
 	IpAllowlist,
+	LinkAccountCard,
 	MembersTable,
 	MfaChallengeCard,
 	MfaSetup,
@@ -954,7 +956,6 @@ const componentPreviews: Record<string, ReactNode> = {
 				providers={[{ value: "google", label: "Google", icon: <IconBrandGoogle size={16} /> }]}
 				onProvider={noop}
 				onSubmit={noop}
-				maw={380}
 				mx="auto"
 			/>
 		</Zoom>
@@ -965,14 +966,13 @@ const componentPreviews: Record<string, ReactNode> = {
 				onSubmit={noop}
 				passwordRules={[passwordRules.minLength(12), passwordRules.number()]}
 				signInHref="#"
-				maw={380}
 				mx="auto"
 			/>
 		</Zoom>
 	),
 	ForgotPasswordCard: (
 		<Zoom factor={0.4}>
-			<ForgotPasswordCard defaultEmail="ada@example.com" onSubmit={noop} signInHref="#" maw={380} mx="auto" />
+			<ForgotPasswordCard defaultEmail="ada@example.com" onSubmit={noop} signInHref="#" mx="auto" />
 		</Zoom>
 	),
 	ResetPasswordCard: (
@@ -981,14 +981,13 @@ const componentPreviews: Record<string, ReactNode> = {
 				onSubmit={noop}
 				passwordRules={[passwordRules.minLength(12), passwordRules.number()]}
 				signInHref="#"
-				maw={380}
 				mx="auto"
 			/>
 		</Zoom>
 	),
 	CheckEmailCard: (
 		<Zoom factor={0.4}>
-			<CheckEmailCard email="ada@example.com" onResend={noop} signInHref="#" maw={380} mx="auto" />
+			<CheckEmailCard email="ada@example.com" onResend={noop} signInHref="#" mx="auto" />
 		</Zoom>
 	),
 	AcceptInviteCard: (
@@ -1000,7 +999,6 @@ const componentPreviews: Record<string, ReactNode> = {
 				email="bruno@acme.com"
 				onAccept={noop}
 				onDecline={noop}
-				maw={400}
 				mx="auto"
 			/>
 		</Zoom>
@@ -1161,8 +1159,25 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	MfaChallengeCard: (
 		<Zoom factor={0.4}>
-			<MfaChallengeCard maw={380} mx="auto" signInHref="#" onSubmit={noop} />
+			<MfaChallengeCard mx="auto" signInHref="#" onSubmit={noop} />
 		</Zoom>
+	),
+	LinkAccountCard: (
+		<Zoom factor={0.4}>
+			<LinkAccountCard
+				mx="auto"
+				provider={{ value: "google", label: "Google", icon: <IconBrandGoogle /> }}
+				email="ada@acme.com"
+				forgotPasswordHref="#"
+				signInHref="#"
+				onSubmit={noop}
+			/>
+		</Zoom>
+	),
+	ChangePassword: (
+		<ChangePassword onSubmit={noop}>
+			<Button>Change password</Button>
+		</ChangePassword>
 	),
 	ReauthModal: (
 		<ReauthModal email="ada@acme.com" onSubmit={noop}>
@@ -1196,7 +1211,6 @@ const componentPreviews: Record<string, ReactNode> = {
 	WorkspacePicker: (
 		<Zoom factor={0.45}>
 			<WorkspacePicker
-				maw={380}
 				mx="auto"
 				workspaces={[
 					{ id: "acme", name: "Acme", description: "Pro" },
@@ -1208,7 +1222,7 @@ const componentPreviews: Record<string, ReactNode> = {
 	),
 	CreateWorkspaceCard: (
 		<Zoom factor={0.45}>
-			<CreateWorkspaceCard defaultName="Acme" onSubmit={noop} workspacesHref="#" maw={380} mx="auto" />
+			<CreateWorkspaceCard defaultName="Acme" onSubmit={noop} workspacesHref="#" mx="auto" />
 		</Zoom>
 	),
 	SignInSplit: (

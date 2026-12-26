@@ -19,6 +19,7 @@ import { useCountdown } from "@mantine/hooks";
 import { IconMail } from "@tabler/icons-react";
 import { formatNumber, useAsyncAction, useBlocksSettings, useFormatSettings } from "mantine-blocks";
 import { type ReactNode, useId, useState } from "react";
+import { pageCardProps } from "../../shared/AuthCard";
 
 export type CheckEmailCardStylesNames =
 	| "root"
@@ -145,8 +146,7 @@ export const CheckEmailCard = factory<CheckEmailCardFactory>((_props) => {
 	return (
 		<Paper
 			component="section"
-			withBorder
-			p="xl"
+			{...pageCardProps}
 			aria-labelledby={`${id}-title`}
 			aria-describedby={`${id}-description`}
 			{...getStyles("root")}

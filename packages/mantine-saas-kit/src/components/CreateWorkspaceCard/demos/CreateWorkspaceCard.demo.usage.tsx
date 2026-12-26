@@ -6,7 +6,6 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 function Demo() {
 	return (
 		<CreateWorkspaceCard
-			maw={380}
 			mx="auto"
 			description="Your team shares its projects and billing here."
 			workspacesHref="#workspaces"
@@ -29,7 +28,6 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 function Demo() {
   return (
     <CreateWorkspaceCard
-      maw={380}
       mx="auto"
       description="Your team shares its projects and billing here."
       workspacesHref="#workspaces"

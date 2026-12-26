@@ -86,7 +86,7 @@ const sections: SidebarNavSection[] = [
 		items: [
 			{
 				label: "Sales",
-				icon: <IconReceipt size={16} />,
+				icon: <IconReceipt />,
 				defaultOpened: true,
 				items: [
 					{ label: "Orders", href: "/orders", keywords: ["purchases"], shortcut: ["g", "o"] },
@@ -168,10 +168,76 @@ const { data, isPending, isPlaceholderData } = useQuery({
 	rowActions={(order) => [
 		{
 			label: "Refund",
-			icon: <IconReceiptRefund size={16} />,
+			icon: <IconReceiptRefund />,
 			disabledReason: order.refunded ? "Already refunded" : undefined,
 			confirm: "The customer gets the total back.",
 			run: () => refund(order.id),
+		},
+	]}
+/>;
+```
+
+### Filters, sort and pages
+
+A list with filters, a sort or a page size goes in a [`ViewScope`](blocks/ViewScope), which holds them in place of state of your own. It takes the list's [fields](fields) once: `FilterBar` filters by them, `useFieldColumns` makes them the table's columns, wired to the sort and the page, and `useView` gives the state to your query. With a `urlKey` the state lives in the URL, through [nuqs's adapter for your router](https://nuqs.dev/docs/adapters).
+
+```tsx
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { type FieldDefinition, FilterBar, RecordTable, useFieldColumns, useView, ViewScope } from "mantine-blocks";
+
+const fields: FieldDefinition[] = [
+	{ name: "id", label: "Order", type: "text" },
+	{ name: "status", label: "Status", type: "enum", options: statuses, filterable: true },
+	{ name: "total", label: "Total", type: "money", sortable: true },
+	{ name: "createdAt", label: "Placed", type: "datetime", sortable: true },
+];
+
+function OrdersTable() {
+	const { state } = useView();
+	const table = useFieldColumns<Order>(["id", "status", "total", "createdAt"]);
+	const { search, where, sort, page, pageSize } = state;
+
+	const { data, isPending, isPlaceholderData } = useQuery({
+		...ordersQuery({ search, where, sort, page, count: pageSize }),
+		placeholderData: keepPreviousData,
+	});
+
+	return (
+		<RecordTable
+			records={data?.items ?? []}
+			fetching={isPending || isPlaceholderData}
+			totalRecords={data?.totalCount ?? 0}
+			{...table}
+		/>
+	);
+}
+
+export function OrdersPage() {
+	return (
+		<ViewScope
+			urlKey="orders"
+			fields={fields}
+			defaultValue={{ sort: { field: "createdAt", direction: "desc" }, pageSize: 20 }}
+		>
+			<FilterBar />
+			<OrdersTable />
+		</ViewScope>
+	);
+}
+```
+
+An action asks for values through `fields` as well. Its `run` gets them once its `schema` has checked them, so type them as the schema's output:
+
+```tsx
+<PageHeader
+	title="Orders"
+	actions={[
+		{
+			id: "create-order",
+			label: "New order",
+			fields: formFields,
+			schema: orderSchema,
+			run: (values: z.infer<typeof orderSchema>) => createOrder.mutateAsync(values),
 		},
 	]}
 />;

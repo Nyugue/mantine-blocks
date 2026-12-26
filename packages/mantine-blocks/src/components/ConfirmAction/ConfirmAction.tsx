@@ -72,8 +72,8 @@ export interface ConfirmActionProps
 	/** Disables the trigger and shows why */
 	disabledReason?: ReactNode;
 	/** Runs on confirm. The confirmation stays open while it runs and shows the error if it throws, with the messages of its `errors`, one per field, on their fields. */
-	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
-	onConfirm: (details: { reason?: string; values: Record<string, any> }) => unknown;
+	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields, which the caller types
+	onConfirm: (details: { reason?: string; values: any }) => unknown;
 	/** @default "Cancel" */
 	cancelLabel?: string;
 	/** @default "Reason" */

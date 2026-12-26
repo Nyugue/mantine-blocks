@@ -6,7 +6,6 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 function Demo() {
 	return (
 		<ForgotPasswordCard
-			maw={380}
 			mx="auto"
 			resendCooldown={10}
 			signInHref="#sign-in"
@@ -29,7 +28,6 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 function Demo() {
   return (
     <ForgotPasswordCard
-      maw={380}
       mx="auto"
       resendCooldown={10}
       signInHref="#sign-in"

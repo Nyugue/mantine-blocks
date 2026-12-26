@@ -6,7 +6,6 @@ import {
 	type ElementProps,
 	type Factory,
 	factory,
-	PasswordInput,
 	Stack,
 	type StylesApiProps,
 	TextInput,
@@ -19,6 +18,7 @@ import { type ReactNode, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AuthCard, AuthError } from "../../shared/AuthCard";
 import { CheckEmailStep, checkEmailDefaults } from "../../shared/CheckEmailStep";
+import { CurrentPasswordInput } from "../../shared/CurrentPasswordInput";
 import { ProviderButtons, type SignInProvider } from "../../shared/signInProviders";
 
 export type SignInMethod = "password" | "link";
@@ -26,8 +26,8 @@ export type SignInMethod = "password" | "link";
 export interface SignInValues {
 	method: SignInMethod;
 	email: string;
-	/** With the password method */
-	password?: string;
+	/** Empty with the link method */
+	password: string;
 }
 
 export type SignInCardStylesNames = "root" | "inner" | "icon" | "header" | "title" | "description" | "error" | "resent";
@@ -214,7 +214,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 				selector="SignInCard"
 				card={props}
 				email={sentTo}
-				onResend={() => onSubmit?.({ method: "link", email: sentTo })}
+				onResend={() => onSubmit?.({ method: "link", email: sentTo, password: "" })}
 				onBack={() => {
 					flushSync(() => setSentTo(null));
 					emailInput.current?.focus();
@@ -248,7 +248,7 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 			return;
 		}
 
-		const values = { method, email: email.trim(), password: method === "password" ? password : undefined };
+		const values = { method, email: email.trim(), password: method === "password" ? password : "" };
 
 		action.run(async () => {
 			await onSubmit(values);
@@ -289,35 +289,14 @@ export const SignInCard = factory<SignInCardFactory>((_props) => {
 					/>
 
 					{method === "password" && (
-						<PasswordInput
+						<CurrentPasswordInput
 							ref={passwordInput}
 							label={passwordLabel}
-							autoComplete="current-password"
 							value={password}
 							onChange={(event) => setPassword(event.currentTarget.value)}
 							error={problem === "password" && missingPasswordMessage}
-							styles={
-								forgotPasswordHref
-									? {
-											root: { display: "grid", gridTemplateColumns: "1fr auto", alignItems: "baseline" },
-											wrapper: { gridColumn: "1 / -1" },
-											error: { gridColumn: "1 / -1" },
-										}
-									: undefined
-							}
-							inputContainer={(input) => (
-								<>
-									{input}
-									{forgotPasswordHref && (
-										<Anchor
-											style={{ gridRow: 1, gridColumn: 2 }}
-											renderRoot={(root) => <Link {...root} href={forgotPasswordHref} />}
-										>
-											{forgotPasswordLabel}
-										</Anchor>
-									)}
-								</>
-							)}
+							forgotPasswordHref={forgotPasswordHref}
+							forgotPasswordLabel={forgotPasswordLabel}
 						/>
 					)}
 

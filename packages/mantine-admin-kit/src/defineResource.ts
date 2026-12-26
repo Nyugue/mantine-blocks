@@ -17,7 +17,7 @@ type Values = Record<string, any>;
 
 interface ResourceActionBase<Row> {
 	label: string;
-	/** Such as `<IconX size="1em" />` */
+	/** Such as `<IconX />` */
 	icon?: ReactNode;
 	tone?: Tone;
 	/** Leaves the action out for this record */
@@ -138,7 +138,7 @@ export interface ResourceDefinition<Row = any> {
 	views?: BuiltInView[] | false;
 	/** Its name for people, such as in the sidebar @default `resources.<name>.name` from the i18nProvider, else the name in words */
 	label?: string;
-	/** Beside its name in the sidebar, the command palette and its metrics, such as `<IconUsers size={18} />` */
+	/** Beside its name in the sidebar, the command palette and its metrics, such as `<IconUsers />` */
 	icon?: ReactNode;
 	/** The sidebar section it shares with the dashboards and pages of the same group, such as "Billing" @default the Resources section */
 	group?: string;

@@ -1,5 +1,4 @@
 import {
-	currencyFractionDigits,
 	type DateRange,
 	type FieldDefinition,
 	type FieldTypeDefinition,
@@ -12,25 +11,9 @@ import { convertLegacyDataProvider, type DataProvider, type LegacyDataProvider, 
 // biome-ignore lint/suspicious/noExplicitAny: the filters a data provider takes
 export type FilterValues = Record<string, any>;
 
-interface Mapping {
-	fieldType: (type: string) => FieldTypeDefinition | undefined;
-	currency: string;
-}
+type FieldTypeOf = (type: string) => FieldTypeDefinition | undefined;
 
 const holdsList = (field: FieldDefinition) => ["multienum", "multirelation", "tags"].includes(field.type);
-
-// mantine-blocks keeps amounts in minor units, and ra-core's data providers in major ones
-const minorUnits = (field: FieldDefinition, currency: string) =>
-	field.type === "money" ? 10 ** currencyFractionDigits(field.currency ?? currency) : 1;
-
-const scaled = (condition: FilterCondition, scale: (value: number) => number) => {
-	const each = (value: unknown) => (typeof value === "number" ? scale(value) : value);
-
-	return {
-		...condition,
-		value: Array.isArray(condition.value) ? condition.value.map(each) : each(condition.value),
-	} as FilterCondition;
-};
 
 function valuesOf(field: FieldDefinition, { operator, value }: FilterCondition): FilterValues {
 	const key = (suffix = "") => `${field.name}${suffix}`;
@@ -74,7 +57,7 @@ interface Read {
 }
 
 /** The field's condition in the list's filters, and the keys it comes from, when its type offers that operator */
-function conditionOf(field: FieldDefinition, values: FilterValues, { fieldType }: Mapping): Read | undefined {
+function conditionOf(field: FieldDefinition, values: FilterValues, fieldType: FieldTypeOf): Read | undefined {
 	const operators = fieldType(field.type)?.operators ?? [];
 	const read = readCondition(field, values, operators);
 
@@ -145,12 +128,11 @@ function readCondition(field: FieldDefinition, values: FilterValues, operators: 
 }
 
 /** The search and conditions of a list's filters, for the fields given */
-export function toFilterState(values: FilterValues, fields: FieldDefinition[], mapping: Mapping): FilterState {
+export function toFilterState(values: FilterValues, fields: FieldDefinition[], fieldType: FieldTypeOf): FilterState {
 	const conditions = fields.flatMap((field) => {
-		const condition = conditionOf(field, values, mapping)?.condition;
-		const units = minorUnits(field, mapping.currency);
+		const condition = conditionOf(field, values, fieldType)?.condition;
 
-		return condition ? [units === 1 ? condition : scaled(condition, (value) => Math.round(value * units))] : [];
+		return condition ? [condition] : [];
 	});
 
 	return {
@@ -171,9 +153,9 @@ export function toFilterValues(
 	state: FilterState,
 	previous: FilterValues,
 	fields: FieldDefinition[],
-	mapping: Mapping,
+	fieldType: FieldTypeOf,
 ): FilterValues {
-	const shown = new Set(fields.flatMap((field) => conditionOf(field, previous, mapping)?.keys ?? []));
+	const shown = new Set(fields.flatMap((field) => conditionOf(field, previous, fieldType)?.keys ?? []));
 	const others = Object.entries(previous).filter(([key]) => key !== "q" && !shown.has(key));
 	const conditions = topNodes(state.where);
 
@@ -182,9 +164,8 @@ export function toFilterValues(
 		state.search && { q: state.search },
 		...conditions.map((condition) => {
 			const field = "field" in condition && fields.find(({ name }) => name === condition.field);
-			const units = field ? minorUnits(field, mapping.currency) : 1;
 
-			return field ? valuesOf(field, units === 1 ? condition : scaled(condition, (value) => value / units)) : {};
+			return field ? valuesOf(field, condition) : {};
 		}),
 	);
 }

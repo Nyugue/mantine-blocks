@@ -4,16 +4,7 @@ import { CheckEmailCard } from "../CheckEmailCard";
 const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 
 function Demo() {
-	return (
-		<CheckEmailCard
-			maw={380}
-			mx="auto"
-			email="ada@acme.com"
-			resendCooldown={10}
-			signInHref="#sign-in"
-			onResend={wait}
-		/>
-	);
+	return <CheckEmailCard mx="auto" email="ada@acme.com" resendCooldown={10} signInHref="#sign-in" onResend={wait} />;
 }
 
 const code = `
@@ -24,7 +15,6 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, 800));
 function Demo() {
   return (
     <CheckEmailCard
-      maw={380}
       mx="auto"
       email="ada@acme.com"
       resendCooldown={10}

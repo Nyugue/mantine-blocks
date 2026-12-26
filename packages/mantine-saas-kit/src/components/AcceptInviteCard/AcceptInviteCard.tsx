@@ -18,6 +18,7 @@ import {
 } from "@mantine/core";
 import { notifications, UserChip, type UserChipUser, useAsyncAction, useNotificationsStore } from "mantine-blocks";
 import type { ReactNode } from "react";
+import { pageCardProps } from "../../shared/AuthCard";
 
 export interface InviteWorkspace {
 	name: string;
@@ -154,7 +155,7 @@ export const AcceptInviteCard = factory<AcceptInviteCardFactory>((_props) => {
 		}, "accept");
 
 	return (
-		<Paper withBorder p="xl" {...getStyles("root")} {...others}>
+		<Paper {...pageCardProps} {...getStyles("root")} {...others}>
 			<Stack gap="md" {...getStyles("inner")}>
 				<Group gap="md" wrap="nowrap" {...getStyles("header")}>
 					<Avatar

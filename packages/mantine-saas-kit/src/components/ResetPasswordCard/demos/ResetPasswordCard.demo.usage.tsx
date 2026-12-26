@@ -9,7 +9,6 @@ const rules = [passwordRules.minLength(12), passwordRules.number(), passwordRule
 function Demo() {
 	return (
 		<ResetPasswordCard
-			maw={380}
 			mx="auto"
 			email="ada@acme.com"
 			description="password12345 appeared in a data breach."
@@ -36,7 +35,6 @@ const rules = [passwordRules.minLength(12), passwordRules.number(), passwordRule
 function Demo() {
   return (
     <ResetPasswordCard
-      maw={380}
       mx="auto"
       email="ada@acme.com"
       description="password12345 appeared in a data breach."

@@ -13,6 +13,8 @@ interface AuthCardProps extends PaperProps {
 	children: ReactNode;
 }
 
+export const pageCardProps = { withBorder: true, p: "xl", w: "100%", maw: "var(--blocks-card-width)" } as const;
+
 interface AuthErrorProps {
 	getStyles: (selector: "error") => { className: string; style: CSSProperties };
 	failure?: ReactNode;
@@ -50,7 +52,7 @@ export function AuthCard({ getStyles, title, description, failure, onSubmit, chi
 
 	if (!onSubmit) {
 		return (
-			<Paper withBorder p="xl" {...getStyles("root")} {...others}>
+			<Paper {...pageCardProps} {...getStyles("root")} {...others}>
 				{content}
 			</Paper>
 		);
@@ -59,8 +61,7 @@ export function AuthCard({ getStyles, title, description, failure, onSubmit, chi
 	return (
 		<Paper
 			component="form"
-			withBorder
-			p="xl"
+			{...pageCardProps}
 			noValidate
 			onSubmit={(event) => {
 				event.preventDefault();

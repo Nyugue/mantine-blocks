@@ -13,7 +13,7 @@ import { linkRoot } from "../../shared/linkRoot";
 import { useShortcutsDialog } from "../../shared/shortcuts";
 import { useBlocksSettings, useFormatSettings } from "../../theme/BlocksProvider";
 import { type Shortcut, ShortcutHint } from "../ShortcutHint/ShortcutHint";
-import type { SidebarNavItem, SidebarNavSection } from "../SidebarNav/SidebarNav";
+import { type SidebarNavItem, type SidebarNavSection, shownSections } from "../SidebarNav/SidebarNav";
 
 export interface CalculatorVariable {
 	/** Typed after `@`, such as `invoice.total` */
@@ -215,7 +215,7 @@ export const CommandPalette = factory<CommandPaletteFactory>((_props) => {
 
 	const firstRecord = selected === -1 && !calculating ? options[0] : undefined;
 
-	const places = (navigation ?? []).flatMap((section) =>
+	const places = shownSections(navigation ?? []).flatMap((section) =>
 		links(section.items, []).filter(({ item, parents }) =>
 			matches(trimmed, item.label, section.label, parents, item.keywords),
 		),

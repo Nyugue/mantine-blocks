@@ -31,3 +31,32 @@ Status badges come in the kit's own colours, from `saasStatuses`. `BlocksProvide
 ```tsx
 <BlocksProvider statuses={{ invoice: { overdue: "warning" } }}>{/* Your app */}</BlocksProvider>;
 ```
+
+## Wording
+
+The kit's texts say "workspace". An app that says "organization" or "team" gives its own once, in `BlocksProvider`'s `override`, as [translations](translating) go, rather than on each component:
+
+```tsx
+import { BlocksProvider } from "mantine-blocks";
+import { CreateWorkspaceCard, WorkspacePicker, WorkspaceSwitcher } from "mantine-saas-kit";
+
+const labels = {
+	searchPlaceholder: "Search organizations",
+	nothingFoundLabel: "No organization matches",
+	createLabel: "Create an organization",
+};
+
+const override = {
+	components: {
+		WorkspaceSwitcher: WorkspaceSwitcher.extend({
+			defaultProps: { ...labels, label: "Organizations", placeholder: "Pick an organization" },
+		}),
+		WorkspacePicker: WorkspacePicker.extend({ defaultProps: { ...labels, title: "Pick an organization" } }),
+		CreateWorkspaceCard: CreateWorkspaceCard.extend({
+			defaultProps: { title: "Create an organization", nameLabel: "Organization name" },
+		}),
+	},
+};
+
+<BlocksProvider override={override}>{/* Your app */}</BlocksProvider>;
+```

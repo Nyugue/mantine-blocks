@@ -1,49 +1,16 @@
 import { Group } from "@mantine/core";
 import {
 	builtInFieldTypes,
-	currencyFractionDigits,
 	type FieldDefinition,
 	type FieldDisplayProps,
 	type FieldTypeDefinition,
 	type FieldTypeInputProps,
-	MoneyText,
 	type RelationFilterProps,
-	useFormatSettings,
 } from "mantine-blocks";
 import type { Identifier } from "ra-core";
 import { ReferenceById } from "./ReferenceField";
 import { ReferenceFilter } from "./ReferenceFilter";
 import { ReferenceMultiSelect, ReferenceSelect } from "./ReferenceSelect";
-
-const money = builtInFieldTypes.money as FieldTypeDefinition;
-const MinorUnitsInput = money.input as NonNullable<FieldTypeDefinition["input"]>;
-
-function useMinorUnits(field: FieldDefinition) {
-	const [{ currency, locale }] = useFormatSettings();
-
-	return 10 ** currencyFractionDigits(field.currency ?? currency, locale);
-}
-
-function MoneyDisplay({ value, field }: FieldDisplayProps) {
-	const minorUnits = useMinorUnits(field);
-
-	return (
-		<MoneyText value={typeof value === "number" ? Math.round(value * minorUnits) : null} currency={field.currency} />
-	);
-}
-
-function MoneyInput(props: FieldTypeInputProps) {
-	const minorUnits = useMinorUnits(props.field);
-	const { value, onChange } = props;
-
-	return (
-		<MinorUnitsInput
-			{...props}
-			value={typeof value === "number" ? Math.round(value * minorUnits) : null}
-			onChange={(next) => onChange(typeof next === "number" ? next / minorUnits : null)}
-		/>
-	);
-}
 
 const relation = builtInFieldTypes.relation as FieldTypeDefinition;
 const OptionDisplay = relation.display as NonNullable<FieldTypeDefinition["display"]>;
@@ -146,7 +113,6 @@ export const withoutEmpty = (type: FieldTypeDefinition): FieldTypeDefinition => 
 
 export const fieldTypes: Record<string, FieldTypeDefinition> = {
 	...Object.fromEntries(Object.entries(builtInFieldTypes).map(([name, type]) => [name, withoutEmpty(type)])),
-	money: withoutEmpty({ ...money, display: MoneyDisplay, input: MoneyInput }),
 	relation: withoutEmpty({ ...relation, display: RelationDisplay, input: RelationInput, filter: RelationFilter }),
 	multirelation: withoutEmpty({
 		...multirelation,

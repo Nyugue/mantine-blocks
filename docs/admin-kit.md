@@ -141,7 +141,7 @@ A record's page is at `/<resource>/<id>`, and its edit form at `/<resource>/<id>
 | `idPattern`                           | How its ids start, such as `"ord_"`, or a pattern they match, so the command palette opens a pasted id                                                                      |
 | `label`                               | Its name for people, such as in the sidebar: `resources.<name>.name` from the `i18nProvider` by default, else the name in words                                             |
 | `group`                               | The sidebar section it shares with the dashboards and pages of the same `group`, such as `"Catalog"`: the Resources section by default                                      |
-| `icon`                                | Its icon in the sidebar, the command palette and its metrics, an element such as `<IconUsers size={18} />`                                                                  |
+| `icon`                                | Its icon in the sidebar, the command palette and its metrics, an element such as `<IconUsers />`                                                                            |
 | `sort`                                | The order its list starts in, such as `{ field: "date", order: "DESC" }`, and its records on other records' pages                                                           |
 | `columns`                             | The fields its list shows, in order, the others hidden until its Columns menu shows them: its first six fields and its title by default                                     |
 | `sections`                            | Groups of its fields, each with a `title`, a `description` and its `fields`, for its record page's side column and its forms: one group of every field by default           |
@@ -166,7 +166,7 @@ Without `closed`, Done recently takes the records updated in the last 7 days, wh
 
 A field that only the system or an action changes, such as an order's total, is `disabled`: its record page and its edit form show it without letting it change, and its create form leaves it out.
 
-An action has a `label`, and may have an `icon` element such as `<IconX size="1em" />` and a `tone`. Its `confirm`, a consequence or a function of the record that gives one, asks first, and `cancelLabel` names the button that doesn't run it, such as "Keep order". Its `hidden(record)` leaves it out where it doesn't apply, and `disabledReason(record)` shows it unavailable, with why. It can ask for values first, in a dialog: `fields` takes the names of the resource's fields, which start from the record's values, or fields of its own, which start from `defaultValues`. It does one of three things:
+An action has a `label`, and may have an `icon` element such as `<IconX />` and a `tone`. Its `confirm`, a consequence or a function of the record that gives one, asks first, and `cancelLabel` names the button that doesn't run it, such as "Keep order". Its `hidden(record)` leaves it out where it doesn't apply, and `disabledReason(record)` shows it unavailable, with why. It can ask for values first, in a dialog: `fields` takes the names of the resource's fields, which start from the record's values, or fields of its own, which start from `defaultValues`. It does one of three things:
 
 - `update`: the changes to save to the record, or a function of the record and the values that gives them
 - `run(record, { dataProvider, values })`: code of your own, which may be async, after which the page loads again
@@ -256,6 +256,15 @@ With an `authProvider`, `Admin` signs people in at `/login` with an email and a 
 <Admin authProvider={authProvider} requireAuth loginPage={<Login description="Use your work email" />} />;
 ```
 
+The provider's `canAccess` says what each person may do, and the kit shows Create, Edit, Delete and a resource's actions only where it allows them. An admin that only reads needs no `create: false`, `edit: false` and `delete: false` on each resource:
+
+```tsx
+const authProvider: AuthProvider = {
+	// login, logout, checkAuth, getIdentity
+	canAccess: async ({ action }) => action === "list" || action === "show",
+};
+```
+
 ## Pages of your own
 
 A page of your own takes the kit's parts. `List`, `Show`, `Edit` and `Create` load and save the records as react-admin's do, with the built pages' defaults: `List` starts in the definition's `sort` and loads 50 rows at a time as it scrolls, or 25 a page, and `Edit` and `Create` go to the record page once saved. `DataTable`, `ReferenceField`, `SimpleForm`, `TabbedForm` and `TabbedShowLayout` take react-admin's props, and `ResourceFilterBar`, `ResourceTable`, `ResourceDetails`, `ResourceForm` and `ResourceInput` follow the definition. In a `List`, `ResourceFilterBar` holds the Columns menu of the `DataTable` under it. `ResourceDetails` shows the definition's `fields`, by name, or all of them but those it `omit`s. `ResourceDetailPage` is the built record page, with `Show`'s props, and its children go in its main column, before its related records:
@@ -320,7 +329,7 @@ import { SystemBanner } from "mantine-blocks";
 	layout={
 		<Layout
 			banner={<SystemBanner kind="environment">Staging</SystemBanner>}
-			sections={[{ items: [{ label: "Reports", href: "/reports", icon: <IconChartBar size={18} /> }] }]}
+			sections={[{ items: [{ label: "Reports", href: "/reports", icon: <IconChartBar /> }] }]}
 			userMenu={
 				<AdminUserMenu>
 					<Menu.Item component="a" href="/profile">
@@ -343,4 +352,4 @@ Every list loads its next records as its end scrolls into view, with a Load more
 
 The theme sets the kit's defaults by component name, as for Mantine's: `ResourceList` for `List`, since Mantine has a `List`, such as `ResourceList: { defaultProps: { perPage: 50 } }`. `ResourceDashboard`, `Layout` and `ResourceFilterBar` take their block's Styles API under their own name too.
 
-Amounts are in major units, such as dollars for USD, as ra-core's data providers send them.
+Amounts are in the currency's minor unit, such as cents for USD, as in `MoneyText`.

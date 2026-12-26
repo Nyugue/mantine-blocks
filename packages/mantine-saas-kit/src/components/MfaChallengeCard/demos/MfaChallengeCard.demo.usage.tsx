@@ -19,7 +19,6 @@ function Demo() {
 
 	return (
 		<MfaChallengeCard
-			maw={380}
 			mx="auto"
 			signInHref="#sign-in"
 			onSubmit={async ({ code }) => {
@@ -57,7 +56,6 @@ function Demo() {
 
   return (
     <MfaChallengeCard
-      maw={380}
       mx="auto"
       signInHref="#sign-in"
       onSubmit={async ({ code }) => {

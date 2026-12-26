@@ -4,7 +4,6 @@ import {
 	PageHeader,
 	SavedViews,
 	useFieldTypes,
-	useFormatSettings,
 	type ViewControls,
 	type ViewState,
 } from "mantine-blocks";
@@ -128,7 +127,6 @@ function useListView(definition: ResourceDefinition | undefined, defaults: ListD
 
 	const { filterValues, setFilters, sort, setSort, page, perPage, setPerPage } = useListContext();
 	const fieldType = useFieldTypes();
-	const [{ currency }] = useFormatSettings();
 
 	const listed = JSON.stringify([filterValues, sort, perPage]);
 
@@ -137,9 +135,8 @@ function useListView(definition: ResourceDefinition | undefined, defaults: ListD
 	}
 
 	const fields = definition?.fields.filter((field) => field.filterable) ?? [];
-	const mapping = { fieldType, currency };
 	const state: ViewState = {
-		...toFilterState(filterValues, fields, mapping),
+		...toFilterState(filterValues, fields, fieldType),
 		sort: { field: sort.field, direction: sort.order === "DESC" ? "desc" : "asc" },
 		pageSize: perPage,
 		...sent?.params,
@@ -154,7 +151,7 @@ function useListView(definition: ResourceDefinition | undefined, defaults: ListD
 			const filtering = "search" in change || "where" in change;
 
 			if (filtering) {
-				setFilters(toFilterValues(next, filterValues, fields, mapping));
+				setFilters(toFilterValues(next, filterValues, fields, fieldType));
 			}
 
 			if (change.sort) {

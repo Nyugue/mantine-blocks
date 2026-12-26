@@ -26,7 +26,6 @@ function Demo() {
 
 	return (
 		<WorkspacePicker
-			maw={400}
 			mx="auto"
 			workspaces={workspaces}
 			onPick={async (id) => {
@@ -77,7 +76,6 @@ function Demo() {
 
   return (
     <WorkspacePicker
-      maw={400}
       mx="auto"
       workspaces={workspaces}
       onPick={async (id) => {

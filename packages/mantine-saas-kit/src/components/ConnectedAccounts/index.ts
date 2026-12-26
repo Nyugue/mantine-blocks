@@ -1,4 +1,5 @@
 export type {
+	AccountPassword,
 	ConnectedAccount,
 	ConnectedAccountsFactory,
 	ConnectedAccountsProps,

@@ -43,8 +43,8 @@ export interface LinkAction extends ActionBase {
 /** What an action asks for before it runs, in the confirmation it opens */
 export interface ActionForm {
 	/** May be async. With `fields`, it gets their values. */
-	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields
-	run: (values: Record<string, any>) => unknown;
+	// biome-ignore lint/suspicious/noExplicitAny: the values of any fields, which the caller types
+	run: (values: any) => unknown;
 	/** Asks for values first, each through its field type's input, in a modal with the label as its title and button */
 	fields?: FieldDefinition[];
 	/** Checks the values further than their fields do, before `run`, which gets its output: a Zod, Valibot or any Standard Schema */
