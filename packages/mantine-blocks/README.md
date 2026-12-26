@@ -5,7 +5,7 @@ Components for any [Mantine](https://mantine.dev) app, from a status badge to a 
 ## Install
 
 ```bash
-pnpm add mantine-blocks react react-dom @mantine/core@10.0.0-alpha.0 @mantine/hooks@10.0.0-alpha.0 @tanstack/react-query nuqs
+pnpm add mantine-blocks react react-dom @mantine/core@10.0.0-alpha.1 @mantine/hooks@10.0.0-alpha.1 @tanstack/react-query nuqs
 ```
 
 Import the stylesheet once, at the root of your app:

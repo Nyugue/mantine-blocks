@@ -3,7 +3,7 @@
 Install the package with the blocks and their peers:
 
 ```bash
-pnpm add mantine-saas-kit mantine-blocks @mantine/core@10.0.0-alpha.0 @mantine/hooks@10.0.0-alpha.0 @tanstack/react-query nuqs
+pnpm add mantine-saas-kit mantine-blocks @mantine/core@10.0.0-alpha.1 @mantine/hooks@10.0.0-alpha.1 @tanstack/react-query nuqs
 ```
 
 Import the stylesheet once, at the root of your app, in place of the blocks' `all.layer.css`. It holds Mantine's, the blocks' and the kit's styles, each in its CSS layer:

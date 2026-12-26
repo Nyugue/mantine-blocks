@@ -5,7 +5,7 @@ The pages every SaaS app has, on [Mantine](https://mantine.dev): sign-in, worksp
 ## Install
 
 ```bash
-pnpm add mantine-saas-kit mantine-blocks react react-dom @mantine/core@10.0.0-alpha.0 @mantine/hooks@10.0.0-alpha.0 @tanstack/react-query nuqs
+pnpm add mantine-saas-kit mantine-blocks react react-dom @mantine/core@10.0.0-alpha.1 @mantine/hooks@10.0.0-alpha.1 @tanstack/react-query nuqs
 ```
 
 Import the stylesheet once, at the root of your app:

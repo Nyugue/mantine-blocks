@@ -5,7 +5,7 @@ A whole admin panel built from definitions of your resources, on [Mantine](https
 ## Install
 
 ```bash
-pnpm add mantine-admin-kit ra-core react-hook-form react-router react-router-dom mantine-blocks react react-dom @mantine/core@10.0.0-alpha.0 @mantine/hooks@10.0.0-alpha.0 @tanstack/react-query nuqs
+pnpm add mantine-admin-kit ra-core react-hook-form react-router react-router-dom mantine-blocks react react-dom @mantine/core@10.0.0-alpha.1 @mantine/hooks@10.0.0-alpha.1 @tanstack/react-query nuqs
 ```
 
 Import the stylesheet once, at the root of your app:
