@@ -39,7 +39,7 @@ export interface ActivityItem {
 	tone?: MantineColor;
 	/** A note, shown under the line */
 	body?: ReactNode;
-	/** Listed under the title from a button after it, each as its field, the value before struck through, then the value after */
+	/** Each as its field, the value before struck through, then the value after: one follows the title, and more are listed under it from a button after it */
 	changes?: DiffChange[];
 }
 
@@ -69,9 +69,9 @@ export interface ActivityTimelineProps
 	groupByDay?: boolean;
 	/** Draws an item beside its bullet, in place of the actor, the title, the time and the body */
 	renderItem?: (item: ActivityItem) => ReactNode;
-	/** The button that shows an item's changes @default (count, formatted) => count === 1 ? "Show the change" : `Show ${formatted} changes` */
+	/** The button that shows an item's changes, when it has more than one @default (count, formatted) => `Show ${formatted} changes` */
 	showChangesLabel?: (count: number, formatted: string) => string;
-	/** The button that hides them again @default (count) => count === 1 ? "Hide the change" : "Hide the changes" */
+	/** The button that hides them again @default () => "Hide the changes" */
 	hideChangesLabel?: (count: number, formatted: string) => string;
 }
 
@@ -81,9 +81,8 @@ export type ActivityTimelineFactory = Factory<{
 }>;
 
 const defaultProps = {
-	showChangesLabel: (count: number, formatted: string) =>
-		count === 1 ? "Show the change" : `Show ${formatted} changes`,
-	hideChangesLabel: (count: number) => (count === 1 ? "Hide the change" : "Hide the changes"),
+	showChangesLabel: (_count: number, formatted: string) => `Show ${formatted} changes`,
+	hideChangesLabel: () => "Hide the changes",
 } satisfies Partial<ActivityTimelineProps>;
 
 function ChangeValue({ value, render }: { value: unknown; render?: (value: unknown) => ReactNode }) {
@@ -94,30 +93,32 @@ function ChangeValue({ value, render }: { value: unknown; render?: (value: unkno
 	return render ? render(value) : plainText(value);
 }
 
-function ChangeList({
-	rows,
-	...others
-}: {
-	rows: ReturnType<typeof useChangeRows>;
-	id: string;
-	className: string;
-	style: CSSProperties;
-}) {
+type ChangeRow = ReturnType<typeof useChangeRows>[number];
+
+function Change({ row }: { row: ChangeRow }) {
+	return (
+		<>
+			{row.before != null && row.before !== "" && (
+				<>
+					<Box component="s" c="dimmed" opacity={0.7}>
+						<ChangeValue value={row.before} render={row.render} />
+					</Box>{" "}
+					→{" "}
+				</>
+			)}
+			<ChangeValue value={row.after} render={row.render} />
+		</>
+	);
+}
+
+function ChangeList({ rows, ...others }: { rows: ChangeRow[]; id: string; className: string; style: CSSProperties }) {
 	return (
 		<DataList gap="xs" {...others}>
 			{rows.map((row) => (
 				<DataList.Item key={row.field}>
 					<DataList.ItemLabel c="dimmed">{row.label}</DataList.ItemLabel>
 					<DataList.ItemValue miw={0} style={{ overflowWrap: "anywhere" }}>
-						{row.before != null && row.before !== "" && (
-							<>
-								<Box component="s" c="dimmed" opacity={0.7}>
-									<ChangeValue value={row.before} render={row.render} />
-								</Box>{" "}
-								→{" "}
-							</>
-						)}
-						<ChangeValue value={row.after} render={row.render} />
+						<Change row={row} />
 					</DataList.ItemValue>
 				</DataList.Item>
 			))}
@@ -143,10 +144,11 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 
 	const count = rows.length;
 	const formatted = formatNumber(count, { locale });
+	const [onlyChange] = count === 1 ? rows : [];
 
 	return (
 		<>
-			<Text c="dimmed" {...getStyles("title")}>
+			<Text component="div" c="dimmed" {...getStyles("title")}>
 				{item.actor && (
 					<>
 						<Text span inherit c="var(--mantine-color-text)" fw={500} {...getStyles("actor")}>
@@ -154,8 +156,19 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 						</Text>{" "}
 					</>
 				)}
-				{item.title} · <RelativeTime value={item.at} />
-				{count > 0 && (
+				{item.title}
+				{onlyChange && (
+					<>
+						{" · "}
+						{onlyChange.label}{" "}
+						<Text span inherit c="var(--mantine-color-text)">
+							<Change row={onlyChange} />
+						</Text>
+					</>
+				)}
+				{" · "}
+				<RelativeTime value={item.at} />
+				{count > 1 && (
 					<Button
 						variant="subtle"
 						color="neutral"
@@ -170,7 +183,7 @@ function Entry({ item, fields, showChangesLabel, hideChangesLabel, getStyles }: 
 					</Button>
 				)}
 			</Text>
-			{count > 0 && (
+			{count > 1 && (
 				<Collapse expanded={opened}>
 					<ChangeList id={listId} rows={rows} {...getStyles("changeList")} />
 				</Collapse>

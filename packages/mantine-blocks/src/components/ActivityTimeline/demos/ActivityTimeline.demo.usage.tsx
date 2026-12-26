@@ -19,7 +19,8 @@ const items: ActivityItem[] = [
     at: ago(1),
     actor: { type: "user", name: "Ada Moreau" },
     icon: <IconPencil size="1em" />,
-    title: "changed the plan from Growth to Enterprise",
+    title: "changed the plan",
+    changes: [{ field: "plan", label: "Plan", before: "Growth", after: "Enterprise" }],
   },
   {
     id: 2,
@@ -86,7 +87,8 @@ const items: ActivityItem[] = [
 		at: ago(1),
 		actor: { type: "user", name: "Ada Moreau" },
 		icon: <IconPencil size="1em" />,
-		title: "changed the plan from Growth to Enterprise",
+		title: "changed the plan",
+		changes: [{ field: "plan", label: "Plan", before: "Growth", after: "Enterprise" }],
 	},
 	{
 		id: 2,
