@@ -18,22 +18,22 @@ import { useFieldColumns } from "mantine-blocks";
 
 ### Parameters
 
-| Parameter            | Type                    | Default  | Description                                                                                                                              |
-| -------------------- | ----------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `entries`            | `FieldColumn<Row>[]`    | required | Each a field's name, a field's name with column props of its own such as `{ field: "total", width: 120 }`, or a mantine-datatable column |
-| `options.table`      | `ViewControls["table"]` |          | The page, page size and sort, which the `ViewScope` around gives without it                                                              |
-| `options.storageKey` | `string`                |          | Keeps the order and visibility of the columns in the preferences under this key, where `ColumnsMenu` changes it                          |
+| Parameter            | Type                          | Default  | Description                                                                                                                              |
+| -------------------- | ----------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `entries`            | `FieldColumn<NoInfer<Row>>[]` | required | Each a field's name, a field's name with column props of its own such as `{ field: "total", width: 120 }`, or a mantine-datatable column |
+| `options.table`      | `ViewControls["table"]`       |          | The page, page size and sort, which the `ViewScope` around gives without it                                                              |
+| `options.storageKey` | `string`                      |          | Keeps the order and visibility of the columns in the preferences under this key, where `ColumnsMenu` changes it                          |
 
 ### Returns
 
-| Field                    | Type                         | Description                                                                      |
-| ------------------------ | ---------------------------- | -------------------------------------------------------------------------------- |
-| `columns`                | `DataTableColumn<Row>[]`     | mantine-datatable's columns, with each field's title, cell, alignment and filter |
-| `storageKey`             | `string \| undefined`        | The key the layout is kept under, which `RecordTable` and `ColumnsMenu` read     |
-| `page`                   | `number`                     | The current page, from 1                                                         |
-| `onPageChange`           | `(page: number) => void`     | Moves to another page                                                            |
-| `recordsPerPage`         | `number`                     | The page size                                                                    |
-| `recordsPerPageOptions`  | `number[]`                   | 10, 25, 50 and the scope's page size                                             |
-| `onRecordsPerPageChange` | `(pageSize: number) => void` | Changes the page size, and goes back to the first page                           |
+| Field                    | Type                         | Description                                                                                                     |
+| ------------------------ | ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `storageKey`             | `string`                     | Keeps the order and visibility of the columns in the preferences under this key, where `ColumnsMenu` changes it |
+| `columns`                | `DataTableColumn<Row>[]`     | mantine-datatable's columns, with each field's title, cell, alignment and filter                                |
+| `page`                   | `number`                     | The current page, from 1                                                                                        |
+| `onPageChange`           | `(page: number) => void`     | Moves to another page                                                                                           |
+| `recordsPerPage`         | `number`                     | The page size                                                                                                   |
+| `recordsPerPageOptions`  | `number[]`                   | 10, 25, 50 and the scope's page size                                                                            |
+| `onRecordsPerPageChange` | `(pageSize: number) => void` | Changes the page size, and goes back to the first page                                                          |
 
 <!-- api:end -->

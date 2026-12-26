@@ -23,11 +23,12 @@ import {
 import { IconArrowUp, IconChevronDown, IconDots, IconSelector } from "@tabler/icons-react";
 import clsx from "clsx";
 import { DataTable, type DataTableColumn, type DataTableProps, getRecordId } from "mantine-datatable";
-import { type KeyboardEvent, type MouseEvent, type ReactNode, type Ref, useId, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, type ReactNode, type Ref, use, useId, useRef, useState } from "react";
 import { type FieldDefinition, fieldLabel } from "../../core/filters";
 import { formatNumber } from "../../core/format";
 import { readPath } from "../../core/path";
 import { useRegisterActions } from "../../hooks/useActions";
+import { InPanelContext } from "../../hooks/useWithBorder";
 import { type Action, type ActionForm, asks, confirmProps } from "../../shared/actions";
 import { useKeyedActions } from "../../shared/asyncAction";
 import { useColumnLayout } from "../../shared/columnLayout";
@@ -170,7 +171,6 @@ const defaultProps = {
 	horizontalSpacing: "sm",
 	// eslint-disable-next-line blocks/no-local-design -- a row's checkbox fits the table's compact rows
 	selectionCheckboxProps: { size: "xs" },
-	borderRadius: "var(--mantine-radius-default)",
 	inlineRowActions: 3,
 	cardBreakpoint: "xs",
 	sortLabel: "Sort by",
@@ -457,6 +457,7 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 	const { search, where } = useFilters();
 	const wide = useMatches({ base: false, sm: true });
 	const theme = useMantineTheme();
+	const inPanel = use(InPanelContext);
 	const { width, tableRef, cardsRef } = useTableWidth(given.tableRef);
 
 	const narrowerThan = (breakpoint: MantineBreakpoint) =>
@@ -467,6 +468,9 @@ export const RecordTable = genericFactory<RecordTableFactory>(<Row,>(_props: Rec
 
 	const others = {
 		...given,
+		// The radius follows a frame, the table's border or a panel's: without one it only rounds the last row's hover
+		borderRadius:
+			given.borderRadius ?? (given.withTableBorder || inPanel ? "var(--mantine-radius-default)" : undefined),
 		records: given.records ?? query?.data,
 		fetching: given.fetching ?? query?.isFetching ?? query?.isLoading,
 	} as typeof given;

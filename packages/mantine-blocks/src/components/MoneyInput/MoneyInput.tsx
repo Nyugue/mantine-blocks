@@ -70,6 +70,7 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 	const scale = 10 ** digits;
 	const { symbol, symbolAfter, group, decimal } = formatParts(currency, locale);
 	const symbolSection = <span className={classes.symbol}>{symbol}</span>;
+	const symbolWidth = `calc(var(--input-height) + ${symbol.length - 1}ch)`;
 
 	const changeCurrency = (next: string) => {
 		const nextDigits = currencyFractionDigits(next, locale);
@@ -97,6 +98,7 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 			thousandSeparator={group}
 			decimalSeparator={decimal}
 			leftSection={(onCurrencyChange || !symbolAfter) && symbolSection}
+			leftSectionWidth={symbol.length > 1 ? symbolWidth : undefined}
 			rightSection={
 				onCurrencyChange ? (
 					<SectionSelect
@@ -109,7 +111,7 @@ export const MoneyInput = factory<MoneyInputFactory>((_props) => {
 					symbolAfter && symbolSection
 				)
 			}
-			rightSectionWidth={onCurrencyChange ? "calc(var(--input-height) * 2)" : undefined}
+			rightSectionWidth={onCurrencyChange ? "calc(var(--input-height) * 2)" : symbolWidth}
 			rightSectionPointerEvents={onCurrencyChange ? "all" : "none"}
 			{...others}
 		/>

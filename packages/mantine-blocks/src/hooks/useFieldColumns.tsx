@@ -1,4 +1,4 @@
-import type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
+import type { DataTableColumn } from "mantine-datatable";
 import { use } from "react";
 import { conditionOf, fieldLabel } from "../core/filters";
 import type { FieldPath } from "../core/path";
@@ -6,7 +6,7 @@ import { displayColumn } from "../shared/fieldColumn";
 import { FieldFilter, filterOf, useFieldTypes } from "../shared/fieldTypes";
 import { useFilterScope } from "../shared/filterScope";
 import { ChecklistContext } from "../shared/filterShell";
-import { ViewContext, type ViewControls } from "../shared/viewState";
+import { ViewContext, type ViewControls, type ViewSort } from "../shared/viewState";
 
 export type FieldColumn<Row> =
 	| FieldPath<Row>
@@ -15,10 +15,10 @@ export type FieldColumn<Row> =
 
 /** @param entries Each a field's name, a field's name with column props of its own such as `{ field: "total", width: 120 }`, or a mantine-datatable column */
 export function useFieldColumns<Row>(
-	entries: FieldColumn<Row>[],
+	entries: FieldColumn<NoInfer<Row>>[],
 	{
 		table: ownTable,
-		storageKey,
+		...layout
 	}: {
 		/** The page, page size and sort, which the `ViewScope` around gives without it */
 		table?: ViewControls["table"];
@@ -72,8 +72,7 @@ export function useFieldColumns<Row>(
 			...table.props,
 			/** mantine-datatable's columns, with each field's title, cell, alignment and filter */
 			columns,
-			/** The key the layout is kept under, which `RecordTable` and `ColumnsMenu` read */
-			storageKey,
+			...layout,
 		};
 	}
 
@@ -82,8 +81,8 @@ export function useFieldColumns<Row>(
 	return {
 		...table.props,
 		columns,
-		storageKey,
-		onSortStatusChange: (status: DataTableSortStatus<Row>) => {
+		...layout,
+		onSortStatusChange: (status: { columnAccessor: PropertyKey; direction: ViewSort["direction"] }) => {
 			const accessor = String(status.columnAccessor);
 
 			onSortStatusChange(
